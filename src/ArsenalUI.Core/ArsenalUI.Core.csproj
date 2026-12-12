@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Pure logic. This project references neither Dalamud nor ImGui nor game data, and that absence
+    is the point: the compiler enforces the boundary instead of a reviewer having to notice it.
+    Tokens, theme documents, resolution, colour maths, contrast guards, geometry and motion live
+    here because all of them can be tested without a game.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ArsenalUI.Core</RootNamespace>
+    <AssemblyName>ArsenalUI.Core</AssemblyName>
+    <!-- Shipped inside the ArsenalUI package, never on its own, so consumers cannot mix versions. -->
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ArsenalUI.Core.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,20 @@
+<Project>
+
+  <!--
+    The developer-tools switch.
+
+    Copy this file next to it as `Directory.Build.local.props` to compile the developer surfaces
+    into your local build. That name is git-ignored and CI fails if it is ever committed.
+
+        copy Directory.Build.local.props.example Directory.Build.local.props
+
+    What the symbol adds: reserved for diagnostics in the gallery plugin (theme resolution trace,
+    per-component frame cost). It never affects the NuGet package's public behaviour, and logging
+    stays in every build.
+  -->
+
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);ARSENALUI_DEVTOOLS</DefineConstants>
+  </PropertyGroup>
+
+</Project>

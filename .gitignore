@@ -1,0 +1,27 @@
+# Build output. Only sources, lock files and configuration are committed.
+bin/
+obj/
+[Bb]uild/
+artifacts/
+
+# The developer-tools switch. This file defines the symbol that compiles the developer
+# surfaces in, so a committed copy is the one route by which a published build could carry
+# them. CI fails if it ever appears here (C-10).
+Directory.Build.local.props
+
+# The staging folder a development build of the gallery publishes into, and packed packages.
+dist/
+*.nupkg
+*.snupkg
+
+# Editors and tooling.
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Windows and macOS leftovers.
+Thumbs.db
+desktop.ini
+.DS_Store

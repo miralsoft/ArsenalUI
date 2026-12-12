@@ -1,0 +1,339 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!--
+  Design-language mockups, round 1. One example window (Complete Fishbook), three directions.
+  Render: chrome --headless --screenshot --window-size=1300,800 "round1.html?s=a"
+  Everything here is chosen so it can be drawn with ImGui's draw list: filled and outlined
+  rounded rects, lines, four-corner gradients, circles, text. Glows are stacked translucent
+  lines, not blur. Fonts: Constantia/Segoe UI stand in for the shipped font (an OFL face).
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1300px;height:800px;overflow:hidden;font-family:"Segoe UI",sans-serif;font-size:13.5px;background:var(--desk);color:var(--text)}
+svg.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.win{position:absolute;left:14px;top:14px;width:1272px;height:772px;display:flex;flex-direction:column;overflow:hidden;background:var(--win);border:1px solid var(--edge);border-radius:var(--rw)}
+/* title bar */
+.tb{height:40px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;background:var(--tb);position:relative}
+.tb .logo{width:22px;height:22px;border-radius:var(--rlogo);display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+.tb .name{font-family:var(--display);font-size:16px;letter-spacing:var(--display-track);font-variant:var(--display-caps);color:var(--title)}
+.tb .ver{font-size:11.5px;color:var(--muted);margin-left:2px}
+.tb .sp{flex:1}
+.tbtn{width:28px;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--muted);position:relative}
+.tbtn:hover{background:var(--hover)}
+.tbtn.unread{color:var(--gold)}
+.tbtn.unread:after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:3px;background:var(--gold);box-shadow:0 0 0 1.5px var(--tb)}
+/* header: search + chips */
+.hd{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 16px;background:var(--hd);position:relative}
+.search{width:200px;white-space:nowrap;height:30px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:var(--rfield);background:var(--field);border:1px solid var(--field-edge);color:var(--muted)}
+.search kbd{margin-left:auto;font:11px "Segoe UI";color:var(--faint);border:1px solid var(--field-edge);border-radius:4px;padding:0 5px}
+.chips{display:flex;gap:6px;flex-wrap:nowrap}
+.chip{height:28px;display:flex;align-items:center;gap:6px;padding:0 11px;border-radius:var(--rchip);border:1px solid var(--chip-edge);background:var(--chip);color:var(--text2);font-size:12.5px;white-space:nowrap}
+.chip b{font-weight:600;color:var(--text)}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
+.chip.on b{color:var(--accent-text)}
+.chip .x{opacity:.8}
+.hd .sp{flex:1}
+.seg{display:flex;border:1px solid var(--chip-edge);border-radius:var(--rchip);overflow:hidden}
+.seg span{height:28px;display:grid;place-items:center;width:32px;color:var(--muted)}
+.seg span.on{background:var(--accent-soft);color:var(--accent-text)}
+/* the shimmering rule under the header */
+.rule{flex:none;height:1px;background:var(--rule);position:relative}
+.rule:after{content:"";position:absolute;top:-1px;height:3px;left:var(--shine-x);width:260px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--shine),transparent);opacity:var(--shine-o)}
+.rule:before{content:"";position:absolute;top:-4px;height:9px;left:calc(var(--shine-x) + 60px);width:140px;background:radial-gradient(ellipse at center,var(--shine-halo),transparent 70%);opacity:var(--shine-o)}
+/* body */
+.main{flex:1;display:flex;min-height:0;position:relative}
+.nav{width:212px;flex:none;padding:12px 10px;display:flex;flex-direction:column;gap:2px;background:var(--nav);border-right:1px solid var(--rule)}
+.sec{font-family:var(--display);font-variant:var(--display-caps);letter-spacing:var(--display-track);font-size:12px;color:var(--sec);margin:10px 10px 5px;display:flex;align-items:center;gap:8px}
+.sec:after{content:"";flex:1;height:1px;background:var(--sec-line)}
+.it{height:34px;display:flex;align-items:center;gap:10px;padding:0 10px 0 12px;border-radius:var(--ritem);color:var(--text2);position:relative}
+.it svg{color:var(--muted)}
+.it .n{margin-left:auto;min-width:34px;text-align:center;font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:var(--rbadge);background:var(--badge);color:var(--badge-text)}
+.it.on{background:var(--nav-on);color:var(--text)}
+.it.on svg{color:var(--accent)}
+.it.on:before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--accent);box-shadow:var(--accent-glow)}
+.it.on .n{background:var(--accent);color:var(--on-accent)}
+.nav .grow{flex:1}
+.rail{display:flex;align-items:center;gap:8px;color:var(--faint);font-size:12px;padding:6px 12px}
+/* content */
+.content{flex:1;padding:16px 18px 14px;display:flex;flex-direction:column;gap:12px;min-width:0;overflow:hidden;position:relative}
+.ph{display:flex;align-items:flex-end;gap:12px}
+.h1{font-family:var(--display);font-variant:var(--display-caps);letter-spacing:var(--h1-track);font-size:25px;color:var(--title);line-height:1}
+.sub{font-size:12.5px;color:var(--muted);margin-top:5px}
+.ph .sp{flex:1}
+.btn{height:30px;display:inline-flex;align-items:center;gap:7px;padding:0 13px;border-radius:var(--rbtn);font-size:12.5px;font-weight:600;white-space:nowrap}
+.btn.fill{background:var(--accent);color:var(--on-accent)}
+.btn.tonal{background:var(--accent-soft);color:var(--accent-text);border:1px solid var(--accent-line)}
+.btn.text{color:var(--text2)}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--card-edge);border-radius:var(--rcard);padding:13px 15px;position:relative}
+.card .ct{display:flex;align-items:center;gap:8px;font-family:var(--display);font-variant:var(--display-caps);letter-spacing:var(--display-track);font-size:13.5px;color:var(--card-title);margin-bottom:9px}
+.card .ct .sp{flex:1}
+.card .ct small{font-family:"Segoe UI";font-variant:normal;letter-spacing:0;font-size:11.5px;color:var(--muted)}
+/* card accent line (top) */
+.card.acc:before{content:"";position:absolute;left:var(--accline-inset);right:var(--accline-inset);top:-1px;height:2px;background:var(--accline);box-shadow:var(--accline-glow);border-radius:2px}
+/* corner ornament */
+.orn{position:absolute;width:14px;height:14px;display:var(--orn)}
+.orn.tl{left:-1px;top:-1px;border-left:2px solid var(--orn-c);border-top:2px solid var(--orn-c)}
+.orn.br{right:-1px;bottom:-1px;border-right:2px solid var(--orn-c);border-bottom:2px solid var(--orn-c)}
+.orn.tl:after,.orn.br:after{content:"";position:absolute;width:4px;height:4px;background:var(--orn-c);transform:rotate(45deg)}
+.orn.tl:after{left:4px;top:4px}.orn.br:after{right:4px;bottom:4px}
+.big{font-size:30px;font-weight:600;color:var(--num);line-height:1}
+.big span{font-size:14px;font-weight:400;color:var(--text2);margin-left:4px}
+.line{height:var(--line-h);background:var(--track);border-radius:4px;margin:11px 0 7px;position:relative}
+.line i{position:absolute;left:0;top:0;bottom:0;width:29%;border-radius:4px;background:var(--fill)}
+.line i:after{content:"";position:absolute;right:-3px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--fill-tip);box-shadow:var(--tip-glow);display:var(--tip)}
+.ticks{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.muted{color:var(--muted);font-size:12.5px}
+/* switch with tick/cross */
+.swrow{display:flex;align-items:center;gap:10px}
+.sw{width:40px;height:22px;border-radius:11px;position:relative;flex:none}
+.sw.on{background:var(--accent)}
+.sw.off{background:var(--sw-off);border:1px solid var(--sw-off-edge)}
+.sw:after{content:"";position:absolute;top:3px;width:16px;height:16px;border-radius:8px;background:var(--knob)}
+.sw.on:after{right:3px}.sw.off:after{left:2px;top:2px}
+.sw svg{position:absolute;top:5px;width:12px;height:12px;stroke-width:2.4}
+.sw.on svg{left:6px;color:var(--on-accent)}
+.sw.off svg{right:5px;top:4px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px;margin-top:9px}
+.kv dt{color:var(--muted)}.kv dd{color:var(--text2)}
+/* table */
+.tablecard{padding:4px 0 0;flex:1;min-height:0;display:flex;flex-direction:column}
+.tablecard .ct{padding:9px 15px 0;margin-bottom:6px}
+table{width:100%;border-collapse:collapse}
+th{font-family:var(--display);font-variant:var(--display-caps);letter-spacing:var(--display-track);font-weight:normal;text-align:left;font-size:12px;color:var(--th);padding:6px 10px 7px;border-bottom:1px solid var(--th-line);white-space:nowrap}
+th:first-child,td:first-child{padding-left:15px}
+th.sorted{color:var(--accent-text)}
+th svg{width:11px;height:11px;vertical-align:-1px;margin-left:3px}
+td{padding:0 10px;height:37px;border-bottom:1px solid var(--td-line);color:var(--text2);white-space:nowrap;position:relative}
+tr.sel td{background:var(--row-sel);color:var(--text)}
+tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+tr.hov td{background:var(--row-hov)}
+td .nm{color:var(--text)}
+tr.sel td .nm{color:var(--hl);font-weight:600}
+td .pl{height:2px;background:var(--track);border-radius:1px;margin-top:4px;width:96px;position:relative}
+td .pl i{position:absolute;left:0;top:0;bottom:0;background:var(--fill);border-radius:1px}
+.bd{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:108px;height:21px;padding:0 8px;border-radius:var(--rbadge);font-size:11.5px;font-weight:600}
+.bd svg{width:11px;height:11px;stroke-width:2.2}
+.bd.ok{background:var(--ok-bg);color:var(--ok-fg)}
+.bd.wait{background:var(--wait-bg);color:var(--wait-fg)}
+.bd.miss{background:var(--miss-bg);color:var(--miss-fg)}
+.bd.gray{background:var(--gray-bg);color:var(--gray-fg)}
+.num{font-variant-numeric:tabular-nums}
+/* right context column */
+.ctx{width:270px;flex:none;padding:16px 14px 14px 0;display:flex;flex-direction:column;gap:12px}
+.ctx .card{padding:12px 14px}
+.hero{display:flex;gap:11px;align-items:center;margin-bottom:8px}
+.hero .ico{width:42px;height:42px;border-radius:var(--rcard);background:var(--accent-soft);border:1px solid var(--accent-line);display:grid;place-items:center;color:var(--accent)}
+.hero .ico svg{width:24px;height:24px}
+.hero b{font-size:14.5px;color:var(--hl);display:block}
+.hero span{font-size:12px;color:var(--muted)}
+.tl{list-style:none;margin-top:8px}
+.tl li{display:flex;gap:10px;font-size:12px;color:var(--text2);padding:3px 0;position:relative}
+.tl li i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);margin-top:4px;flex:none;background:var(--card)}
+.tl li.done i{background:var(--accent);border-color:var(--accent)}
+.tl li.now i{border-color:var(--accent);box-shadow:var(--accent-glow)}
+.tl li:not(:last-child):before{content:"";position:absolute;left:4px;top:15px;bottom:-5px;width:1px;background:var(--rule)}
+.note{display:flex;gap:9px;font-size:12px;color:var(--text2)}
+.note svg{color:var(--gold);margin-top:1px}
+/* status bar */
+.sb{height:28px;flex:none;display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--sb);border-top:1px solid var(--rule);font-size:11.5px;color:var(--muted)}
+.sb .dot{display:inline-flex;align-items:center;gap:6px;color:var(--text2)}
+.sb .dot i{width:7px;height:7px;border-radius:50%;background:var(--ok-fg);box-shadow:0 0 6px var(--ok-fg)}
+.sb .sp{flex:1}
+.sb .sepv{width:1px;height:12px;background:var(--rule)}
+/* toast */
+.toast{position:absolute;right:296px;bottom:44px;display:flex;align-items:center;gap:10px;padding:9px 14px 9px 12px;background:var(--toast);border:1px solid var(--accent-line);border-radius:var(--rcard);box-shadow:0 6px 18px rgba(0,0,0,.45);font-size:12.5px;color:var(--text);overflow:hidden}
+.toast svg{color:var(--accent)}
+.toast:after{content:"";position:absolute;left:0;bottom:0;height:2px;width:62%;background:var(--accent)}
+/* particles */
+.fx{position:absolute;pointer-events:none;display:var(--fx)}
+.bub{position:absolute;border-radius:50%;border:1.2px solid var(--bub);opacity:.55}
+/* ---------------------------------------------------------------- A: Mondnacht */
+.a{--desk:#05070f;--win:linear-gradient(180deg,#10152e 0%,#0b0f24 55%,#090c1d 100%);--edge:#3d3a52;--rw:6px;
+ --tb:#0c1026;--hd:#0d1229;--nav:rgba(7,10,26,.55);--rule:#2a2f52;--sb:#0a0d20;
+ --display:Constantia,Georgia,serif;--display-caps:small-caps;--display-track:1.2px;--h1-track:2px;
+ --title:#f0dfae;--text:#ebe7dc;--text2:#c9c6d6;--muted:#8d8ba8;--faint:#5f5d7c;--hl:#fff1c9;--num:#fff1c9;
+ --gold:#e2bd6a;--sec:#c9a65a;--sec-line:rgba(201,166,90,.25);
+ --accent:#46c8d8;--accent-text:#9eecf5;--accent-soft:rgba(70,200,216,.13);--accent-line:rgba(70,200,216,.45);--on-accent:#04222a;--accent-glow:0 0 8px rgba(70,200,216,.8);
+ --rlogo:5px;--rfield:4px;--rchip:14px;--ritem:4px;--rbadge:3px;--rbtn:4px;--rcard:3px;
+ --field:#080b1c;--field-edge:#2d3257;--chip:rgba(255,255,255,.02);--chip-edge:#343a63;--hover:rgba(255,255,255,.05);
+ --shine-x:520px;--shine:#f6d98e;--shine-halo:rgba(246,217,142,.35);--shine-o:1;
+ --nav-on:linear-gradient(90deg,rgba(70,200,216,.14),rgba(70,200,216,0));--badge:#1f2448;--badge-text:#c9c6d6;
+ --card:rgba(16,21,48,.72);--card-edge:#2e3460;--card-title:#e8cf8c;
+ --accline-inset:16px;--accline:linear-gradient(90deg,transparent,#e2bd6a 30%,#f6d98e 50%,#e2bd6a 70%,transparent);--accline-glow:0 0 8px rgba(246,217,142,.55);
+ --orn:block;--orn-c:#c9a65a;
+ --line-h:3px;--track:#252b55;--fill:linear-gradient(90deg,#2a8fa0,#46c8d8);--fill-tip:#c6f6fb;--tip:block;--tip-glow:0 0 8px #46c8d8,0 0 2px #fff;
+ --sw-off:#1b2045;--sw-off-edge:#3a4070;--knob:#f3f1ea;
+ --th:#b99a55;--th-line:#3b3a5c;--td-line:#1b2044;--row-sel:rgba(70,200,216,.08);--row-hov:rgba(255,255,255,.025);
+ --ok-bg:#1f6f60;--ok-fg:#bff3e4;--wait-bg:#6d5520;--wait-fg:#ffe7ad;--miss-bg:#4a4f7a;--miss-fg:#e6e8ff;--gray-bg:#2c3150;--gray-fg:#c4c6dc;
+ --toast:#121838;--fx:block;--bub:#7fdbe6}
+/* ---------------------------------------------------------------- B: Tiefsee / Aether */
+.b{--desk:#041019;--win:linear-gradient(180deg,#0b2233 0%,#081a29 50%,#06131f 100%);--edge:#1d4e66;--rw:14px;
+ --tb:#0a1e2e;--hd:#0a1f30;--nav:rgba(4,16,26,.55);--rule:#16405a;--sb:#061420;
+ --display:"Segoe UI Semibold","Segoe UI",sans-serif;--display-caps:normal;--display-track:.2px;--h1-track:.3px;
+ --title:#eaf6fc;--text:#e2eef5;--text2:#b9d0dd;--muted:#7fa1b5;--faint:#4e7185;--hl:#ffd27a;--num:#ffd27a;
+ --gold:#ffc861;--sec:#6fb2d0;--sec-line:transparent;
+ --accent:#38bdf0;--accent-text:#a9e6ff;--accent-soft:rgba(56,189,240,.14);--accent-line:rgba(56,189,240,.45);--on-accent:#032233;--accent-glow:0 0 10px rgba(56,189,240,.9);
+ --rlogo:7px;--rfield:15px;--rchip:15px;--ritem:17px;--rbadge:10px;--rbtn:15px;--rcard:14px;
+ --field:#061624;--field-edge:#1b4862;--chip:rgba(56,189,240,.05);--chip-edge:#1e5470;--hover:rgba(255,255,255,.05);
+ --shine-x:600px;--shine:#7fe3ff;--shine-halo:rgba(95,212,255,.4);--shine-o:1;
+ --nav-on:linear-gradient(90deg,rgba(56,189,240,.24),rgba(56,189,240,.05));--badge:#0f3d57;--badge-text:#bfe9ff;
+ --card:rgba(10,32,49,.78);--card-edge:#18465f;--card-title:#e2f2fa;
+ --accline-inset:22px;--accline:linear-gradient(90deg,transparent,#ffc861 40%,#ffe0a0 50%,#ffc861 60%,transparent);--accline-glow:0 0 10px rgba(255,190,80,.65);
+ --orn:none;--orn-c:transparent;
+ --line-h:8px;--track:#0a2b3f;--fill:linear-gradient(90deg,#1e93c6,#7fe3ff);--fill-tip:#fff;--tip:none;--tip-glow:none;
+ --sw-off:#0c2b3e;--sw-off-edge:#235b78;--knob:#eefaff;
+ --th:#7fa1b5;--th-line:#1b4862;--td-line:#0f2f44;--row-sel:rgba(56,189,240,.10);--row-hov:rgba(255,255,255,.03);
+ --ok-bg:#16705b;--ok-fg:#c6f7e8;--wait-bg:#7a5a17;--wait-fg:#ffeab8;--miss-bg:#3d5a8a;--miss-fg:#e4edff;--gray-bg:#1f3b4e;--gray-fg:#c2d6e2;
+ --toast:#0c2a40;--fx:block;--bub:#7fe3ff}
+/* ---------------------------------------------------------------- C: Graphit & Messing */
+.c{--desk:#0b0b0d;--win:linear-gradient(180deg,#1c1d22 0%,#17181c 100%);--edge:#3a3730;--rw:8px;
+ --tb:#18191d;--hd:#1a1b20;--nav:#15161a;--rule:#2d2d33;--sb:#141518;
+ --display:Constantia,Georgia,serif;--display-caps:small-caps;--display-track:.9px;--h1-track:1.4px;
+ --title:#ece6d8;--text:#e9e7e2;--text2:#c3c1bb;--muted:#8d8b86;--faint:#5c5b58;--hl:#ffffff;--num:#ffffff;
+ --gold:#d6b46e;--sec:#b49a64;--sec-line:#2b2a2a;
+ --accent:#3ec7b2;--accent-text:#93ecdd;--accent-soft:rgba(62,199,178,.12);--accent-line:rgba(62,199,178,.42);--on-accent:#06231f;--accent-glow:0 0 6px rgba(62,199,178,.6);
+ --rlogo:6px;--rfield:6px;--rchip:6px;--ritem:6px;--rbadge:4px;--rbtn:6px;--rcard:7px;
+ --field:#121316;--field-edge:#34343a;--chip:#1f2025;--chip-edge:#36363d;--hover:rgba(255,255,255,.05);
+ --shine-x:450px;--shine:#e8c98a;--shine-halo:rgba(232,201,138,.25);--shine-o:.9;
+ --nav-on:#22232a;--badge:#26272e;--badge-text:#c3c1bb;
+ --card:#1d1e23;--card-edge:#2e2e35;--card-title:#e3d3ad;
+ --accline-inset:0px;--accline:linear-gradient(90deg,#b49a64,#e8c98a 50%,rgba(180,154,100,0));--accline-glow:none;
+ --orn:block;--orn-c:#8f7a4f;
+ --line-h:4px;--track:#2a2b31;--fill:#3ec7b2;--fill-tip:#c8fff5;--tip:block;--tip-glow:0 0 6px #3ec7b2;
+ --sw-off:#2a2b31;--sw-off-edge:#44444c;--knob:#f1efe9;
+ --th:#a89466;--th-line:#34343a;--td-line:#24252a;--row-sel:rgba(62,199,178,.08);--row-hov:rgba(255,255,255,.025);
+ --ok-bg:#1d6b5e;--ok-fg:#c4f5ea;--wait-bg:#6b5420;--wait-fg:#fde6b0;--miss-bg:#4b4f63;--miss-fg:#eceeff;--gray-bg:#2f3036;--gray-fg:#c9c8c4;
+ --toast:#222329;--fx:none;--bub:#3ec7b2}
+.c .card.acc:before{left:-1px;right:auto;width:46%;top:-1px;border-radius:7px 0 0 0}
+.c .orn.tl{display:none}
+.b .it.on:before{left:2px}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="fish" viewBox="0 0 24 24"><path d="M2 12c3-4.5 7-6 11-6 4 0 7 3 8 6-1 3-4 6-8 6-4 0-8-1.5-11-6z"/><path d="M2 12c1.5-1 2-3 2-5M2 12c1.5 1 2 3 2 5"/><circle cx="16" cy="10.5" r=".6" fill="currentColor"/></symbol>
+ <symbol id="hook" viewBox="0 0 24 24"><path d="M14 3v11a4 4 0 0 1-8 0v-2l-2 2"/><circle cx="14" cy="3" r="1"/></symbol>
+ <symbol id="worm" viewBox="0 0 24 24"><path d="M4 16c2-4 4-4 5-1s3 3 5-1 4-4 6 0"/></symbol>
+ <symbol id="ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+ <symbol id="q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 16.5v.1"/></symbol>
+ <symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8h-5v-5H9v5H4z"/></symbol>
+ <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="min" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+ <symbol id="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+ <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+ <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+ <symbol id="list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+ <symbol id="rail" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9 5v14"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/></symbol>
+</svg>
+<div class="win">
+ <div class="tb">
+  <div class="logo"><svg class="i" style="width:15px;height:15px"><use href="#fish"/></svg></div>
+  <span class="name">Complete Fishbook</span><span class="ver">1.4.0</span>
+  <span class="sp"></span>
+  <span class="tbtn unread" title="Was ist neu"><svg class="i"><use href="#star"/></svg></span>
+  <span class="tbtn"><svg class="i"><use href="#gear"/></svg></span>
+  <span class="tbtn"><svg class="i"><use href="#min"/></svg></span>
+  <span class="tbtn"><svg class="i"><use href="#x"/></svg></span>
+ </div>
+ <div class="hd">
+  <div class="search"><svg class="i"><use href="#search"/></svg>Suchen<kbd>Strg F</kbd></div>
+  <div class="chips">
+   <span class="chip on"><svg class="i" style="width:12px;height:12px;stroke-width:2.4"><use href="#check"/></svg>Fangbereit <b>493</b></span>
+   <span class="chip">Köder fehlt <b>582</b></span>
+   <span class="chip">Zurückgehalten <b>15</b></span>
+   <span class="chip">Nicht unterstützt <b>198</b></span>
+   <span class="chip">Großer Fisch</span>
+  </div>
+  <span class="sp"></span>
+  <div class="seg"><span class="on"><svg class="i"><use href="#list"/></svg></span><span><svg class="i"><use href="#grid"/></svg></span></div>
+ </div>
+ <div class="rule"></div>
+ <div class="main">
+  <div class="nav">
+   <div class="sec">Logbuch</div>
+   <div class="it on"><svg class="i"><use href="#home"/></svg>Übersicht</div>
+   <div class="it"><svg class="i"><use href="#fish"/></svg>Fangbereit<span class="n num">493</span></div>
+   <div class="it"><svg class="i"><use href="#worm"/></svg>Köder<span class="n num">41</span></div>
+   <div class="it"><svg class="i"><use href="#ban"/></svg>Köder fehlt<span class="n num">582</span></div>
+   <div class="it"><svg class="i"><use href="#pause"/></svg>Zurückgehalten<span class="n num">15</span></div>
+   <div class="it"><svg class="i"><use href="#q"/></svg>Nicht unterstützt<span class="n num">198</span></div>
+   <div class="sec">Plugin</div>
+   <div class="it"><svg class="i"><use href="#gear"/></svg>Einstellungen</div>
+   <div class="it"><svg class="i"><use href="#star"/></svg>Was ist neu<span class="n" style="background:var(--gold);color:#241a05;min-width:0">neu</span></div>
+   <div class="grow"></div>
+   <div class="rail"><svg class="i"><use href="#rail"/></svg>Leiste einklappen</div>
+  </div>
+  <div class="content">
+   <div class="ph">
+    <div><div class="h1">Übersicht</div><div class="sub">Fortschritt, Automatik und was gerade geangelt wird</div></div>
+    <span class="sp"></span>
+    <span class="btn text">Alle zurücksetzen</span>
+    <span class="btn tonal"><svg class="i"><use href="#pause"/></svg>Pausieren</span>
+    <span class="btn fill"><svg class="i" style="fill:currentColor;stroke:none"><use href="#play"/></svg>Nächsten Fisch</span>
+   </div>
+   <div class="grid">
+    <div class="card acc"><i class="orn tl"></i><i class="orn br"></i>
+     <div class="ct">Fortschritt<span class="sp"></span><small>Stand heute</small></div>
+     <div class="big num">526<span>von 1.814 Fischen gefangen</span></div>
+     <div class="line"><i></i></div>
+     <div class="ticks"><span>29 %</span><span>heute +7</span><span>Ziel 1.814</span></div>
+    </div>
+    <div class="card"><i class="orn tl"></i><i class="orn br"></i>
+     <div class="ct">Automatik</div>
+     <div class="swrow"><span class="sw on"><svg class="i"><use href="#check"/></svg></span>Fehlende Fische abarbeiten</div>
+     <div class="swrow" style="margin-top:8px"><span class="sw off"><svg class="i"><use href="#x"/></svg></span><span style="color:var(--text2)">Große Fische zuerst</span></div>
+     <dl class="kv"><dt>Läuft</dt><dd>503 Fische an GatherBuddy Reborn übergeben</dd></dl>
+    </div>
+   </div>
+   <div class="card tablecard acc"><i class="orn tl"></i><i class="orn br"></i>
+    <div class="ct">Warteschlange<span class="sp"></span><small>4 von 493 · sortiert nach Fenster</small></div>
+    <table>
+     <tr><th>Fisch</th><th>Köder (im Inventar)</th><th class="sorted">Nächstes Fenster<svg class="i"><use href="#up"/></svg></th><th>Fortschritt</th><th>Status</th></tr>
+     <tr class="sel"><td><span class="nm">Pteranodon</span></td><td>Metallspinner <span class="muted num">(41)</span></td><td class="num">jetzt · noch 12 min</td><td><div class="pl"><i style="width:80%"></i></div></td><td><span class="bd ok"><svg class="i"><use href="#check"/></svg>Fangbereit</span></td></tr>
+     <tr class="hov"><td><span class="nm">Abalathischer Bitterling</span></td><td>Steinfliegen-Larve <span class="muted num">(15)</span></td><td class="num">in 8 min</td><td><div class="pl"><i style="width:45%"></i></div></td><td><span class="bd ok"><svg class="i"><use href="#check"/></svg>Fangbereit</span></td></tr>
+     <tr><td><span class="nm">Achtauge</span></td><td>Wüstenfrosch <span class="muted num">(0)</span></td><td class="num">in 41 min</td><td><div class="pl"><i style="width:10%"></i></div></td><td><span class="bd miss"><svg class="i"><use href="#ban"/></svg>Köder fehlt</span></td></tr>
+     <tr><td><span class="nm">Adamantit-Flösselhecht</span></td><td>Magmawurm <span class="muted num">(10)</span></td><td class="num">morgen 06:00</td><td><div class="pl"><i style="width:0%"></i></div></td><td><span class="bd wait"><svg class="i"><use href="#pause"/></svg>Zurückgehalten</span></td></tr>
+     <tr><td><span class="nm">Glutkarpfen</span></td><td>–</td><td class="num">–</td><td><div class="pl"><i style="width:0%"></i></div></td><td><span class="bd gray"><svg class="i"><use href="#q"/></svg>Nicht unterstützt</span></td></tr>
+     <tr><td><span class="nm">Silbersaum-Forelle</span></td><td>Steinfliegen-Larve <span class="muted num">(15)</span></td><td class="num">in 1 h 05 min</td><td><div class="pl"><i style="width:30%"></i></div></td><td><span class="bd ok"><svg class="i"><use href="#check"/></svg>Fangbereit</span></td></tr>
+     <tr><td><span class="nm">Nachtschwimmer</span></td><td>Leuchtköder <span class="muted num">(0)</span></td><td class="num">heute 22:00</td><td><div class="pl"><i style="width:0%"></i></div></td><td><span class="bd miss"><svg class="i"><use href="#ban"/></svg>Köder fehlt</span></td></tr>
+     <tr><td><span class="nm">Sandwels</span></td><td>Wüstenfrosch <span class="muted num">(0)</span></td><td class="num">in 2 h</td><td><div class="pl"><i style="width:0%"></i></div></td><td><span class="bd miss"><svg class="i"><use href="#ban"/></svg>Köder fehlt</span></td></tr>
+    </table>
+   </div>
+   <div class="fx" style="left:0;top:0;right:0;bottom:0" id="fx"></div>
+  </div>
+  <div class="ctx">
+   <div class="card acc"><i class="orn tl"></i><i class="orn br"></i>
+    <div class="ct">Ausgewählt</div>
+    <div class="hero"><div class="ico"><svg class="i"><use href="#fish"/></svg></div><div><b>Pteranodon</b><span>Großer Fisch · Stufe 90</span></div></div>
+    <dl class="kv"><dt><svg class="i" style="width:13px;height:13px"><use href="#pin"/></svg></dt><dd>Amh Araeng, Der Große Schlund</dd><dt><svg class="i" style="width:13px;height:13px"><use href="#clock"/></svg></dt><dd>ET 08:00 bis 12:00, Wetter klar</dd><dt><svg class="i" style="width:13px;height:13px"><use href="#worm"/></svg></dt><dd>Metallspinner, 41 im Inventar</dd></dl>
+    <ul class="tl"><li class="done"><i></i>Köder vorhanden</li><li class="done"><i></i>Ort erreichbar</li><li class="now"><i></i>Fenster offen, noch 12 min</li><li><i></i>Gefangen</li></ul>
+   </div>
+   <div class="card">
+    <div class="note"><svg class="i"><use href="#info"/></svg><span>582 Fische warten auf Köder. Der Händler in Limsa führt 19 davon.</span></div>
+   </div>
+  </div>
+  <div class="toast"><svg class="i"><use href="#check"/></svg>Gefangen: Abalathischer Bitterling</div>
+ </div>
+ <div class="sb">
+  <span class="dot"><i></i>Automatik läuft</span><span class="sepv"></span>
+  <span>GatherBuddy Reborn verbunden</span><span class="sepv"></span>
+  <span>Wetter wechselt in 7 min</span>
+  <span class="sp"></span>
+  <span class="num">ET 09:14</span><span class="sepv"></span><span>Complete Fishbook 1.4.0</span>
+ </div>
+</div>
+<script>
+const s=new URLSearchParams(location.search).get('s')||'a';document.documentElement.className=s;
+const fx=document.getElementById('fx');
+[[905,560,9],[930,520,5],[890,470,3],[948,430,6],[20,600,5],[45,560,3],[700,600,4]].forEach(([x,y,r])=>{const b=document.createElement('div');b.className='bub';b.style.left=x+'px';b.style.top=y+'px';b.style.width=b.style.height=r*2+'px';fx.appendChild(b)});
+</script>
+</body></html>

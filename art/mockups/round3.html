@@ -1,0 +1,429 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!--
+  ArsenalUI design language, round 3: the component sheet (what the gallery plugin will show).
+  ?s=forge | crystal       theme preset
+  &shape=round             proof of the shape token: the same page with one override
+                           ("shape.kind": "round") and nothing else changed.
+  Every shaped element carries class "sh" and reads its corner values from component tokens
+  (--btn-cut, --card-cut, ...). A theme sets those; the shape kind decides whether they are
+  facet cuts (convex polygon in ImGui) or radii (rounded rect in ImGui).
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1300px;height:1080px;overflow:hidden;font-family:var(--body);font-size:13px;background:var(--desk);color:var(--text)}
+svg.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-family:var(--numf);font-variant-numeric:tabular-nums}
+/* ---------- the shape token ---------- */
+.sh{clip-path:polygon(var(--c1) 0,calc(100% - var(--c2)) 0,100% var(--c2),100% calc(100% - var(--c3)),calc(100% - var(--c3)) 100%,var(--c4) 100%,0 calc(100% - var(--c4)),0 var(--c1))}
+.sh.ed{background:var(--edgec)}
+.sh.ed:before{content:"";position:absolute;inset:1px;background:var(--fillc);clip-path:inherit;border-radius:inherit}
+.sh.ed>*{position:relative}
+.sh.ed>.rv,.sh.ed>.fc,.sh.ed>.bar,.sw.sh>.kn,.sw.sh>svg{position:absolute}
+.round .sh{clip-path:none;border-radius:var(--rr)}
+.round .sh.ed:before{border-radius:calc(var(--rr) - 1px)}
+.k-btn{--c1:var(--btn-cut);--c2:0px;--c3:var(--btn-cut);--c4:0px;--rr:var(--btn-r)}
+.k-chip{--c1:var(--chip-cut);--c2:0px;--c3:var(--chip-cut);--c4:0px;--rr:var(--chip-r)}
+.k-card{--c1:var(--card-cut);--c2:0px;--c3:var(--card-cut);--c4:0px;--rr:var(--card-r)}
+.k-badge{--c1:var(--badge-cut);--c2:0px;--c3:var(--badge-cut);--c4:0px;--rr:var(--badge-r)}
+.k-sw{--c1:var(--sw-cut);--c2:var(--sw-cut);--c3:var(--sw-cut);--c4:var(--sw-cut);--rr:var(--sw-r)}
+.k-knob{--c1:var(--knob-cut);--c2:var(--knob-cut);--c3:var(--knob-cut);--c4:var(--knob-cut);--rr:var(--knob-r)}
+.k-field{--c1:0px;--c2:0px;--c3:var(--field-cut);--c4:0px;--rr:var(--field-r)}
+.k-win{--c1:var(--win-cut);--c2:var(--win-cut);--c3:var(--win-cut);--c4:var(--win-cut);--rr:var(--win-r)}
+.k-tile{--c1:var(--card-cut);--c2:0px;--c3:var(--card-cut);--c4:0px;--rr:var(--card-r)}
+/* ---------- window ---------- */
+.win{position:absolute;left:12px;top:12px;width:1276px;height:1056px;padding:1px;--edgec:var(--edge);background:var(--edge)}
+.wi{position:relative;width:100%;height:100%;background:var(--win);display:flex;flex-direction:column;overflow:hidden}
+.wi:after{content:"";position:absolute;inset:0;background:var(--texture);pointer-events:none}
+.tb{height:42px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px 0 16px;background:var(--tb);position:relative;z-index:1}
+.logo{width:24px;height:24px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.name{font-family:var(--display);font-size:var(--name-size);letter-spacing:var(--display-track);text-transform:var(--display-case);font-weight:var(--display-w);color:var(--title)}
+.tag{font-size:11px;color:var(--muted);padding:1px 7px;border:1px solid var(--rule)}
+.sp{flex:1}
+.tbtn{width:28px;height:26px;display:grid;place-items:center;color:var(--muted)}
+.rule{flex:none;height:1px;background:var(--rule);position:relative;z-index:1}
+.glint{position:absolute;top:-1px;height:3px;left:var(--gx);width:300px;background:linear-gradient(90deg,transparent,var(--glint) 45%,var(--glint-core) 50%,var(--glint) 55%,transparent)}
+.glint:after{content:"";position:absolute;left:120px;top:-4px;width:60px;height:11px;background:radial-gradient(ellipse,var(--glint-halo),transparent 70%)}
+.body{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto 1fr;gap:12px;padding:14px 16px;position:relative;z-index:1;min-height:0}
+/* ---------- card ---------- */
+.card{position:relative;--edgec:var(--card-edge);--fillc:var(--card)}
+.card .in{padding:12px 15px 14px}
+.card.acc:after{content:"";position:absolute;left:1px;top:1px;height:2px;width:var(--seam-w);background:var(--seam);z-index:2}
+.round .card.acc:after{left:var(--card-r);width:calc(var(--seam-w) - var(--card-r) * 2)}
+.ct{display:flex;align-items:center;gap:8px;font-family:var(--display);text-transform:var(--display-case);letter-spacing:var(--sec-track);font-weight:var(--display-w);font-size:12.5px;color:var(--card-title);margin-bottom:11px}
+.ct small{font-family:var(--body);text-transform:none;letter-spacing:0;font-weight:400;font-size:11px;color:var(--faint);margin-left:auto}
+.tang{width:12px;height:3px;background:var(--house);flex:none;clip-path:polygon(0 0,calc(100% - 3px) 0,100% 100%,0 100%)}
+.rv{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--rivet);display:var(--show-rivet);z-index:2}
+.rv.a{left:7px;top:7px}.rv.b{right:7px;top:7px}.rv.c{right:7px;bottom:7px}.rv.d{left:7px;bottom:7px}
+.fc{position:absolute;display:var(--show-facet);width:0;height:0;z-index:2}
+.fc.a{left:1px;top:1px;border-top:calc(var(--card-cut) + 6px) solid var(--facet);border-right:calc(var(--card-cut) + 6px) solid transparent}
+.fc.c{right:1px;bottom:1px;border-bottom:calc(var(--card-cut) + 6px) solid var(--facet2);border-left:calc(var(--card-cut) + 6px) solid transparent}
+.round .fc,.round .rv{display:none}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row+.row{margin-top:9px}
+.lbl{font-size:11px;color:var(--faint);width:62px;flex:none}
+.muted{color:var(--muted)}
+/* ---------- buttons ---------- */
+.btn{height:30px;display:inline-flex;align-items:center;gap:7px;padding:0 14px;font-size:12.5px;font-weight:600;white-space:nowrap;position:relative}
+.btn.fill{background:var(--accent);color:var(--on-accent)}
+.btn.fill.hover{background:var(--accent-hi)}
+.btn.tonal{--edgec:var(--accent-line);--fillc:var(--accent-soft);color:var(--accent-text)}
+.btn.house{--edgec:var(--house);--fillc:var(--house-soft);color:var(--house-text)}
+.btn.text{color:var(--text2);padding:0 8px}
+.btn.danger{background:var(--danger-bg);color:var(--danger-fg)}
+.btn.dis{background:var(--disabled);color:var(--faint)}
+.btn.icon{width:30px;padding:0;justify-content:center;--edgec:var(--chip-edge);--fillc:var(--chip);color:var(--text2)}
+.btn.sm{height:24px;padding:0 10px;font-size:11.5px}
+/* ---------- chips / badges ---------- */
+.chip{height:27px;display:inline-flex;align-items:center;gap:6px;padding:0 11px;font-size:12px;white-space:nowrap;position:relative;--edgec:var(--chip-edge);--fillc:var(--chip);color:var(--text2)}
+.chip b{font-family:var(--numf);color:var(--text);font-weight:600}
+.chip.on{--edgec:var(--accent);--fillc:var(--accent-soft);color:var(--accent-text)}
+.chip.on b{color:var(--accent-text)}
+.chip svg{width:12px;height:12px;stroke-width:2.4}
+.bd{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:112px;height:21px;padding:0 9px;font-size:11.5px;font-weight:600}
+.bd svg{width:11px;height:11px;stroke-width:2.4}
+.bd.ok{background:var(--ok-bg);color:var(--ok-fg)}.bd.wait{background:var(--wait-bg);color:var(--wait-fg)}
+.bd.miss{background:var(--miss-bg);color:var(--miss-fg)}.bd.gray{background:var(--gray-bg);color:var(--gray-fg)}
+.cnt{min-width:34px;text-align:center;font:600 11.5px var(--numf);padding:2px 6px;background:var(--badge);color:var(--badge-text)}
+.cnt.a{background:var(--accent);color:var(--on-accent)}
+.new{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:2px 7px;background:var(--house);color:var(--on-house)}
+.dotn{width:8px;height:8px;background:var(--house);transform:rotate(45deg)}
+.round .dotn{border-radius:50%;transform:none}
+/* ---------- switch ---------- */
+.sw{width:42px;height:22px;position:relative;flex:none}
+.sw.on{background:var(--accent)}
+.sw.off{--edgec:var(--sw-off-edge);--fillc:var(--sw-off)}
+.sw.dis{opacity:.45}
+.sw .kn{position:absolute;top:3px;width:16px;height:16px;background:var(--knob);z-index:1}
+.sw.on .kn{right:3px}.sw.off .kn{left:3px;background:var(--knob-off)}
+.sw svg{position:absolute;top:5px;width:12px;height:12px;stroke-width:2.7;z-index:1}
+.sw.on svg{left:6px;color:var(--on-accent)}.sw.off svg{right:6px;color:var(--muted)}
+.swl{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.help{width:16px;height:16px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--rule);border-radius:50%}
+/* ---------- inputs ---------- */
+.field{height:30px;display:flex;align-items:center;gap:8px;padding:0 10px;position:relative;--edgec:var(--field-edge);--fillc:var(--field);color:var(--text);font-size:12.5px;width:100%}
+.field.focus{--edgec:var(--accent)}
+.field.focus:after{content:"";position:absolute;left:10px;right:40%;bottom:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);z-index:2}
+.field.err{--edgec:var(--danger-fg)}
+.field .ph{color:var(--faint)}
+.caret{width:1px;height:15px;background:var(--accent);margin-left:-6px}
+.errmsg{font-size:11px;color:var(--danger-fg);margin-top:4px;display:flex;gap:5px;align-items:center}
+.combo{position:relative;width:100%}
+.dd{position:absolute;left:0;right:0;top:34px;z-index:5;padding:4px;--edgec:var(--accent-line);--fillc:var(--pop);box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.dd div{height:27px;display:flex;align-items:center;gap:8px;padding:0 9px;font-size:12.5px;color:var(--text2);position:relative}
+.dd div.h{background:var(--row-hov);color:var(--text)}
+.dd div.s{color:var(--accent-text)}
+.slider{position:relative;height:18px;flex:1}
+.slider .tr{position:absolute;left:0;right:0;top:8px;height:3px;background:var(--track)}
+.slider .fi{position:absolute;left:0;width:62%;top:8px;height:3px;background:var(--fill)}
+.slider .th{position:absolute;left:62%;top:2px;width:14px;height:14px;margin-left:-7px;background:var(--knob);box-shadow:0 0 0 3px var(--accent-soft);transform:rotate(45deg)}
+.round .slider .th{border-radius:50%;transform:none}
+.slider .tk{position:absolute;top:15px;width:1px;height:4px;background:var(--rule)}
+.seg{display:flex;gap:2px}
+.seg span{height:27px;padding:0 12px;display:grid;place-items:center;font-size:12px;color:var(--text2);background:var(--chip)}
+.seg span.on{background:var(--accent-soft);color:var(--accent-text);box-shadow:inset 0 -2px 0 var(--accent)}
+.round .seg{border-radius:var(--chip-r);overflow:hidden}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--rule);font-size:12.5px}
+.tabs span{padding:0 1px 8px;color:var(--muted);position:relative}
+.tabs span.on{color:var(--text)}
+.tabs span.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent)}
+.tabs span i{font-style:normal;font:600 10.5px var(--numf);color:var(--faint);margin-left:5px}
+/* ---------- progress ---------- */
+.meter{height:var(--line-h);display:flex;gap:var(--seg-gap);position:relative;background:var(--track-bg)}
+.meter i{flex:1;background:var(--track)}
+.meter i.f{background:var(--fill)}
+.meter b{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:var(--fill-tip);transform:rotate(45deg);box-shadow:var(--tip-glow)}
+.round .meter{border-radius:99px;overflow:hidden}
+.round .meter b{display:none}
+.pl{height:3px;background:var(--track);position:relative;flex:1}
+.pl i{position:absolute;left:0;top:0;bottom:0;background:var(--fill)}
+.ring{width:54px;height:54px;flex:none}
+.prog{display:flex;flex-direction:column;gap:5px;flex:1}
+.prog .t{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.steps{display:flex;align-items:center;gap:0;font-size:11px;color:var(--muted)}
+.steps .s{display:flex;flex-direction:column;align-items:center;gap:5px;width:64px}
+.steps .s i{width:11px;height:11px;border:1.5px solid var(--muted);transform:rotate(45deg);background:var(--card-flat)}
+.steps .s.d i{background:var(--accent);border-color:var(--accent)}
+.steps .s.n i{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.steps .s.n{color:var(--text)}
+.steps .ln{flex:1;height:1px;background:var(--rule);margin-bottom:17px}
+.steps .ln.d{background:var(--accent)}
+.round .steps .s i{border-radius:50%;transform:none}
+/* ---------- settings rows ---------- */
+.set{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--td-line)}
+.set:last-child{border-bottom:none}
+.set .l{flex:1}
+.set .l b{display:block;font-weight:600;font-size:12.5px;color:var(--text)}
+.set .l span{font-size:11.5px;color:var(--muted)}
+.set.dis .l b,.set.dis .l span{color:var(--faint)}
+.mini{width:120px}
+/* ---------- table ---------- */
+table{width:100%;border-collapse:collapse}
+th{font-family:var(--display);text-transform:var(--display-case);letter-spacing:var(--sec-track);font-weight:var(--display-w);font-size:11px;text-align:left;color:var(--th);padding:0 8px 7px;border-bottom:1px solid var(--th-line);white-space:nowrap}
+th.so{color:var(--accent-text)}
+th svg{width:10px;height:10px;vertical-align:-1px}
+td{height:32px;padding:0 8px;border-bottom:1px solid var(--td-line);color:var(--text2);white-space:nowrap;font-size:12.5px}
+tr.sel td{background:var(--row-sel);color:var(--text)}
+tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+tr.hov td{background:var(--row-hov)}
+/* ---------- feedback ---------- */
+.tip{position:relative;display:inline-block;padding:8px 11px;font-size:12px;color:var(--text);max-width:230px;--edgec:var(--rule-hi);--fillc:var(--pop);--c1:0px;--c2:0px;--c3:6px;--c4:0px;--rr:6px}
+.tip span{display:block}.tip b{display:block;font-size:12px;color:var(--card-title);margin-bottom:2px}
+.toast{position:relative;display:flex;align-items:center;gap:10px;padding:9px 13px;font-size:12.5px;color:var(--text);--fillc:var(--pop);--c1:0px;--c2:0px;--c3:9px;--c4:0px;--rr:9px}
+.toast+.toast{margin-top:7px}
+.toast .bar{position:absolute;left:1px;bottom:1px;height:2px;z-index:2}
+.toast.ok{--edgec:var(--accent-line)}.toast.ok svg{color:var(--accent)}.toast.ok .bar{background:var(--accent);width:64%}
+.toast.warn{--edgec:var(--wait-line)}.toast.warn svg{color:var(--wait-fg)}.toast.warn .bar{background:var(--wait-fg);width:30%}
+.toast.err{--edgec:var(--danger-line)}.toast.err svg{color:var(--danger-fg)}
+.toast .x{margin-left:auto !important;color:var(--faint)}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:6px 10px 2px}
+.empty .em{width:46px;height:46px;display:grid;place-items:center;color:var(--house);position:relative;--edgec:var(--rule-hi);--fillc:var(--card-flat);--c1:12px;--c2:0px;--c3:12px;--c4:0px;--rr:23px}
+.empty .em svg{width:22px;height:22px}
+.empty b{font-size:13px;color:var(--text)}
+.empty span{font-size:11.5px;color:var(--muted);max-width:240px}
+/* ---------- dialog ---------- */
+.dlgwrap{position:relative;padding:14px;background:var(--scrim)}
+.dlg{position:relative;--edgec:var(--rule-hi);--fillc:var(--pop);box-shadow:0 14px 30px rgba(0,0,0,.55)}
+.dlg .in{padding:14px 16px}
+.dlg h4{font-family:var(--display);text-transform:var(--display-case);letter-spacing:var(--sec-track);font-weight:var(--display-w);font-size:13px;color:var(--title);display:flex;gap:8px;align-items:center;margin-bottom:7px}
+.dlg p{font-size:12px;color:var(--text2);margin-bottom:12px}
+.dlg .acts{display:flex;justify-content:flex-end;gap:6px}
+/* ---------- theme switcher + editor ---------- */
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.tile{position:relative;--edgec:var(--chip-edge);--fillc:var(--card-flat);cursor:default}
+.tile.on{--edgec:var(--accent)}
+.tile .pv{height:62px;margin:6px 6px 0;position:relative;overflow:hidden}
+.tile .pv i{position:absolute}
+.tile .nm{display:flex;align-items:center;gap:6px;padding:7px 9px 8px;font-size:12px;color:var(--text)}
+.tile .nm small{margin-left:auto;font-size:10.5px;color:var(--faint)}
+.tile.on .nm svg{color:var(--accent)}
+.tile.soon{opacity:.55}
+.editor{display:grid;grid-template-columns:200px 1fr;gap:14px}
+.tok{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.tok div{height:27px;display:flex;align-items:center;gap:8px;padding:0 8px;color:var(--text2)}
+.tok div.on{background:var(--row-sel);color:var(--text);box-shadow:inset 2px 0 0 var(--accent)}
+.tok div i{font-style:normal;margin-left:auto;font:10.5px var(--numf);color:var(--faint)}
+.sw8{width:14px;height:14px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.edp .grp{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--faint);margin:2px 0 6px}
+.swatches{display:flex;gap:6px;margin-bottom:10px}
+.swatches span{width:24px;height:24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.swatches span.on{box-shadow:0 0 0 2px var(--card-flat),0 0 0 3px var(--text)}
+.hex{font:12px var(--numf);color:var(--text2)}
+.shapes{display:flex;gap:6px}
+.shapes span{flex:1;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--text2);background:var(--chip);box-shadow:inset 0 0 0 1px var(--chip-edge)}
+.shapes span.on{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent-text);background:var(--accent-soft)}
+.shapes span i{width:30px;height:14px;background:currentColor;opacity:.8}
+.contrast{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin-top:10px}
+.contrast b{font:600 11.5px var(--numf);color:var(--ok-fg);background:var(--ok-bg);padding:1px 6px}
+.span2{grid-column:span 2}
+.span3{grid-column:span 3}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:3;display:var(--show-fx)}
+.p{position:absolute;background:var(--particle);opacity:.7}
+.p.ember{width:3px;height:3px;border-radius:50%;box-shadow:0 0 6px var(--particle)}
+.p.shard{background:transparent;border:1px solid var(--particle);transform:rotate(45deg)}
+/* ================= SCHMIEDE ================= */
+.forge{--desk:#070605;--win:linear-gradient(180deg,#1d1c1b 0%,#161514 100%);--edge:#4a4038;
+ --texture:repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px);
+ --tb:linear-gradient(180deg,#24211f,#1b1918);--rule:#34302c;--rule-hi:#4a433d;
+ --body:"Segoe UI",sans-serif;--display:Bahnschrift,"Segoe UI",sans-serif;--display-case:uppercase;--display-w:600;--display-track:2.2px;--sec-track:1.6px;--name-size:15px;--numf:Bahnschrift,"Segoe UI",sans-serif;
+ --title:#f2ede6;--text:#ece7e0;--text2:#c9c2b8;--muted:#958c81;--faint:#655e56;
+ --house:#ff8f3f;--house-soft:#3a2414;--house-text:#ffc08f;--on-house:#2a1203;
+ --accent:#35c2b0;--accent-hi:#4bd6c4;--accent-text:#9cf0e3;--accent-soft:#163834;--accent-line:#2b7d72;--on-accent:#04231f;
+ --win-cut:12px;--btn-cut:7px;--chip-cut:7px;--card-cut:12px;--badge-cut:5px;--sw-cut:5px;--knob-cut:3px;--field-cut:7px;
+ --field:#121110;--field-edge:#3e3833;--chip:#211f1d;--chip-edge:#3e3833;--pop:#262321;--scrim:rgba(0,0,0,.35);
+ --gx:520px;--glint:rgba(255,143,63,.55);--glint-core:#ffd9b0;--glint-halo:rgba(255,160,80,.5);
+ --badge:#2a2725;--badge-text:#cfc8be;--disabled:#262422;
+ --card:linear-gradient(180deg,#232120,#1c1b1a);--card-flat:#201f1d;--card-edge:#3d3732;--card-title:#f0e6da;
+ --seam-w:55%;--seam:linear-gradient(90deg,#ff8f3f,#ffb070 40%,rgba(255,143,63,0));
+ --show-rivet:block;--rivet:#6b6057;--show-facet:none;--facet:transparent;--facet2:transparent;
+ --line-h:7px;--seg-gap:2px;--track-bg:transparent;--track:#2f2b28;--fill:#35c2b0;--fill-tip:#e9fffb;--tip-glow:0 0 8px #35c2b0;
+ --sw-off:#262321;--sw-off-edge:#4a433d;--knob:#f2ede6;--knob-off:#958c81;
+ --th:#a39788;--th-line:#3d3732;--td-line:#2a2724;--row-sel:rgba(53,194,176,.09);--row-hov:rgba(255,255,255,.035);
+ --ok-bg:#1c6a5f;--ok-fg:#c9f7ee;--wait-bg:#7a4b1c;--wait-fg:#ffc993;--wait-line:#8a5a2a;--miss-bg:#55504b;--miss-fg:#f1ece6;--gray-bg:#34302d;--gray-fg:#cbc4bb;
+ --danger-bg:#7a2a22;--danger-fg:#ff8f80;--danger-line:#8a3a30;
+ --show-fx:block;--particle:#ff9a4a}
+/* ================= AETHERIT ================= */
+.crystal{--desk:#05040c;--win:linear-gradient(160deg,#16133a 0%,#0e0c27 45%,#0a0a1d 100%);--edge:#4b3f86;
+ --texture:radial-gradient(ellipse at 85% 0%,rgba(140,110,255,.16),transparent 50%),radial-gradient(ellipse at 0% 100%,rgba(60,200,230,.08),transparent 45%);
+ --tb:rgba(10,8,30,.55);--rule:#2c2660;--rule-hi:#4a4190;
+ --body:"Segoe UI",sans-serif;--display:"Sitka Heading",Sitka,Georgia,serif;--display-case:none;--display-w:600;--display-track:.6px;--sec-track:1px;--name-size:17px;--numf:"Segoe UI",sans-serif;
+ --title:#f1edff;--text:#e9e6fb;--text2:#c3bfe6;--muted:#8f8abb;--faint:#625d90;
+ --house:#b49bff;--house-soft:#2a2160;--house-text:#d8ccff;--on-house:#160b3d;
+ --accent:#3fd0e0;--accent-hi:#5fe0ee;--accent-text:#a6f2fa;--accent-soft:#113a4d;--accent-line:#2a8296;--on-accent:#032a31;
+ --win-cut:16px;--btn-cut:9px;--chip-cut:9px;--card-cut:16px;--badge-cut:6px;--sw-cut:6px;--knob-cut:4px;--field-cut:9px;
+ --field:#0b0a22;--field-edge:#3a3274;--chip:#141133;--chip-edge:#3a3274;--pop:#1a1644;--scrim:rgba(3,2,12,.4);
+ --gx:600px;--glint:rgba(180,155,255,.6);--glint-core:#ffffff;--glint-halo:rgba(160,200,255,.6);
+ --badge:#221d4f;--badge-text:#cfc9f5;--disabled:#1c1940;
+ --card:linear-gradient(160deg,rgba(28,24,72,.88),rgba(16,14,44,.88));--card-flat:#171443;--card-edge:#3f3684;--card-title:#e6defd;
+ --seam-w:100%;--seam:linear-gradient(90deg,#3fd0e0,#b49bff 50%,#ff9bd9 80%,transparent);
+ --show-rivet:none;--rivet:transparent;--show-facet:block;--facet:rgba(180,155,255,.55);--facet2:rgba(63,208,224,.35);
+ --line-h:4px;--seg-gap:0px;--track-bg:#231f55;--track:#231f55;--fill:linear-gradient(90deg,#3fd0e0,#b49bff);--fill-tip:#ffffff;--tip-glow:0 0 10px #b49bff,0 0 3px #fff;
+ --sw-off:#17143c;--sw-off-edge:#4a4190;--knob:#f4f1ff;--knob-off:#8f8abb;
+ --th:#a79be0;--th-line:#3a3274;--td-line:#231f50;--row-sel:rgba(63,208,224,.1);--row-hov:rgba(255,255,255,.04);
+ --ok-bg:#16676a;--ok-fg:#c6fbff;--wait-bg:#6c4d1a;--wait-fg:#ffd28a;--wait-line:#7a5a26;--miss-bg:#4d4686;--miss-fg:#eeeaff;--gray-bg:#29254f;--gray-fg:#cfcaf0;
+ --danger-bg:#6e2347;--danger-fg:#ff8ab3;--danger-line:#7e3357;
+ --show-fx:block;--particle:#b49bff}
+/* the proof: one override, shape.kind = round */
+.round{--win-r:18px;--btn-r:15px;--chip-r:14px;--card-r:14px;--badge-r:11px;--sw-r:11px;--knob-r:8px;--field-r:15px}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="fish" viewBox="0 0 24 24"><path d="M2 12c3-4.5 7-6 11-6 4 0 7 3 8 6-1 3-4 6-8 6-4 0-8-1.5-11-6z"/><path d="M2 12c1.5-1 2-3 2-5M2 12c1.5 1 2 3 2 5"/></symbol>
+ <symbol id="ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+ <symbol id="q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 16.5v.1"/></symbol>
+ <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3l1.6 2.4 2.8-.6.6 2.8L19.4 9 18.6 12l.8 3-2.4 1.4-.6 2.8-2.8-.6L12 21l-1.6-2.4-2.8.6-.6-2.8L4.6 15l.8-3-.8-3L7 7.6l.6-2.8 2.8.6z"/></symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="min" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+ <symbol id="trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></symbol>
+ <symbol id="warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/></symbol>
+ <symbol id="filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></symbol>
+ <symbol id="palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 1.8-1 1.3-2.2-.6-1.3.2-2.3 1.5-2.3H18a2.6 2.6 0 0 0 2.5-2.7c0-5.4-3.8-9.8-8.5-9.8z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/></symbol>
+ <symbol id="export" viewBox="0 0 24 24"><path d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 15v5h14v-5"/></symbol>
+ <symbol id="undo" viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16"/><path d="M5 11.5h9a5 5 0 0 1 0 10h-2"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+<div class="win sh k-win"><div class="wi sh k-win" style="--c1:var(--win-cut);--c2:var(--win-cut);--c3:var(--win-cut);--c4:var(--win-cut)">
+ <div class="tb">
+  <div class="logo sh k-btn"><svg class="i"><use href="#palette"/></svg></div>
+  <span class="name">ArsenalUI Galerie</span><span class="tag num">0.1.0</span><span class="tag" id="tname"></span>
+  <span class="sp"></span>
+  <span class="tbtn"><svg class="i"><use href="#gear"/></svg></span><span class="tbtn"><svg class="i"><use href="#min"/></svg></span><span class="tbtn"><svg class="i"><use href="#x"/></svg></span>
+ </div>
+ <div class="rule"><i class="glint"></i></div>
+ <div class="body">
+
+  <!-- Buttons -->
+  <div class="card acc sh ed k-card"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i><i class="fc a"></i><i class="fc c"></i><div class="in">
+   <div class="ct"><i class="tang"></i>Buttons<small>Button.Fill / Tonal / Text / Danger</small></div>
+   <div class="row"><span class="lbl">Gefüllt</span><span class="btn fill sh k-btn"><svg class="i" style="fill:currentColor;stroke:none"><use href="#play"/></svg>Starten</span><span class="btn fill hover sh k-btn">Hover</span><span class="btn fill sm sh k-btn">Klein</span></div>
+   <div class="row"><span class="lbl">Tonal</span><span class="btn tonal sh ed k-btn"><svg class="i"><use href="#pause"/></svg><span>Pausieren</span></span><span class="btn house sh ed k-btn"><svg class="i"><use href="#star"/></svg><span>Hausfarbe</span></span></div>
+   <div class="row"><span class="lbl">Text, Icon</span><span class="btn text">Abbrechen</span><span class="btn icon sh ed k-btn"><svg class="i"><use href="#filter"/></svg></span><span class="btn icon sh ed k-btn"><svg class="i"><use href="#gear"/></svg></span><span class="btn icon sh ed k-btn"><svg class="i"><use href="#undo"/></svg></span></div>
+   <div class="row"><span class="lbl">Gefahr, aus</span><span class="btn danger sh k-btn"><svg class="i"><use href="#trash"/></svg>Löschen</span><span class="btn dis sh k-btn"><svg class="i"><use href="#lock"/></svg>Gesperrt</span></div>
+  </div></div>
+
+  <!-- Inputs -->
+  <div class="card sh ed k-card"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i><i class="fc a"></i><i class="fc c"></i><div class="in">
+   <div class="ct"><i class="tang"></i>Eingaben<small>Input / Combo / Slider</small></div>
+   <div class="row" style="flex-wrap:nowrap"><div class="field sh ed k-field"><svg class="i muted"><use href="#search"/></svg><span class="ph">Fisch suchen</span></div><div class="field focus sh ed k-field"><span>Pterano</span><span class="caret"></span></div></div>
+   <div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><div class="field err sh ed k-field"><span>-3</span></div><div class="errmsg"><svg class="i" style="width:12px;height:12px"><use href="#warn"/></svg>Mindestens 1</div></div>
+    <div class="combo" style="flex:1"><div class="field focus sh ed k-field"><span>Nach Fenster</span><svg class="i muted" style="margin-left:auto"><use href="#down"/></svg></div>
+     <div class="dd sh ed k-field"><div class="s"><svg class="i" style="width:12px;height:12px;stroke-width:2.4"><use href="#check"/></svg>Nach Fenster</div><div class="h">Nach Name</div><div>Nach Gebiet</div></div></div></div>
+   <div class="row" style="flex-wrap:nowrap;margin-top:12px;width:48%"><span class="lbl">Lautstärke</span><div class="slider"><i class="tr"></i><i class="fi"></i><i class="tk" style="left:0"></i><i class="tk" style="left:25%"></i><i class="tk" style="left:50%"></i><i class="tk" style="left:75%"></i><i class="tk" style="left:100%"></i><i class="th"></i></div><span class="num" style="width:34px;text-align:right">62 %</span></div>
+  </div></div>
+
+  <!-- Switches + settings rows -->
+  <div class="card sh ed k-card"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i><i class="fc a"></i><i class="fc c"></i><div class="in">
+   <div class="ct"><i class="tang"></i>Einstellungszeilen<small>Setting.Switch / Combo</small></div>
+   <div class="set"><div class="l"><b>Automatik</b><span>Fehlende Fische nacheinander abarbeiten</span></div><span class="help">?</span><span class="sw on sh k-sw"><svg class="i"><use href="#check"/></svg><i class="kn sh k-knob"></i></span></div>
+   <div class="set"><div class="l"><b>Große Fische zuerst</b><span>Reihenfolge der Warteschlange</span></div><span class="help">?</span><span class="sw off sh ed k-sw"><svg class="i"><use href="#x"/></svg><i class="kn sh k-knob"></i></span></div>
+   <div class="set dis"><div class="l"><b>Pause bei Gefahr</b><span>Braucht „Automatik“</span></div><span class="help">?</span><span class="sw off dis sh ed k-sw"><svg class="i"><use href="#x"/></svg><i class="kn sh k-knob"></i></span></div>
+   <div class="set"><div class="l"><b>Sprache</b><span>Folgt Dalamud, bis du wählst</span></div><div class="field sh ed k-field mini"><span>Automatisch</span><svg class="i muted" style="margin-left:auto"><use href="#down"/></svg></div></div>
+  </div></div>
+
+  <!-- Chips & badges -->
+  <div class="card sh ed k-card"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i><i class="fc a"></i><i class="fc c"></i><div class="in">
+   <div class="ct"><i class="tang"></i>Chips &amp; Marker<small>Chip / Badge / Counter</small></div>
+   <div class="row"><span class="chip on sh ed k-chip"><svg class="i"><use href="#check"/></svg><span>Fangbereit</span><b>493</b></span><span class="chip sh ed k-chip"><span>Köder fehlt</span><b>582</b></span><span class="chip sh ed k-chip"><span>Großer Fisch</span><svg class="i"><use href="#x"/></svg></span></div>
+   <div class="row" style="align-items:flex-start;flex-wrap:nowrap;margin-top:12px">
+    <div style="display:flex;flex-direction:column;gap:5px"><span class="bd ok sh k-badge"><svg class="i"><use href="#check"/></svg>Fangbereit</span><span class="bd miss sh k-badge"><svg class="i"><use href="#ban"/></svg>Köder fehlt</span><span class="bd wait sh k-badge"><svg class="i"><use href="#pause"/></svg>Zurückgehalten</span><span class="bd gray sh k-badge"><svg class="i"><use href="#q"/></svg>Nicht unterstützt</span></div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-left:14px;font-size:12px;color:var(--text2)">
+     <div class="row" style="margin:0"><span class="cnt sh k-badge">493</span><span class="cnt a sh k-badge">41</span><span class="new sh k-badge">neu</span><span class="dotn"></span></div>
+     <span class="muted" style="font-size:11px;max-width:150px">Marker haben eine Mindestbreite, damit eine Spalte bündig steht. Zustand nie nur über Farbe.</span>
+    </div></div>
+  </div></div>
+
+  <!-- Progress, tabs, segmented -->
+  <div class="card acc sh ed k-card"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i><i class="fc a"></i><i class="fc c"></i><div class="in">
+   <div class="ct"><i class="tang"></i>Fortschritt &amp; Navigation<small>Meter / Ring / Steps / Tabs</small></div>
+   <div class="row" style="flex-wrap:nowrap;gap:14px">
+    <svg class="ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--track)" stroke-width="5"/><circle cx="27" cy="27" r="22" fill="none" stroke="var(--accent)" stroke-width="5" stroke-dasharray="40 999" transform="rotate(-90 27 27)"/><text x="27" y="31" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)" font-family="Segoe UI">29%</text></svg>
+    <div class="prog"><div class="t"><span>Gefangen</span><span class="num" style="color:var(--text)">526 / 1.814</span></div>
+     <div class="meter"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b style="left:29%"></b></div>
+     <div class="t" style="margin-top:4px"><span>Köder</span><span class="num">41 / 60</span></div><div class="pl"><i style="width:68%"></i></div></div></div>
+   <div class="steps" style="margin-top:14px"><div class="s d"><i></i>Köder</div><div class="ln d"></div><div class="s d"><i></i>Ort</div><div class="ln d"></div><div class="s n"><i></i>Fenster</div><div class="ln"></div><div class="s"><i></i>Fang</div></div>
+   <div class="row" style="margin-top:10px;justify-content:space-between;flex-wrap:nowrap"><div class="tabs"><span class="on">Übersicht</span><span>Liste<i>493</i></span><span>Karte</span></div><div class="seg"><span class="on">Tag</span><span>Woche</span><span>Alle</span></div></div>
+  </div></div>
+
+  <!-- Feedback -->
+  <div class="card sh ed k-card"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i><i class="fc a"></i><i class="fc c"></i><div class="in">
+   <div class="ct"><i class="tang"></i>Rückmeldung<small>Toast / Tooltip</small></div>
+   <div class="toast ok sh ed"><svg class="i"><use href="#check"/></svg><span>Gefangen: Abalathischer Bitterling</span><span class="x"><svg class="i" style="width:12px;height:12px"><use href="#x"/></svg></span><i class="bar"></i></div>
+   <div class="toast warn sh ed"><svg class="i"><use href="#warn"/></svg><span>Köder geht zur Neige: noch 3</span><i class="bar"></i></div>
+   <div class="toast err sh ed"><svg class="i"><use href="#ban"/></svg><span>GatherBuddy Reborn antwortet nicht</span></div>
+   <div style="margin-top:10px"><span class="tip sh ed"><b>Pteranodon</b><span>Großer Fisch. Fenster ET 08:00 bis 12:00 bei klarem Wetter.</span></span></div>
+  </div></div>
+
+  <!-- Table -->
+  <div class="card sh ed k-card"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i><i class="fc a"></i><i class="fc c"></i><div class="in">
+   <div class="ct"><i class="tang"></i>Tabelle<small>sortierbar, Auswahl, Hover</small></div>
+   <table><tr><th>Fisch</th><th class="so">Fenster <svg class="i"><use href="#up"/></svg></th><th>Status</th></tr>
+    <tr class="sel"><td>Pteranodon</td><td class="num">jetzt</td><td><span class="bd ok sh k-badge"><svg class="i"><use href="#check"/></svg>Fangbereit</span></td></tr>
+    <tr class="hov"><td>Achtauge</td><td class="num">41 min</td><td><span class="bd miss sh k-badge"><svg class="i"><use href="#ban"/></svg>Köder fehlt</span></td></tr>
+    <tr><td>Glutkarpfen</td><td class="num">–</td><td><span class="bd gray sh k-badge"><svg class="i"><use href="#q"/></svg>Nicht unterstützt</span></td></tr></table>
+  </div></div>
+
+  <!-- Empty state + dialog -->
+  <div class="card sh ed k-card"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i><i class="fc a"></i><i class="fc c"></i><div class="in">
+   <div class="ct"><i class="tang"></i>Leerer Zustand<small>EmptyState</small></div>
+   <div class="empty"><div class="em sh ed"><svg class="i"><use href="#fish"/></svg></div><b>Keine Fische in diesem Filter</b><span>Alle 15 zurückgehaltenen Fische warten auf ein späteres Fenster.</span><span class="btn tonal sm sh ed k-btn" style="margin-top:4px"><span>Filter zurücksetzen</span></span></div>
+  </div></div>
+
+  <div class="card sh ed k-card"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i><i class="fc a"></i><i class="fc c"></i><div class="in" style="padding-bottom:12px">
+   <div class="ct"><i class="tang"></i>Bestätigung<small>ConfirmDialog</small></div>
+   <div class="dlgwrap"><div class="dlg sh ed k-card"><div class="in">
+    <h4><svg class="i" style="color:var(--danger-fg)"><use href="#trash"/></svg>Liste leeren?</h4>
+    <p>493 Fische werden aus der Warteschlange entfernt. Dein Fortschritt bleibt erhalten.</p>
+    <div class="acts"><span class="btn text sm">Abbrechen</span><span class="btn danger sm sh k-btn">Leeren</span></div>
+   </div></div></div>
+  </div></div>
+
+  <!-- Theme switcher -->
+  <div class="card acc sh ed k-card span3"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i><i class="fc a"></i><i class="fc c"></i><div class="in">
+   <div class="ct"><i class="tang"></i>Theme-Umschalter und Theme-Editor<small>ThemePicker / ThemeEditor, vom Plugin eingebunden, Auswahl vom Plugin freigegeben</small></div>
+   <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:18px">
+    <div>
+     <div class="tiles" id="tiles"></div>
+     <div class="row" style="margin-top:12px"><span class="sw on sh k-sw"><svg class="i"><use href="#check"/></svg><i class="kn sh k-knob"></i></span><span style="font-size:12.5px">Akzent des Plugins behalten</span><span class="help">?</span></div>
+    </div>
+    <div class="editor">
+     <div class="tok">
+      <div class="on"><span class="sw8" style="background:var(--accent)"></span>Akzent<i>accent</i></div>
+      <div><span class="sw8" style="background:var(--house)"></span>Hausfarbe<i>house</i></div>
+      <div><span class="sw8" style="background:var(--card-flat)"></span>Kartenfläche<i>surface.card</i></div>
+      <div><span class="sw8" style="background:var(--text)"></span>Text<i>text.primary</i></div>
+      <div><span class="sw8" style="background:var(--edge)"></span>Kante<i>line.edge</i></div>
+     </div>
+     <div class="edp">
+      <div class="grp">Akzent</div>
+      <div class="row" style="margin:0 0 10px;flex-wrap:nowrap"><div class="swatches" style="margin:0"><span class="on" style="background:var(--accent)"></span><span style="background:#5aa9ff"></span><span style="background:#7bd36b"></span><span style="background:#ff8fb3"></span><span style="background:#ffcc4d"></span></div><span class="hex" id="hex"></span></div>
+      <div class="grp">Form</div>
+      <div class="shapes"><span id="sh-cut"><i style="clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)"></i>Schnitt</span><span id="sh-round"><i style="border-radius:7px"></i>Rund</span><span><i></i>Eckig</span></div>
+      <div class="row" style="flex-wrap:nowrap;margin-top:10px"><span class="lbl">Tiefe</span><div class="slider"><i class="tr"></i><i class="fi" style="width:45%"></i><i class="th" style="left:45%"></i></div><span class="num" style="width:34px;text-align:right">9 px</span></div>
+      <div class="contrast"><b>7,8 : 1</b>Kontrast Text auf Fläche, erfüllt<span class="sp"></span><span class="btn text sm"><svg class="i"><use href="#undo"/></svg>Zurück</span><span class="btn fill sm sh k-btn"><svg class="i"><use href="#export"/></svg>Exportieren</span></div>
+     </div>
+    </div>
+   </div>
+  </div></div>
+ </div>
+ <div class="fx" id="fx"></div>
+</div></div>
+<script>
+const q=new URLSearchParams(location.search),s=q.get('s')||'forge',round=q.get('shape')==='round';
+document.documentElement.className=s+(round?' round':'');
+document.getElementById('tname').textContent=({forge:'Theme: Schmiede',crystal:'Theme: Ätherit'}[s])+(round?' · Form: rund':'');
+document.getElementById(round?'sh-round':'sh-cut').classList.add('on');
+document.getElementById('hex').textContent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toUpperCase();
+const T=[['forge','Schmiede','#1d1c1b','#ff8f3f','#35c2b0'],['crystal','Ätherit','#16133a','#b49bff','#3fd0e0'],['bp','Blaupause','#0a1a2a','#e8f4ff','#3fd2c0'],['her','Wappen','#211417','#d6aa5c','#38bfae'],['ars','Arsenal','#151515','#888','#888']];
+document.getElementById('tiles').innerHTML=T.map(([k,n,bg,h,a])=>`<div class="tile sh ed k-tile ${k===s?'on':''} ${k==='ars'?'soon':''}"><div class="pv" style="background:${bg}"><i style="left:8px;top:8px;width:30px;height:4px;background:${h}"></i><i style="left:8px;top:18px;right:8px;height:22px;border:1px solid ${h}55"></i><i style="left:14px;top:25px;width:26px;height:8px;background:${a}"></i><i style="left:8px;bottom:7px;width:45%;height:3px;background:${a}"></i></div><div class="nm">${k===s?'<svg class="i" style="width:12px;height:12px;stroke-width:2.6"><use href="#check"/></svg>':''}${n}<small>${k==='ars'?'bald':k===s?'aktiv':''}</small></div></div>`).join('');
+const fx=document.getElementById('fx'),kind=s==='forge'?'ember':'shard';
+[[1180,1000,2],[1210,960,1.5],[1160,900,1],[40,1010,1.5],[70,960,1],[640,1030,1.2],[860,990,1]].forEach(([x,y,r])=>{const b=document.createElement('div');b.className='p '+kind;b.style.left=x+'px';b.style.top=y+'px';if(kind==='shard'){b.style.width=b.style.height=(r*5)+'px'}fx.appendChild(b)});
+</script>
+</body></html>
