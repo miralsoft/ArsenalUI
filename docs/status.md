@@ -19,6 +19,14 @@ fixed since). Everything built after that is compiled, tested where it is logic,
 gallery, but **not yet seen in game**: tables, filter chips, side column, window state,
 click-through, plugin parts, effects, Blaupause, Wappen, Arsenal, picker, editor.
 
+## Since the first status of this session (2026-12-13, later)
+
+- Seen in game by the owner: the font faces (Japanese fixed since), the two-version test with the
+  twin plugin (passed, recorded in decisions.md), the theme page.
+- Built and committed, **not yet seen in game**: the foldable rail, the header region, field
+  errors, resizable columns, the second set of inputs, layout and navigation with the command
+  palette, the display set and the overlays; gallery pages More inputs, Layout, Display, Overlays.
+
 ## What exists
 
 - **Core** (169 tests): colours and contrast, token schema v1 (80 tokens), theme documents,
