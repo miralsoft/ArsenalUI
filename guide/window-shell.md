@@ -22,6 +22,10 @@ player close it, offer a way to open it again, for example a title bar button.
 
 - Override `HasHeader` and `DrawHeader` for a strip above the content that does not scroll, for
   search, filters and a view switch. It takes the height of what you draw.
+- Override `HasToolbar` and `DrawToolbar` for a band across the whole window under the title bar,
+  above the rail and the content: for what belongs to the window on every page, such as its
+  progress and its main switch. The header stays the page's; a window may have both. The toolbar is
+  hidden while the window is folded, where `DrawCompactStatus` takes over.
 - The navigation rail folds to icons with the button at its foot; labels become tooltips.
   `NavFolded` is part of `WindowState`.
 - Fill `Commands` with `PaletteCommand`s for a command palette: Ctrl+K or the search button in the

@@ -7,8 +7,8 @@ separately for each release.
 ## [Unreleased]
 
 Version not yet set. What Complete Fishbook found as the pilot migration (its
-`docs/upstream/arsenalui.md`, A-1 to A-8), agreed by the owner as two packages: A-5, A-4, A-2, A-3
-and A-1 first, then A-7, A-6 and A-8. Both are new API and visible changes, so a minor.
+`docs/upstream/arsenalui.md`, A-1 to A-9), agreed by the owner as two packages: A-5, A-4, A-2, A-3,
+A-9 and A-1 first, then A-7, A-6 and A-8. Both are new API and visible changes, so a minor.
 
 ### Added
 
@@ -28,6 +28,10 @@ and A-1 first, then A-7, A-6 and A-8. Both are new API and visible changes, so a
 - `DependsOn(enabled, reason, indent)` (A-6): the same greying without the indent.
 - `DependencyPanel(dependencies, checks)` with `DependencyCheck` and `CheckState` (A-8): the
   plugin's own checks as rows of the same list, with help text and a fix button.
+- `ArsenalWindow.HasToolbar` and `DrawToolbar` (A-9): a band across the whole window under the
+  title bar, above the rail and the content, for what belongs to the window on every page.
+- `LauncherIcon.Anchored` and `LauncherIcon.Reset()` (A-9): the menu's actions for a settings
+  page, each raising `StateChanged` once; the icon's own menu uses them too.
 
 ### Changed
 

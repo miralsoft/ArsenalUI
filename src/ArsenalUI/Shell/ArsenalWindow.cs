@@ -78,6 +78,14 @@ public abstract partial class ArsenalWindow : Window
     /// </summary>
     protected virtual bool HasHeader => false;
 
+    /// <summary>
+    /// Whether the window has a toolbar: a band across the whole window under the title bar, above
+    /// the navigation rail and the content, for what belongs to the window on every page, such as its
+    /// progress and its main switch. <see cref="DrawToolbar"/> fills it. Unlike the header region it
+    /// is not part of a page. Hidden while the window is folded, where the compact bar takes over.
+    /// </summary>
+    protected virtual bool HasToolbar => false;
+
     /// <summary>Whether the window has a status bar; <see cref="DrawStatus"/> fills it.</summary>
     protected virtual bool HasStatusBar => false;
 
@@ -130,6 +138,11 @@ public abstract partial class ArsenalWindow : Window
     {
     }
 
+    /// <summary>Draws the toolbar; its height follows what is drawn.</summary>
+    protected internal virtual void DrawToolbar(ArFrame ar)
+    {
+    }
+
     /// <summary>Draws the status bar's content, left to right on one line.</summary>
     protected internal virtual void DrawStatus(ArFrame ar)
     {
@@ -154,6 +167,11 @@ public abstract partial class ArsenalWindow : Window
     internal bool StatusBar => HasStatusBar;
 
     internal bool HeaderRegion => HasHeader;
+
+    internal bool ToolbarRegion => HasToolbar;
+
+    /// <summary>The toolbar's height as measured last frame.</summary>
+    internal float ToolbarHeight { get; set; }
 
     /// <summary>The header's height as measured last frame.</summary>
     internal float HeaderHeight { get; set; }

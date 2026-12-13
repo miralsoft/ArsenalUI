@@ -54,6 +54,7 @@ own repository; this page is the plan for it.
 | `MinimapButton` (`unsafe`, reads `_NaviMap`, left click main window, right click automation) | `ui.CreateLauncher("Complete Fishbook", main.Toggle, configuration.Launcher)`, `Anchor = new MinimapAnchor(gameGui, log)`, `MenuItems.Add(new LauncherMenuItem(automationText, ToggleAutomation))`, `PictureSource` set to the plugin's icon (`textures.GetFromFile(path)`), never a handle kept from an earlier frame |
 | `StatusBarEntry` (`IDtrBar`, text changes with the state) | `ui.AddServerInfoEntry(dtrBar, "Complete Fishbook", "Fishbook", main.Toggle)`; set `Text` and `Tooltip` when the state changes, not every frame |
 | Hiding the launcher until a character is logged in | `ui.ClientState = clientState`: before a login the host draws no launcher, no server info bar entry and no window; the player's own `Visible` is left alone |
+| Progress and the automation switch above every page | `HasToolbar` and `DrawToolbar`: a band across the window under the title bar, above the rail |
 | State shown in the title while folded | `DrawCompactStatus(ar)` for the progress, and `ShowWhenCompact = true` on the automation's title button |
 | Start and stop in a menu | `WindowMenuItems.Add(new WindowMenuItem(text, ToggleAutomation) { IsChecked = () => running })` |
 

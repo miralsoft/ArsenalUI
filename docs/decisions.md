@@ -545,3 +545,10 @@ Each entry: date, decision, short rationale.
     catalogue texts ("not met", "checking"), and counts required checks in the panel's result.
   - Not yet seen in game, any of it; the gallery shows each piece (folded bar, window menu, launcher
     picture, logout, checks, narrow table, unindented `DependsOn`).
+- (2026-12-13) A-9 from Complete Fishbook, owner: "Ja, so bauen". A toolbar of its own
+  (`HasToolbar`/`DrawToolbar`) across the whole window under the title bar, above the rail and the
+  content, measured like the header and hidden while folded. Rejected: an option that draws the
+  header across the full width, because the header is the page's (search, filters) and the toolbar
+  the window's, and a window should be able to have both. Launcher `Anchored` and `Reset()` change
+  the state and raise `StateChanged` once, only on a real change; the icon's own menu now goes
+  through them and through `Visible`, so there is one way to change the state.

@@ -43,6 +43,23 @@ internal sealed class PartsPage
                 }
             }
 
+            var anchored = plugin.Launcher.Anchored;
+            using (ar.SettingRow("Launcher on the minimap", "Attached, it follows the minimap; off, it stays where you drag it."))
+            {
+                if (ar.Switch("##anchored", ref anchored))
+                {
+                    plugin.Launcher.Anchored = anchored;
+                }
+            }
+
+            using (ar.SettingRow("Launcher position", "Puts the icon back at its starting place."))
+            {
+                if (ar.Button("Reset", ButtonKind.Tonal))
+                {
+                    plugin.Launcher.Reset();
+                }
+            }
+
             using (ar.SettingRow("Sounds", "A short sound when a fish becomes available."))
             {
                 ar.Switch("##sound", ref sound);

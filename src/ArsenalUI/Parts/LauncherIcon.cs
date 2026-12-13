@@ -119,6 +119,40 @@ public sealed class LauncherIcon
         }
     }
 
+    /// <summary>
+    /// Whether the icon follows its <see cref="Anchor"/>, for example the minimap; false places it
+    /// freely. Raises <see cref="StateChanged"/> once when it changes, as the icon's own menu does,
+    /// so a settings page can offer it without touching <see cref="State"/>.
+    /// </summary>
+    public bool Anchored
+    {
+        get => State.Anchored;
+        set
+        {
+            if (State.Anchored != value)
+            {
+                State.Anchored = value;
+                Changed();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Puts the icon back where it starts: detached, at its default free place. Raises
+    /// <see cref="StateChanged"/> once when anything changed, as the icon's own menu does.
+    /// </summary>
+    public void Reset()
+    {
+        if (State.X == 0f && State.Y == 0f && !State.Anchored)
+        {
+            return;
+        }
+
+        State.X = State.Y = 0f;
+        State.Anchored = false;
+        Changed();
+    }
+
     internal void Draw(ArFrame ar)
     {
         if (State.Hidden)
@@ -251,8 +285,7 @@ public sealed class LauncherIcon
 
         if (ar.Button(texts.LauncherHide, ButtonKind.Text))
         {
-            State.Hidden = true;
-            Changed();
+            Visible = false;
             ImGui.CloseCurrentPopup();
         }
 
@@ -260,17 +293,14 @@ public sealed class LauncherIcon
         {
             if (ar.Button(State.Anchored ? texts.LauncherFree : texts.LauncherAnchor, ButtonKind.Text))
             {
-                State.Anchored = !State.Anchored;
-                Changed();
+                Anchored = !Anchored;
                 ImGui.CloseCurrentPopup();
             }
         }
 
         if (ar.Button(texts.LauncherReset, ButtonKind.Text))
         {
-            State.X = State.Y = 0f;
-            State.Anchored = false;
-            Changed();
+            Reset();
             ImGui.CloseCurrentPopup();
         }
 

@@ -41,16 +41,19 @@ public sealed partial class ArFrame
         var titleBottom = pos.Y + Px(Style.TitleBarHeight);
         DrawTitleBar(window, drawList, pos, max, titleBottom, corners, alpha);
 
+        // The toolbar belongs to the window, not to a page: across the full width, above the rail.
+        var bodyTop = window.ToolbarRegion ? DrawToolbarRegion(window, new Vector2(pos.X + line, titleBottom), max.X - line) : titleBottom;
+
         var statusHeight = window.StatusBar ? Px(Style.StatusBarHeight) : 0f;
         var bodyBottom = max.Y - statusHeight;
         var contentLeft = pos.X + line;
         if (window.Navigation.Count > 0)
         {
-            contentLeft = DrawNavRail(window, drawList, pos.X, titleBottom, bodyBottom, line, alpha);
+            contentLeft = DrawNavRail(window, drawList, pos.X, bodyTop, bodyBottom, line, alpha);
         }
 
-        Particles(drawList, new Vector2(contentLeft, titleBottom + line), new Vector2(max.X - line, bodyBottom), alpha);
-        DrawContentRegion(window, new Vector2(contentLeft, titleBottom), new Vector2(max.X - line, bodyBottom), window.StatusBar ? 0f : corners.BottomRight);
+        Particles(drawList, new Vector2(contentLeft, bodyTop + line), new Vector2(max.X - line, bodyBottom), alpha);
+        DrawContentRegion(window, new Vector2(contentLeft, bodyTop), new Vector2(max.X - line, bodyBottom), window.StatusBar ? 0f : corners.BottomRight);
 
         if (window.StatusBar)
         {

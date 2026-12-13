@@ -138,6 +138,19 @@ internal sealed class GalleryWindow : ArsenalWindow
         editor = new ThemeEditor(ui);
     }
 
+    protected override bool HasToolbar => true;
+
+    protected override void DrawToolbar(ArFrame ar)
+    {
+        // What belongs to the window on every page: its progress and its main switch.
+        ar.ProgressMeter(0.37f, "668 of 1814 caught");
+        var running = demoRunning;
+        if (ar.Switch("Demo task (the same switch as the title button and the window menu)", ref running))
+        {
+            ToggleDemoTask();
+        }
+    }
+
     protected override void DrawCompactStatus(ArFrame ar)
     {
         // What a plugin shows while folded, for example its progress and whether it runs.

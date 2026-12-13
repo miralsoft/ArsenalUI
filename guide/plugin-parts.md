@@ -57,6 +57,9 @@ logged in: no launcher, no server info bar entry, and no `ArsenalWindow` or `Ars
 the player chose stays as it was; `launcher.Visible` is not touched, so no save is triggered. A
 window that has to work on the title screen overrides `ShowBeforeLogin` to return true.
 
+A settings page can offer the icon's menu actions itself: `launcher.Visible`, `launcher.Anchored`
+and `launcher.Reset()` change the state and raise `StateChanged` once, like the icon's own menu.
+
 ## The minimap anchor (optional package)
 
 ```xml
