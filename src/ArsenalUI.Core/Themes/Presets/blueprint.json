@@ -1,0 +1,56 @@
+// Blaupause: a technical drawing. Deep blue paper, white lines, square corners, crosshair marks
+// at the cards' corners and figures set in capitals. Source of the values:
+// art/mockups/round2.html, preset "blueprint".
+{
+  "schemaVersion": 1,
+  "id": "blueprint",
+  "name": "Blaupause",
+  "version": "0.1.0",
+  "extends": "base",
+  "tokens": {
+    "surface.desk": "#020A12",
+    "surface.window": "#0A1A2A",
+    "surface.titlebar": "#0B1D2F",
+    "surface.nav": "#08172A",
+    "surface.card": "#0C2033",
+    "surface.field": "#07152A",
+    "surface.popup": "#0E2438",
+
+    "line.edge": "#3F6F92",
+    "line.rule": "#24506F",
+    "line.card": "#2F5F82",
+
+    "text.title": "#E6F3FF",
+    "text.primary": "#E1EEFA",
+    "text.secondary": "#B6CDE0",
+    "text.muted": "#86A6BF",
+    "text.faint": "#4B6B85",
+
+    "house": "#E8F4FF",
+    "house.soft": "#11314C",
+    "house.text": "#FFFFFF",
+
+    "accent": "#3FD2C0",
+    "accent.hover": "#5FE0D0",
+    "accent.soft": "#0F3A40",
+    "accent.line": "#2A8C86",
+    "accent.text": "#A6F6EC",
+
+    "state.ok.bg": "#145B57",
+    "state.ok.fg": "#C8FBF3",
+    "state.wait.bg": "#5E4A1A",
+    "state.wait.fg": "#FFE6B0",
+    "state.miss.bg": "#2E4A66",
+    "state.miss.fg": "#E6F3FF",
+    "state.neutral.bg": "#11314C",
+    "state.neutral.fg": "#CFE6F7",
+
+    "shape.kind": "square",
+    "card.seam": false,
+    "card.ornaments": ["crosshair"],
+    "particles.kind": "none",
+
+    "type.display.case": "upper",
+    "type.display.tracking": 1.5
+  }
+}

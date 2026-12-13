@@ -15,8 +15,14 @@ public static class BuiltinThemes
     /// <summary>Ätherit: deep violet crystal and light along the facets.</summary>
     public const string Aetherite = "aetherite";
 
+    /// <summary>Blaupause: a technical drawing in white on blue.</summary>
+    public const string Blueprint = "blueprint";
+
+    /// <summary>Wappen: gold on dark wine-red, like a coat of arms.</summary>
+    public const string Heraldry = "heraldry";
+
     /// <summary>The preset ids in the order a picker shows them.</summary>
-    public static IReadOnlyList<string> Ids { get; } = [Forge, Aetherite];
+    public static IReadOnlyList<string> Ids { get; } = [Forge, Aetherite, Blueprint, Heraldry];
 
     /// <summary>
     /// Parses every preset against <paramref name="schema"/> and adds it to

@@ -1,6 +1,5 @@
 using System.Numerics;
 using ArsenalUI.Core.Themes;
-using ArsenalUI.Core.Tokens;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Windowing;
@@ -20,7 +19,7 @@ internal sealed class GalleryWindow : ArsenalWindow
     private static readonly string[] TabNames = ["Missing", "Available", "Caught"];
     private static readonly string[] StepNames = ["Travel", "Bait", "Cast", "Catch"];
 
-    private readonly ThemeDocument roundShape;
+    private readonly ThemeEditor editor;
     private readonly TablePage tablePage = new();
     private readonly PartsPage partsPage;
     private int view;
@@ -35,18 +34,6 @@ internal sealed class GalleryWindow : ArsenalWindow
     private bool chipA = true;
     private bool chipB;
     private bool chipC;
-    private bool round;
-
-    /// <summary>Whether the round-shape override is on; restoring it applies it.</summary>
-    public bool Round
-    {
-        get => round;
-        set
-        {
-            round = value;
-            Ui.Select(Ui.Selection with { PlayerOverride = round ? roundShape : null });
-        }
-    }
     private bool nativeCheck = true;
     private float slider = 0.4f;
     private float volume = 70f;
@@ -86,14 +73,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         Buttons.Add(notes);
         Buttons.Add(new TitleButton(FontAwesomeIcon.Columns, "Show or hide the side column (Table page)", () => ContextOpen = !ContextOpen));
 
-        roundShape = new ThemeDocument
-        {
-            Id = "gallery-round",
-            Tokens = new Dictionary<string, TokenRule>(StringComparer.Ordinal)
-            {
-                ["shape.kind"] = new LiteralRule(TokenValue.FromChoice("round")),
-            },
-        };
+        editor = new ThemeEditor(ui);
     }
 
     protected override bool HasStatusBar => true;
@@ -305,7 +285,8 @@ internal sealed class GalleryWindow : ArsenalWindow
     {
         smoothedMicroseconds += (Ui.LastFrameMicroseconds - smoothedMicroseconds) * 0.05;
         var theme = Ui.Registry.TryGet(Ui.Selection.ThemeId ?? Ui.Options.DefaultThemeId, out var document) ? document.Name : "?";
-        ImGui.TextUnformatted($"Theme {theme}{(round ? ", round" : string.Empty)}");
+        var changes = editor.ChangedCount > 0 ? $", {editor.ChangedCount} changed" : string.Empty;
+        ImGui.TextUnformatted($"Theme {theme}{changes}");
         ImGui.SameLine(0f, ar.Px(24f));
         ImGui.TextUnformatted($"{smoothedMicroseconds:0} µs per frame");
         ImGui.SameLine(0f, ar.Px(24f));
@@ -450,28 +431,15 @@ internal sealed class GalleryWindow : ArsenalWindow
 
     private void DrawTheme(ArFrame ar)
     {
-        ar.Display("Theme", "The plugin decides which themes a player may pick. This gallery offers both presets.");
+        ar.Display("Theme", "The plugin decides which themes a player may pick. This gallery offers all four presets.");
         using (ar.Card("Preset", emphasis: true))
         {
-            foreach (var id in BuiltinThemes.Ids)
-            {
-                var selected = string.Equals(Ui.Selection.ThemeId ?? Ui.Options.DefaultThemeId, id, StringComparison.Ordinal);
-                var name = Ui.Registry.TryGet(id, out var document) ? document.Name : id;
-                if (ar.Chip($"{name}##theme-{id}", ref selected))
-                {
-                    Ui.Select(Ui.Selection with { ThemeId = id });
-                }
+            ar.ThemePicker();
+        }
 
-                ImGui.SameLine();
-            }
-
-            ImGui.NewLine();
-            ImGui.Dummy(new Vector2(0f, ar.Px(6f)));
-            if (ar.Switch("Round shape (a player override of one token)", ref round))
-            {
-                Ui.Select(Ui.Selection with { PlayerOverride = round ? roundShape : null });
-            }
-
+        ar.Gap();
+        using (ar.Card("Motion"))
+        {
             var effects = Ui.EffectsEnabled;
             if (ar.Switch("Effects: transitions, glint, particles", ref effects))
             {
@@ -480,6 +448,14 @@ internal sealed class GalleryWindow : ArsenalWindow
             }
 
             ar.Caption("Dalamud's reduced-motion setting switches them off as well.");
+        }
+
+        ar.Gap();
+        using (ar.Card("Theme editor"))
+        {
+            ar.Paragraph("Every token of the contract. Changes are your own layer on top of the preset and apply at once; try shape.kind.");
+            ImGui.Dummy(new Vector2(0f, ar.Px(8f)));
+            editor.Draw(ar);
         }
     }
 

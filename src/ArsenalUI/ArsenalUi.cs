@@ -33,6 +33,7 @@ public sealed class ArsenalUi : IDisposable
     private readonly ArFrame frame;
     private readonly List<ServerInfoEntry> serverInfoEntries = [];
     private readonly List<LauncherIcon> launchers = [];
+    private readonly Dictionary<string, ThemeStyle> previews = new(StringComparer.Ordinal);
     private ThemeOptions options;
     private ThemeSelection selection;
     private bool disposed;
@@ -233,6 +234,25 @@ public sealed class ArsenalUi : IDisposable
 
     internal FontSet Fonts { get; }
 
+    /// <summary>The themes a player may pick here, in the registry's order.</summary>
+    public IReadOnlyList<string> OfferedThemes { get; private set; } = [];
+
+    /// <summary>
+    /// How a theme looks with this plugin's accent, for a picker tile. Resolved once and kept until
+    /// the themes or the options change.
+    /// </summary>
+    internal ThemeStyle Preview(string id)
+    {
+        if (!previews.TryGetValue(id, out var style))
+        {
+            var layers = ThemeComposer.Compose(Registry, options with { DefaultThemeId = id, AllowPlayerChoice = false }, null, []);
+            style = ThemeStyle.From(ThemeResolver.Resolve(TokenSchema.Default, layers));
+            previews[id] = style;
+        }
+
+        return style;
+    }
+
     internal LibraryText Texts { get; private set; }
 
     /// <summary>Dalamud's interface builder of the consuming plugin.</summary>
@@ -243,6 +263,7 @@ public sealed class ArsenalUi : IDisposable
 
     private void Apply()
     {
+        previews.Clear();
         Style = Resolve();
         Fonts.Update(Style);
         ThemeChanged?.Invoke(this, EventArgs.Empty);
@@ -250,6 +271,9 @@ public sealed class ArsenalUi : IDisposable
 
     private ThemeStyle Resolve()
     {
+        OfferedThemes = options.AllowPlayerChoice
+            ? Registry.Ids.Where(id => id != ThemeDocument.BaseId && options.Allows(id)).ToList()
+            : [];
         diagnostics.Clear();
         diagnostics.AddRange(registryDiagnostics);
         var layers = ThemeComposer.Compose(Registry, options, options.AllowPlayerChoice ? selection : null, diagnostics);

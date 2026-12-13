@@ -1,5 +1,6 @@
 using System.Numerics;
 using ArsenalUI.Core.Geometry;
+using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
 
 namespace ArsenalUI;
@@ -136,6 +137,12 @@ public sealed partial class ArFrame
                 case "facets":
                     DrawFacets(drawList, min, max, corners);
                     break;
+                case "crosshair":
+                    DrawCrosshairs(drawList, min, max);
+                    break;
+                case "crest":
+                    DrawCrest(drawList, min, max);
+                    break;
                 default:
                     // An ornament this version does not know is skipped, as an unknown token is.
                     break;
@@ -159,6 +166,33 @@ public sealed partial class ArFrame
         {
             drawList.AddCircleFilled(new Vector2(min.X + inset, max.Y - inset), radius, color);
         }
+    }
+
+    private void DrawCrosshairs(ImDrawListPtr drawList, Vector2 min, Vector2 max)
+    {
+        // Registration marks of a technical drawing: a short cross just inside each corner.
+        var inset = Px(6f);
+        var arm = Px(4f);
+        var line = Px(Style.LineWidth);
+        var color = Style.House.Fill & 0x99FFFFFFu;
+        Span<Vector2> points = [min + new Vector2(inset), new Vector2(max.X - inset, min.Y + inset), max - new Vector2(inset), new Vector2(min.X + inset, max.Y - inset)];
+        foreach (var p in points)
+        {
+            drawList.AddLine(p - new Vector2(arm, 0f), p + new Vector2(arm, 0f), color, line);
+            drawList.AddLine(p - new Vector2(0f, arm), p + new Vector2(0f, arm), color, line);
+        }
+    }
+
+    private void DrawCrest(ImDrawListPtr drawList, Vector2 min, Vector2 max)
+    {
+        // A small crest in the house colour, centred on the top edge, with a thin line either side.
+        var size = Px(9f);
+        var center = new Vector2((min.X + max.X) * 0.5f, min.Y);
+        var line = Px(Style.LineWidth);
+        drawList.AddLine(center - new Vector2(Px(42f), 0f), center - new Vector2(size, 0f), Style.House.Fill, line);
+        drawList.AddLine(center + new Vector2(size, 0f), center + new Vector2(Px(42f), 0f), Style.House.Fill, line);
+        drawList.AddQuadFilled(center - new Vector2(0f, size * 0.7f), center + new Vector2(size * 0.7f, 0f), center + new Vector2(0f, size * 0.7f), center - new Vector2(size * 0.7f, 0f), Style.Card);
+        Glyphs.Diamond(drawList, center - new Vector2(size * 0.5f), size, Style.House.Fill, filled: true, line);
     }
 
     private void DrawFacets(ImDrawListPtr drawList, Vector2 min, Vector2 max, Corners corners)

@@ -14,8 +14,8 @@ public sealed class GalleryConfiguration : IPluginConfiguration
     /// <summary>The theme the player picked, or null for the plugin's default.</summary>
     public string? ThemeId { get; set; }
 
-    /// <summary>Whether the round-shape override is on.</summary>
-    public bool Round { get; set; }
+    /// <summary>The player's own theme changes as a theme document in JSON, or null.</summary>
+    public string? PlayerTheme { get; set; }
 
     /// <summary>The main window's state.</summary>
     public WindowState Window { get; set; } = new();

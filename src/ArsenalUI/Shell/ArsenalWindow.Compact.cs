@@ -19,6 +19,8 @@ public abstract partial class ArsenalWindow
     private readonly Toast[] toasts = new Toast[MaxToasts];
     private Vector2 expandedSize;
     private bool restoreSize;
+    private Dalamud.Interface.Windowing.WindowSizeConstraints? savedConstraints;
+    private bool constraintsSuspended;
 
     /// <summary>
     /// Whether the title bar offers the compact mode: the whole window folds into a small bar with
@@ -47,6 +49,7 @@ public abstract partial class ArsenalWindow
     {
         if (compact && !IsCompact && Fold == FoldState.None)
         {
+            SuspendConstraints();
             Fold = FoldState.Folding;
             FoldStart = -1;
             Flags |= ImGuiWindowFlags.NoResize;
@@ -101,12 +104,41 @@ public abstract partial class ArsenalWindow
         else if (Fold == FoldState.Unfolding)
         {
             Flags &= ~ImGuiWindowFlags.NoResize;
+            ResumeConstraints();
             restoreSize = expandedSize.X > 0f;
         }
 
         Fold = FoldState.None;
         FoldStart = -1;
         NotifyStateChanged();
+    }
+
+    /// <summary>
+    /// Lifts the window's minimum size while it is folded or folding. Otherwise ImGui keeps the
+    /// window at its minimum size behind the small bar, and that invisible area still takes the
+    /// player's clicks away from the game and can be dragged.
+    /// </summary>
+    internal void SuspendConstraints()
+    {
+        if (constraintsSuspended)
+        {
+            return;
+        }
+
+        savedConstraints = SizeConstraints;
+        SizeConstraints = null;
+        constraintsSuspended = true;
+    }
+
+    private void ResumeConstraints()
+    {
+        if (!constraintsSuspended)
+        {
+            return;
+        }
+
+        SizeConstraints = savedConstraints;
+        constraintsSuspended = false;
     }
 
     /// <summary>Called by the shell while the window is expanded: remembers its size, restores it after unfolding.</summary>

@@ -41,7 +41,7 @@ public sealed class Plugin : IDalamudPlugin
         {
             AllowPlayerChoice = true,
             AllowedThemeIds = BuiltinThemes.Ids,
-        }, new ThemeSelection { ThemeId = Configuration.ThemeId });
+        }, new ThemeSelection { ThemeId = Configuration.ThemeId, PlayerOverride = ReadPlayerTheme(Configuration.PlayerTheme) });
         ui.SetLanguage(Configuration.Language);
         ui.EffectsEnabled = Configuration.Effects;
         foreach (var diagnostic in ui.Diagnostics)
@@ -53,7 +53,6 @@ public sealed class Plugin : IDalamudPlugin
         windows = new WindowSystem(pluginInterface.InternalName);
         gallery = new GalleryWindow(ui, this) { IsOpen = true, AllowPinning = true, AllowClickthrough = true };
         gallery.RestoreState(Configuration.Window);
-        gallery.Round = Configuration.Round;
         windows.AddWindow(gallery);
 
         // The launcher icon and the server info bar entry: each is the other's way back.
@@ -119,6 +118,9 @@ public sealed class Plugin : IDalamudPlugin
         Save();
     }
 
+    private static ThemeDocument? ReadPlayerTheme(string? json) =>
+        json is null ? null : ThemeDocument.Parse(json, Core.Tokens.TokenSchema.Default, new List<ThemeDiagnostic>(), "saved player theme");
+
     private void OnCommand(string command, string arguments) => gallery.Toggle();
 
     private void OnChanged(object? sender, EventArgs e) => Save();
@@ -126,7 +128,7 @@ public sealed class Plugin : IDalamudPlugin
     private void Save()
     {
         Configuration.ThemeId = ui.Selection.ThemeId;
-        Configuration.Round = gallery.Round;
+        Configuration.PlayerTheme = ui.Selection.PlayerOverride?.ToJson();
         Configuration.Effects = ui.EffectsEnabled;
         Configuration.Window = gallery.CaptureState();
         pluginInterface.SavePluginConfig(Configuration);

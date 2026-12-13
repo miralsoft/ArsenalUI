@@ -1,0 +1,65 @@
+// Wappen: a coat of arms. Dark wine-red cloth, gold in the house colour, softly rounded corners,
+// a crest on the cards and gold dust in the air. Source of the values: art/mockups/round2.html,
+// preset "heraldry".
+{
+  "schemaVersion": 1,
+  "id": "heraldry",
+  "name": "Wappen",
+  "version": "0.1.0",
+  "extends": "base",
+  "tokens": {
+    "surface.desk": "#080506",
+    "surface.window": "#1C1114",
+    "surface.titlebar": "#1D1215",
+    "surface.nav": "#170E11",
+    "surface.card": "#23161A",
+    "surface.field": "#140C0E",
+    "surface.popup": "#2A1A1F",
+
+    "line.edge": "#6B5333",
+    "line.rule": "#3C2A26",
+    "line.card": "#4E3A2B",
+
+    "text.title": "#F4E6C8",
+    "text.primary": "#EFE6DC",
+    "text.secondary": "#CDBFB2",
+    "text.muted": "#A39385",
+    "text.faint": "#665850",
+
+    "house": "#D6AA5C",
+    "house.soft": "#33232A",
+    "house.text": "#F4D690",
+
+    "accent": "#38BFAE",
+    "accent.hover": "#4FD2C1",
+    "accent.soft": "#173731",
+    "accent.line": "#2B7F74",
+    "accent.text": "#A2EEE2",
+
+    "state.ok.bg": "#1D5E54",
+    "state.ok.fg": "#CDF5EC",
+    "state.wait.bg": "#6E4A1E",
+    "state.wait.fg": "#FFE2B8",
+    "state.miss.bg": "#4F3A3F",
+    "state.miss.fg": "#F4E6E8",
+    "state.neutral.bg": "#33232A",
+    "state.neutral.fg": "#E0D2C4",
+
+    "shape.kind": "round",
+    "shape.window": 4,
+    "shape.card": 4,
+    "shape.button": 4,
+    "shape.chip": 4,
+    "shape.badge": 3,
+    "shape.switch": 11,
+    "shape.knob": 8,
+    "shape.field": 4,
+
+    "card.seamLength": 1,
+    "card.ornaments": ["crest"],
+    "particles.kind": "dust",
+    "particles.density": 0.25,
+
+    "type.display.tracking": 0.5
+  }
+}

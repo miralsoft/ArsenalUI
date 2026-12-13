@@ -95,6 +95,7 @@ public abstract partial class ArsenalWindow
 
         if (state.Compact)
         {
+            SuspendConstraints();
             IsCompact = true;
             Flags |= CompactFlags;
         }

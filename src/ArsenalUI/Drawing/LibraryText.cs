@@ -31,6 +31,19 @@ internal sealed class LibraryText
         LauncherFree = catalog["launcher.free"];
         LauncherReset = catalog["launcher.reset"];
         LauncherHidden = catalog["launcher.hidden"];
+        PickerKeepAccent = catalog["picker.keepAccent"];
+        PickerCurrent = catalog["picker.current"];
+        EditorSearch = catalog["editor.search"];
+        EditorReset = catalog["editor.reset"];
+        EditorResetAll = catalog["editor.resetAll"];
+        EditorExport = catalog["editor.export"];
+        EditorImport = catalog["editor.import"];
+        EditorCopied = catalog["editor.copied"];
+        EditorImported = catalog["editor.imported"];
+        EditorImportFailed = catalog["editor.importFailed"];
+        EditorChanged = catalog["editor.changed"];
+        EditorContrastLow = catalog["editor.contrastLow"];
+        EditorContrastRejected = catalog["editor.contrastRejected"];
 
         var hostName = catalog.Keys.Contains($"language.{hostLanguage}") ? catalog[$"language.{hostLanguage}"] : hostLanguage;
         LanguageChoices =
@@ -79,6 +92,33 @@ internal sealed class LibraryText
     public string LauncherReset { get; }
 
     public string LauncherHidden { get; }
+
+    public string PickerKeepAccent { get; }
+
+    public string PickerCurrent { get; }
+
+    public string EditorSearch { get; }
+
+    public string EditorReset { get; }
+
+    public string EditorResetAll { get; }
+
+    public string EditorExport { get; }
+
+    public string EditorImport { get; }
+
+    public string EditorCopied { get; }
+
+    public string EditorImported { get; }
+
+    public string EditorImportFailed { get; }
+
+    /// <summary>A format with one placeholder for the count.</summary>
+    public string EditorChanged { get; }
+
+    public string EditorContrastLow { get; }
+
+    public string EditorContrastRejected { get; }
 
     /// <summary>"Follow Dalamud (…)", then one entry per shipped language, in the order of <see cref="TextCatalog.Languages"/>.</summary>
     public string[] LanguageChoices { get; }

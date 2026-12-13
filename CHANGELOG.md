@@ -65,3 +65,10 @@ separately for each release.
 - Effects: hover and state transitions, a sliding switch knob, the glint on title bar and
   emphasised cards, page fade, theme particles (embers for Schmiede, shards for Ätherit), and
   `EffectsEnabled`; all off under reduced motion.
+- Presets Blaupause and Wappen; ornaments `crosshair` and `crest`.
+- `ThemePicker` with preview tiles and the keep-accent option; `ThemeEditor` over the player's
+  override layer, with JSON copy and paste.
+
+### Fixed
+
+- A folded window no longer keeps its old area: it takes the clicks only of the bar you see.

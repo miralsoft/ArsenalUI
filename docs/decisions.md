@@ -187,3 +187,17 @@ Each entry: date, decision, short rationale.
   (embers, shards, bubbles, dust), drawn behind the content, at most 36 per window, only while the
   window is drawn. Everything stops under Dalamud's reduced motion or the plugin's
   `EffectsEnabled` switch.
+- (2026-12-13) Fix from the owner's in-game test: a folded window still took the clicks of its old
+  area (for example over the game's materia extraction) and could be dragged there. Cause: the
+  window's minimum size kept ImGui from shrinking it to the bar, and Dalamud keeps the game from
+  receiving clicks over a window's whole rectangle. The minimum size is now lifted while the
+  window is folded or folding and given back when it unfolds. A plugin that sets
+  `SizeConstraints` again while the window is folded brings the problem back; the guide says so.
+- (2026-12-13) Phase 5. Presets Blaupause (`blueprint`: white on blue, square, crosshair marks) and
+  Wappen (`heraldry`: gold on wine-red, softly round, a crest, gold dust) join Schmiede and Ätherit;
+  all four pass every contrast target. `ThemePicker` shows one tile per offered theme, each a small
+  window in that theme with the plugin's accent, resolved once and cached. `ThemeEditor` edits the
+  player's override layer through a pure, tested `ThemeEdit` model: every token with a control for
+  its kind, search, reset, contrast warnings at the token, copy and paste as JSON. Rejected: an
+  editor with its own preview pane; the plugin itself is the preview, which is what the player
+  wants to judge.
