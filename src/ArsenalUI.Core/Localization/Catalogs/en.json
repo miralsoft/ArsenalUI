@@ -9,6 +9,8 @@
   "window.compact": "Fold into a small bar",
   "window.expand": "Unfold",
   "window.closeContext": "Close the side column",
+  "nav.fold": "Fold the navigation",
+  "nav.unfold": "Unfold the navigation",
   "dialog.cancel": "Cancel",
   "filters.clear": "Clear filters",
   "badge.new": "New",

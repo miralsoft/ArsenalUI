@@ -16,7 +16,8 @@ public sealed partial class ArFrame
     /// <param name="max">The largest value.</param>
     /// <param name="step">How far one click moves it.</param>
     /// <returns>True on the frame the value changed.</returns>
-    public bool NumberField(string label, ref int value, int min = int.MinValue, int max = int.MaxValue, int step = 1)
+    /// <param name="error">A sentence on what is wrong, shown under the field; null when it is fine.</param>
+    public bool NumberField(string label, ref int value, int min = int.MinValue, int max = int.MaxValue, int step = 1, string? error = null)
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
@@ -24,7 +25,7 @@ public sealed partial class ArFrame
         FieldLabel(label);
         var (fieldMin, fieldMax) = FieldRect();
         var height = fieldMax.Y - fieldMin.Y;
-        DrawFieldShape(label, fieldMin, fieldMax);
+        DrawFieldShape(label, fieldMin, fieldMax, error is not null);
 
         var old = value;
         var padX = Px(Style.SpaceUnit * 3f);
@@ -91,6 +92,7 @@ public sealed partial class ArFrame
 
         value = Math.Clamp(value, min, max);
         EndField(fieldMin, fieldMax);
+        FieldError(error);
         return value != old;
 
         static int SaturatingAdd(int a, int b) => (int)Math.Clamp((long)a + b, int.MinValue, int.MaxValue);

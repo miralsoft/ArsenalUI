@@ -20,7 +20,8 @@ public sealed partial class ArFrame
     /// <param name="maxLength">The most characters the field accepts.</param>
     /// <param name="hint">Grey text shown while the field is empty.</param>
     /// <returns>True on every frame the text changed.</returns>
-    public bool TextField(string label, ref string value, int maxLength = 256, string? hint = null)
+    /// <param name="error">A sentence on what is wrong with the value, shown under the field with a red edge and a mark; null when it is fine.</param>
+    public bool TextField(string label, ref string value, int maxLength = 256, string? hint = null, string? error = null)
     {
         ArgumentNullException.ThrowIfNull(label);
         ArgumentNullException.ThrowIfNull(value);
@@ -29,10 +30,11 @@ public sealed partial class ArFrame
         FieldLabel(label);
         var (min, max) = FieldRect();
         var padX = Px(Style.SpaceUnit * 3f);
-        DrawFieldShape(label, min, max);
+        DrawFieldShape(label, min, max, error is not null);
 
         var changed = InnerInput(label, ref value, maxLength, hint, new Vector2(min.X + padX, min.Y), max.X - min.X - (padX * 2f), max.Y - min.Y);
         EndField(min, max);
+        FieldError(error);
         return changed;
     }
 
@@ -86,6 +88,27 @@ public sealed partial class ArFrame
         return changed;
     }
 
+    /// <summary>The line under a field that says what is wrong: a mark as well as the colour (UI-03).</summary>
+    private void FieldError(string? error)
+    {
+        if (error is null)
+        {
+            return;
+        }
+
+        using var font = Font(FontRole.Small);
+        var lineHeight = ImGui.GetTextLineHeight();
+        var min = ImGui.GetCursorScreenPos();
+        var drawList = ImGui.GetWindowDrawList();
+        Glyphs.Exclamation(drawList, min, lineHeight, Style.Danger.Text, MathF.Max(1f, Px(Style.LineWidth) * 1.3f));
+        ImGui.SetCursorScreenPos(min + new Vector2(lineHeight + Px(Style.SpaceUnit), 0f));
+        ImGui.PushStyleColor(ImGuiCol.Text, Style.Danger.Text);
+        ImGui.PushTextWrapPos(0f);
+        ImGui.TextUnformatted(error);
+        ImGui.PopTextWrapPos();
+        ImGui.PopStyleColor();
+    }
+
     private void FieldLabel(string label)
     {
         if (!Label.Visible(label).IsEmpty)
@@ -102,12 +125,12 @@ public sealed partial class ArFrame
         return (min, min + new Vector2(width, Px(Style.FieldHeight)));
     }
 
-    private void DrawFieldShape(string id, Vector2 min, Vector2 max)
+    private void DrawFieldShape(string id, Vector2 min, Vector2 max, bool error = false)
     {
         var focused = focusedField != 0 && focusedField == ImGui.GetID(id);
         var hovered = ImGui.IsMouseHoveringRect(min, max);
-        var edge = focused ? Style.Accent.Fill : (hovered ? Style.AccentLine : Style.CardLine);
-        var width = Px(Style.LineWidth) * (focused ? 2f : 1f);
+        var edge = error ? Style.Danger.Fill : focused ? Style.Accent.Fill : (hovered ? Style.AccentLine : Style.CardLine);
+        var width = Px(Style.LineWidth) * (focused || error ? 2f : 1f);
         painter.Surface(ImGui.GetWindowDrawList(), min, max, Style.Shape, CornersFor(Style.FieldCorner), Style.Field, edge, width);
     }
 

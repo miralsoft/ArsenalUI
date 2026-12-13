@@ -29,6 +29,9 @@ public sealed class WindowState
     /// <summary>The window's opacity, or null for fully opaque.</summary>
     public float? Opacity { get; set; }
 
+    /// <summary>Whether the navigation rail was folded.</summary>
+    public bool NavFolded { get; set; }
+
     /// <summary>Whether clicks passed through the window.</summary>
     public bool ClickThrough { get; set; }
 }

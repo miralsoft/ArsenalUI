@@ -51,19 +51,7 @@ internal sealed class TablePage
 
     public void Draw(ArFrame ar)
     {
-        ar.Display("Table", "Filter by place, sort by a header, select a row: its details open in the column on the right.");
-        if (ar.SearchField("table-search", ref search, "Filter by fish or place") || !ReferenceEquals(search, lastSearch))
-        {
-            Filter();
-        }
-
-        ImGui.Dummy(new Vector2(0f, ar.Px(10f)));
-        if (ar.FilterChips("places", Places, placeFilter))
-        {
-            Filter();
-        }
-
-        ar.Gap();
+        ar.Display("Table", "Search and filters sit in the window's header and stay while the list scrolls. Drag a header border to resize a column; double-click it to reset.");
         using (ar.Card("Fish"))
         {
             if (order.Length == 0)
@@ -103,6 +91,21 @@ internal sealed class TablePage
             }
         }
 
+    }
+
+    /// <summary>The header region of the table page: search and place filters.</summary>
+    public void DrawHeader(ArFrame ar)
+    {
+        if (ar.SearchField("table-search", ref search, "Filter by fish or place") || !ReferenceEquals(search, lastSearch))
+        {
+            Filter();
+        }
+
+        ImGui.Dummy(new Vector2(0f, ar.Px(6f)));
+        if (ar.FilterChips("places", Places, placeFilter))
+        {
+            Filter();
+        }
     }
 
     public void DrawContext(ArFrame ar)

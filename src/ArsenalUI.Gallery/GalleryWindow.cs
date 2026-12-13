@@ -81,6 +81,10 @@ internal sealed class GalleryWindow : ArsenalWindow
 
     protected override bool HasContextColumn => Page == TablePageIndex;
 
+    protected override bool HasHeader => Page == TablePageIndex;
+
+    protected override void DrawHeader(ArFrame ar) => tablePage.DrawHeader(ar);
+
     protected override void DrawContext(ArFrame ar) => tablePage.DrawContext(ar);
 
     protected override void DrawContent(ArFrame ar)
@@ -370,7 +374,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         ar.Display("Inputs", "Labels sit above their fields, so a long label never squeezes the field.");
         using (ar.Card("Fields"))
         {
-            ar.TextField("Character name", ref name, 64);
+            ar.TextField("Character name", ref name, 64, error: name.Trim().Length == 0 ? "A character needs a name." : null);
             ImGui.Dummy(new Vector2(0f, ar.Px(10f)));
             ar.TextField("Note", ref note, 256, "Anything you want to remember");
             ImGui.Dummy(new Vector2(0f, ar.Px(10f)));

@@ -52,6 +52,12 @@ public abstract partial class ArsenalWindow : Window
     /// <summary>The entries of the navigation rail; empty for a window without one.</summary>
     public IList<NavItem> Navigation { get; } = new List<NavItem>();
 
+    /// <summary>
+    /// Whether the window has a header region above the content: a fixed strip for search, filters
+    /// and a view switch that stays while the content scrolls. <see cref="DrawHeader"/> fills it.
+    /// </summary>
+    protected virtual bool HasHeader => false;
+
     /// <summary>Whether the window has a status bar; <see cref="DrawStatus"/> fills it.</summary>
     protected virtual bool HasStatusBar => false;
 
@@ -94,6 +100,11 @@ public abstract partial class ArsenalWindow : Window
     /// <summary>Draws the content of the current page. The cursor starts inside the content region's padding.</summary>
     protected internal abstract void DrawContent(ArFrame ar);
 
+    /// <summary>Draws the header region; its height follows what is drawn.</summary>
+    protected internal virtual void DrawHeader(ArFrame ar)
+    {
+    }
+
     /// <summary>Draws the status bar's content, left to right on one line.</summary>
     protected internal virtual void DrawStatus(ArFrame ar)
     {
@@ -116,6 +127,11 @@ public abstract partial class ArsenalWindow : Window
     internal float CloseButtonSize { get; set; }
 
     internal bool StatusBar => HasStatusBar;
+
+    internal bool HeaderRegion => HasHeader;
+
+    /// <summary>The header's height as measured last frame.</summary>
+    internal float HeaderHeight { get; set; }
 
     internal void CloseFromTitleBar() => IsOpen = false;
 }

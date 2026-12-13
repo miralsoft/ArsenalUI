@@ -241,14 +241,23 @@ public sealed partial class ArFrame
 
     private float DrawNavRail(ArsenalWindow window, ImDrawListPtr drawList, float left, float top, float bottom, float line, float alpha)
     {
-        var width = Px(Style.NavWidth);
-        var right = left + width;
-        drawList.AddRectFilled(new Vector2(left + line, top + line), new Vector2(right, bottom), Faded(Style.Nav, alpha));
-        drawList.AddLine(new Vector2(right, top + line), new Vector2(right, bottom), Style.Rule, line);
-
         var inset = Px(Style.SpaceUnit * 2.5f);
         var rowHeight = Px(Style.NavItemHeight);
+        var narrow = rowHeight + (inset * 2f);
+
+        // The rail folds to a strip of icons and back, over the transition time.
+        ImGui.PushID("##rail");
+        var fold = Animate(ImGui.GetID("##fold"), window.NavFolded, 1.3f);
+        ImGui.PopID();
+        var width = Lerp(Px(Style.NavWidth), narrow, fold);
+        var right = left + width;
+        var showLabels = fold < 0.5f;
+        drawList.AddRectFilled(new Vector2(left + line, top + line), new Vector2(right, bottom), Faded(Style.Nav, alpha));
+        drawList.AddLine(new Vector2(right, top + line), new Vector2(right, bottom), Style.Rule, line);
+        drawList.PushClipRect(new Vector2(left, top), new Vector2(right, bottom), true);
+
         Span<char> digits = stackalloc char[12];
+        var lineHeight = ImGui.GetTextLineHeight();
         var y = top + Px(Style.Gap);
         for (var i = 0; i < window.Navigation.Count; i++)
         {
@@ -281,32 +290,60 @@ public sealed partial class ArFrame
             }
 
             var ink = selected ? Style.AccentText : (hovered ? Style.Text : Style.TextSecondary);
-            var lineHeight = ImGui.GetTextLineHeight();
-            var x = rowMin.X + Px(Style.SpaceUnit * 3.5f);
+            var iconX = showLabels ? rowMin.X + Px(Style.SpaceUnit * 3.5f) + (lineHeight * 0.5f) : rowMin.X + (rowSize.X * 0.5f);
             if (item.Icon is { } icon)
             {
-                DrawIcon(drawList, icon, new Vector2(x + (lineHeight * 0.5f), rowMin.Y + (rowHeight * 0.5f)), selected ? Style.AccentText : Style.TextMuted);
-                x += lineHeight + Px(Style.SpaceUnit * 3f);
+                DrawIcon(drawList, icon, new Vector2(iconX, rowMin.Y + (rowHeight * 0.5f)), selected ? Style.AccentText : Style.TextMuted);
             }
 
-            drawList.AddText(new Vector2(x, rowMin.Y + ((rowHeight - lineHeight) * 0.5f)), ink, item.Label);
-
-            if (item.Count is { } count)
+            if (showLabels)
             {
-                if (count.TryFormat(digits, out var written, provider: System.Globalization.CultureInfo.CurrentCulture))
+                var x = rowMin.X + Px(Style.SpaceUnit * 3.5f) + (item.Icon is null ? 0f : lineHeight + Px(Style.SpaceUnit * 3f));
+                drawList.AddText(new Vector2(x, rowMin.Y + ((rowHeight - lineHeight) * 0.5f)), Core.Colors.PackedColor.Fade(ink, 1f - (fold * 2f)), item.Label);
+            }
+            else if (hovered)
+            {
+                ShowTooltip(item.Label);
+            }
+
+            if (item.Count is { } count && count.TryFormat(digits, out var written, provider: System.Globalization.CultureInfo.CurrentCulture))
+            {
+                using (Font(FontRole.Small))
                 {
-                    using (Font(FontRole.Small))
-                    {
-                        var text = digits[..written];
-                        var size = ImGui.CalcTextSize(text);
-                        drawList.AddText(new Vector2(rowMin.X + rowSize.X - Px(Style.SpaceUnit * 3f) - size.X, rowMin.Y + ((rowHeight - size.Y) * 0.5f)), selected ? Style.AccentText : Style.TextMuted, text);
-                    }
+                    var text = digits[..written];
+                    var size = ImGui.CalcTextSize(text);
+                    var at = showLabels
+                        ? new Vector2(rowMin.X + rowSize.X - Px(Style.SpaceUnit * 3f) - size.X, rowMin.Y + ((rowHeight - size.Y) * 0.5f))
+                        : new Vector2(rowMin.X + rowSize.X - size.X - Px(2f), rowMin.Y + Px(1f));
+                    drawList.AddText(at, selected ? Style.AccentText : Style.TextMuted, text);
                 }
             }
 
             y += rowHeight + Px(Style.SpaceUnit);
         }
 
+        // The fold button at the foot of the rail.
+        var buttonSize = Px(Style.NavItemHeight) * 0.8f;
+        var buttonMin = new Vector2(left + ((width - buttonSize) * 0.5f), bottom - buttonSize - Px(Style.SpaceUnit * 2f));
+        if (showLabels)
+        {
+            buttonMin.X = right - inset - buttonSize;
+        }
+
+        if (TitleBarButton("##fold-rail", buttonMin, buttonSize, window.NavFolded ? host.Texts.NavUnfold : host.Texts.NavFold, out var foldHovered))
+        {
+            window.NavFolded = !window.NavFolded;
+        }
+
+        var c = buttonMin + new Vector2(buttonSize * 0.5f);
+        var w = buttonSize * 0.16f;
+        var direction = window.NavFolded ? 1f : -1f;
+        var chevronInk = foldHovered ? Style.Text : Style.TextMuted;
+        var thickness = MathF.Max(1f, line * 1.5f);
+        drawList.AddLine(c + new Vector2(-w * direction, -w * 1.5f), c + new Vector2(w * direction, 0f), chevronInk, thickness);
+        drawList.AddLine(c + new Vector2(w * direction, 0f), c + new Vector2(-w * direction, w * 1.5f), chevronInk, thickness);
+
+        drawList.PopClipRect();
         return right;
     }
 
@@ -317,6 +354,11 @@ public sealed partial class ArFrame
         if (context > 0.5f)
         {
             DrawContextColumn(window, new Vector2(contentMax.X, min.Y), max, bottomRightCorner);
+        }
+
+        if (window.HeaderRegion)
+        {
+            min = DrawHeaderRegion(window, min, contentMax.X);
         }
 
         ImGui.SetCursorScreenPos(min);

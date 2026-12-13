@@ -75,6 +75,10 @@ public sealed partial class ArFrame
     private float tableRowHeight;
     private float tableCellPad;
     private bool tableInChild;
+    private float[]? tableWeights;
+
+    // Column widths the player dragged, per table id; created on the first drag, kept with the host.
+    private readonly Dictionary<uint, float[]> resizedColumns = [];
 
     /// <summary>
     /// Opens a table: a header row whose sortable columns sort on click, then the rows the caller
@@ -117,6 +121,8 @@ public sealed partial class ArFrame
 
         var min = ImGui.GetCursorScreenPos();
         var width = ImGui.CalcItemWidth();
+        var tableId = ImGui.GetID(id);
+        tableWeights = resizedColumns.TryGetValue(tableId, out var stored) && stored.Length == columns.Count ? stored : null;
         LayoutColumns(columns, min.X, width);
 
         tableCellPad = Px(Style.SpaceUnit * 3f);
@@ -128,6 +134,7 @@ public sealed partial class ArFrame
         {
             var lineHeight = ImGui.GetTextLineHeight();
             headerHeight = lineHeight + Px(Style.SpaceUnit * 4f);
+            ResizeHandles(columns, tableId, min.Y, headerHeight, width);
             Span<char> headerBuffer = stackalloc char[MaxStackText];
             for (var i = 0; i < columns.Count; i++)
             {
@@ -311,18 +318,76 @@ public sealed partial class ArFrame
         return true;
     }
 
+    private float Weight(IReadOnlyList<TableColumn> columns, int i) => MathF.Max(0.01f, tableWeights?[i] ?? columns[i].Weight);
+
     private void LayoutColumns(IReadOnlyList<TableColumn> columns, float left, float width)
     {
         var total = 0f;
         for (var i = 0; i < columns.Count; i++)
         {
-            total += MathF.Max(0.01f, columns[i].Weight);
+            total += Weight(columns, i);
         }
 
         columnLeft[0] = left;
         for (var i = 0; i < columns.Count; i++)
         {
-            columnLeft[i + 1] = columnLeft[i] + (width * MathF.Max(0.01f, columns[i].Weight) / total);
+            columnLeft[i + 1] = columnLeft[i] + (width * Weight(columns, i) / total);
+        }
+    }
+
+    /// <summary>
+    /// Handles on the header between two columns: drag to move width from one column to its
+    /// neighbour, double-click to go back to the plugin's widths. Submitted before the header
+    /// cells, so the handle wins the hover where the two overlap.
+    /// </summary>
+    private void ResizeHandles(IReadOnlyList<TableColumn> columns, uint tableId, float top, float height, float width)
+    {
+        var grip = Px(6f);
+        for (var i = 0; i < columns.Count - 1; i++)
+        {
+            var x = columnLeft[i + 1];
+            ImGui.SetCursorScreenPos(new Vector2(x - (grip * 0.5f), top));
+            ImGui.PushID(1000 + i);
+            ImGui.InvisibleButton("##resize", new Vector2(grip, height));
+            var hovered = ImGui.IsItemHovered();
+            var active = ImGui.IsItemActive();
+            if (hovered && ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left))
+            {
+                resizedColumns.Remove(tableId);
+                tableWeights = null;
+            }
+            else if (active && ImGui.GetIO().MouseDelta.X != 0f)
+            {
+                if (tableWeights is null)
+                {
+                    tableWeights = new float[columns.Count];
+                    for (var c = 0; c < columns.Count; c++)
+                    {
+                        tableWeights[c] = MathF.Max(0.01f, columns[c].Weight);
+                    }
+
+                    resizedColumns[tableId] = tableWeights;
+                }
+
+                var total = 0f;
+                foreach (var w in tableWeights)
+                {
+                    total += w;
+                }
+
+                var shift = total * ImGui.GetIO().MouseDelta.X / MathF.Max(1f, width);
+                var floor = total * Px(40f) / MathF.Max(1f, width);
+                shift = Math.Clamp(shift, floor - tableWeights[i], tableWeights[i + 1] - floor);
+                tableWeights[i] += shift;
+                tableWeights[i + 1] -= shift;
+            }
+
+            ImGui.PopID();
+            if (hovered || active)
+            {
+                ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeEw);
+                ImGui.GetWindowDrawList().AddLine(new Vector2(x, top + Px(4f)), new Vector2(x, top + height - Px(4f)), active ? Style.Accent.Fill : Style.AccentLine, Px(2f));
+            }
         }
     }
 }

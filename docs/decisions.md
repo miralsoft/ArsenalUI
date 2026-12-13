@@ -260,3 +260,9 @@ Each entry: date, decision, short rationale.
   the owner.
 - (2026-12-13) Owner: build every element of the proposed list (input, layout and navigation,
   display, feedback) and the architecture items not built yet; as many options as possible.
+- (2026-12-13) Architecture items finished: the navigation rail folds to a strip of icons and back
+  (animated, labels become tooltips, kept in `WindowState.NavFolded`); text and number fields take
+  an `error` that draws a red edge and a line with a mark under the field; `ArsenalWindow` has a
+  header region (`HasHeader`, `DrawHeader`) above the content that does not scroll with it and
+  takes the height of what is drawn in it; table columns resize by dragging a header border and
+  reset on a double-click, the widths kept per table id with the host.

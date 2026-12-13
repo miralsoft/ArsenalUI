@@ -81,3 +81,5 @@ separately for each release.
 - Fonts: eight embedded OFL faces, the game's fonts and Dalamud's font as choices for headings,
   text and figures; presets name their faces; the theme editor offers a font picker with
   previews; a numbers role for figures.
+- Navigation rail folds to icons; field error state; window header region; resizable table
+  columns.

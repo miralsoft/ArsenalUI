@@ -22,6 +22,8 @@ internal sealed class LibraryText
         Compact = catalog["window.compact"];
         Expand = catalog["window.expand"];
         CloseContext = catalog["window.closeContext"];
+        NavFold = catalog["nav.fold"];
+        NavUnfold = catalog["nav.unfold"];
         Cancel = catalog["dialog.cancel"];
         ClearFilters = catalog["filters.clear"];
         New = catalog["badge.new"];
@@ -74,6 +76,10 @@ internal sealed class LibraryText
     public string Expand { get; }
 
     public string CloseContext { get; }
+
+    public string NavFold { get; }
+
+    public string NavUnfold { get; }
 
     public string Cancel { get; }
 

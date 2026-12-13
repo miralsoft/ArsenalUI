@@ -9,6 +9,8 @@
   "window.compact": "Zu einer kleinen Leiste einklappen",
   "window.expand": "Aufklappen",
   "window.closeContext": "Seitenspalte schließen",
+  "nav.fold": "Navigation einklappen",
+  "nav.unfold": "Navigation ausklappen",
   "dialog.cancel": "Abbrechen",
   "filters.clear": "Filter zurücksetzen",
   "badge.new": "Neu",

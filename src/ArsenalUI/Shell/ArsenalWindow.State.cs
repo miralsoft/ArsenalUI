@@ -9,6 +9,7 @@ public abstract partial class ArsenalWindow
 
     private int page;
     private bool clickThrough;
+    private bool navFolded;
     private Vector2 reportedSize;
     private bool settleDirty;
 
@@ -28,6 +29,20 @@ public abstract partial class ArsenalWindow
             {
                 page = value;
                 PageSwitchStart = -1;
+                NotifyStateChanged();
+            }
+        }
+    }
+
+    /// <summary>Whether the navigation rail is folded to a strip of icons; the player toggles it at the rail's foot.</summary>
+    public bool NavFolded
+    {
+        get => navFolded;
+        set
+        {
+            if (value != navFolded)
+            {
+                navFolded = value;
                 NotifyStateChanged();
             }
         }
@@ -73,6 +88,7 @@ public abstract partial class ArsenalWindow
         Pinned = IsPinned,
         Opacity = BgAlpha,
         ClickThrough = ClickThrough,
+        NavFolded = NavFolded,
     };
 
     /// <summary>Restores a saved state, without animation. Call it once, before the window is first drawn.</summary>
@@ -80,6 +96,7 @@ public abstract partial class ArsenalWindow
     {
         ArgumentNullException.ThrowIfNull(state);
         page = Math.Max(0, state.Page);
+        navFolded = state.NavFolded;
         ContextOpen = state.ContextOpen;
         ContextShown = ContextFrom = state.ContextOpen ? 1f : 0f;
         IsPinned = state.Pinned;
