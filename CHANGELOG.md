@@ -93,3 +93,4 @@ separately for each release.
 - Filters: chips with icons and counts, one-of chips, three-way chips, icon toggle grid, a job
   picker by role, a multi-select dropdown with search, and the filters in force; a job list in
   Core.
+- Job picker: all and none across every group offered, besides those per role.

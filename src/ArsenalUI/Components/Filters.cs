@@ -270,8 +270,8 @@ public sealed partial class ArFrame
     }
 
     /// <summary>
-    /// A job picker: the game's jobs as icon tiles, grouped by role, each group with "all" and
-    /// "none". Names follow the library's language; the icons need <see cref="ArsenalUi.Textures"/>,
+    /// A job picker: the game's jobs as icon tiles, grouped by role, with "all" and "none" for
+    /// every group offered at the top and for each group at its heading. Names follow the library's language; the icons need <see cref="ArsenalUi.Textures"/>,
     /// otherwise the tiles show the abbreviations.
     /// </summary>
     /// <param name="id">The identifier; not shown.</param>
@@ -287,6 +287,40 @@ public sealed partial class ArFrame
         var options = JobOptions();
         var changed = false;
         ImGui.PushID(id);
+
+        // All and none across every group offered, before the groups' own.
+        var allJobs = SmallLink(host.Texts.FiltersAll);
+        ImGui.SameLine(0f, Px(Style.SpaceUnit * 3f));
+        var noJobs = SmallLink(host.Texts.FiltersNone);
+        if (allJobs || noJobs)
+        {
+            foreach (var job in Jobs.All)
+            {
+                var group = job.Role switch
+                {
+                    JobRole.Crafter => JobGroups.Crafters,
+                    JobRole.Gatherer => JobGroups.Gatherers,
+                    _ => JobGroups.Combat,
+                };
+                if ((groups & group) == 0)
+                {
+                    continue;
+                }
+
+                if (allJobs)
+                {
+                    selected.Add(job.Id);
+                }
+                else
+                {
+                    selected.Remove(job.Id);
+                }
+            }
+
+            changed = true;
+        }
+
+        ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
         foreach (var role in Enum.GetValues<JobRole>())
         {
             var group = role switch
