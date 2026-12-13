@@ -40,6 +40,9 @@ public sealed record GalleryImage(string Caption)
 
     /// <summary>A file on disk, for example a screenshot.</summary>
     public string? FilePath { get; init; }
+
+    /// <summary>A texture the plugin loaded itself, for example a downloaded image; used before the other sources.</summary>
+    public ImTextureID? Texture { get; init; }
 }
 
 public sealed partial class ArFrame
@@ -768,8 +771,8 @@ public sealed partial class ArFrame
 
     private void DrawPicture(ImDrawListPtr drawList, GalleryImage image, Vector2 min, Vector2 size)
     {
-        ImTextureID handle = default;
-        var found = (image.GameIcon is { } icon && TryGameIcon(icon, true, out handle))
+        ImTextureID handle = image.Texture ?? default;
+        var found = image.Texture is not null || (image.GameIcon is { } icon && TryGameIcon(icon, true, out handle))
             || (image.GamePath is { } path && TryGamePath(path, out handle))
             || (image.FilePath is { } file && TryFile(file, out handle));
         if (found)

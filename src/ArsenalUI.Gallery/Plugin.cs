@@ -24,7 +24,7 @@ public sealed class Plugin : IDalamudPlugin
     private bool disposed;
 
     /// <summary>Wires the gallery up. Services arrive through Dalamud's constructor injection.</summary>
-    public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands, IDtrBar dtrBar, IGameGui gameGui, ITextureProvider textures, IPluginLog log, IChatGui chat, INotificationManager notifications)
+    public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands, IDtrBar dtrBar, IGameGui gameGui, ITextureProvider textures, IPluginLog log, IChatGui chat, INotificationManager notifications, ICondition condition, IClientState clientState)
     {
         ArgumentNullException.ThrowIfNull(pluginInterface);
         ArgumentNullException.ThrowIfNull(commands);
@@ -57,6 +57,9 @@ public sealed class Plugin : IDalamudPlugin
         TooltipOverlay = new TooltipOverlay(ui, gameGui);
         windows.AddWindow(TooltipOverlay);
         Messenger = new PluginMessenger(chat, "Gallery", notifications);
+        GameState = new GameState(condition, clientState);
+        Fitted = new FittedWindow(ui);
+        windows.AddWindow(Fitted);
         gallery = new GalleryWindow(ui, this) { IsOpen = true, AllowPinning = true, AllowClickthrough = true };
         gallery.RestoreState(Configuration.Window);
         windows.AddWindow(gallery);
@@ -64,11 +67,12 @@ public sealed class Plugin : IDalamudPlugin
         // The launcher icon and the server info bar entry: each is the other's way back.
         Launcher = ui.CreateLauncher("ArsenalUI Gallery", gallery.Toggle, Configuration.Launcher);
         Launcher.Anchor = new MinimapAnchor(gameGui, log);
-        ui.AddServerInfoEntry(dtrBar, "ArsenalUI Gallery", "Gallery", () =>
+        ServerEntry = ui.AddServerInfoEntry(dtrBar, "ArsenalUI Gallery", "Gallery", () =>
         {
             Launcher.Visible = true;
             gallery.Toggle();
-        }).Tooltip = "Opens the ArsenalUI gallery and shows its launcher icon.";
+        });
+        ServerEntry.Tooltip = "Opens the ArsenalUI gallery and shows its launcher icon.";
 
         gallery.StateChanged += OnChanged;
         ui.ThemeChanged += OnChanged;
@@ -90,6 +94,15 @@ public sealed class Plugin : IDalamudPlugin
 
     /// <summary>Chat lines and notifications.</summary>
     internal PluginMessenger Messenger { get; }
+
+    /// <summary>Whether the game allows an action now.</summary>
+    internal GameState GameState { get; }
+
+    /// <summary>The window whose height follows its content.</summary>
+    internal FittedWindow Fitted { get; }
+
+    /// <summary>The server info bar entry.</summary>
+    internal ServerInfoEntry ServerEntry { get; }
 
     /// <summary>The launcher icon.</summary>
     internal LauncherIcon Launcher { get; }
@@ -114,6 +127,7 @@ public sealed class Plugin : IDalamudPlugin
         ui.ThemeChanged -= OnChanged;
         gallery.StateChanged -= OnChanged;
         Save();
+        Messenger.Dispose();
         windows.RemoveAllWindows();
         ui.Dispose();
     }

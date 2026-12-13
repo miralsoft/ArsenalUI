@@ -61,6 +61,30 @@ public readonly struct TableScope : IDisposable
     }
 
     /// <summary>The next cell: muted text, for secondary facts.</summary>
+    /// <summary>A game icon, or a placeholder, centred in the cell; returns true when it was clicked.</summary>
+    public bool CellIcon(uint? iconId, string? tooltip = null) => frame?.TableIcon(iconId, null, tooltip, null) ?? false;
+
+    /// <summary>A FontAwesome icon centred in the cell, in <paramref name="color"/> or the muted text colour; returns true when it was clicked.</summary>
+    public bool CellIcon(Dalamud.Interface.FontAwesomeIcon icon, string? tooltip = null, uint? color = null) => frame?.TableIcon(null, icon, tooltip, color) ?? false;
+
+    /// <summary>A small button in the cell; returns true when it was clicked. Clicking it does not click the row.</summary>
+    public bool CellButton(string label) => frame?.TableButton(label) ?? false;
+
+    /// <summary>A check box in the cell; returns true when it changed.</summary>
+    public bool CellCheckbox(ref bool value) => frame is not null && frame.TableCheck(ref value, false);
+
+    /// <summary>A favourite star in the cell; returns true when it changed.</summary>
+    public bool CellStar(ref bool value) => frame is not null && frame.TableCheck(ref value, true);
+
+    /// <summary>A thin bar in the cell with an optional figure beside it.</summary>
+    public void CellProgress(float share, string? label = null) => frame?.TableProgress(share, label);
+
+    /// <summary>
+    /// The next cell as a place for any component, for example a compass needle: the cursor and
+    /// the item width are set to the cell until the scope ends. Keep it to the row's height.
+    /// </summary>
+    public TableCellScope CellContent() => frame?.TableContent() ?? default;
+
     public void CellMuted(string text) => frame?.TableCell(text, frame.Style.TextMuted);
 
     /// <summary>The next cell: a compact state marker.</summary>
@@ -234,7 +258,10 @@ public sealed partial class ArFrame
         var width = columnLeft[tableColumns.Count] - columnLeft[0];
         var size = new Vector2(width, tableRowHeight);
         ImGui.PushID(tableRows++);
+
+        // Controls in the cells take the pointer before the row, so a cell button is not a row click.
         var clicked = ImGui.InvisibleButton("##row", size);
+        ImGui.SetItemAllowOverlap();
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
 
@@ -403,6 +430,28 @@ public sealed partial class ArFrame
                 ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeEw);
                 ImGui.GetWindowDrawList().AddLine(new Vector2(x, top + Px(4f)), new Vector2(x, top + height - Px(4f)), active ? Style.Accent.Fill : Style.AccentLine, Px(2f));
             }
+        }
+    }
+}
+
+/// <summary>Ends a <see cref="TableScope.CellContent"/>: puts the cursor back for the next cell.</summary>
+public readonly struct TableCellScope : IDisposable
+{
+    private readonly ArFrame? frame;
+    private readonly Vector2 after;
+
+    internal TableCellScope(ArFrame frame, Vector2 after)
+    {
+        this.frame = frame;
+        this.after = after;
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (frame is not null)
+        {
+            ArFrame.EndTableContent(after);
         }
     }
 }

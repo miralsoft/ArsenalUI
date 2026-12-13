@@ -290,6 +290,23 @@ abbreviation.
 | `ar.AccountConnect("id", state)` / `ar.SecretField(...)` | Device-code connection; an API key. |
 | `ar.ArmButton("Delete")` | Asks with a second click. |
 
+## Everyday
+
+| Call | Notes |
+|---|---|
+| `table.CellStar(ref fav)`, `CellIcon`, `CellButton`, `CellCheckbox`, `CellProgress`, `CellContent()` | Controls inside table cells. |
+| `ar.SaveWhenSettled("config", changed)` | True once, when the player lets go. |
+| `ar.TimeAgo(moment, "Last sync")` | "5 min ago", exact time on hover. |
+| `ar.Button(label, ar.BlockText(gameState.Check()))` | Greyed with the reason. |
+| `if (ar.BeginRichTooltip()) { ...; ar.EndRichTooltip(); }` | Any components in a tooltip. |
+| `launcher.RightClick`, `launcher.Dimmed`, `serverEntry.RightClick` | Automation toggles. |
+| `window.FitHeightToContent = true` | Height follows the content. |
+| `messenger.PrintWithLink(...)` / `PrintItem(...)` | Clickable chat lines. |
+| `ar.MenuItem(label, gameIcon, selected)` | Menu rows with game icons. |
+| `ar.GroupedReorder("id", groups, text)` | Lists per group with a reset. |
+| `ar.Picture(texture, size, maxHeight)` | A loaded image. |
+| `ar.ConsentPanel("id", items)` | What may be shared, with examples. |
+
 ## Visuals
 
 | Call | Notes |

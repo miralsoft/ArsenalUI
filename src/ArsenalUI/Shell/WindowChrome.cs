@@ -408,6 +408,9 @@ public sealed partial class ArFrame
             min.Y = DrawBanner(window, min, contentMax.X);
         }
 
+        var outerHeight = ImGui.GetWindowSize().Y;
+        var childHeight = MathF.Max(1f, contentMax.Y - min.Y);
+        window.LastWidth = ImGui.GetWindowSize().X;
         ImGui.SetCursorScreenPos(min);
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.Gap * 1.5f), Px(Style.Gap * 1.25f)));
@@ -430,6 +433,9 @@ public sealed partial class ArFrame
             window.DrawContent(this);
             ImGui.PopItemWidth();
             ImGui.PopStyleVar();
+
+            // The height the content used, for a window whose height follows it.
+            window.FittedHeight = outerHeight - childHeight + ImGui.GetCursorPosY() + Px(Style.Gap * 1.25f);
         }
 
         ImGui.EndChild();

@@ -17,9 +17,22 @@ public sealed class ServerInfoEntry : IDisposable
     {
         entry = dtrBar.Get(title);
         entry.Text = text;
-        entry.OnClick = _ => onClick();
+        entry.OnClick = e =>
+        {
+            if (e.ClickType == MouseClickType.Right && RightClick is { } rightClick)
+            {
+                rightClick();
+            }
+            else
+            {
+                onClick();
+            }
+        };
         entry.Shown = true;
     }
+
+    /// <summary>What a right-click does, for example switching the plugin's automation; null makes it act like a left click.</summary>
+    public Action? RightClick { get; set; }
 
     /// <summary>The text shown in the bar.</summary>
     public string Text

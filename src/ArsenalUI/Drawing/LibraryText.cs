@@ -114,6 +114,28 @@ internal sealed class LibraryText
         SecretHide = catalog["secret.hide"];
         SecretPaste = catalog["secret.paste"];
         ArmConfirm = catalog["arm.confirm"];
+        BlockNotLoggedIn = catalog["block.notLoggedIn"];
+        BlockCombat = catalog["block.combat"];
+        BlockCutscene = catalog["block.cutscene"];
+        BlockTravel = catalog["block.travel"];
+        BlockCrafting = catalog["block.crafting"];
+        BlockGathering = catalog["block.gathering"];
+        BlockFishing = catalog["block.fishing"];
+        BlockOccupied = catalog["block.occupied"];
+        BlockKnockedOut = catalog["block.knockedOut"];
+        BlockDuty = catalog["block.duty"];
+        ConsentShared = catalog["consent.shared"];
+        ConsentRequired = catalog["consent.required"];
+        ConsentPreview = catalog["consent.preview"];
+        ConsentHidePreview = catalog["consent.hidePreview"];
+        AgoNow = catalog["ago.now"];
+        (AgoPrefix, AgoSuffix) = SplitPattern(catalog["ago.past"]);
+        (InPrefix, InSuffix) = SplitPattern(catalog["ago.future"]);
+        UnitMinutes = catalog["unit.minutes"];
+        UnitHours = catalog["unit.hours"];
+        UnitDays = catalog["unit.days"];
+        UnitMonths = catalog["unit.months"];
+        UnitYears = catalog["unit.years"];
         EditHint = catalog["edit.hint"];
         FavoriteAdd = catalog["favorite.add"];
         FavoriteRemove = catalog["favorite.remove"];
@@ -386,6 +408,61 @@ internal sealed class LibraryText
     public string SecretPaste { get; }
 
     public string ArmConfirm { get; }
+
+    public string BlockNotLoggedIn { get; }
+
+    public string BlockCombat { get; }
+
+    public string BlockCutscene { get; }
+
+    public string BlockTravel { get; }
+
+    public string BlockCrafting { get; }
+
+    public string BlockGathering { get; }
+
+    public string BlockFishing { get; }
+
+    public string BlockOccupied { get; }
+
+    public string BlockKnockedOut { get; }
+
+    public string BlockDuty { get; }
+
+    public string ConsentShared { get; }
+
+    public string ConsentRequired { get; }
+
+    public string ConsentPreview { get; }
+
+    public string ConsentHidePreview { get; }
+
+    public string AgoNow { get; }
+
+    public string AgoPrefix { get; }
+
+    public string AgoSuffix { get; }
+
+    public string InPrefix { get; }
+
+    public string InSuffix { get; }
+
+    public string UnitMinutes { get; }
+
+    public string UnitHours { get; }
+
+    public string UnitDays { get; }
+
+    public string UnitMonths { get; }
+
+    public string UnitYears { get; }
+
+    // A pattern such as "vor {0}" split once into the text before and after the number.
+    private static (string Prefix, string Suffix) SplitPattern(string pattern)
+    {
+        var at = pattern.IndexOf("{0}", StringComparison.Ordinal);
+        return at < 0 ? (pattern + " ", string.Empty) : (pattern[..at], pattern[(at + 3)..]);
+    }
 
     public string EditHint { get; }
 

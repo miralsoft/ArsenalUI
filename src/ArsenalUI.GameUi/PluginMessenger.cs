@@ -1,3 +1,5 @@
+using Dalamud.Game.Text.SeStringHandling;
+using Dalamud.Game.Text.SeStringHandling.Payloads;
 using Dalamud.Interface.ImGuiNotification;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
@@ -9,9 +11,11 @@ namespace ArsenalUI.GameUi;
 /// the plugin's name in one colour, errors in the game's error style, and notifications that can
 /// also play the game's chat sound and echo to the chat.
 /// </summary>
-public sealed class PluginMessenger
+public sealed class PluginMessenger : IDisposable
 {
     private readonly IChatGui chat;
+    private readonly Dictionary<Action, (uint Id, DalamudLinkPayload Payload)> links = [];
+    private uint nextLink = 1;
     private readonly INotificationManager? notifications;
 
     /// <summary>A messenger that tags lines with <paramref name="tag"/> in the UI colour <paramref name="tagColor"/>.</summary>
@@ -39,6 +43,56 @@ public sealed class PluginMessenger
     {
         ArgumentNullException.ThrowIfNull(message);
         chat.Print(message, Tag, TagColor);
+    }
+
+    /// <summary>
+    /// Writes a line with a link at its end that runs <paramref name="onClick"/> when the player
+    /// clicks it in the chat, for example "Open the list". The same action reuses its link.
+    /// </summary>
+    public void PrintWithLink(string message, string linkText, Action onClick)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        ArgumentNullException.ThrowIfNull(linkText);
+        ArgumentNullException.ThrowIfNull(onClick);
+        if (!links.TryGetValue(onClick, out var link))
+        {
+            var id = nextLink++;
+            link = (id, chat.AddChatLinkHandler(id, (_, _) => onClick()));
+            links[onClick] = link;
+        }
+
+        var text = new SeStringBuilder()
+            .AddText(message + " ")
+            .Add(link.Payload)
+            .AddUiForeground(linkText, 500)
+            .Add(RawPayload.LinkTerminator)
+            .Build();
+        chat.Print(text, Tag, TagColor);
+    }
+
+    /// <summary>Writes a line ending in the game's own item link, which the player can hover and click as in any chat.</summary>
+    public void PrintItem(string message, uint itemId, string itemName, bool highQuality = false)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        ArgumentNullException.ThrowIfNull(itemName);
+        var text = new SeStringBuilder()
+            .AddText(message + " ")
+            .Add(new ItemPayload(itemId, highQuality))
+            .AddUiForeground(highQuality ? itemName + " \uE03C" : itemName, 549)
+            .Add(RawPayload.LinkTerminator)
+            .Build();
+        chat.Print(text, Tag, TagColor);
+    }
+
+    /// <summary>Removes the chat links this messenger registered; call it when the plugin unloads.</summary>
+    public void Dispose()
+    {
+        foreach (var (id, _) in links.Values)
+        {
+            chat.RemoveChatLinkHandler(id);
+        }
+
+        links.Clear();
     }
 
     /// <summary>Writes an error line to the chat, tagged.</summary>

@@ -33,6 +33,9 @@ public interface ILauncherAnchor
 {
     /// <summary>The bottom-left corner of what the icon attaches to, in screen pixels, or null while it is not on screen.</summary>
     Vector2? Position { get; }
+
+    /// <summary>Whether the launcher should not be drawn this frame, for example while a game window covers its spot.</summary>
+    bool Hidden => false;
 }
 
 /// <summary>
@@ -79,6 +82,15 @@ public sealed class LauncherIcon
     /// <summary>The icon's size in unscaled pixels.</summary>
     public float Size { get; set; } = 40f;
 
+    /// <summary>
+    /// What a right-click does, for example switching the plugin's automation; null opens the
+    /// launcher's menu. With an action set, Ctrl and a right-click open the menu.
+    /// </summary>
+    public Action? RightClick { get; set; }
+
+    /// <summary>Draws the icon dimmed, for example while the plugin's automation is off.</summary>
+    public bool Dimmed { get; set; }
+
     /// <summary>Whether the icon is shown.</summary>
     public bool Visible
     {
@@ -103,6 +115,11 @@ public sealed class LauncherIcon
         var size = ar.Px(Size);
         var viewport = ImGuiHelpers.MainViewport;
         Vector2 pos;
+        if (State.Anchored && Anchor is { Hidden: true })
+        {
+            return;
+        }
+
         if (State.Anchored && Anchor?.Position is { } anchor)
         {
             pos = viewport.Pos + anchor - new Vector2(size + ar.Px(6f), size);
@@ -162,10 +179,21 @@ public sealed class LauncherIcon
 
         if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
         {
-            ImGui.OpenPopup("##menu");
+            if (RightClick is { } rightClick && !ImGui.GetIO().KeyCtrl)
+            {
+                rightClick();
+            }
+            else
+            {
+                ImGui.OpenPopup("##menu");
+            }
         }
 
         ar.DrawLauncherFace(min, size, hovered, Picture, Initial);
+        if (Dimmed)
+        {
+            ImGui.GetWindowDrawList().AddRectFilled(min, min + new Vector2(size), 0x99000000u, size * 0.2f);
+        }
         if (hovered && !dragged)
         {
             ar.HoverTooltip(Tooltip);

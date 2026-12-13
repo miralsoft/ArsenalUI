@@ -41,6 +41,24 @@ public sealed class MinimapAnchor : ILauncherAnchor
     public float CoverSize { get; set; } = 40f;
 
     /// <inheritdoc />
+    public bool Hidden
+    {
+        get
+        {
+            if (!HideWhenCovered || lastPosition is not { } position)
+            {
+                return false;
+            }
+
+            // The launcher sits left of and above the anchor point.
+            var size = new Vector2(CoverSize * Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale);
+            return GameWindows.IsCovered(position - size, position, "_NaviMap");
+        }
+    }
+
+    private Vector2? lastPosition;
+
+    /// <inheritdoc />
     public Vector2? Position
     {
         get
@@ -59,8 +77,8 @@ public sealed class MinimapAnchor : ILauncherAnchor
                 }
 
                 var position = addon.Position + new Vector2(0f, addon.ScaledHeight);
-                var size = new Vector2(CoverSize * Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale);
-                return HideWhenCovered && GameWindows.IsCovered(position, position + size, "_NaviMap") ? null : position;
+                lastPosition = position;
+                return position;
             }
 #pragma warning disable CA1031 // Any failure reading the game's interface ends the feature for the session, by design.
             catch (Exception ex)

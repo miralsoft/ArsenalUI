@@ -64,6 +64,11 @@ public abstract partial class ArsenalWindow : Window
     /// <inheritdoc />
     public sealed override void PreDraw()
     {
+        if (FitHeightToContent && FittedHeight > 0f && !IsCompact && Fold == FoldState.None)
+        {
+            ImGui.SetNextWindowSize(new Vector2(LastWidth, FittedHeight));
+        }
+
         // The window's own background, border and padding are replaced by the shell, so they are
         // switched off for the ImGui window and drawn in the theme's shape instead. Popped in
         // PostDraw, which Dalamud calls in the same draw call (UI-04).
@@ -134,4 +139,14 @@ public abstract partial class ArsenalWindow : Window
     internal float HeaderHeight { get; set; }
 
     internal void CloseFromTitleBar() => IsOpen = false;
+
+    /// <summary>
+    /// Whether the window's height follows its content, for a compact view whose length changes:
+    /// the player sets the width, the height fits what is drawn.
+    /// </summary>
+    public bool FitHeightToContent { get; set; }
+
+    internal float FittedHeight { get; set; }
+
+    internal float LastWidth { get; set; }
 }

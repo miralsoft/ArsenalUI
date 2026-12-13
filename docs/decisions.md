@@ -436,3 +436,19 @@ Each entry: date, decision, short rationale.
   draws its own columns, and a frozen column there would be a larger change than the need. Game
   hooks (desynthesis, gear set equipping, map markers, game context menu and tooltip text) stay in
   the plugins: they are game logic, not interface.
+- (2026-12-13) Everyday pieces from the second look at the four plugins, owner: "Ja, alle
+  bauen". Table cells with controls (`CellIcon`, `CellButton`, `CellCheckbox`, `CellStar`,
+  `CellProgress`, `CellContent` for any component); the row allows overlap (`SetItemAllowOverlap`,
+  the binding has no `SetNextItemAllowOverlap`), so a cell control is not a row click.
+  `SaveWhenSettled` saves once when no control is held any more, rather than a per-control
+  "deactivated after edit", because the library's controls draw several items each and only a
+  frame-level test is reliable. `TimeAgo` over tested `Core.Time.RelativeTime`, with patterns such
+  as "vor {0}" split once per language so the draw path allocates nothing. `Button` with a blocked
+  reason, `GameBlock` with `BlockText`, and in GameUi `GameState.Check` over Dalamud's conditions.
+  `BeginRichTooltip`/`EndRichTooltip`. Launcher: `RightClick` (Ctrl and right-click still open its
+  menu) and `Dimmed`; `ILauncherAnchor.Hidden`, so a covered minimap launcher hides instead of
+  jumping to its free position. Server info entry: `RightClick`. `ArsenalWindow.FitHeightToContent`.
+  `PluginMessenger.PrintWithLink` (one registered link per action, removed on dispose) and
+  `PrintItem` built from payloads, because `SeString.CreateItemLink` drags in Lumina, which GameUi
+  does not reference. `MenuItem` with a game icon, `GroupedReorder`, `Picture` and
+  `GalleryImage.Texture`, `ConsentPanel`.
