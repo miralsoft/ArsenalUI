@@ -24,6 +24,11 @@ public sealed class LauncherState
 /// A screen point the launcher icon can attach to. ArsenalUI.GameUi offers the minimap; anything
 /// that reads the game's own interface lives there, never in the main package.
 /// </summary>
+/// <summary>An entry the plugin adds to the launcher icon's right-click menu.</summary>
+/// <param name="Label">The text.</param>
+/// <param name="Click">What it does.</param>
+public sealed record LauncherMenuItem(string Label, Action Click);
+
 public interface ILauncherAnchor
 {
     /// <summary>The bottom-left corner of what the icon attaches to, in screen pixels, or null while it is not on screen.</summary>
@@ -67,6 +72,9 @@ public sealed class LauncherIcon
 
     /// <summary>What the icon can attach to, or null to offer free placement only.</summary>
     public ILauncherAnchor? Anchor { get; set; }
+
+    /// <summary>The plugin's own entries, shown above hide, attach and reset; for example "Automation on".</summary>
+    public IList<LauncherMenuItem> MenuItems { get; } = new List<LauncherMenuItem>();
 
     /// <summary>The icon's size in unscaled pixels.</summary>
     public float Size { get; set; } = 40f;
@@ -174,6 +182,19 @@ public sealed class LauncherIcon
         }
 
         var texts = ar.LibraryTexts;
+        for (var i = 0; i < MenuItems.Count; i++)
+        {
+            var item = MenuItems[i];
+            ImGui.PushID(i);
+            if (ar.Button(item.Label, ButtonKind.Tonal))
+            {
+                item.Click();
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.PopID();
+        }
+
         if (ar.Button(texts.LauncherHide, ButtonKind.Text))
         {
             State.Hidden = true;

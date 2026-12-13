@@ -75,3 +75,5 @@ separately for each release.
 - Developer guide, generated token reference (`tools/ArsenalUI.DocGen`, checked in CI), release
   notes per version, `tools/Test-Package.ps1` for both packages, `release.yml` with nuget.org
   trusted publishing, and `docs/release.md`.
+- Migration guide with Complete Fishbook as the worked example; `LauncherIcon.MenuItems` and
+  `ReleaseNote.Summary`.

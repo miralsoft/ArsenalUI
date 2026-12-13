@@ -168,6 +168,12 @@ public sealed partial class ArFrame
                     NewBadge();
                 }
 
+                if (note.Summary is { } summary)
+                {
+                    ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+                    Paragraph(summary, Style.Text);
+                }
+
                 ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
                 foreach (var item in note.Items)
                 {

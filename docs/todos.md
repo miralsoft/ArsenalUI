@@ -53,8 +53,9 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Phase 4: effects with reduced motion
 - [x] Phase 5: four presets, ThemePicker, ThemeEditor
 - [x] Phase 6: guide, DocGen, release chain for 0.1.0 (prepared, not published)
-- [ ] Phases 7 and 8
-- [ ] Migration guide for Complete Fishbook (pilot runs in its own repository)
+- [x] Phase 7: migration guide for Complete Fishbook, handover prompt
+- [ ] Phase 8: owner theme Arsenal (draft, then tuned with the owner)
+- [x] Migration guide for Complete Fishbook (pilot runs in its own repository)
 
 ## Release
 

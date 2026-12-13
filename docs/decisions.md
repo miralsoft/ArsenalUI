@@ -212,3 +212,9 @@ Each entry: date, decision, short rationale.
   inspects both packages before pushing, and runs in the `release` environment. The procedure is
   `docs/release.md`. Nothing is published: that needs the repository, the nuget.org policy and the
   owner's go-ahead for each push (R-22).
+- (2026-12-13) Phase 7. `guide/migrating.md` is the plan for moving a plugin onto ArsenalUI, with
+  Complete Fishbook's interface (read only, M-18) mapped piece by piece; `prompts/fishbook-migration.md`
+  hands it to a session in that repository. Two gaps the mapping found were closed here rather
+  than left to the plugin: launcher menu entries of the plugin's own (`LauncherMenuItem`, for
+  Fishbook's right-click automation toggle) and a summary line per release note
+  (`ReleaseNote.Summary`).

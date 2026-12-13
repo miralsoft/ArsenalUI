@@ -6,6 +6,9 @@ namespace ArsenalUI.Core.Notes;
 /// <param name="Items">What changed, one sentence each, in the player's words.</param>
 public sealed record ReleaseNote(string Version, string Date, IReadOnlyList<string> Items)
 {
+    /// <summary>One or two sentences above the items that say what the version is about, or null.</summary>
+    public string? Summary { get; init; }
+
     /// <summary>
     /// True when <paramref name="version"/> is newer than <paramref name="lastSeen"/>. Nothing seen
     /// yet counts every version as new; a version that does not parse is never new.
