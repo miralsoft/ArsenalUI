@@ -44,7 +44,8 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] SegmentedControl, Tabs, Steps, ProgressMeter, ProgressRing, NumberField, KeyValue, EmptyState,
       Tooltip, HelpMarker, ConfirmDialog, toasts
 - [ ] Click-through with a way back
-- [ ] Table, FilterChips row, ContextColumn; window state (compact, size) kept across reloads
+- [x] Table
+- [ ] FilterChips row, ContextColumn; window state (compact, size) kept across reloads
 
 ## Later phases
 

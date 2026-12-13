@@ -51,3 +51,5 @@ separately for each release.
   `NumberField`, `KeyValue`, `EmptyState`, `Tooltip`, `HelpMarker`, `ConfirmDialog`, and toasts on
   `ArsenalWindow` (success, info, warning, error, with a running time bar).
 - Compact mode for `ArsenalWindow`: the window folds into a small bar and unfolds again, animated.
+- `Table`: sortable header, selection, row progress, text, number and marker cells, optional
+  scrolling body. The gallery's Table page shows it with search and an empty state.

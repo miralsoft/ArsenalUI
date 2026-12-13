@@ -12,13 +12,14 @@ internal sealed class GalleryWindow : ArsenalWindow
 {
     private static readonly string[] Cities = ["Limsa Lominsa", "Gridania", "Ul'dah", "Ishgard", "Kugane"];
 
-    private const int ThemePage = 8;
+    private const int ThemePage = 9;
 
     private static readonly string[] Views = ["List", "Map", "Timeline"];
     private static readonly string[] TabNames = ["Missing", "Available", "Caught"];
     private static readonly string[] StepNames = ["Travel", "Bait", "Cast", "Catch"];
 
     private readonly ThemeDocument roundShape;
+    private readonly TablePage tablePage = new();
     private int view;
     private int tab;
     private int step = 1;
@@ -60,6 +61,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         Navigation.Add(new NavItem("Markers", FontAwesomeIcon.Tags) { Count = 5 });
         Navigation.Add(new NavItem("Data", FontAwesomeIcon.ListUl));
         Navigation.Add(new NavItem("Feedback", FontAwesomeIcon.CommentDots));
+        Navigation.Add(new NavItem("Table", FontAwesomeIcon.Table) { Count = 15 });
         Navigation.Add(new NavItem("Theme", FontAwesomeIcon.Palette));
         Navigation.Add(new NavItem("Diagnostics", FontAwesomeIcon.InfoCircle));
 
@@ -104,10 +106,13 @@ internal sealed class GalleryWindow : ArsenalWindow
             case 7:
                 DrawFeedback(ar);
                 break;
+            case 8:
+                tablePage.Draw(ar);
+                break;
             case ThemePage:
                 DrawTheme(ar);
                 break;
-            case 9:
+            case 10:
                 DrawDiagnostics(ar);
                 break;
             default:

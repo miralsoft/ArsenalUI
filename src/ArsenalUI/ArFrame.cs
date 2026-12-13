@@ -63,6 +63,7 @@ public sealed partial class ArFrame : IDisposable
 
         // A card left open by an exception in the plugin's own drawing is closed here, so the
         // draw list's channels and ImGui's group stack are balanced before another plugin draws.
+        EndTable();
         while (cardDepth > 0)
         {
             EndCard();

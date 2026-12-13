@@ -137,3 +137,11 @@ Each entry: date, decision, short rationale.
 - (2026-12-13) Toasts belong to the window that shows them (`ArsenalWindow.ShowToast`), at most four,
   drawn last inside the content region. Rejected: toasts on the host, which every window of a
   plugin would draw again; and Dalamud's notification manager, which does not follow the theme.
+- (2026-12-13) The table is drawn by the library, not through ImGui's table API: a header row
+  whose sortable columns sort on click (direction shown as a triangle), rows with hover and
+  selection (fill plus a left bar), an optional progress line along a row, text, number, muted and
+  marker cells, and an optional scrolling body. Columns share the width by weight. Rejected:
+  styling ImGui's tables, whose look (borders, header, selection) the theme reaches only through a
+  few colours, and whose draw splitter would sit on the same draw list as a card's channels. Not in
+  v1: resizable and reorderable columns, which ImGui's tables would have given; to be added only if
+  a plugin needs them.
