@@ -241,3 +241,13 @@ Each entry: date, decision, short rationale.
   would leave a preset naming a face without the face. Pairings: Schmiede Rajdhani, Inter, Rajdhani;
   Ätherit Marcellus, Dalamud, Marcellus; Blaupause Chakra Petch, Dalamud, IBM Plex Mono; Wappen
   Cinzel, Dalamud, Dalamud; Arsenal Oxanium, Inter, JetBrains Mono.
+- (2026-12-13) Owner's in-game look at the fonts: they render as intended (Oxanium, JetBrains Mono
+  under Arsenal). Japanese showed as "???" in an embedded face: Dalamud's own font takes Japanese
+  from the game font, while `AttachExtraGlyphsForDalamudLanguage` adds only what the game lacks
+  (Chinese, Korean). Embedded faces now merge kana, CJK and full-width glyphs from the game font
+  (`AddGameGlyphs`, Axis) as well.
+- (2026-12-13) The two-version test is a second dev plugin, `tests/ArsenalUI.TwinPlugin`, built by
+  `tools/Build-TwinPlugin.ps1` against a copy of ArsenalUI with the version 0.0.9-twin, in Ätherit.
+  Both the twin and the gallery show the ArsenalUI version and the load context they run on.
+  Kept out of the solution and of CI: it needs the twin build first and exists for this one
+  measurement and for later ones of the same kind.

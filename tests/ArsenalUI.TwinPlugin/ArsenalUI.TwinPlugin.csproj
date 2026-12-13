@@ -1,0 +1,32 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+
+  <!--
+    The second plugin of the two-version test: it references a copy of ArsenalUI built with another
+    version (0.0.9-twin) by tools/Build-TwinPlugin.ps1, loaded beside the gallery, which carries the
+    current version. Not in the solution and never packed: it exists to show, in one game session,
+    that each plugin loads its own copy and that neither restyles the other (the foundation's
+    "Shared libraries" section waits on this measurement).
+  -->
+
+  <PropertyGroup>
+    <AssemblyName>ArsenalUI.TwinPlugin</AssemblyName>
+    <RootNamespace>ArsenalUI.TwinPlugin</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <Use_Dalamud_FFXIVClientStructs>false</Use_Dalamud_FFXIVClientStructs>
+    <Use_Dalamud_Lumina>false</Use_Dalamud_Lumina>
+    <Use_Dalamud_Lumina_Excel>false</Use_Dalamud_Lumina_Excel>
+    <Use_Dalamud_Newtonsoft_Json>false</Use_Dalamud_Newtonsoft_Json>
+    <Use_Dalamud_MSObjectPool>false</Use_Dalamud_MSObjectPool>
+    <TwinLibrary>$(MSBuildThisFileDirectory)..\..\artifacts\twin\lib\</TwinLibrary>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="ArsenalUI" HintPath="$(TwinLibrary)ArsenalUI.dll" Private="true" />
+    <Reference Include="ArsenalUI.Core" HintPath="$(TwinLibrary)ArsenalUI.Core.dll" Private="true" />
+  </ItemGroup>
+
+  <Target Name="RequireTwinLibrary" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(TwinLibrary)ArsenalUI.dll')" Text="Build the twin's ArsenalUI first: tools/Build-TwinPlugin.ps1" />
+  </Target>
+
+</Project>

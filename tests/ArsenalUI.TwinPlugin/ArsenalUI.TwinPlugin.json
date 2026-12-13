@@ -1,0 +1,11 @@
+{
+  "Author": "Sanaka",
+  "Name": "ArsenalUI Twin",
+  "InternalName": "ArsenalUI.TwinPlugin",
+  "Punchline": "A second plugin on another ArsenalUI version, for the side-by-side test.",
+  "Description": "Loads its own copy of ArsenalUI with a different version beside the ArsenalUI gallery, to show that each plugin keeps its own copy and its own theme. Development only.",
+  "RepoUrl": "https://github.com/miralsoft/ArsenalUI",
+  "Tags": [ "development" ],
+  "CategoryTags": [ "utility" ],
+  "AcceptsFeedback": false
+}

@@ -19,6 +19,10 @@ internal sealed class FontSet : IDisposable
     // Latin, Latin-1, Latin Extended-A, general punctuation, the euro sign; zero-terminated pairs.
     private static readonly ushort[] GlyphRanges = [0x0020, 0x00FF, 0x0100, 0x017F, 0x2000, 0x206F, 0x20AC, 0x20AC, 0x2190, 0x2199, 0];
 
+    // What the game's own font supplies and an embedded face lacks: CJK punctuation, kana, the CJK
+    // ideographs and full-width forms. Merged from the game font, as Dalamud's own font does.
+    private static readonly ushort[] GameGlyphRanges = [0x3000, 0x30FF, 0x3400, 0x4DBF, 0x4E00, 0x9FFF, 0xFF00, 0xFFEF, 0];
+
     private readonly IUiBuilder uiBuilder;
     private readonly Action<string> report;
     private readonly IFontHandle?[] roles = new IFontHandle?[Enum.GetValues<FontRole>().Length];
@@ -120,6 +124,7 @@ internal sealed class FontSet : IDisposable
                 return uiBuilder.FontAtlas.NewDelegateFontHandle(e => e.OnPreBuild(tk =>
                 {
                     var font = tk.AddFontFromMemory(bytes, new SafeFontConfig { SizePx = sizePx, GlyphRanges = GlyphRanges }, face.Name);
+                    tk.AddGameGlyphs(new GameFontStyle(GameFontFamily.Axis, sizePx), GameGlyphRanges, font);
                     tk.AttachExtraGlyphsForDalamudLanguage(new SafeFontConfig { SizePx = sizePx, MergeFont = font });
                 }));
 

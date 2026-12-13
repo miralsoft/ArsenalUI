@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Reflection;
 using ArsenalUI.Core.Themes;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
@@ -484,6 +485,10 @@ internal sealed class GalleryWindow : ArsenalWindow
         {
             ar.Paragraph($"The ArsenalUI frame scope of this window took {smoothedMicroseconds:0} µs on average.");
             ar.Paragraph($"Plugin id {ar.PluginId}, interface scale {ar.Scale:0.00}, reduced motion {ar.ReducedMotion}.");
+            var library = typeof(ArsenalUi).Assembly;
+            ar.KeyValue("ArsenalUI version", library.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "?");
+            ar.KeyValue("Load context", System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(library)?.Name ?? "?");
+            ar.Caption("Compare with the twin plugin (/arsenaltwin): each plugin should show its own version and its own load context.");
         }
 
         ar.Gap();

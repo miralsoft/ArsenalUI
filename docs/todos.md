@@ -31,7 +31,7 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Gallery plugin; one package with both assemblies, checked in CI
 - [x] Owner: load the gallery in game, look at both presets and the round shape
 - [x] Owner: frame cost from the gallery figure (90 to 108 µs); Dalamud's statistics still to read
-- [ ] Owner: two plugins on two ArsenalUI versions in one session (foundation waits on it)
+- [ ] Owner: two plugins on two ArsenalUI versions in one session (foundation waits on it); twin plugin ready
 - [x] Fonts per role, after the font-faces round
 
 ## Phase 3: window shell and remaining components (in the gallery, owner reviews)
