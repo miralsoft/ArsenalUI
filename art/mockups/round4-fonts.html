@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<!-- Round 4: font faces per role. Every face here is under the SIL Open Font License and is loaded
+     from Google Fonts only to render this sketch; the library would embed the chosen files. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&family=Nunito+Sans:wght@400;700&family=Source+Sans+3:wght@400;600&family=Rajdhani:wght@600;700&family=Oxanium:wght@600;700&family=Chakra+Petch:wght@600&family=Cinzel:wght@600;700&family=Marcellus&family=JetBrains+Mono:wght@500&family=Saira+Condensed:wght@600&family=Exo+2:wght@600&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0c0e;color:#e6eaee;font:14px "Segoe UI",sans-serif;padding:28px 32px;width:1300px}
+h1{font:600 22px "Segoe UI";letter-spacing:.5px;margin-bottom:4px}
+.lead{color:#8e98a3;margin-bottom:22px}
+h2{font:600 13px "Segoe UI";letter-spacing:2px;text-transform:uppercase;color:#c8d2dc;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+h2:before{content:"";width:3px;height:14px;background:#ff8f3f}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cell{background:#16191e;border:1px solid #2e343d;padding:14px 16px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.tag{font:11px "Segoe UI";color:#8e98a3;letter-spacing:1px;text-transform:uppercase;display:flex;justify-content:space-between}
+.tag b{color:#3ec7b2;font-weight:600}
+.s1{font-size:26px;margin:6px 0 4px;line-height:1.15}
+.s2{font-size:15px;color:#bcc4cc;line-height:1.45}
+.num{font-size:24px;margin-top:6px}
+.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.win{border:1px solid var(--edge);background:var(--win);clip-path:var(--clip)}
+.tb{background:var(--tb);padding:10px 12px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:8px}
+.tb i{width:8px;height:8px;background:var(--house);transform:rotate(45deg)}
+.tb span{font:var(--disp);letter-spacing:var(--track);text-transform:var(--case);color:var(--title);font-size:15px}
+.in{padding:12px}
+.card{background:var(--card);border:1px solid var(--cl);padding:10px 12px;clip-path:var(--clip)}
+.ch{font:var(--disp);font-size:14px;letter-spacing:var(--track);text-transform:var(--case);color:var(--title);display:flex;gap:8px;align-items:center}
+.ch:before{content:"";width:3px;height:12px;background:var(--house)}
+.bd{font:var(--body);font-size:13px;color:var(--text);margin:8px 0;line-height:1.4}
+.nm{font:var(--numf);font-size:22px;color:var(--title)}
+.nm small{font-size:13px;color:var(--muted)}
+.trio{font:11px "Segoe UI";color:#8e98a3;margin-top:8px;line-height:1.5}
+.trio b{color:#e6eaee;font-weight:600}
+.note{color:#8e98a3;margin-top:18px;line-height:1.5;max-width:1200px}
+</style></head><body>
+<h1>Runde 4: Schriften</h1>
+<div class="lead">Drei Rollen pro Theme: Text (Lesbarkeit), Überschrift (Charakter), Zahlen (Tabellen, Zähler). Alle Kandidaten stehen unter der SIL Open Font License.</div>
+
+<h2>Überschriften: der Charakter des Themes</h2>
+<div class="grid">
+ <div class="cell"><div class="tag">Rajdhani <b>Schmiede</b></div><div class="s1" style="font:700 28px Rajdhani;letter-spacing:2px">HEUTE BEREIT · FISCHBUCH</div><div class="s2">technisch, schmal, gut in Großbuchstaben</div></div>
+ <div class="cell"><div class="tag">Oxanium <b>Arsenal</b></div><div class="s1" style="font:700 25px Oxanium;letter-spacing:1.4px">HEUTE BEREIT · FISCHBUCH</div><div class="s2">kantige Ecken, passt zum Facettenschnitt</div></div>
+ <div class="cell"><div class="tag">Marcellus <b>Ätherit</b></div><div class="s1" style="font:400 27px Marcellus">Heute bereit · Fischbuch</div><div class="s2">ruhige Antiqua, kristallin und elegant</div></div>
+ <div class="cell"><div class="tag">Chakra Petch <b>Blaupause</b></div><div class="s1" style="font:600 25px 'Chakra Petch';letter-spacing:1.5px">HEUTE BEREIT · FISCHBUCH</div><div class="s2">Konstruktionszeichnung, abgeschrägte Formen</div></div>
+ <div class="cell"><div class="tag">Cinzel <b>Wappen</b></div><div class="s1" style="font:700 25px Cinzel;letter-spacing:.5px">Heute bereit · Fischbuch</div><div class="s2">römische Versalien, wie auf einem Wappen</div></div>
+ <div class="cell"><div class="tag">Saira Condensed / Exo 2 <b>Alternativen</b></div><div class="s1" style="font:600 25px 'Saira Condensed';letter-spacing:1.2px">HEUTE BEREIT · FISCHBUCH</div><div class="s2" style="font:600 18px 'Exo 2'">Heute bereit · Fischbuch</div></div>
+</div>
+
+<h2>Text: muss bei 13 bis 15 Pixeln mühelos lesbar sein</h2>
+<div class="grid">
+ <div class="cell"><div class="tag">Inter <b>Schmiede, Arsenal</b></div><div class="s2" style="font:400 15px Inter;margin-top:6px">Drei Fische sind jetzt bereit. Das nächste Fenster öffnet in 12 Minuten. Größe, Übung, Äußerung.</div></div>
+ <div class="cell"><div class="tag">Nunito Sans <b>Ätherit</b></div><div class="s2" style="font:400 15px 'Nunito Sans';margin-top:6px">Drei Fische sind jetzt bereit. Das nächste Fenster öffnet in 12 Minuten. Größe, Übung, Äußerung.</div></div>
+ <div class="cell"><div class="tag">IBM Plex Sans <b>Blaupause</b></div><div class="s2" style="font:400 15px 'IBM Plex Sans';margin-top:6px">Drei Fische sind jetzt bereit. Das nächste Fenster öffnet in 12 Minuten. Größe, Übung, Äußerung.</div></div>
+ <div class="cell"><div class="tag">Source Sans 3 <b>Wappen</b></div><div class="s2" style="font:400 15px 'Source Sans 3';margin-top:6px">Drei Fische sind jetzt bereit. Das nächste Fenster öffnet in 12 Minuten. Größe, Übung, Äußerung.</div></div>
+ <div class="cell"><div class="tag">Segoe UI <b>zum Vergleich</b></div><div class="s2" style="font:400 15px 'Segoe UI';margin-top:6px">Drei Fische sind jetzt bereit. Das nächste Fenster öffnet in 12 Minuten. Größe, Übung, Äußerung.</div></div>
+ <div class="cell"><div class="tag">Spielschriften <b>über Dalamud, ohne Datei</b></div><div class="s2" style="margin-top:6px">Axis (Text), Jupiter (Titel), TrumpGothic (schmale Überschriften), Meidinger (Zahlen): die Schriften des Spiels selbst. Hier im Browser nicht darstellbar, in der Galerie schon.</div></div>
+</div>
+
+<h2>Zahlen: gleich breite Ziffern, damit Spalten stehen</h2>
+<div class="grid">
+ <div class="cell"><div class="tag">JetBrains Mono <b>Arsenal</b></div><div class="num" style="font:500 24px 'JetBrains Mono'">1.284 / 1.402 · 91 %</div></div>
+ <div class="cell"><div class="tag">IBM Plex Mono <b>Blaupause</b></div><div class="num" style="font:500 24px 'IBM Plex Mono'">1.284 / 1.402 · 91 %</div></div>
+ <div class="cell"><div class="tag">Rajdhani <b>Schmiede</b></div><div class="num" style="font:700 28px Rajdhani">1.284 / 1.402 · 91 %</div></div>
+</div>
+
+<h2>Zusammengesetzt pro Theme</h2>
+<div class="themes">
+ <div class="win" style="--edge:#4a4038;--win:#1a1918;--tb:#211e1c;--rule:#34302c;--house:#ff8f3f;--title:#f2ede6;--text:#ece7e0;--muted:#958c81;--card:#201f1d;--cl:#3d3732;--clip:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);--disp:700 15px Rajdhani;--track:2px;--case:uppercase;--body:400 13px Inter;--numf:700 22px Rajdhani">
+  <div class="tb"><i></i><span>Schmiede</span></div><div class="in"><div class="card"><div class="ch">Heute</div><div class="bd">Drei Fische sind bereit, das nächste Fenster öffnet bald.</div><div class="nm">1.284 <small>/ 1.402</small></div></div><div class="trio"><b>Rajdhani</b> · Inter · Rajdhani</div></div></div>
+ <div class="win" style="--edge:#4b3f86;--win:#110f2c;--tb:#0d0b24;--rule:#2c2660;--house:#b49bff;--title:#f1edff;--text:#e9e6fb;--muted:#9893c4;--card:#171443;--cl:#3f3684;--clip:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);--disp:400 16px Marcellus;--track:.6px;--case:none;--body:400 13px 'Nunito Sans';--numf:400 22px Marcellus">
+  <div class="tb"><i></i><span>Ätherit</span></div><div class="in"><div class="card"><div class="ch">Heute</div><div class="bd">Drei Fische sind bereit, das nächste Fenster öffnet bald.</div><div class="nm">1.284 <small>/ 1.402</small></div></div><div class="trio"><b>Marcellus</b> · Nunito Sans · Marcellus</div></div></div>
+ <div class="win" style="--edge:#3f6f92;--win:#0a1a2a;--tb:#0b1d2f;--rule:#24506f;--house:#e8f4ff;--title:#e6f3ff;--text:#e1eefa;--muted:#86a6bf;--card:#0c2033;--cl:#2f5f82;--clip:none;--disp:600 14px 'Chakra Petch';--track:1.5px;--case:uppercase;--body:400 13px 'IBM Plex Sans';--numf:500 20px 'IBM Plex Mono'">
+  <div class="tb"><i></i><span>Blaupause</span></div><div class="in"><div class="card"><div class="ch">Heute</div><div class="bd">Drei Fische sind bereit, das nächste Fenster öffnet bald.</div><div class="nm">1.284 <small>/ 1.402</small></div></div><div class="trio"><b>Chakra Petch</b> · IBM Plex Sans · IBM Plex Mono</div></div></div>
+ <div class="win" style="--edge:#6b5333;--win:#1c1114;--tb:#1d1215;--rule:#3c2a26;--house:#d6aa5c;--title:#f4e6c8;--text:#efe6dc;--muted:#a39385;--card:#23161a;--cl:#4e3a2b;--clip:none;border-radius:4px;--disp:700 15px Cinzel;--track:.5px;--case:none;--body:400 13px 'Source Sans 3';--numf:600 22px 'Source Sans 3'">
+  <div class="tb"><i></i><span>Wappen</span></div><div class="in"><div class="card" style="border-radius:4px"><div class="ch">Heute</div><div class="bd">Drei Fische sind bereit, das nächste Fenster öffnet bald.</div><div class="nm">1.284 <small>/ 1.402</small></div></div><div class="trio"><b>Cinzel</b> · Source Sans 3 · Source Sans 3</div></div></div>
+ <div class="win" style="--edge:#3a414b;--win:#111317;--tb:#16191e;--rule:#262b32;--house:#c8d2dc;--title:#f2f5f8;--text:#e6eaee;--muted:#8e98a3;--card:#171a1f;--cl:#2e343d;--clip:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);--disp:700 15px Oxanium;--track:1.4px;--case:uppercase;--body:400 13px Inter;--numf:500 20px 'JetBrains Mono'">
+  <div class="tb"><i></i><span>Arsenal</span></div><div class="in"><div class="card"><div class="ch">Heute</div><div class="bd">Drei Fische sind bereit, das nächste Fenster öffnet bald.</div><div class="nm">1.284 <small>/ 1.402</small></div></div><div class="trio"><b>Oxanium</b> · Inter · JetBrains Mono</div></div></div>
+</div>
+<div class="note">Im Spiel würde jede gewählte Schrift für Zeichen, die sie nicht hat (zum Beispiel Japanisch), auf Dalamuds Standardschrift zurückfallen. Geladen werden nur die Schriften, die das aktive Theme nutzt.</div>
+</body></html>
