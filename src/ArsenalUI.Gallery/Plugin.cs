@@ -19,6 +19,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly ArsenalUi ui;
     private readonly WindowSystem windows;
     private readonly GalleryWindow gallery;
+    private readonly GalleryConfiguration configuration;
     private bool disposed;
 
     /// <summary>Wires the gallery up. Services arrive through Dalamud's constructor injection.</summary>
@@ -31,11 +32,13 @@ public sealed class Plugin : IDalamudPlugin
         this.pluginInterface = pluginInterface;
         this.commands = commands;
 
+        configuration = pluginInterface.GetPluginConfig() as GalleryConfiguration ?? new GalleryConfiguration();
+
         ui = new ArsenalUi(pluginInterface, new ThemeOptions(BuiltinThemes.Forge)
         {
             AllowPlayerChoice = true,
             AllowedThemeIds = BuiltinThemes.Ids,
-        });
+        }, new ThemeSelection { ThemeId = configuration.ThemeId });
         foreach (var diagnostic in ui.Diagnostics)
         {
             log.Warning("{Code}: {Message}", diagnostic.Code, diagnostic.Message);
@@ -43,7 +46,11 @@ public sealed class Plugin : IDalamudPlugin
 
         // The window system's name carries the plugin's internal name, like every root identifier.
         windows = new WindowSystem(pluginInterface.InternalName);
-        gallery = new GalleryWindow(ui) { IsOpen = true, AllowPinning = true };
+        gallery = new GalleryWindow(ui) { IsOpen = true, AllowPinning = true, AllowClickthrough = true };
+        gallery.RestoreState(configuration.Window);
+        gallery.Round = configuration.Round;
+        gallery.StateChanged += OnChanged;
+        ui.ThemeChanged += OnChanged;
         windows.AddWindow(gallery);
 
         commands.AddHandler(Command, new CommandInfo(OnCommand) { HelpMessage = "Opens or closes the ArsenalUI gallery." });
@@ -65,10 +72,23 @@ public sealed class Plugin : IDalamudPlugin
         // ArsenalUI host last, because everything above draws with it.
         pluginInterface.UiBuilder.Draw -= windows.Draw;
         pluginInterface.UiBuilder.OpenMainUi -= gallery.Toggle;
+        ui.ThemeChanged -= OnChanged;
+        gallery.StateChanged -= OnChanged;
+        Save();
         commands.RemoveHandler(Command);
         windows.RemoveAllWindows();
         ui.Dispose();
     }
 
     private void OnCommand(string command, string arguments) => gallery.Toggle();
+
+    private void OnChanged(object? sender, EventArgs e) => Save();
+
+    private void Save()
+    {
+        configuration.ThemeId = ui.Selection.ThemeId;
+        configuration.Round = gallery.Round;
+        configuration.Window = gallery.CaptureState();
+        pluginInterface.SavePluginConfig(configuration);
+    }
 }

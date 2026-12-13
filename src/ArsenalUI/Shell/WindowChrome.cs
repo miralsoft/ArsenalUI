@@ -13,6 +13,8 @@ public sealed partial class ArFrame
     private const string OptionsText = "Window options";
     private const string PinText = "Pin window";
     private const string OpacityText = "Opacity";
+    private const string ClickThroughText = "Click-through";
+    private const string ClickThroughHint = "Turn it off with the hand on the title bar.";
 
     /// <summary>Draws an <see cref="ArsenalWindow"/>: background, title bar, rail, content, status bar.</summary>
     internal void DrawWindow(ArsenalWindow window)
@@ -26,6 +28,8 @@ public sealed partial class ArFrame
         if (window.IsCompact)
         {
             DrawCompact(window);
+            window.ReportSizeWhenSettled();
+            DrawClickThroughHandle(window);
             return;
         }
 
@@ -56,6 +60,8 @@ public sealed partial class ArFrame
         {
             DrawStatusBar(window, drawList, pos, max, bodyBottom, corners, alpha);
         }
+
+        DrawClickThroughHandle(window);
     }
 
     private Corners WindowCorners()
@@ -112,6 +118,8 @@ public sealed partial class ArFrame
         var bx = max.X - MathF.Max(pad * 0.5f, corners.TopRight * 0.5f) - button;
         var by = pos.Y + ((height - button) * 0.5f);
 
+        window.CloseButtonMin = new Vector2(bx, by);
+        window.CloseButtonSize = button;
         if (TitleBarButton("##close", new Vector2(bx, by), button, CloseText, out var hovered))
         {
             window.CloseFromTitleBar();
@@ -207,6 +215,18 @@ public sealed partial class ArFrame
             if (Switch(PinText, ref pinned))
             {
                 window.IsPinned = pinned;
+                window.NotifyStateChanged();
+            }
+
+            if (window.AllowClickthrough)
+            {
+                var through = window.ClickThrough;
+                if (Switch(ClickThroughText, ref through))
+                {
+                    window.ClickThrough = through;
+                }
+
+                Caption(ClickThroughHint);
             }
 
             ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 2f)));
@@ -214,6 +234,7 @@ public sealed partial class ArFrame
             if (Slider(OpacityText, ref opacity, 0.2f, 1f, "P0"))
             {
                 window.BgAlpha = opacity;
+                window.NotifyWhenSettled();
             }
 
             ImGui.PopItemWidth();

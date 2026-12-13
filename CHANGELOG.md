@@ -56,3 +56,5 @@ separately for each release.
 - `FilterChips`: a wrapping row of filter chips with "Clear filters".
 - Context column for `ArsenalWindow`: details on the right, sliding in and out, with a close
   button; the gallery's table opens it on selection.
+- `WindowState` with `CaptureState`, `RestoreState` and `StateChanged`; click-through with an
+  always clickable hand to turn it off. The gallery saves theme and window state.

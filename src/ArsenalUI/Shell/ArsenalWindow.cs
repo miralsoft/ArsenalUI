@@ -34,6 +34,7 @@ public abstract partial class ArsenalWindow : Window
         ArgumentNullException.ThrowIfNull(ui);
         Ui = ui;
         Title = title;
+        HandleName = $"##{ui.PluginId}.{id}.click-through";
     }
 
     /// <summary>The plugin's ArsenalUI host.</summary>
@@ -50,9 +51,6 @@ public abstract partial class ArsenalWindow : Window
 
     /// <summary>The entries of the navigation rail; empty for a window without one.</summary>
     public IList<NavItem> Navigation { get; } = new List<NavItem>();
-
-    /// <summary>The chosen entry of the navigation rail.</summary>
-    public int Page { get; set; }
 
     /// <summary>Whether the window has a status bar; <see cref="DrawStatus"/> fills it.</summary>
     protected virtual bool HasStatusBar => false;
@@ -110,6 +108,12 @@ public abstract partial class ArsenalWindow : Window
     protected virtual void PostDrawShell()
     {
     }
+
+    internal string HandleName { get; }
+
+    internal System.Numerics.Vector2 CloseButtonMin { get; set; }
+
+    internal float CloseButtonSize { get; set; }
 
     internal bool StatusBar => HasStatusBar;
 

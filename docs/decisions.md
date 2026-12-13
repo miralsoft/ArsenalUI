@@ -152,3 +152,15 @@ Each entry: date, decision, short rationale.
   slides in and out over the theme's transition time, stays shut while the window is too narrow to
   leave the content 360 pixels, and carries its own close button. Whoever lets it be closed offers
   a way to open it again (the gallery: a title bar button, and selecting a row).
+- (2026-12-13) Owner instruction: work through all remaining phases one after another without
+  asking between them; ask only when information from the owner is missing.
+- (2026-12-13) Window state is a plain `WindowState` object the plugin keeps in its own
+  configuration (folded, size, side column, page, pin, opacity, click-through), with
+  `CaptureState`, `RestoreState` and a `StateChanged` event. Changes made by dragging (size,
+  opacity) are reported once the mouse is let go, not every frame. The library still writes no
+  file of its own.
+- (2026-12-13) Click-through is the library's own flag on `ArsenalWindow`, not Dalamud's
+  `IsClickthrough`, whose behaviour relies on Dalamud's title bar that this window hides. While it
+  is on, the window takes no input, and a small window of its own (named with the plugin id) sits
+  where the close button is: a hand that turns click-through off. That is the way back the
+  reachability rule asks for.

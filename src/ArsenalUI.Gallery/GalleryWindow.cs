@@ -34,6 +34,17 @@ internal sealed class GalleryWindow : ArsenalWindow
     private bool chipB;
     private bool chipC;
     private bool round;
+
+    /// <summary>Whether the round-shape override is on; restoring it applies it.</summary>
+    public bool Round
+    {
+        get => round;
+        set
+        {
+            round = value;
+            Ui.Select(Ui.Selection with { PlayerOverride = round ? roundShape : null });
+        }
+    }
     private bool nativeCheck = true;
     private float slider = 0.4f;
     private float volume = 70f;

@@ -106,6 +106,7 @@ public abstract partial class ArsenalWindow
 
         Fold = FoldState.None;
         FoldStart = -1;
+        NotifyStateChanged();
     }
 
     /// <summary>Called by the shell while the window is expanded: remembers its size, restores it after unfolding.</summary>
@@ -119,5 +120,6 @@ public abstract partial class ArsenalWindow
         }
 
         expandedSize = ImGui.GetWindowSize();
+        ReportSizeWhenSettled();
     }
 }

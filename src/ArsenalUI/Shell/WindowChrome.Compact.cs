@@ -85,6 +85,8 @@ public sealed partial class ArFrame
         drawList.AddTriangleFilled(c + new Vector2(-t * 0.6f, -t), c + new Vector2(t, 0f), c + new Vector2(-t * 0.6f, t), hovered ? Style.AccentText : Style.TextSecondary);
         x += button + gap;
 
+        window.CloseButtonMin = new Vector2(x, by);
+        window.CloseButtonSize = button;
         if (TitleBarButton("##close", new Vector2(x, by), button, CloseText, out hovered))
         {
             window.CloseFromTitleBar();

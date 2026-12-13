@@ -43,10 +43,10 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Compact mode with fold animation
 - [x] SegmentedControl, Tabs, Steps, ProgressMeter, ProgressRing, NumberField, KeyValue, EmptyState,
       Tooltip, HelpMarker, ConfirmDialog, toasts
-- [ ] Click-through with a way back
+- [x] Click-through with a way back
 - [x] Table
 - [x] FilterChips row, ContextColumn
-- [ ] Window state (compact, size, context column) kept across reloads
+- [x] Window state (compact, size, context column) kept across reloads
 
 ## Later phases
 

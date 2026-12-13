@@ -28,6 +28,7 @@ public abstract partial class ArsenalWindow
             contextOpen = value;
             ContextFrom = ContextShown;
             ContextChange = -1;
+            NotifyStateChanged();
         }
     }
 
