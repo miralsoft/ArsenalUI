@@ -408,6 +408,7 @@ public sealed partial class ArFrame
         }
 
         ImGui.EndChild();
+        DrawBulkBar(window, min, contentMax);
         DrawToastLayer(window, min, contentMax);
         DrawDrawer(window, min, contentMax);
     }

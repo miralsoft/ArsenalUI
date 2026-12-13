@@ -322,3 +322,12 @@ Each entry: date, decision, short rationale.
   click; the plugin opens the map), `Currency` with a cap bar, `GearSlots` in the character
   window's layout, `Ingredient` (have and need, tick or clock), `TimeWindow` (in, left, ended) and
   `CharacterCard`. Rate tables, weather names and icons are game data and come from the plugin.
+- (2026-12-13) Modern controls: `ReorderList` (drag the grip, the list changes in place),
+  `TreeNode`, `TreePop` and `TreeLeaf` (open state kept with the host), `VirtualList` (draws only
+  the rows in view, rows of a fixed height, the full height kept for the scrollbar), `Favorite`,
+  `InlineEdit` (double-click; Enter or leaving keeps, Escape drops), `BeginWizard` and
+  `EndWizard` (the step kept with the host), `Kanban` (cards dragged between columns, the plugin
+  told of each move, the carried card drawn on the foreground) and the bulk action bar on
+  `ArsenalWindow` (`ShowBulkBar` each frame while something is selected; it slides away when it
+  is no longer called). Dragging is done by hand rather than with ImGui's drag-and-drop payloads,
+  which would need the items as bytes.

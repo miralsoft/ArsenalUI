@@ -26,6 +26,10 @@ internal sealed class LibraryText
         NavUnfold = catalog["nav.unfold"];
         Cancel = catalog["dialog.cancel"];
         ClearFilters = catalog["filters.clear"];
+        EditHint = catalog["edit.hint"];
+        FavoriteAdd = catalog["favorite.add"];
+        FavoriteRemove = catalog["favorite.remove"];
+        ReorderHint = catalog["reorder.hint"];
         TimeNow = catalog["time.now"];
         TimeIn = catalog["time.in"];
         TimeLeft = catalog["time.left"];
@@ -116,6 +120,14 @@ internal sealed class LibraryText
     public string Cancel { get; }
 
     public string ClearFilters { get; }
+
+    public string EditHint { get; }
+
+    public string FavoriteAdd { get; }
+
+    public string FavoriteRemove { get; }
+
+    public string ReorderHint { get; }
 
     public string TimeNow { get; }
 

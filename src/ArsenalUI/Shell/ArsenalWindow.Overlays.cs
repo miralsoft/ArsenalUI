@@ -66,10 +66,36 @@ public abstract partial class ArsenalWindow
         TourIndex = 0;
     }
 
+    /// <summary>
+    /// Shows the action bar for a multiple selection at the bottom of the content for this frame:
+    /// how many are selected, the actions, and a cross that clears the selection. Call it while
+    /// drawing the content whenever something is selected; it slides away once it is not called.
+    /// </summary>
+    public void ShowBulkBar(int count, IReadOnlyList<PaletteCommand> actions, Action clear)
+    {
+        ArgumentNullException.ThrowIfNull(actions);
+        ArgumentNullException.ThrowIfNull(clear);
+        BulkRequested = count > 0;
+        if (count > 0)
+        {
+            BulkCount = count;
+            BulkActions = actions;
+            BulkClear = clear;
+        }
+    }
+
     /// <summary>Whether a guided tour is running.</summary>
     public bool TourRunning => Tour is not null;
 
     internal Action<ArFrame>? Drawer => drawer;
+
+    internal bool BulkRequested { get; set; }
+
+    internal int BulkCount { get; private set; }
+
+    internal IReadOnlyList<PaletteCommand>? BulkActions { get; private set; }
+
+    internal Action? BulkClear { get; private set; }
 
     internal string DrawerTitle { get; private set; } = string.Empty;
 

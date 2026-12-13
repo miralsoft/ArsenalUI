@@ -166,6 +166,19 @@ abbreviation.
 | `ar.TimeWindow("Fish", start, end, iconId)` | In, left with a running bar, or ended. |
 | `ar.CharacterCard("Name", "World", jobId, level)` | For retainers, alts and party members. |
 
+## Interaction
+
+| Call | Notes |
+|---|---|
+| `ar.ReorderList("id", items, item => item.Name)` | Drag the grip to reorder; the list changes in place. |
+| `if (ar.TreeNode("Zone", icon, count)) { ar.TreeLeaf("Spot", selected); ar.TreePop(); }` | A tree with open state kept. |
+| `ar.VirtualList("id", count, rowHeight, height, (i, ar) => ...)` | Thousands of rows; only those in view are drawn. Cache the delegate. |
+| `ar.Favorite("##fav", ref on)` | A star in the house colour. |
+| `ar.InlineEdit("id", ref text)` | Double-click to edit; Enter keeps, Escape drops. |
+| `var step = ar.BeginWizard("id", steps); ...; ar.EndWizard("id", steps.Count, canContinue)` | Steps, content, Back and Next or Finish. |
+| `ar.Kanban("id", columns, items, columnOf, move, title, subtitle)` | Cards dragged between columns. |
+| `window.ShowBulkBar(count, actions, clear)` | Call each frame while something is selected. |
+
 ## Overlays
 
 | Call | Notes |

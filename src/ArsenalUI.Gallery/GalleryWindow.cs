@@ -18,6 +18,7 @@ internal sealed class GalleryWindow : ArsenalWindow
     private readonly DisplayPage displayPage = new();
     private readonly FiltersPage filtersPage = new();
     private readonly EorzeaPage eorzeaPage;
+    private readonly InteractionPage interactionPage;
     private readonly OverlaysPage overlaysPage;
     private readonly int tablePageIndex;
     private readonly int themePageIndex;
@@ -60,6 +61,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         layoutPage = new LayoutPage(text => ShowToast(text, ToastKind.Info));
         overlaysPage = new OverlaysPage(this);
         eorzeaPage = new EorzeaPage(text => ShowToast(text, ToastKind.Info));
+        interactionPage = new InteractionPage(this);
         ShowNotificationCenter = true;
         Subtitle = "contract v1";
         Size = new Vector2(980f, 720f);
@@ -73,6 +75,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         AddPage(new NavItem("Filters", FontAwesomeIcon.Filter), filtersPage.Draw);
         AddPage(new NavItem("Navigation", FontAwesomeIcon.Compass), DrawNavigation);
         var layoutIndex = AddPage(new NavItem("Layout", FontAwesomeIcon.ThLarge), layoutPage.Draw);
+        AddPage(new NavItem("Interaction", FontAwesomeIcon.HandPaper), interactionPage.Draw);
         AddPage(new NavItem("Progress", FontAwesomeIcon.ChartPie), DrawProgress);
         AddPage(new NavItem("Markers", FontAwesomeIcon.Tags) { Count = 5 }, DrawMarkers);
         AddPage(new NavItem("Data", FontAwesomeIcon.ListUl), DrawData);

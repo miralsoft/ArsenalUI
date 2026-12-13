@@ -97,3 +97,4 @@ separately for each release.
 - Beastmaster in the job list; limited jobs marked.
 - Display with icons: job badge, job icons, job level, item label, icon label, icon tile, icon stack.
 - FFXIV pieces: weather forecast, map link, currency, gear slots, ingredients, time windows, character card; Eorzea weather in Core.
+- Modern controls: reorder list, tree, virtual list, favourite star, inline edit, wizard, kanban, bulk action bar.
