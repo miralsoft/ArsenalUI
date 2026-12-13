@@ -63,6 +63,23 @@ internal sealed class LibraryText
         ChartLow = catalog["chart.low"];
         ChartMiddle = catalog["chart.middle"];
         ChartHigh = catalog["chart.high"];
+        OverlayHint = catalog["overlay.hint"];
+        OverlayLock = catalog["overlay.lock"];
+        OverlayBackground = catalog["overlay.background"];
+        CopyDiagnostics = catalog["diagnostics.copy"];
+        FateBonus = catalog["fate.bonus"];
+        HuntUnknown = catalog["hunt.unknown"];
+        HuntOpensIn = catalog["hunt.opens"];
+        HuntInWindow = catalog["hunt.window"];
+        HuntOverdue = catalog["hunt.overdue"];
+        MacroLines = catalog["macro.lines"];
+        MacroWaits = catalog["macro.waits"];
+        MacroTooLong = catalog["macro.long"];
+        CoordinatesInvalid = catalog["coords.invalid"];
+        Favourites = catalog["teleport.favourites"];
+        PagePrevious = catalog["page.previous"];
+        PageNext = catalog["page.next"];
+        FormErrorsTitle = catalog["form.errors"];
         EditHint = catalog["edit.hint"];
         FavoriteAdd = catalog["favorite.add"];
         FavoriteRemove = catalog["favorite.remove"];
@@ -233,6 +250,40 @@ internal sealed class LibraryText
     public string ChartMiddle { get; }
 
     public string ChartHigh { get; }
+
+    public string OverlayHint { get; }
+
+    public string OverlayLock { get; }
+
+    public string OverlayBackground { get; }
+
+    public string CopyDiagnostics { get; }
+
+    public string FateBonus { get; }
+
+    public string HuntUnknown { get; }
+
+    public string HuntOpensIn { get; }
+
+    public string HuntInWindow { get; }
+
+    public string HuntOverdue { get; }
+
+    public string MacroLines { get; }
+
+    public string MacroWaits { get; }
+
+    public string MacroTooLong { get; }
+
+    public string CoordinatesInvalid { get; }
+
+    public string Favourites { get; }
+
+    public string PagePrevious { get; }
+
+    public string PageNext { get; }
+
+    public string FormErrorsTitle { get; }
 
     public string EditHint { get; }
 

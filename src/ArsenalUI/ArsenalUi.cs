@@ -72,6 +72,9 @@ public sealed class ArsenalUi : IDisposable
     /// <summary>The consuming plugin's internal name; part of every root-level ImGui identifier the library creates.</summary>
     public string PluginId { get; }
 
+    /// <summary>The plugin's version from its manifest, for diagnostics.</summary>
+    internal string PluginVersion => pluginInterface.Manifest.AssemblyVersion?.ToString() ?? "?";
+
     /// <summary>The themes this host knows: the built-in presets and whatever the plugin added.</summary>
     public ThemeRegistry Registry { get; }
 

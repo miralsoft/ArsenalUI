@@ -25,6 +25,9 @@ internal struct Toast
     public float Seconds;
     public string? ActionLabel;
     public Action? Action;
+    public string? Key;
+    public bool HasProgress;
+    public float Progress;
 }
 
 /// <summary>A past toast, kept for the notification history.</summary>

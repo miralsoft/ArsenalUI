@@ -244,6 +244,29 @@ abbreviation.
 | `ar.BusyOverlay(busy)` | After a card: dimmed with a spinner. |
 | `ar.AreaChart("id", low, high, middle, labels)` | A band and a line. |
 
+## Workshop
+
+| Call | Notes |
+|---|---|
+| `class MyOverlay : ArsenalOverlay` | A frameless window for the game screen; `Locked`, `BackgroundOpacity`. |
+| `ar.AlarmList("id", alarms)` | Eorzean alarms with switch, next time, sound, remove. |
+| `ar.DiagnosticsPanel(extra, log)` | Versions and settings, copied for a bug report. |
+| `ar.FateCard("id", fate)` / `ar.WeatherChange(...)` | A FATE row; a weather change chip. |
+| `window.ShowProgress("key", text, share)` / `window.ShowBanner(text)` | A toast with progress; a strip over the content. |
+| `ar.HuntTracker(marks)` | Spawn window per mark. |
+| `ar.MacroEditor("Macro", ref text)` | The game's limits, waits, a preview. |
+| `ar.CoordinateField("Flag", ref coords)` | Reads pasted coordinates. |
+| `ar.GatheringNode(node)` / `ar.TeleportList(...)` | A node's items; aetherytes with favourites. |
+| `ar.ChatLine(channel, sender, text)` | A chat message. |
+| `ar.GlamourSlots(pieces)` / `ar.PartyFinderListing(...)` | Glamour with dyes; a listing. |
+| `ar.IconPicker("Icon", ref icon)` / `ar.GameIconBrowser(...)` | Choose a FontAwesome or game icon. |
+| `ar.PropertyGrid(settingsObject)` | Editors for an object's properties. |
+| `ar.Carousel("id", count, drawPage)` | Pages to leaf through. |
+| `ar.TokenSearch("id", ref query, keys)` | Filters as chips. |
+| `ar.FormErrors(errors)` with `ar.FormAnchor("key")` | Errors that scroll to their field. |
+| `ar.DocumentTabs("id", tabs, ref index)` | Closable, movable tabs. |
+| `ar.FloatingActions("id", actions)` | A round button that fans out actions. |
+
 ## Visuals
 
 | Call | Notes |

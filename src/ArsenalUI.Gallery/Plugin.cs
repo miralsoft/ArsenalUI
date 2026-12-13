@@ -52,6 +52,8 @@ public sealed class Plugin : IDalamudPlugin
 
         // The window system's name carries the plugin's internal name, like every root identifier.
         windows = new WindowSystem(pluginInterface.InternalName);
+        Overlay = new GalleryOverlay(ui);
+        windows.AddWindow(Overlay);
         gallery = new GalleryWindow(ui, this) { IsOpen = true, AllowPinning = true, AllowClickthrough = true };
         gallery.RestoreState(Configuration.Window);
         windows.AddWindow(gallery);
@@ -76,6 +78,9 @@ public sealed class Plugin : IDalamudPlugin
 
     /// <summary>The saved settings.</summary>
     internal GalleryConfiguration Configuration { get; }
+
+    /// <summary>The frameless overlay of the workshop page.</summary>
+    internal GalleryOverlay Overlay { get; }
 
     /// <summary>The launcher icon.</summary>
     internal LauncherIcon Launcher { get; }

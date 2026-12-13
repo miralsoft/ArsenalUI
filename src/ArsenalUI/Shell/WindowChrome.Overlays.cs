@@ -148,8 +148,18 @@ public sealed partial class ArFrame
             drawList.AddText(new Vector2(iconMin.X + icon + Px(Style.SpaceUnit * 2.5f), textY), Style.Text, toast.Text);
             drawList.PopClipRect();
 
-            // The remaining time as a bar along the bottom edge, so it can be read without the text.
-            var left = 1f - (toast.Elapsed / toast.Seconds);
+            // The remaining time as a bar along the bottom edge, so it can be read without the text;
+            // for a progress toast the work done instead, thicker.
+            var left = toast.HasProgress ? toast.Progress : 1f - (toast.Elapsed / toast.Seconds);
+            if (toast.HasProgress)
+            {
+                var track = max.Y - Px(Style.LineWidth) - Px(4f);
+                drawList.AddRectFilled(new Vector2(min.X + Px(Style.SpaceUnit * 2f), track), new Vector2(max.X - Px(Style.SpaceUnit * 2f), track + Px(3f)), Style.Field);
+                drawList.AddRectFilled(new Vector2(min.X + Px(Style.SpaceUnit * 2f), track), new Vector2(min.X + Px(Style.SpaceUnit * 2f) + ((width - Px(Style.SpaceUnit * 4f)) * left), track + Px(3f)), edge);
+                y -= height + gap;
+                continue;
+            }
+
             var barY = max.Y - Px(Style.LineWidth) - Px(2f);
             drawList.AddRectFilled(new Vector2(min.X + Px(Style.SpaceUnit * 2f), barY), new Vector2(min.X + Px(Style.SpaceUnit * 2f) + ((width - Px(Style.SpaceUnit * 4f)) * left), barY + Px(2f)), edge);
             y -= height + gap;

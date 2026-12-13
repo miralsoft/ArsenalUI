@@ -24,6 +24,7 @@ internal sealed class GalleryWindow : ArsenalWindow
     private readonly ContentPage contentPage;
     private readonly CraftingPage craftingPage;
     private readonly ToolsPage toolsPage = new();
+    private readonly WorkshopPage workshopPage;
     private readonly OverlaysPage overlaysPage;
     private readonly int tablePageIndex;
     private readonly int themePageIndex;
@@ -63,6 +64,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         : base(ui, "ArsenalUI Gallery", "main")
     {
         partsPage = new PartsPage(plugin);
+        workshopPage = new WorkshopPage(this, plugin);
         layoutPage = new LayoutPage(text => ShowToast(text, ToastKind.Info));
         overlaysPage = new OverlaysPage(this);
         eorzeaPage = new EorzeaPage(text => ShowToast(text, ToastKind.Info));
@@ -95,6 +97,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         AddPage(new NavItem("Content", FontAwesomeIcon.FileAlt), contentPage.Draw);
         AddPage(new NavItem("Crafting", FontAwesomeIcon.Hammer), craftingPage.Draw);
         AddPage(new NavItem("Tools", FontAwesomeIcon.Toolbox), toolsPage.Draw);
+        AddPage(new NavItem("Workshop", FontAwesomeIcon.Tools), workshopPage.Draw);
         AddPage(new NavItem("Feedback", FontAwesomeIcon.CommentDots), DrawFeedback);
         AddPage(new NavItem("Overlays", FontAwesomeIcon.LayerGroup), overlaysPage.Draw);
         tablePageIndex = AddPage(new NavItem("Table", FontAwesomeIcon.Table) { Count = 15 }, DrawTablePage);

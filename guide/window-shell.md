@@ -61,3 +61,18 @@ main.StateChanged += (_, _) =>
 
 It holds folded or not, the unfolded size, the side column, the page, pin, opacity and
 click-through. Size and opacity are reported once the player lets go of the mouse.
+
+## Overlays
+
+For something on the game screen, a timer or a bite indicator, derive from `ArsenalOverlay`
+instead of `ArsenalWindow`: no title bar, sized to its content, a background in the theme whose
+opacity the player chooses. Unlocked, the player drags it and right-clicks it for its menu; locked,
+it lets every click through to the game. Store `Locked` and `BackgroundOpacity` in the plugin's
+configuration and save on `SettingsChanged`.
+
+```csharp
+internal sealed class TimerOverlay(ArsenalUi ui) : ArsenalOverlay(ui, "Timer", "timer")
+{
+    protected override void DrawContent(ArFrame ar) => ar.EorzeaClock();
+}
+```

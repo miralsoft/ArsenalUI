@@ -79,4 +79,5 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Game HUD and content pieces (owner: "bau alles in dieser Reihenfolge")
 - [x] Gathering and crafting pieces (owner: "bau alles in dieser Reihenfolge")
 - [x] Tools pieces (owner: "bau alles in dieser Reihenfolge")
-- [ ] Owner: look at the new gallery pages in game (Game HUD, Content, Crafting, Tools)
+- [x] Workshop pieces and the overlay window (owner: "Füge einfach alle noch hinzu")
+- [ ] Owner: look at the new gallery pages in game (Game HUD, Content, Crafting, Tools, Workshop and the overlay)

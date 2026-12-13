@@ -114,3 +114,4 @@ separately for each release.
 - Components no longer run over a card's right edge; item links wrap to the next line.
 - The content area stays visible beside the scrolling navigation rail.
 - Tools: fishing bite indicator, inventory grid, log view, hold-to-confirm and cooldown buttons, reset timers, retainer list, dye palette, duty card, JSON view, date field, busy overlay, area chart with a band.
+- Workshop: frameless overlay window (`ArsenalOverlay`), alarm list, diagnostics panel, FATE card, weather change chip, progress toasts, banner, hunt tracker, macro editor, coordinate field, gathering node, teleport list, chat line, glamour slots, party finder listing, icon picker, game icon browser, property grid, carousel, search with filter tokens, form error summary, document tabs, floating action button.

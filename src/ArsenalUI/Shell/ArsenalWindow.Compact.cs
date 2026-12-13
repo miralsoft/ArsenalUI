@@ -17,6 +17,9 @@ public abstract partial class ArsenalWindow
     private const int MaxToasts = 4;
 
     private readonly Toast[] toasts = new Toast[MaxToasts];
+
+    // The slot the last toast went into, for a progress toast to mark as its own.
+    private int lastToastSlot;
     private Vector2 expandedSize;
     private bool restoreSize;
     private Dalamud.Interface.Windowing.WindowSizeConstraints? savedConstraints;
@@ -95,7 +98,49 @@ public abstract partial class ArsenalWindow
         }
 
         toasts[slot] = new Toast { Text = text, Kind = kind, Seconds = MathF.Max(0.5f, seconds), ActionLabel = actionLabel, Action = action };
+        lastToastSlot = slot;
         Remember(new Notification(text, kind, DateTimeOffset.Now));
+    }
+
+    /// <summary>
+    /// Shows or updates a toast with a progress bar for a longer task, found again by
+    /// <paramref name="key"/>: call it as the work goes on; it stays while updated, and once
+    /// <paramref name="progress"/> reaches 1 it turns into a success and closes after a moment.
+    /// </summary>
+    public void ShowProgress(string key, string text, float progress)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(text);
+        progress = Math.Clamp(progress, 0f, 1f);
+        for (var i = 0; i < MaxToasts; i++)
+        {
+            ref var toast = ref toasts[i];
+            if (toast.Text is not null && toast.Key == key)
+            {
+                var finishing = progress >= 1f && toast.Progress < 1f;
+                toast.Text = text;
+                toast.Progress = progress;
+                if (progress < 1f)
+                {
+                    toast.Elapsed = 0f;
+                }
+                else if (finishing)
+                {
+                    toast.Kind = ToastKind.Success;
+                    toast.Elapsed = 0f;
+                    toast.Seconds = 2.5f;
+                    Remember(new Notification(text, ToastKind.Success, DateTimeOffset.Now));
+                }
+
+                return;
+            }
+        }
+
+        ShowToast(text, progress >= 1f ? ToastKind.Success : ToastKind.Info, progress >= 1f ? 2.5f : 30f);
+        ref var placed = ref toasts[lastToastSlot];
+        placed.Key = key;
+        placed.HasProgress = true;
+        placed.Progress = progress;
     }
 
     /// <summary>Ends a fold or unfold: the window becomes the compact bar, or a normal window again.</summary>

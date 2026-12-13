@@ -396,3 +396,17 @@ Each entry: date, decision, short rationale.
   `JsonView` (parsed once per text into rows with ready labels, at most 5000 nodes), `DateField`
   (the calendar as a dropdown), `BusyOverlay` (covers the previous element and catches the
   pointer) and `AreaChart` (a low-high band of convex quads with a middle line).
+- (2026-12-13) Workshop round, owner: "Füge einfach alle noch hinzu". `ArsenalOverlay`, a second
+  window type beside `ArsenalWindow`: no title bar, sized to its content, a theme background whose
+  opacity the player sets; unlocked it moves by dragging and offers a right-click menu, locked it
+  takes `NoMove | NoInputs` so clicks reach the game; Escape does not close it. Components:
+  `AlarmList`, `DiagnosticsPanel` (rows rebuilt once a second, copied as text for bug reports),
+  `FateCard`, `WeatherChange`, `HuntTracker` over tested `Core.Game.HuntSpawn`, `MacroEditor`
+  over tested `Core.Game.Macros` (15 lines, 180 characters, waits), `CoordinateField` over tested
+  `Core.Game.MapCoordinates` (a comma between digits is a decimal comma), `GatheringNode`,
+  `TeleportList`, `ChatLine` (channel colours fixed as the game's defaults), `GlamourSlots`,
+  `PartyFinderListing`, `IconPicker`, `GameIconBrowser`, `PropertyGrid` (reflection, cached per
+  type, for debug and expert settings only), `Carousel`, `TokenSearch` over tested
+  `Core.Search.QueryTokens` (only known keys become filters), `FormErrors` with `FormAnchor`,
+  `DocumentTabs`, `FloatingActions`; on the window `ShowProgress` (a toast found again by key) and
+  `ShowBanner`.

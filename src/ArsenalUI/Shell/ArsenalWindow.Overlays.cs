@@ -26,6 +26,22 @@ public abstract partial class ArsenalWindow
     public int UnreadNotifications { get; internal set; }
 
     /// <summary>Clears the notification history.</summary>
+    /// <summary>
+    /// Shows a strip across the top of the content, for example maintenance, a new version or a
+    /// server problem; it stays until <see cref="HideBanner"/> or, when dismissible, the player
+    /// closes it. One at a time: a new banner replaces the old.
+    /// </summary>
+    public void ShowBanner(string text, ToastKind kind = ToastKind.Info, string? actionLabel = null, Action? action = null, bool dismissible = true)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        Banner = new BannerState(text, kind, actionLabel, action, dismissible);
+    }
+
+    /// <summary>Takes the banner away.</summary>
+    public void HideBanner() => Banner = null;
+
+    internal BannerState? Banner { get; private set; }
+
     public void ClearNotifications()
     {
         notifications.Clear();
@@ -137,3 +153,6 @@ public abstract partial class ArsenalWindow
         UnreadNotifications++;
     }
 }
+
+/// <summary>The banner of a window.</summary>
+internal sealed record BannerState(string Text, ToastKind Kind, string? ActionLabel, Action? Action, bool Dismissible);

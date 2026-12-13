@@ -402,6 +402,11 @@ public sealed partial class ArFrame
             min = DrawHeaderRegion(window, min, contentMax.X);
         }
 
+        if (window.Banner is not null)
+        {
+            min.Y = DrawBanner(window, min, contentMax.X);
+        }
+
         ImGui.SetCursorScreenPos(min);
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.Gap * 1.5f), Px(Style.Gap * 1.25f)));
