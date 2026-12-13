@@ -1,0 +1,34 @@
+using Dalamud.Interface;
+
+namespace ArsenalUI;
+
+/// <summary>A command of the window's command palette.</summary>
+/// <param name="Title">What it does, as the player would search for it.</param>
+/// <param name="Run">What runs when it is chosen.</param>
+/// <param name="Icon">An icon, or null.</param>
+/// <param name="Hint">A short second line, or null.</param>
+public sealed record PaletteCommand(string Title, Action Run, FontAwesomeIcon? Icon = null, string? Hint = null)
+{
+    /// <summary>A shortcut that runs the command while the window has focus, shown in the palette; null for none.</summary>
+    public Hotkey? Shortcut { get; init; }
+}
+
+public abstract partial class ArsenalWindow
+{
+    /// <summary>
+    /// The commands of the command palette: Ctrl+K, or the search button in the title bar, opens a
+    /// search over them; Enter runs the best match. Empty for a window without a palette.
+    /// </summary>
+    public IList<PaletteCommand> Commands { get; } = new List<PaletteCommand>();
+
+    internal bool PaletteRequested { get; set; }
+
+    internal string PaletteQuery { get; set; } = string.Empty;
+
+    internal int PaletteSelected { get; set; }
+
+    internal bool PaletteFocus { get; set; }
+
+    /// <summary>Opens the command palette, as Ctrl+K does.</summary>
+    public void OpenPalette() => PaletteRequested = true;
+}

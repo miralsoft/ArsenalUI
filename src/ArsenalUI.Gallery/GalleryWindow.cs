@@ -14,6 +14,7 @@ internal sealed class GalleryWindow : ArsenalWindow
 
     private readonly List<Action<ArFrame>> pages = [];
     private readonly MoreInputsPage moreInputs = new();
+    private readonly LayoutPage layoutPage;
     private readonly int tablePageIndex;
     private readonly int themePageIndex;
 
@@ -52,6 +53,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         : base(ui, "ArsenalUI Gallery", "main")
     {
         partsPage = new PartsPage(plugin);
+        layoutPage = new LayoutPage(text => ShowToast(text, ToastKind.Info));
         Subtitle = "contract v1";
         Size = new Vector2(980f, 720f);
         SizeCondition = ImGuiCond.FirstUseEver;
@@ -62,6 +64,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         AddPage(new NavItem("Inputs", FontAwesomeIcon.SlidersH), DrawInputs);
         AddPage(new NavItem("More inputs", FontAwesomeIcon.Keyboard), moreInputs.Draw);
         AddPage(new NavItem("Navigation", FontAwesomeIcon.Compass), DrawNavigation);
+        var layoutIndex = AddPage(new NavItem("Layout", FontAwesomeIcon.ThLarge), layoutPage.Draw);
         AddPage(new NavItem("Progress", FontAwesomeIcon.ChartPie), DrawProgress);
         AddPage(new NavItem("Markers", FontAwesomeIcon.Tags) { Count = 5 }, DrawMarkers);
         AddPage(new NavItem("Data", FontAwesomeIcon.ListUl), DrawData);
@@ -70,6 +73,17 @@ internal sealed class GalleryWindow : ArsenalWindow
         AddPage(new NavItem("Plugin parts", FontAwesomeIcon.PuzzlePiece), partsPage.Draw);
         themePageIndex = AddPage(new NavItem("Theme", FontAwesomeIcon.Palette), DrawTheme);
         AddPage(new NavItem("Diagnostics", FontAwesomeIcon.InfoCircle), DrawDiagnostics);
+
+        // The command palette: Ctrl+K or the search button in the title bar.
+        for (var i = 0; i < Navigation.Count; i++)
+        {
+            var target = i;
+            Commands.Add(new PaletteCommand($"Go to {Navigation[i].Label}", () => Page = target, Navigation[i].Icon, "Page of the gallery"));
+        }
+
+        Commands.Add(new PaletteCommand("Fold the window", () => SetCompact(true), FontAwesomeIcon.ChevronUp) { Shortcut = new Hotkey(Dalamud.Bindings.ImGui.ImGuiKey.F, Ctrl: true, Shift: true) });
+        Commands.Add(new PaletteCommand("Show a toast", () => ShowToast("From the command palette.", ToastKind.Success), FontAwesomeIcon.CommentDots));
+        Commands.Add(new PaletteCommand("Open the layout page", () => Page = layoutIndex, FontAwesomeIcon.ThLarge, "Grid, split pane, menus"));
 
         notes = new TitleButton(FontAwesomeIcon.Star, "Notes (click to mark as read)", () => notes!.Attention = !notes.Attention) { Attention = true };
         Buttons.Add(new TitleButton(FontAwesomeIcon.Cog, "Settings: opens the Theme page", () => Page = themePageIndex));

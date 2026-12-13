@@ -273,3 +273,10 @@ Each entry: date, decision, short rationale.
   The suggestion list is a small window of its own with the tooltip flag, so it stays above every
   window without taking the keyboard from the field; it is named with the plugin id. The gallery
   now builds its navigation from a page list.
+- (2026-12-13) Layout and navigation: `Section` (collapsible, state kept with the host), `Grid`
+  (as many columns as fit, on ImGui's table for the column widths), `Split` (two panes and a
+  draggable divider, share kept with the host), `Divider` with an optional label, `Breadcrumbs`,
+  `Pagination` with folding runs, menus (`BeginMenu`, `BeginContextMenu`, `MenuItem` with icon,
+  shortcut and danger, `MenuSeparator`, `MenuButton`, `SplitButton`), and the command palette on
+  `ArsenalWindow` (`Commands`, Ctrl+K or the title bar's search button, fuzzy search, arrow keys
+  and Enter, and each command's own shortcut while the window has focus).

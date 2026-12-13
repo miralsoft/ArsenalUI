@@ -85,3 +85,5 @@ separately for each release.
   columns.
 - Inputs: checkbox, radio group, range slider, tag input, autocomplete, colour field, text area,
   hotkey field with key caps, Eorzea clock and Eorzea time window.
+- Layout and navigation: sections, card grid, split pane, dividers, breadcrumbs, pagination,
+  context menu, menu button, split button, and a command palette on the window (Ctrl+K).

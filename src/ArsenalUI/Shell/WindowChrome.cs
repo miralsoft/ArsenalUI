@@ -55,6 +55,9 @@ public sealed partial class ArFrame
             DrawStatusBar(window, drawList, pos, max, bodyBottom, corners, alpha);
         }
 
+        PaletteKeys(window);
+        DrawPalette(window, pos, max - pos);
+
         DrawClickThroughHandle(window);
     }
 
@@ -139,6 +142,17 @@ public sealed partial class ArFrame
 
             DrawIcon(drawList, FontAwesomeIcon.EllipsisV, new Vector2(bx, by) + new Vector2(button * 0.5f), window.IsPinned ? Style.AccentText : (hovered ? Style.Text : Style.TextMuted));
             DrawWindowOptions(window);
+        }
+
+        if (window.Commands.Count > 0)
+        {
+            bx -= button + gap;
+            if (TitleBarButton("##palette-open", new Vector2(bx, by), button, host.Texts.PaletteOpen, out hovered))
+            {
+                window.OpenPalette();
+            }
+
+            DrawIcon(drawList, FontAwesomeIcon.Search, new Vector2(bx, by) + new Vector2(button * 0.5f), hovered ? Style.Text : Style.TextMuted);
         }
 
         var dalamudButtons = window.TitleBarButtons;

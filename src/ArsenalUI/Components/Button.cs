@@ -37,11 +37,20 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
+        return ButtonCore(label, kind, enabled, 0f, out _, out _);
+    }
+
+    /// <summary>The button, with room for a mark on its right (a menu chevron); empty text makes it square.</summary>
+    private bool ButtonCore(string label, ButtonKind kind, bool enabled, float extraRight, out Vector2 min, out Vector2 max)
+    {
 
         var text = Label.Visible(label);
         var textSize = ImGui.CalcTextSize(text);
-        var size = new Vector2(textSize.X + (Px(Style.ButtonPaddingX) * 2f), MathF.Max(Px(Style.ButtonHeight), textSize.Y + Px(Style.SpaceUnit)));
-        var min = ImGui.GetCursorScreenPos();
+        var height = MathF.Max(Px(Style.ButtonHeight), textSize.Y + Px(Style.SpaceUnit));
+        var size = text.IsEmpty
+            ? new Vector2(height, height)
+            : new Vector2(textSize.X + (Px(Style.ButtonPaddingX) * 2f) + extraRight, height);
+        min = ImGui.GetCursorScreenPos();
 
         if (!enabled)
         {
@@ -58,7 +67,7 @@ public sealed partial class ArFrame
             ImGui.EndDisabled();
         }
 
-        var max = min + size;
+        max = min + size;
         var press = held ? new Vector2(0f, Px(1f)) : Vector2.Zero;
         var (fill, edge, ink) = ButtonColors(kind, enabled, false);
         var (hoverFill, hoverEdge, hoverInk) = ButtonColors(kind, enabled, true);
@@ -72,7 +81,7 @@ public sealed partial class ArFrame
             painter.Surface(drawList, min + press, max + press, Style.Shape, CornersFor(Style.ButtonCorner), fill, edge, Px(Style.LineWidth));
         }
 
-        var textPos = min + press + ((size - textSize) * 0.5f);
+        var textPos = min + press + ((size - new Vector2(extraRight, 0f) - textSize) * 0.5f);
         drawList.AddText(textPos, ink, text);
 
         if (kind == ButtonKind.Text && hover > 0f)
