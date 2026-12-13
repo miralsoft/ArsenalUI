@@ -38,15 +38,33 @@ public abstract partial class ArsenalWindow : Window
     }
 
     /// <summary>
-    /// Whether the window may draw before a character is logged in, for a window that has to work at
-    /// the title screen. False by default: with the host's <see cref="ArsenalUi.ClientState"/> set,
-    /// the window waits for a login, even when it is open.
+    /// Whether the window may always draw before a character is logged in, for a window that has to
+    /// work at the title screen. False by default: with the host's <see cref="ArsenalUi.ClientState"/>
+    /// set, a window that opens by itself waits for a login, while one the player opens on purpose
+    /// (from the plugin installer, or after <see cref="ArsenalUi.MarkOpenedByPlayer"/>) shows at once.
     /// </summary>
     protected virtual bool ShowBeforeLogin => false;
 
     /// <inheritdoc />
-    /// <remarks>Call the base when overriding: it holds the window back before a login.</remarks>
-    public override bool DrawConditions() => ShowBeforeLogin || Ui.CharacterLoaded;
+    /// <remarks>
+    /// Call the base when overriding: it holds a window that opened by itself back before a login.
+    /// </remarks>
+    public override bool DrawConditions()
+    {
+        // DrawConditions runs every frame while the window is open, so a gap means it just opened;
+        // whether the player asked for it is decided at that moment and kept until it closes.
+        var frameNow = ImGui.GetFrameCount();
+        if (frameNow != lastConditionFrame + 1)
+        {
+            openedByPlayer = Ui.AskedByPlayerJustNow();
+        }
+
+        lastConditionFrame = frameNow;
+        return ShowBeforeLogin || openedByPlayer || Ui.CharacterLoaded;
+    }
+
+    private int lastConditionFrame = -2;
+    private bool openedByPlayer;
 
     /// <summary>The plugin's ArsenalUI host.</summary>
     protected ArsenalUi Ui { get; }

@@ -552,3 +552,31 @@ Each entry: date, decision, short rationale.
   the window's, and a window should be able to have both. Launcher `Anchored` and `Reset()` change
   the state and raise `StateChanged` once, only on a real change; the icon's own menu now goes
   through them and through `Visible`, so there is one way to change the state.
+- (2026-12-13) Foundation declaration raised from 5.6.0 to 6.0.0 (M-17), read against this
+  repository rule by rule:
+  - Resources drawn in later frames (Dalamud profile, crash safety): the library asks for every
+    game icon and file texture in the frame it draws it, and `LauncherIcon.PictureSource` does the
+    same; `Picture`, `GalleryImage.Texture` and `LauncherIcon.Picture` take handles and say that the
+    texture must stay valid. The gallery asks for its picture every frame. Nothing to change.
+  - Nothing appears by itself before login, while a window the player opens from the installer may:
+    the unreleased A-4 held back every window, which would have left the installer's buttons dead
+    before login. Changed: the host notes the installer's open and settings buttons itself, a plugin
+    calls `MarkOpenedByPlayer()` from its command, and a window decides when it opens (the first
+    `DrawConditions` after a gap) whether the player asked for it within two seconds, and keeps that
+    until it closes. Rejected: Dalamud's `OnOpen`, because whether it runs before `DrawConditions` is
+    not documented, and a window held back by the condition might never see it; a frame number for
+    the request, because a command arrives outside the draw, where ImGui must not be called; so the
+    request is a clock reading.
+  - File access as expensive: the library reads only its embedded themes and catalogues, once, at
+    construction; nothing from disk on the framework thread. Nothing to change.
+  - Blueprint section 6, a test for declared keys used nowhere (convention): adopted. It searches
+    the quoted key in the library's sources and counts interpolated families such as
+    `$"language.{code}"` through their prefix. It found `picker.title` and `editor.title`, which
+    nothing drew; removed from both catalogues.
+  - Blueprint section 8, one main window and one state reachable from every page: the library offers
+    the means (toolbar, compact status, window menu); the gallery shows them.
+  - Blueprint section 12, timing the framework update: does not apply, neither the library nor the
+    gallery has a framework update.
+  - Development builds checked before copying into a running game, and the fixed build in place
+    before a restart: taken as practice for the gallery plugin; nothing in the repository to change.
+  - C# profile, raising the SDK pin after a machine update: noted; the pin has not moved.

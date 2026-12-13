@@ -7,6 +7,7 @@ namespace ArsenalUI.Core.Tests.Localization;
 public class LocalizationTests
 {
     private static readonly string[] Supported = ["en", "de"];
+    private static readonly string[] LibraryProjects = ["ArsenalUI", "ArsenalUI.Core", "ArsenalUI.GameUi"];
 
     [Theory]
     [InlineData(null, "de", "de")]
@@ -34,6 +35,33 @@ public class LocalizationTests
             Assert.All(english.Keys, key => Assert.True(texts.ContainsKey(key), $"{language} lacks {key}"));
             Assert.All(texts.Values, text => Assert.False(string.IsNullOrWhiteSpace(text)));
         }
+    }
+
+    [Fact]
+    public void Every_English_key_is_used_somewhere_in_the_library()
+    {
+        // Blueprint section 6: a declared key that nothing reads is a text nobody sees, and a sign
+        // that a feature lost its text without the catalogue noticing. Searched as the quoted key in
+        // the library's own sources, so it cannot see a key built from parts at run time.
+        var root = AppContext.BaseDirectory;
+        while (root is not null && !File.Exists(Path.Combine(root, "ArsenalUI.slnx")))
+        {
+            root = Path.GetDirectoryName(root);
+        }
+
+        Assert.NotNull(root);
+        var obj = $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}";
+        var sources = string.Concat(LibraryProjects
+            .SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, "src", project), "*.cs", SearchOption.AllDirectories))
+            .Where(path => !path.Contains(obj, StringComparison.Ordinal))
+            .Select(File.ReadAllText));
+
+        // A key read as an interpolated family, such as $"language.{code}", counts through its prefix.
+        var unused = TextCatalog.Read("en")!.Keys
+            .Where(key => !sources.Contains($"\"{key}\"", StringComparison.Ordinal)
+                && !(key.LastIndexOf('.') is > 0 and var dot && sources.Contains($"\"{key[..(dot + 1)]}{{", StringComparison.Ordinal)))
+            .ToList();
+        Assert.True(unused.Count == 0, "Declared but never read: " + string.Join(", ", unused));
     }
 
     [Fact]

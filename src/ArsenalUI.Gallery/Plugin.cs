@@ -157,7 +157,12 @@ public sealed class Plugin : IDalamudPlugin
     private static ThemeDocument? ReadPlayerTheme(string? json) =>
         json is null ? null : ThemeDocument.Parse(json, Core.Tokens.TokenSchema.Default, new List<ThemeDiagnostic>(), "saved player theme");
 
-    private void OnCommand(string command, string arguments) => gallery.Toggle();
+    private void OnCommand(string command, string arguments)
+    {
+        // Typed by the player: the gallery may open even before a character is logged in.
+        ui.MarkOpenedByPlayer();
+        gallery.Toggle();
+    }
 
     private void OnChanged(object? sender, EventArgs e) => Save();
 

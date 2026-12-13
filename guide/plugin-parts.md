@@ -52,10 +52,13 @@ is freed after a few seconds without a request, and drawing it then crashed the 
 player hides the icon, give them a way back: the server info bar entry above, and a setting. Both
 are removed when the host is disposed.
 
-Set `ui.ClientState = clientState` and the host draws nothing of its own before a character is
-logged in: no launcher, no server info bar entry, and no `ArsenalWindow` or `ArsenalOverlay`. What
-the player chose stays as it was; `launcher.Visible` is not touched, so no save is triggered. A
-window that has to work on the title screen overrides `ShowBeforeLogin` to return true.
+Set `ui.ClientState = clientState` and nothing of the library's appears by itself before a
+character is logged in: no launcher, no server info bar entry, no `ArsenalOverlay`, and no
+`ArsenalWindow` that opened by itself, such as release notes after an update. A window the player
+opens on purpose shows at once: the host notes the installer's open and settings buttons itself, and
+your command handler calls `ui.MarkOpenedByPlayer()` before it opens a window. What the player
+chose stays as it was; `launcher.Visible` is not touched, so no save is triggered. A window that
+always has to work on the title screen overrides `ShowBeforeLogin` to return true.
 
 A settings page can offer the icon's menu actions itself: `launcher.Visible`, `launcher.Anchored`
 and `launcher.Reset()` change the state and raise `StateChanged` once, like the icon's own menu.

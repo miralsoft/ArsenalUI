@@ -15,9 +15,11 @@ A-9 and A-1 first, then A-7, A-6 and A-8. Both are new API and visible changes, 
 - `LauncherIcon.PictureSource` (A-5): the picture as an `ISharedImmediateTexture`, asked for on
   every frame, so Dalamud cannot free it under the icon; the default face while it loads or failed.
 - `ArsenalUi.ClientState` and `CharacterLoaded` (A-4): with the client state set, the host draws no
-  launcher, keeps the server info bar entry out of the bar, and holds back every `ArsenalWindow` and
-  `ArsenalOverlay` until a character is logged in. `ShowBeforeLogin` lets a window or overlay draw on
-  the title screen. What the player chose is left alone: `LauncherIcon.Visible` and
+  launcher, keeps the server info bar entry out of the bar, and holds back every `ArsenalOverlay`
+  and every `ArsenalWindow` that opened by itself until a character is logged in. A window the player
+  opens on purpose shows at once: from the installer's buttons, noted by the host, or after
+  `MarkOpenedByPlayer()` from a command (foundation 6.0.0). `ShowBeforeLogin` lets a window or
+  overlay always draw on the title screen. What the player chose is left alone: `LauncherIcon.Visible` and
   `ServerInfoEntry.Shown` keep their values and no `StateChanged` is raised.
 - `ArsenalWindow.DrawCompactStatus` and `TitleButton.ShowWhenCompact` (A-2): the folded bar shows
   the plugin's state and its main switch, and grows to fit them.
@@ -35,12 +37,18 @@ A-9 and A-1 first, then A-7, A-6 and A-8. Both are new API and visible changes, 
 
 ### Changed
 
+- Foundation declaration raised to 6.0.0 (M-17).
 - Table headers and text cells too long for their column end in "..." and show in full as a tooltip,
   instead of running into the next header or being cut off (A-7).
 - Title buttons show their tooltip on hover.
 - Guide: `migrating.md` describes one main window whose navigation rail holds Settings,
   Requirements and What's new (A-1); `plugin-parts.md` and `window-shell.md` describe the above.
 - `Picture` and `GalleryImage.Texture` say that their texture must be valid while drawn.
+
+### Removed
+
+- The catalogue texts `picker.title` and `editor.title`, which nothing drew; found by the new test
+  that every declared key is read somewhere (blueprint section 6, foundation 6.0.0).
 
 ### Fixed
 

@@ -63,6 +63,8 @@ public sealed class ArsenalUi : IDisposable
         Language = LanguageResolver.Resolve(null, pluginInterface.UiLanguage, TextCatalog.Languages);
         Texts = new LibraryText(TextCatalog.Load(Language), pluginInterface.UiLanguage);
         pluginInterface.LanguageChanged += OnHostLanguageChanged;
+        pluginInterface.UiBuilder.OpenMainUi += MarkOpenedByPlayer;
+        pluginInterface.UiBuilder.OpenConfigUi += MarkOpenedByPlayer;
         frame = new ArFrame(this);
     }
 
@@ -132,8 +134,10 @@ public sealed class ArsenalUi : IDisposable
 
     /// <summary>
     /// Dalamud's client state, as injected into the plugin. While it is set, nothing of the library's
-    /// own is drawn before a character is logged in: no launcher icon, no server info bar entry, and
-    /// no <see cref="ArsenalWindow"/> or <see cref="ArsenalOverlay"/> unless it shows before login.
+    /// own appears by itself before a character is logged in: no launcher icon, no server info bar
+    /// entry, no <see cref="ArsenalOverlay"/>, and no <see cref="ArsenalWindow"/> that opened by itself.
+    /// A window the player opens on purpose, from the plugin installer or after
+    /// <see cref="MarkOpenedByPlayer"/>, shows at once, so the installer's buttons are never dead.
     /// What the player chose, such as a hidden launcher, is not touched. Null keeps everything drawn
     /// from the moment the plugin loads.
     /// </summary>
@@ -141,6 +145,24 @@ public sealed class ArsenalUi : IDisposable
 
     /// <summary>True when a character is logged in, or when <see cref="ClientState"/> is not set.</summary>
     public bool CharacterLoaded => ClientState is not { IsLoggedIn: false };
+
+    /// <summary>
+    /// Says that the player just asked for a window, for example with the plugin's command. A window
+    /// that opens within a moment of it may show before a character is logged in, as one opened from
+    /// the plugin installer does on its own; a window that opens by itself still waits for a login.
+    /// The installer's open and settings buttons are noted without this call.
+    /// </summary>
+    public void MarkOpenedByPlayer() => Interlocked.Exchange(ref lastPlayerRequest, Environment.TickCount64);
+
+    // When the player last asked for a window, in milliseconds since system start; 0 for never.
+    private long lastPlayerRequest;
+
+    /// <summary>True when the player asked for a window within the last two seconds.</summary>
+    internal bool AskedByPlayerJustNow()
+    {
+        var asked = Interlocked.Read(ref lastPlayerRequest);
+        return asked != 0 && Environment.TickCount64 - asked <= 2000;
+    }
 
     /// <summary>The language the library's own words are shown in, "en" or "de".</summary>
     public string Language { get; private set; }
@@ -279,6 +301,8 @@ public sealed class ArsenalUi : IDisposable
 
         serverInfoEntries.Clear();
         pluginInterface.LanguageChanged -= OnHostLanguageChanged;
+        pluginInterface.UiBuilder.OpenMainUi -= MarkOpenedByPlayer;
+        pluginInterface.UiBuilder.OpenConfigUi -= MarkOpenedByPlayer;
         ThemeChanged = null;
         Fonts.Dispose();
     }
