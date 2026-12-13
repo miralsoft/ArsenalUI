@@ -68,11 +68,17 @@ public abstract partial class ArsenalWindow
     /// Shows a short message at the bottom right of the content for <paramref name="seconds"/>,
     /// with a bar that runs down. At most four at a time; a fifth replaces the oldest.
     /// </summary>
-    public void ShowToast(string text, ToastKind kind = ToastKind.Success, float seconds = 4f)
+    public void ShowToast(string text, ToastKind kind = ToastKind.Success, float seconds = 4f) => ShowToast(text, kind, seconds, null, null);
+
+    /// <summary>
+    /// Shows a toast with an action on its right, for example "Undo". Choosing the action runs it
+    /// and closes the toast. The toast waits while the pointer is over it.
+    /// </summary>
+    public void ShowToast(string text, ToastKind kind, float seconds, string? actionLabel, Action? action)
     {
         ArgumentNullException.ThrowIfNull(text);
         var slot = 0;
-        var oldest = double.MaxValue;
+        var oldest = -1f;
         for (var i = 0; i < MaxToasts; i++)
         {
             if (toasts[i].Text is null)
@@ -81,16 +87,15 @@ public abstract partial class ArsenalWindow
                 break;
             }
 
-            if (toasts[i].Start < oldest)
+            if (toasts[i].Elapsed > oldest)
             {
-                oldest = toasts[i].Start;
+                oldest = toasts[i].Elapsed;
                 slot = i;
             }
         }
 
-        // The start time is taken when it is first drawn, so a toast shown outside a frame still
-        // gets its full time.
-        toasts[slot] = new Toast { Text = text, Kind = kind, Start = -1, Seconds = MathF.Max(0.5f, seconds) };
+        toasts[slot] = new Toast { Text = text, Kind = kind, Seconds = MathF.Max(0.5f, seconds), ActionLabel = actionLabel, Action = action };
+        Remember(new Notification(text, kind, DateTimeOffset.Now));
     }
 
     /// <summary>Ends a fold or unfold: the window becomes the compact bar, or a normal window again.</summary>

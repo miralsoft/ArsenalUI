@@ -78,6 +78,62 @@ nothing itself: it tells you when the player clicked a header.
 | `ar.OpenConfirm("##reset")` then `ar.ConfirmDialog("##reset", title, text, "Reset", destructive: true)` | A modal question; returns `Confirmed`, `Cancelled` or `None`. Call `ConfirmDialog` every frame. |
 | `window.ShowToast(text, ToastKind.Warning)` | See [the window shell](window-shell.md). |
 
+## More inputs
+
+| Call | Notes |
+|---|---|
+| `ar.Checkbox("Label", ref value)` | A box in the theme's shape with a tick. |
+| `ar.RadioGroup("id", ref index, items, horizontal: true)` | One of several, marked with the Arsenal diamond. |
+| `ar.RangeSlider("Level", ref low, ref high, 1, 100)` | Two knobs that cannot pass each other. |
+| `ar.TagInput("Weather", tags, suggestions, "hint")` | Chips in a field, a cross to remove, suggestions while typing; without suggestions Enter adds anything. |
+| `ar.AutoComplete("Bait", ref text, items)` | Closest matches beneath the field; returns true when one is taken. |
+| `ar.ColorField("Colour", ref vector4)` | A swatch with its hex code; the picker offers the theme's colours. |
+| `ar.TextArea("Notes", ref text, 2000, lines: 4)` | Several lines. |
+| `ar.HotkeyField("Open", ref hotkey)` | Click and press keys; Escape cancels, Backspace clears. `hotkey.IsPressed()` checks it. |
+| `ar.Kbd("Ctrl")`, `ar.Keys(hotkey)` | Key caps in text. |
+| `ar.EorzeaClock()`, `ar.EorzeaWindow("Bite window", ref start, ref end)` | The Eorzea time; a window of Eorzean hours dragged on a 24-hour strip. |
+
+Fields take an `error:` sentence that draws a red edge and a line with a mark beneath.
+
+## Layout and navigation
+
+| Call | Notes |
+|---|---|
+| `if (ar.Section("Title", badge: "6")) { ... }` | Collapsible; its state is kept. |
+| `using (var grid = ar.Grid("id", 240)) { grid.Cell(); ... }` | As many columns as fit. |
+| `using (var split = ar.Split("id", 0.4f)) { ...; split.Next(); ... }` | Two panes with a draggable divider. |
+| `ar.Divider("Older entries")` | A line, with an optional label. |
+| `ar.Breadcrumbs("id", path)` | Returns the step clicked, or -1. |
+| `ar.Pagination("id", ref page, pageCount)` | Pages with previous and next; long runs fold. |
+| `ar.MenuButton("Sort", "##menu")`, `ar.SplitButton("Start", "##more")` | Open the menu beneath them. |
+| `if (ar.BeginMenu("##menu")) { ar.MenuItem(...); ar.MenuSeparator(); ar.EndMenu(); }` | Entries with icon, shortcut text, danger and disabled states. |
+| `if (ar.BeginContextMenu("##row")) { ... ar.EndMenu(); }` | After an item: opens on a right click. |
+
+## Display, more
+
+| Call | Notes |
+|---|---|
+| `ar.GameIcon(iconId)` | Needs `ui.Textures = textureProvider`; a placeholder otherwise. |
+| `ar.ListItem("Title", "subtitle", icon, gameIcon, "trailing", selected)` | A list row; returns true on click. |
+| `ar.StatTile("Fish caught", "1,284", "+12 today", true, series)` | A figure with a change and a sparkline. |
+| `ar.Sparkline(values)`, `ar.BarChart("id", values, labels)` | Small charts. |
+| `ar.Gauge(0.91f, "Log")` | A half circle with the share. |
+| `ar.Timeline(entries)` | Time, title and text along a line with state markers. |
+| `ar.Countdown(remaining, "label")` | In the house colour in its last minute. |
+| `ar.Heatmap("id", columns, values, columnLabels, rowLabels)` | Cells filled by value. |
+| `ar.Skeleton(3)`, `ar.Spinner()` | Loading states; still under reduced motion. |
+| `ar.Callout("Title", "Text", CalloutKind.Warning)` | A notice in the content. |
+
+## Overlays
+
+| Call | Notes |
+|---|---|
+| `if (ar.BeginPopover("id", onHover: false)) { ...; ar.EndPopover(); }` | A panel at the previous element. |
+| `window.OpenDrawer("Title", ar => ...)` | A panel sliding in from the right; Escape or a click outside closes it. |
+| `window.ShowToast(text, kind, seconds, "Undo", undo)` | A toast with an action; it waits while hovered. |
+| `window.ShowNotificationCenter = true` | A bell in the title bar with the last thirty toasts. |
+| `ar.TourTarget("id")`, `window.StartTour(steps)` | A guided tour over marked elements. |
+
 ## Stock ImGui widgets
 
 Inside a frame scope, ImGui's own widgets are coloured by the theme as well. They are the fallback

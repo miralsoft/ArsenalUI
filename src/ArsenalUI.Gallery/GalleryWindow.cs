@@ -16,6 +16,7 @@ internal sealed class GalleryWindow : ArsenalWindow
     private readonly MoreInputsPage moreInputs = new();
     private readonly LayoutPage layoutPage;
     private readonly DisplayPage displayPage = new();
+    private readonly OverlaysPage overlaysPage;
     private readonly int tablePageIndex;
     private readonly int themePageIndex;
 
@@ -55,6 +56,8 @@ internal sealed class GalleryWindow : ArsenalWindow
     {
         partsPage = new PartsPage(plugin);
         layoutPage = new LayoutPage(text => ShowToast(text, ToastKind.Info));
+        overlaysPage = new OverlaysPage(this);
+        ShowNotificationCenter = true;
         Subtitle = "contract v1";
         Size = new Vector2(980f, 720f);
         SizeCondition = ImGuiCond.FirstUseEver;
@@ -71,6 +74,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         AddPage(new NavItem("Data", FontAwesomeIcon.ListUl), DrawData);
         AddPage(new NavItem("Display", FontAwesomeIcon.ChartBar), displayPage.Draw);
         AddPage(new NavItem("Feedback", FontAwesomeIcon.CommentDots), DrawFeedback);
+        AddPage(new NavItem("Overlays", FontAwesomeIcon.LayerGroup), overlaysPage.Draw);
         tablePageIndex = AddPage(new NavItem("Table", FontAwesomeIcon.Table) { Count = 15 }, DrawTablePage);
         AddPage(new NavItem("Plugin parts", FontAwesomeIcon.PuzzlePiece), partsPage.Draw);
         themePageIndex = AddPage(new NavItem("Theme", FontAwesomeIcon.Palette), DrawTheme);

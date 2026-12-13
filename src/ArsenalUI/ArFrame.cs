@@ -74,6 +74,7 @@ public sealed partial class ArFrame : IDisposable
         bodyFont.Dispose();
         bodyFont = default;
         NativeStyle.Pop(pushes);
+        currentWindow = null;
         open = false;
         host.RecordFrame(startTimestamp);
     }

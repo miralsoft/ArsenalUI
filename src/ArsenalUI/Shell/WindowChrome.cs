@@ -12,6 +12,7 @@ public sealed partial class ArFrame
     /// <summary>Draws an <see cref="ArsenalWindow"/>: background, title bar, rail, content, status bar.</summary>
     internal void DrawWindow(ArsenalWindow window)
     {
+        currentWindow = window;
         if (window.Fold != FoldState.None)
         {
             DrawFold(window);
@@ -55,6 +56,7 @@ public sealed partial class ArFrame
             DrawStatusBar(window, drawList, pos, max, bodyBottom, corners, alpha);
         }
 
+        DrawTour(window, pos, max);
         PaletteKeys(window);
         DrawPalette(window, pos, max - pos);
 
@@ -142,6 +144,12 @@ public sealed partial class ArFrame
 
             DrawIcon(drawList, FontAwesomeIcon.EllipsisV, new Vector2(bx, by) + new Vector2(button * 0.5f), window.IsPinned ? Style.AccentText : (hovered ? Style.Text : Style.TextMuted));
             DrawWindowOptions(window);
+        }
+
+        if (window.ShowNotificationCenter)
+        {
+            bx -= button + gap;
+            NotificationBell(window, drawList, new Vector2(bx, by), button);
         }
 
         if (window.Commands.Count > 0)
@@ -397,10 +405,11 @@ public sealed partial class ArFrame
             window.DrawContent(this);
             ImGui.PopItemWidth();
             ImGui.PopStyleVar();
-            DrawToasts(window);
         }
 
         ImGui.EndChild();
+        DrawToastLayer(window, min, contentMax);
+        DrawDrawer(window, min, contentMax);
     }
 
     private void DrawStatusBar(ArsenalWindow window, ImDrawListPtr drawList, Vector2 pos, Vector2 max, float top, Corners corners, float alpha)

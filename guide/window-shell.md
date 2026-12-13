@@ -18,6 +18,16 @@ the theme.
 The side column slides in and out and stays shut when the window is too narrow. If you let the
 player close it, offer a way to open it again, for example a title bar button.
 
+## Header region, folding the rail, command palette
+
+- Override `HasHeader` and `DrawHeader` for a strip above the content that does not scroll, for
+  search, filters and a view switch. It takes the height of what you draw.
+- The navigation rail folds to icons with the button at its foot; labels become tooltips.
+  `NavFolded` is part of `WindowState`.
+- Fill `Commands` with `PaletteCommand`s for a command palette: Ctrl+K or the search button in the
+  title bar opens it, the fuzzy search ranks the commands, Enter runs the first. A command's
+  `Shortcut` runs it directly while the window has focus.
+
 ## Folding
 
 The arrow in the title bar folds the whole window into a small bar with the title, the window

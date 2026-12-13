@@ -26,6 +26,14 @@ internal sealed class LibraryText
         NavUnfold = catalog["nav.unfold"];
         Cancel = catalog["dialog.cancel"];
         ClearFilters = catalog["filters.clear"];
+        NotificationsOpen = catalog["notifications.open"];
+        NotificationsEmpty = catalog["notifications.empty"];
+        NotificationsClear = catalog["notifications.clear"];
+        TourNext = catalog["tour.next"];
+        TourBack = catalog["tour.back"];
+        TourDone = catalog["tour.done"];
+        TourSkip = catalog["tour.skip"];
+        TourStep = catalog["tour.step"];
         PaletteOpen = catalog["palette.open"];
         PaletteHint = catalog["palette.hint"];
         PaletteNone = catalog["palette.none"];
@@ -90,6 +98,23 @@ internal sealed class LibraryText
     public string Cancel { get; }
 
     public string ClearFilters { get; }
+
+    public string NotificationsOpen { get; }
+
+    public string NotificationsEmpty { get; }
+
+    public string NotificationsClear { get; }
+
+    public string TourNext { get; }
+
+    public string TourBack { get; }
+
+    public string TourDone { get; }
+
+    public string TourSkip { get; }
+
+    /// <summary>A format with the step and the count.</summary>
+    public string TourStep { get; }
 
     public string PaletteOpen { get; }
 

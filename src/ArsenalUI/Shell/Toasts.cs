@@ -21,6 +21,14 @@ internal struct Toast
 {
     public string Text;
     public ToastKind Kind;
-    public double Start;
+    public float Elapsed;
     public float Seconds;
+    public string? ActionLabel;
+    public Action? Action;
 }
+
+/// <summary>A past toast, kept for the notification history.</summary>
+/// <param name="Text">What it said.</param>
+/// <param name="Kind">Its kind.</param>
+/// <param name="At">When it was shown.</param>
+public sealed record Notification(string Text, ToastKind Kind, DateTimeOffset At);

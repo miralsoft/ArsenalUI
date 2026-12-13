@@ -21,7 +21,7 @@ click-through, plugin parts, effects, Blaupause, Wappen, Arsenal, picker, editor
 
 ## What exists
 
-- **Core** (145 tests): colours and contrast, token schema v1 (80 tokens), theme documents,
+- **Core** (169 tests): colours and contrast, token schema v1 (80 tokens), theme documents,
   registry, composer, resolver with contrast guards, geometry, motion (easing, glint, animation
   table, particles), five presets, `ThemeStyle`, `ThemeEdit`, localisation (en, de), release notes.
 - **ArsenalUI**: host, frame scope, native style mapping, shape painter, font roles, all v1

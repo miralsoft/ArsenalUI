@@ -89,3 +89,4 @@ separately for each release.
   context menu, menu button, split button, and a command palette on the window (Ctrl+K).
 - Display: game icons, list rows, figure tiles, sparkline, bar chart, gauge, timeline,
   countdown, heat map, loading skeleton, spinner and callouts.
+- Overlays: popover, drawer, toasts with an action, notification history, guided tour.

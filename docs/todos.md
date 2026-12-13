@@ -64,3 +64,13 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
       `PackageReleaseNotes`, package description); inspect the published `.nupkg` (D-07, D-03).
 - [x] Confirm nuget.org trusted publishing before release.yml is written.
 - [x] README: what LGPL asks of a consuming plugin, the API level table.
+
+## Element set beyond contract v1 (owner, 2026-12-13: "alle Elemente einbauen")
+
+- [x] Foldable rail, field errors, header region, column resizing
+- [x] Inputs: checkbox, radio, range, tags, autocomplete, colour, text area, hotkey, Eorzea time
+- [x] Layout and navigation: section, grid, split, divider, breadcrumbs, pagination, menus, palette
+- [x] Display: game icon, list row, stat tile, charts, gauge, timeline, countdown, heat map,
+      skeleton, spinner, callout
+- [x] Overlays: popover, drawer, toast actions, notification history, tour
+- [ ] Owner: look at the new gallery pages in game

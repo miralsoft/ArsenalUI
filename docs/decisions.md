@@ -287,3 +287,10 @@ Each entry: date, decision, short rationale.
   reduced motion) and `Callout`. The callout measures its text first and draws its background
   before it, instead of drawing behind itself afterwards through draw channels: it may sit inside
   a card, whose channels are already in use.
+- (2026-12-13) Overlays: `BeginPopover` (on click or on hover), a drawer on `ArsenalWindow`
+  (`OpenDrawer`, sliding in over a dimmed content), toasts with an action that wait while hovered,
+  a notification history behind a bell (`ShowNotificationCenter`, the last thirty toasts), and a
+  guided tour (`ar.TourTarget`, `StartTour`) that dims everything outside the current element.
+  Toasts, the drawer and the tour are child windows submitted after the content, so they lie
+  above it and take its clicks; the toasts used to be drawn into the content's draw list, where
+  an action could not have been clicked.
