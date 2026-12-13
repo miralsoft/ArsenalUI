@@ -1,0 +1,206 @@
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
+
+namespace ArsenalUI;
+
+/// <summary>Where the launcher icon was and whether it was shown; kept in the plugin's configuration.</summary>
+public sealed class LauncherState
+{
+    /// <summary>The icon's position on screen; both 0 when never placed.</summary>
+    public float X { get; set; }
+
+    /// <summary>The icon's position on screen.</summary>
+    public float Y { get; set; }
+
+    /// <summary>Whether the player hid the icon.</summary>
+    public bool Hidden { get; set; }
+
+    /// <summary>Whether the icon follows its anchor, for example the minimap.</summary>
+    public bool Anchored { get; set; }
+}
+
+/// <summary>
+/// A screen point the launcher icon can attach to. ArsenalUI.GameUi offers the minimap; anything
+/// that reads the game's own interface lives there, never in the main package.
+/// </summary>
+public interface ILauncherAnchor
+{
+    /// <summary>The bottom-left corner of what the icon attaches to, in screen pixels, or null while it is not on screen.</summary>
+    Vector2? Position { get; }
+}
+
+/// <summary>
+/// The plugin's icon on screen: one click opens the plugin, a drag moves it anywhere, a right click
+/// offers hiding it, attaching it to an anchor and resetting it. Without a picture it draws a
+/// default from the theme: the accent, the house frame and the plugin's initial.
+/// </summary>
+public sealed class LauncherIcon
+{
+    private readonly Action onClick;
+    private readonly string windowName;
+    private bool dragged;
+
+    internal LauncherIcon(string pluginId, string tooltip, Action onClick, LauncherState state)
+    {
+        this.onClick = onClick;
+        Tooltip = tooltip;
+        State = state;
+        windowName = $"##{pluginId}.launcher";
+        Initial = tooltip.Length > 0 ? tooltip[..1].ToUpperInvariant() : "?";
+    }
+
+    /// <summary>Raised when the player moved, hid or attached the icon; save <see cref="State"/>.</summary>
+    public event EventHandler? StateChanged;
+
+    /// <summary>The saved state.</summary>
+    public LauncherState State { get; }
+
+    /// <summary>Shown on hover, usually the plugin's name.</summary>
+    public string Tooltip { get; set; }
+
+    /// <summary>The letter of the default icon.</summary>
+    public string Initial { get; set; }
+
+    /// <summary>The plugin's own picture, or null for the default icon.</summary>
+    public ImTextureID? Picture { get; set; }
+
+    /// <summary>What the icon can attach to, or null to offer free placement only.</summary>
+    public ILauncherAnchor? Anchor { get; set; }
+
+    /// <summary>The icon's size in unscaled pixels.</summary>
+    public float Size { get; set; } = 40f;
+
+    /// <summary>Whether the icon is shown.</summary>
+    public bool Visible
+    {
+        get => !State.Hidden;
+        set
+        {
+            if (State.Hidden == value)
+            {
+                State.Hidden = !value;
+                Changed();
+            }
+        }
+    }
+
+    internal void Draw(ArFrame ar)
+    {
+        if (State.Hidden)
+        {
+            return;
+        }
+
+        var size = ar.Px(Size);
+        var viewport = ImGuiHelpers.MainViewport;
+        Vector2 pos;
+        if (State.Anchored && Anchor?.Position is { } anchor)
+        {
+            pos = viewport.Pos + anchor - new Vector2(size + ar.Px(6f), size);
+        }
+        else
+        {
+            if (State.X == 0f && State.Y == 0f)
+            {
+                State.X = viewport.Size.X - size - ar.Px(240f);
+                State.Y = viewport.Size.Y * 0.35f;
+            }
+
+            pos = viewport.Pos + new Vector2(State.X, State.Y);
+        }
+
+        ImGui.SetNextWindowPos(pos);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, Vector2.One);
+        const ImGuiWindowFlags flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.AlwaysAutoResize
+            | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoDocking | ImGuiWindowFlags.NoMove;
+        if (ImGui.Begin(windowName, flags))
+        {
+            DrawIcon(ar, size);
+        }
+
+        ImGui.End();
+        ImGui.PopStyleVar(2);
+    }
+
+    private void DrawIcon(ArFrame ar, float size)
+    {
+        var min = ImGui.GetCursorScreenPos();
+        ImGui.InvisibleButton("##icon", new Vector2(size));
+        var hovered = ImGui.IsItemHovered();
+        if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left, ar.Px(3f)))
+        {
+            dragged = true;
+            State.Anchored = false;
+            var delta = ImGui.GetIO().MouseDelta;
+            State.X += delta.X;
+            State.Y += delta.Y;
+        }
+
+        if (ImGui.IsItemDeactivated())
+        {
+            if (dragged)
+            {
+                Changed();
+            }
+            else if (hovered)
+            {
+                onClick();
+            }
+
+            dragged = false;
+        }
+
+        if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
+        {
+            ImGui.OpenPopup("##menu");
+        }
+
+        ar.DrawLauncherFace(min, size, hovered, Picture, Initial);
+        if (hovered && !dragged)
+        {
+            ar.HoverTooltip(Tooltip);
+        }
+
+        DrawMenu(ar);
+    }
+
+    private void DrawMenu(ArFrame ar)
+    {
+        if (!ImGui.BeginPopup("##menu"))
+        {
+            return;
+        }
+
+        var texts = ar.LibraryTexts;
+        if (ar.Button(texts.LauncherHide, ButtonKind.Text))
+        {
+            State.Hidden = true;
+            Changed();
+            ImGui.CloseCurrentPopup();
+        }
+
+        if (Anchor is not null)
+        {
+            if (ar.Button(State.Anchored ? texts.LauncherFree : texts.LauncherAnchor, ButtonKind.Text))
+            {
+                State.Anchored = !State.Anchored;
+                Changed();
+                ImGui.CloseCurrentPopup();
+            }
+        }
+
+        if (ar.Button(texts.LauncherReset, ButtonKind.Text))
+        {
+            State.X = State.Y = 0f;
+            State.Anchored = false;
+            Changed();
+            ImGui.CloseCurrentPopup();
+        }
+
+        ImGui.EndPopup();
+    }
+
+    private void Changed() => StateChanged?.Invoke(this, EventArgs.Empty);
+}

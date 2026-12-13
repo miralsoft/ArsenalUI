@@ -19,6 +19,12 @@
       },
       "arsenalui.core": {
         "type": "Project"
+      },
+      "arsenalui.gameui": {
+        "type": "Project",
+        "dependencies": {
+          "ArsenalUI": "[0.1.0, )"
+        }
       }
     }
   }

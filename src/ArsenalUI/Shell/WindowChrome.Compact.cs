@@ -8,8 +8,6 @@ namespace ArsenalUI;
 
 public sealed partial class ArFrame
 {
-    private const string CompactText = "Fold into a small bar";
-    private const string ExpandText = "Unfold";
 
     /// <summary>The compact bar: diamond, title, then window options, unfold and close.</summary>
     private void DrawCompact(ArsenalWindow window)
@@ -65,7 +63,7 @@ public sealed partial class ArFrame
         bool hovered;
         if (window.AllowPinning)
         {
-            if (TitleBarButton("##options", new Vector2(x, by), button, OptionsText, out hovered))
+            if (TitleBarButton("##options", new Vector2(x, by), button, host.Texts.Options, out hovered))
             {
                 ImGui.OpenPopup("##window-options");
             }
@@ -75,7 +73,7 @@ public sealed partial class ArFrame
             x += button + gap;
         }
 
-        if (TitleBarButton("##expand", new Vector2(x, by), button, ExpandText, out hovered))
+        if (TitleBarButton("##expand", new Vector2(x, by), button, host.Texts.Expand, out hovered))
         {
             window.SetCompact(false);
         }
@@ -87,7 +85,7 @@ public sealed partial class ArFrame
 
         window.CloseButtonMin = new Vector2(x, by);
         window.CloseButtonSize = button;
-        if (TitleBarButton("##close", new Vector2(x, by), button, CloseText, out hovered))
+        if (TitleBarButton("##close", new Vector2(x, by), button, host.Texts.Close, out hovered))
         {
             window.CloseFromTitleBar();
         }
@@ -103,7 +101,7 @@ public sealed partial class ArFrame
     /// <summary>The button in the expanded title bar that folds the window.</summary>
     private void CompactButton(ArsenalWindow window, ImDrawListPtr drawList, Vector2 min, float size)
     {
-        if (TitleBarButton("##compact", min, size, CompactText, out var hovered))
+        if (TitleBarButton("##compact", min, size, host.Texts.Compact, out var hovered))
         {
             window.SetCompact(true);
         }

@@ -19,4 +19,13 @@ public sealed class GalleryConfiguration : IPluginConfiguration
 
     /// <summary>The main window's state.</summary>
     public WindowState Window { get; set; } = new();
+
+    /// <summary>The language setting: "auto" or a language code.</summary>
+    public string Language { get; set; } = "auto";
+
+    /// <summary>The launcher icon's state.</summary>
+    public LauncherState Launcher { get; set; } = new();
+
+    /// <summary>The newest release note the player has seen.</summary>
+    public string? LastSeenVersion { get; set; }
 }

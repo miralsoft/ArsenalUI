@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using ArsenalUI.Core.Localization;
 using ArsenalUI.Core.Themes;
 using ArsenalUI.Core.Tokens;
 using ArsenalUI.Drawing;
@@ -30,6 +31,8 @@ public sealed class ArsenalUi : IDisposable
     private readonly List<ThemeDiagnostic> registryDiagnostics = [];
     private readonly List<ThemeDiagnostic> diagnostics = [];
     private readonly ArFrame frame;
+    private readonly List<ServerInfoEntry> serverInfoEntries = [];
+    private readonly List<LauncherIcon> launchers = [];
     private ThemeOptions options;
     private ThemeSelection selection;
     private bool disposed;
@@ -56,6 +59,9 @@ public sealed class ArsenalUi : IDisposable
 
         Style = Resolve();
         Fonts = new FontSet(pluginInterface.UiBuilder, Style);
+        Language = LanguageResolver.Resolve(null, pluginInterface.UiLanguage, TextCatalog.Languages);
+        Texts = new LibraryText(TextCatalog.Load(Language), pluginInterface.UiLanguage);
+        pluginInterface.LanguageChanged += OnHostLanguageChanged;
         frame = new ArFrame(this);
     }
 
@@ -89,6 +95,23 @@ public sealed class ArsenalUi : IDisposable
     /// <summary>Whether Dalamud asks for reduced motion; every effect stops when it does.</summary>
     public bool ReducedMotion => pluginInterface.UiBuilder.ShouldUseReducedMotion;
 
+    /// <summary>The language the library's own words are shown in, "en" or "de".</summary>
+    public string Language { get; private set; }
+
+    /// <summary>The player's language setting: a code, or "auto" (or null) to follow Dalamud.</summary>
+    public string? LanguageSetting { get; private set; }
+
+    /// <summary>
+    /// Sets the language of the library's own words. A plugin with its own language setting passes
+    /// the same value here; "auto" or null follows Dalamud and keeps following it.
+    /// </summary>
+    public void SetLanguage(string? setting)
+    {
+        ThrowIfDisposed();
+        LanguageSetting = setting;
+        ApplyLanguage();
+    }
+
     /// <summary>Adds a theme the plugin wrote, for example its own on top of a preset, and re-resolves.</summary>
     /// <param name="document">The theme. A document with an id that already exists replaces it.</param>
     public void AddTheme(ThemeDocument document)
@@ -118,6 +141,48 @@ public sealed class ArsenalUi : IDisposable
     }
 
     /// <summary>
+    /// Adds the plugin's entry to Dalamud's server info bar. The host removes it on dispose.
+    /// </summary>
+    /// <param name="dtrBar">Dalamud's server info bar service, as injected into the plugin.</param>
+    /// <param name="title">The entry's unique title, usually the plugin's name.</param>
+    /// <param name="text">The text shown in the bar.</param>
+    /// <param name="onClick">What a click does, usually opening the main window.</param>
+    public ServerInfoEntry AddServerInfoEntry(Dalamud.Plugin.Services.IDtrBar dtrBar, string title, string text, Action onClick)
+    {
+        ArgumentNullException.ThrowIfNull(dtrBar);
+        ArgumentNullException.ThrowIfNull(title);
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(onClick);
+        ThrowIfDisposed();
+        var entry = new ServerInfoEntry(dtrBar, title, text, onClick);
+        serverInfoEntries.Add(entry);
+        return entry;
+    }
+
+    /// <summary>
+    /// Creates the plugin's launcher icon. The host draws it from then on and removes it on dispose.
+    /// Offer a way to show it again once the player hid it, for example a setting and the server
+    /// info bar entry.
+    /// </summary>
+    /// <param name="tooltip">Shown on hover, usually the plugin's name; its first letter makes the default icon.</param>
+    /// <param name="onClick">What a click does, usually opening the main window.</param>
+    /// <param name="state">The saved state, or null for a new one.</param>
+    public LauncherIcon CreateLauncher(string tooltip, Action onClick, LauncherState? state = null)
+    {
+        ArgumentNullException.ThrowIfNull(tooltip);
+        ArgumentNullException.ThrowIfNull(onClick);
+        ThrowIfDisposed();
+        var launcher = new LauncherIcon(PluginId, tooltip, onClick, state ?? new LauncherState());
+        if (launchers.Count == 0)
+        {
+            pluginInterface.UiBuilder.Draw += DrawLaunchers;
+        }
+
+        launchers.Add(launcher);
+        return launcher;
+    }
+
+    /// <summary>
     /// Opens the frame scope that every component is drawn through. Call it at the start of a
     /// window's <c>Draw</c> and dispose it at the end of the same call, with a <c>using</c>
     /// declaration: it pushes the theme onto ImGui's shared style stack and must pop it before
@@ -143,11 +208,26 @@ public sealed class ArsenalUi : IDisposable
 
         // Reverse order of creation. Windows belong to the plugin's own window system, which
         // the plugin empties before it disposes this host.
+        if (launchers.Count > 0)
+        {
+            pluginInterface.UiBuilder.Draw -= DrawLaunchers;
+            launchers.Clear();
+        }
+
+        foreach (var entry in serverInfoEntries)
+        {
+            entry.Dispose();
+        }
+
+        serverInfoEntries.Clear();
+        pluginInterface.LanguageChanged -= OnHostLanguageChanged;
         ThemeChanged = null;
         Fonts.Dispose();
     }
 
     internal FontSet Fonts { get; }
+
+    internal LibraryText Texts { get; private set; }
 
     /// <summary>Dalamud's interface builder of the consuming plugin.</summary>
     internal Dalamud.Interface.IUiBuilder UiBuilder => pluginInterface.UiBuilder;
@@ -170,6 +250,28 @@ public sealed class ArsenalUi : IDisposable
         var resolved = ThemeResolver.Resolve(TokenSchema.Default, layers);
         diagnostics.AddRange(resolved.Diagnostics);
         return ThemeStyle.From(resolved);
+    }
+
+    private void DrawLaunchers()
+    {
+        if (disposed)
+        {
+            return;
+        }
+
+        using var ar = BeginFrame();
+        foreach (var launcher in launchers)
+        {
+            launcher.Draw(ar);
+        }
+    }
+
+    private void OnHostLanguageChanged(string language) => ApplyLanguage();
+
+    private void ApplyLanguage()
+    {
+        Language = LanguageResolver.Resolve(LanguageSetting, pluginInterface.UiLanguage, TextCatalog.Languages);
+        Texts = new LibraryText(TextCatalog.Load(Language), pluginInterface.UiLanguage);
     }
 
     private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(disposed, this);

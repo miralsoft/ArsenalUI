@@ -1,0 +1,194 @@
+using System.Numerics;
+using ArsenalUI.Core.Localization;
+using ArsenalUI.Core.Notes;
+using Dalamud.Bindings.ImGui;
+
+namespace ArsenalUI;
+
+/// <summary>Closes a setting row at the end of its <c>using</c> block.</summary>
+public readonly struct SettingRowScope : IDisposable
+{
+    private readonly ArFrame? frame;
+
+    internal SettingRowScope(ArFrame frame) => this.frame = frame;
+
+    /// <inheritdoc />
+    public void Dispose() => frame?.EndSettingRow();
+}
+
+public sealed partial class ArFrame
+{
+    private Vector2 settingMin;
+    private float settingWidth;
+    private float settingTextBottom;
+    private bool settingOpen;
+
+    /// <summary>
+    /// A row of a settings page: what the setting is and what it does on the left, its control on
+    /// the right, a rule beneath. Draw the control inside the <c>using</c> block.
+    /// </summary>
+    /// <param name="label">The setting's name.</param>
+    /// <param name="description">One sentence on what it changes, or null.</param>
+    /// <example><code>using (ar.SettingRow("Show caught fish", "Lists fish already in your log.")) { ar.Switch("##caught", ref showCaught); }</code></example>
+    public SettingRowScope SettingRow(string label, string? description = null)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        ThrowIfClosed();
+        if (settingOpen)
+        {
+            throw new InvalidOperationException("Setting rows do not nest.");
+        }
+
+        settingOpen = true;
+        settingMin = ImGui.GetCursorScreenPos();
+        settingWidth = ImGui.CalcItemWidth();
+        var pad = Px(Style.SpaceUnit * 3f);
+        var textWidth = settingWidth * 0.58f;
+        var controlLeft = settingMin.X + textWidth + Px(Style.Gap);
+
+        ImGui.SetCursorScreenPos(settingMin + new Vector2(0f, pad));
+        ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + textWidth);
+        ImGui.TextUnformatted(label);
+        if (description is not null)
+        {
+            using (Font(FontRole.Small))
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, Style.TextMuted);
+                ImGui.TextUnformatted(description);
+                ImGui.PopStyleColor();
+            }
+        }
+
+        ImGui.PopTextWrapPos();
+        settingTextBottom = ImGui.GetCursorScreenPos().Y;
+
+        ImGui.SetCursorScreenPos(new Vector2(controlLeft, settingMin.Y + pad));
+        ImGui.BeginGroup();
+        ImGui.PushItemWidth(settingMin.X + settingWidth - controlLeft);
+        return new SettingRowScope(this);
+    }
+
+    internal void EndSettingRow()
+    {
+        if (!settingOpen)
+        {
+            return;
+        }
+
+        settingOpen = false;
+        ImGui.PopItemWidth();
+        ImGui.EndGroup();
+        var bottom = MathF.Max(settingTextBottom, ImGui.GetItemRectMax().Y) + Px(Style.SpaceUnit * 3f);
+        var line = Px(Style.LineWidth);
+        ImGui.GetWindowDrawList().AddLine(new Vector2(settingMin.X, bottom), new Vector2(settingMin.X + settingWidth, bottom), Style.Rule, line);
+        ImGui.SetCursorScreenPos(settingMin);
+        ImGui.Dummy(new Vector2(settingWidth, bottom + line - settingMin.Y));
+    }
+
+    /// <summary>
+    /// The language choice every plugin offers (blueprint section 6): "follow Dalamud" or one of the
+    /// languages the library ships. Pass the same setting to <see cref="ArsenalUi.SetLanguage"/>.
+    /// </summary>
+    /// <param name="label">The identifier; not shown, the row's label says what it is.</param>
+    /// <param name="setting">The setting: "auto" or a language code.</param>
+    /// <returns>True on the frame it changed.</returns>
+    public bool LanguageSetting(string label, ref string setting)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        ArgumentNullException.ThrowIfNull(setting);
+        ThrowIfClosed();
+
+        var index = 0;
+        for (var i = 0; i < TextCatalog.Languages.Count; i++)
+        {
+            if (string.Equals(TextCatalog.Languages[i], setting, StringComparison.OrdinalIgnoreCase))
+            {
+                index = i + 1;
+            }
+        }
+
+        if (!Combo(label, ref index, host.Texts.LanguageChoices))
+        {
+            return false;
+        }
+
+        setting = index == 0 ? LanguageResolver.Automatic : TextCatalog.Languages[index - 1];
+        return true;
+    }
+
+    /// <summary>A small marker in the house colour saying "new", for entries the player has not seen.</summary>
+    public void NewBadge()
+    {
+        ThrowIfClosed();
+        using var font = Font(FontRole.Small);
+        var text = host.Texts.New;
+        Span<char> upper = stackalloc char[Math.Min(text.Length, MaxStackText)];
+        text.AsSpan(0, upper.Length).ToUpperInvariant(upper);
+        var textSize = ImGui.CalcTextSize(upper);
+        var pad = new Vector2(Px(Style.SpaceUnit * 1.5f), Px(Style.SpaceUnit * 0.5f));
+        var min = ImGui.GetCursorScreenPos();
+        var size = textSize + (pad * 2f);
+        ImGui.Dummy(size);
+        var drawList = ImGui.GetWindowDrawList();
+        painter.Fill(drawList, min, min + size, Style.Shape, CornersFor(Style.BadgeCorner * 0.6f), 0f, Style.House.Fill);
+        drawList.AddText(min + pad, Style.House.Text, upper);
+    }
+
+    /// <summary>
+    /// The "What's new" view (blueprint section 5): one card per version, newest first, versions
+    /// newer than <paramref name="lastSeen"/> marked new. The plugin stores the newest version
+    /// shown once the player has seen it.
+    /// </summary>
+    /// <param name="notes">The release notes, in any order the plugin keeps them; drawn as given.</param>
+    /// <param name="lastSeen">The newest version the player has seen, or null.</param>
+    public void WhatsNew(IReadOnlyList<ReleaseNote> notes, string? lastSeen)
+    {
+        ArgumentNullException.ThrowIfNull(notes);
+        ThrowIfClosed();
+        if (notes.Count == 0)
+        {
+            Paragraph(host.Texts.WhatsNewEmpty);
+            return;
+        }
+
+        for (var i = 0; i < notes.Count; i++)
+        {
+            var note = notes[i];
+            if (i > 0)
+            {
+                Gap();
+            }
+
+            using (Card(note.Version, emphasis: i == 0))
+            {
+                Caption(note.Date);
+                if (ReleaseNote.IsNewer(note.Version, lastSeen))
+                {
+                    ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));
+                    NewBadge();
+                }
+
+                ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+                foreach (var item in note.Items)
+                {
+                    var min = ImGui.GetCursorScreenPos();
+                    var lineHeight = ImGui.GetTextLineHeight();
+                    var dot = Px(5f);
+                    ImGui.GetWindowDrawList().AddQuadFilled(
+                        min + new Vector2(dot * 0.5f, (lineHeight * 0.5f) - (dot * 0.5f)),
+                        min + new Vector2(dot, lineHeight * 0.5f),
+                        min + new Vector2(dot * 0.5f, (lineHeight * 0.5f) + (dot * 0.5f)),
+                        min + new Vector2(0f, lineHeight * 0.5f),
+                        Style.House.Fill);
+                    ImGui.SetCursorScreenPos(min + new Vector2(dot + Px(Style.SpaceUnit * 2.5f), 0f));
+                    ImGui.PushTextWrapPos(0f);
+                    ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
+                    ImGui.TextUnformatted(item);
+                    ImGui.PopStyleColor();
+                    ImGui.PopTextWrapPos();
+                    ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+                }
+            }
+        }
+    }
+}

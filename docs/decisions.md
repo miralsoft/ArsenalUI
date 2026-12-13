@@ -164,3 +164,17 @@ Each entry: date, decision, short rationale.
   is on, the window takes no input, and a small window of its own (named with the plugin id) sits
   where the close button is: a hand that turns click-through off. That is the way back the
   reachability rule asks for.
+- (2026-12-13) The library's own words come from embedded en/de JSON catalogues in Core, read into
+  a cached text object per language so the draw path does no lookups. The language follows
+  Dalamud's (`UiLanguage`, `LanguageChanged`) unless the plugin passes the player's explicit
+  choice to `SetLanguage`; the resolver is pure and tested. A test keeps every language complete.
+- (2026-12-13) Plugin parts: `SettingRow` (text left, control right, rule beneath),
+  `LanguageSetting`, `NewBadge`, `WhatsNew` over a `ReleaseNote` model with "newer than last seen",
+  `ServerInfoEntry` over Dalamud's `IDtrBar`, and `LauncherIcon` drawn by the host from the
+  plugin's draw callback (released on dispose): click opens, drag moves, right click hides,
+  attaches or resets; a default face from the theme when the plugin has no picture. Hiding has a
+  way back through the plugin's setting and the server info bar entry.
+- (2026-12-13) `ArsenalUI.GameUi` exists as the optional package with one adapter,
+  `MinimapAnchor`, reading `_NaviMap` through Dalamud's `AtkUnitBasePtr` wrapper and switching
+  itself off for the session at the first failure. Its package depends on `ArsenalUI` through the
+  project reference, which NuGet writes as a minimum version; consumers pin both packages exactly.

@@ -6,7 +6,6 @@ namespace ArsenalUI;
 
 public sealed partial class ArFrame
 {
-    private const string ClickThroughOffText = "Click-through is on: clicks reach the game. Click here to turn it off.";
 
     private const ImGuiWindowFlags HandleFlags =
         ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoSavedSettings |
@@ -40,7 +39,7 @@ public sealed partial class ArFrame
             DrawIcon(drawList, FontAwesomeIcon.HandPointer, min + new Vector2(size * 0.5f), hovered ? Style.Accent.Text : Style.AccentText);
             if (hovered)
             {
-                ShowTooltip(ClickThroughOffText);
+                ShowTooltip(host.Texts.ClickThroughOff);
             }
 
             if (clicked)

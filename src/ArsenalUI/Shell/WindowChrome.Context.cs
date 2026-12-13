@@ -8,7 +8,6 @@ namespace ArsenalUI;
 
 public sealed partial class ArFrame
 {
-    private const string CloseContextText = "Close the side column";
 
     /// <summary>
     /// How wide the context column is this frame: its share eases towards open or closed, and it
@@ -71,7 +70,7 @@ public sealed partial class ArFrame
 
             var button = Px(Style.ChipHeight) * 0.8f;
             var buttonMin = new Vector2(headerStart.X + full - Px(Style.Gap * 2.5f) - button, headerStart.Y - Px(2f));
-            if (TitleBarButton("##close-context", buttonMin, button, CloseContextText, out var hovered))
+            if (TitleBarButton("##close-context", buttonMin, button, host.Texts.CloseContext, out var hovered))
             {
                 window.ContextOpen = false;
             }

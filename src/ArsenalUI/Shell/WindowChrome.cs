@@ -8,13 +8,6 @@ namespace ArsenalUI;
 
 public sealed partial class ArFrame
 {
-    // The library's own words. They move into the en/de catalogue with the localisation step.
-    private const string CloseText = "Close";
-    private const string OptionsText = "Window options";
-    private const string PinText = "Pin window";
-    private const string OpacityText = "Opacity";
-    private const string ClickThroughText = "Click-through";
-    private const string ClickThroughHint = "Turn it off with the hand on the title bar.";
 
     /// <summary>Draws an <see cref="ArsenalWindow"/>: background, title bar, rail, content, status bar.</summary>
     internal void DrawWindow(ArsenalWindow window)
@@ -120,7 +113,7 @@ public sealed partial class ArFrame
 
         window.CloseButtonMin = new Vector2(bx, by);
         window.CloseButtonSize = button;
-        if (TitleBarButton("##close", new Vector2(bx, by), button, CloseText, out var hovered))
+        if (TitleBarButton("##close", new Vector2(bx, by), button, host.Texts.Close, out var hovered))
         {
             window.CloseFromTitleBar();
         }
@@ -137,7 +130,7 @@ public sealed partial class ArFrame
         if (window.AllowPinning)
         {
             bx -= button + gap;
-            if (TitleBarButton("##options", new Vector2(bx, by), button, OptionsText, out hovered))
+            if (TitleBarButton("##options", new Vector2(bx, by), button, host.Texts.Options, out hovered))
             {
                 ImGui.OpenPopup("##window-options");
             }
@@ -212,7 +205,7 @@ public sealed partial class ArFrame
         {
             ImGui.PushItemWidth(Px(220f));
             var pinned = window.IsPinned;
-            if (Switch(PinText, ref pinned))
+            if (Switch(host.Texts.Pin, ref pinned))
             {
                 window.IsPinned = pinned;
                 window.NotifyStateChanged();
@@ -221,17 +214,17 @@ public sealed partial class ArFrame
             if (window.AllowClickthrough)
             {
                 var through = window.ClickThrough;
-                if (Switch(ClickThroughText, ref through))
+                if (Switch(host.Texts.ClickThrough, ref through))
                 {
                     window.ClickThrough = through;
                 }
 
-                Caption(ClickThroughHint);
+                Caption(host.Texts.ClickThroughHint);
             }
 
             ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 2f)));
             var opacity = window.BgAlpha ?? 1f;
-            if (Slider(OpacityText, ref opacity, 0.2f, 1f, "P0"))
+            if (Slider(host.Texts.Opacity, ref opacity, 0.2f, 1f, "P0"))
             {
                 window.BgAlpha = opacity;
                 window.NotifyWhenSettled();

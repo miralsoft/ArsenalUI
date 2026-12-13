@@ -1,4 +1,5 @@
 using ArsenalUI.Core.Themes;
+using ArsenalUI.GameUi;
 using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
@@ -8,7 +9,8 @@ namespace ArsenalUI.Gallery;
 
 /// <summary>
 /// The gallery plugin. It is also the reference for how a plugin wires ArsenalUI in: one host
-/// created here, disposed in <see cref="Dispose"/> after everything that draws with it.
+/// created here, the plugin's state kept in its own configuration, and the host disposed in
+/// <see cref="Dispose"/> after everything that draws with it.
 /// </summary>
 public sealed class Plugin : IDalamudPlugin
 {
@@ -19,26 +21,28 @@ public sealed class Plugin : IDalamudPlugin
     private readonly ArsenalUi ui;
     private readonly WindowSystem windows;
     private readonly GalleryWindow gallery;
-    private readonly GalleryConfiguration configuration;
     private bool disposed;
 
     /// <summary>Wires the gallery up. Services arrive through Dalamud's constructor injection.</summary>
-    public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands, IPluginLog log)
+    public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands, IDtrBar dtrBar, IGameGui gameGui, IPluginLog log)
     {
         ArgumentNullException.ThrowIfNull(pluginInterface);
         ArgumentNullException.ThrowIfNull(commands);
+        ArgumentNullException.ThrowIfNull(dtrBar);
+        ArgumentNullException.ThrowIfNull(gameGui);
         ArgumentNullException.ThrowIfNull(log);
 
         this.pluginInterface = pluginInterface;
         this.commands = commands;
 
-        configuration = pluginInterface.GetPluginConfig() as GalleryConfiguration ?? new GalleryConfiguration();
+        Configuration = pluginInterface.GetPluginConfig() as GalleryConfiguration ?? new GalleryConfiguration();
 
         ui = new ArsenalUi(pluginInterface, new ThemeOptions(BuiltinThemes.Forge)
         {
             AllowPlayerChoice = true,
             AllowedThemeIds = BuiltinThemes.Ids,
-        }, new ThemeSelection { ThemeId = configuration.ThemeId });
+        }, new ThemeSelection { ThemeId = Configuration.ThemeId });
+        ui.SetLanguage(Configuration.Language);
         foreach (var diagnostic in ui.Diagnostics)
         {
             log.Warning("{Code}: {Message}", diagnostic.Code, diagnostic.Message);
@@ -46,17 +50,34 @@ public sealed class Plugin : IDalamudPlugin
 
         // The window system's name carries the plugin's internal name, like every root identifier.
         windows = new WindowSystem(pluginInterface.InternalName);
-        gallery = new GalleryWindow(ui) { IsOpen = true, AllowPinning = true, AllowClickthrough = true };
-        gallery.RestoreState(configuration.Window);
-        gallery.Round = configuration.Round;
+        gallery = new GalleryWindow(ui, this) { IsOpen = true, AllowPinning = true, AllowClickthrough = true };
+        gallery.RestoreState(Configuration.Window);
+        gallery.Round = Configuration.Round;
+        windows.AddWindow(gallery);
+
+        // The launcher icon and the server info bar entry: each is the other's way back.
+        Launcher = ui.CreateLauncher("ArsenalUI Gallery", gallery.Toggle, Configuration.Launcher);
+        Launcher.Anchor = new MinimapAnchor(gameGui, log);
+        ui.AddServerInfoEntry(dtrBar, "ArsenalUI Gallery", "Gallery", () =>
+        {
+            Launcher.Visible = true;
+            gallery.Toggle();
+        }).Tooltip = "Opens the ArsenalUI gallery and shows its launcher icon.";
+
         gallery.StateChanged += OnChanged;
         ui.ThemeChanged += OnChanged;
-        windows.AddWindow(gallery);
+        Launcher.StateChanged += OnChanged;
 
         commands.AddHandler(Command, new CommandInfo(OnCommand) { HelpMessage = "Opens or closes the ArsenalUI gallery." });
         pluginInterface.UiBuilder.Draw += windows.Draw;
         pluginInterface.UiBuilder.OpenMainUi += gallery.Toggle;
     }
+
+    /// <summary>The saved settings.</summary>
+    internal GalleryConfiguration Configuration { get; }
+
+    /// <summary>The launcher icon.</summary>
+    internal LauncherIcon Launcher { get; }
 
     /// <inheritdoc />
     public void Dispose()
@@ -69,15 +90,32 @@ public sealed class Plugin : IDalamudPlugin
         disposed = true;
 
         // The draw callback first, then everything else in reverse order of registration, and the
-        // ArsenalUI host last, because everything above draws with it.
+        // ArsenalUI host last, because everything above draws with it and it owns the launcher
+        // and the server info bar entry.
         pluginInterface.UiBuilder.Draw -= windows.Draw;
         pluginInterface.UiBuilder.OpenMainUi -= gallery.Toggle;
+        commands.RemoveHandler(Command);
+        Launcher.StateChanged -= OnChanged;
         ui.ThemeChanged -= OnChanged;
         gallery.StateChanged -= OnChanged;
         Save();
-        commands.RemoveHandler(Command);
         windows.RemoveAllWindows();
         ui.Dispose();
+    }
+
+    /// <summary>Applies and saves the language setting.</summary>
+    internal void SetLanguage(string language)
+    {
+        Configuration.Language = language;
+        ui.SetLanguage(language);
+        Save();
+    }
+
+    /// <summary>Records that the player has seen the release notes up to <paramref name="version"/>.</summary>
+    internal void MarkSeen(string version)
+    {
+        Configuration.LastSeenVersion = version;
+        Save();
     }
 
     private void OnCommand(string command, string arguments) => gallery.Toggle();
@@ -86,9 +124,9 @@ public sealed class Plugin : IDalamudPlugin
 
     private void Save()
     {
-        configuration.ThemeId = ui.Selection.ThemeId;
-        configuration.Round = gallery.Round;
-        configuration.Window = gallery.CaptureState();
-        pluginInterface.SavePluginConfig(configuration);
+        Configuration.ThemeId = ui.Selection.ThemeId;
+        Configuration.Round = gallery.Round;
+        Configuration.Window = gallery.CaptureState();
+        pluginInterface.SavePluginConfig(Configuration);
     }
 }

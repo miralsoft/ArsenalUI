@@ -4,7 +4,6 @@ namespace ArsenalUI;
 
 public sealed partial class ArFrame
 {
-    private const string ClearFiltersText = "Clear filters";
 
     /// <summary>
     /// A row of filter chips that wraps onto further lines when the width runs out, with a
@@ -58,13 +57,13 @@ public sealed partial class ArFrame
 
         if (any)
         {
-            var clearWidth = ImGui.CalcTextSize(ClearFiltersText).X + (Px(Style.ButtonPaddingX) * 2f);
+            var clearWidth = ImGui.CalcTextSize(host.Texts.ClearFilters).X + (Px(Style.ButtonPaddingX) * 2f);
             if (x + gap + clearWidth <= right)
             {
                 ImGui.SameLine(0f, gap);
             }
 
-            if (Button(ClearFiltersText, ButtonKind.Text))
+            if (Button(host.Texts.ClearFilters, ButtonKind.Text))
             {
                 Array.Clear(selected, 0, labels.Count);
                 changed = true;

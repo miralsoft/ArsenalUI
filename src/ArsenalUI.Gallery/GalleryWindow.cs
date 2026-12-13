@@ -13,7 +13,8 @@ internal sealed class GalleryWindow : ArsenalWindow
     private static readonly string[] Cities = ["Limsa Lominsa", "Gridania", "Ul'dah", "Ishgard", "Kugane"];
 
     private const int TablePageIndex = 8;
-    private const int ThemePage = 9;
+    private const int PartsPageIndex = 9;
+    private const int ThemePage = 10;
 
     private static readonly string[] Views = ["List", "Map", "Timeline"];
     private static readonly string[] TabNames = ["Missing", "Available", "Caught"];
@@ -21,6 +22,7 @@ internal sealed class GalleryWindow : ArsenalWindow
 
     private readonly ThemeDocument roundShape;
     private readonly TablePage tablePage = new();
+    private readonly PartsPage partsPage;
     private int view;
     private int tab;
     private int step = 1;
@@ -57,9 +59,10 @@ internal sealed class GalleryWindow : ArsenalWindow
     private int clicks;
     private double smoothedMicroseconds;
 
-    public GalleryWindow(ArsenalUi ui)
+    public GalleryWindow(ArsenalUi ui, Plugin plugin)
         : base(ui, "ArsenalUI Gallery", "main")
     {
+        partsPage = new PartsPage(plugin);
         Subtitle = "contract v1";
         Size = new Vector2(980f, 720f);
         SizeCondition = ImGuiCond.FirstUseEver;
@@ -74,6 +77,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         Navigation.Add(new NavItem("Data", FontAwesomeIcon.ListUl));
         Navigation.Add(new NavItem("Feedback", FontAwesomeIcon.CommentDots));
         Navigation.Add(new NavItem("Table", FontAwesomeIcon.Table) { Count = 15 });
+        Navigation.Add(new NavItem("Plugin parts", FontAwesomeIcon.PuzzlePiece));
         Navigation.Add(new NavItem("Theme", FontAwesomeIcon.Palette));
         Navigation.Add(new NavItem("Diagnostics", FontAwesomeIcon.InfoCircle));
 
@@ -133,10 +137,13 @@ internal sealed class GalleryWindow : ArsenalWindow
 
                 ContextTitle = tablePage.ContextTitle;
                 break;
+            case PartsPageIndex:
+                partsPage.Draw(ar);
+                break;
             case ThemePage:
                 DrawTheme(ar);
                 break;
-            case 10:
+            case 11:
                 DrawDiagnostics(ar);
                 break;
             default:

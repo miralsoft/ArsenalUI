@@ -3,6 +3,7 @@
     <Project Path="src/ArsenalUI.Core/ArsenalUI.Core.csproj" />
     <Project Path="src/ArsenalUI/ArsenalUI.csproj" />
     <Project Path="src/ArsenalUI.Gallery/ArsenalUI.Gallery.csproj" />
+    <Project Path="src/ArsenalUI.GameUi/ArsenalUI.GameUi.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ArsenalUI.Core.Tests/ArsenalUI.Core.Tests.csproj" />

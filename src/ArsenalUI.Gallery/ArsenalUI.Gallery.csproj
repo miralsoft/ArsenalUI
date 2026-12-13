@@ -22,6 +22,7 @@
     <ProjectReference Include="..\ArsenalUI\ArsenalUI.csproj" />
     <!-- The package carries Core inside it; a project reference has to name it. -->
     <ProjectReference Include="..\ArsenalUI.Core\ArsenalUI.Core.csproj" />
+    <ProjectReference Include="..\ArsenalUI.GameUi\ArsenalUI.GameUi.csproj" />
   </ItemGroup>
 
 </Project>

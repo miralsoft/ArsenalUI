@@ -18,7 +18,6 @@ public enum ConfirmResult
 
 public sealed partial class ArFrame
 {
-    private const string CancelText = "Cancel";
 
     /// <summary>Shows <paramref name="text"/> in a themed tooltip while the previous item is hovered.</summary>
     public void Tooltip(string text)
@@ -101,7 +100,7 @@ public sealed partial class ArFrame
             ImGui.PopTextWrapPos();
             ImGui.Dummy(new Vector2(Px(360f), Px(Style.SpaceUnit * 5f)));
 
-            if (Button(CancelText, ButtonKind.Tonal) || ImGui.IsKeyPressed(ImGuiKey.Escape))
+            if (Button(host.Texts.Cancel, ButtonKind.Tonal) || ImGui.IsKeyPressed(ImGuiKey.Escape))
             {
                 result = ConfirmResult.Cancelled;
                 ImGui.CloseCurrentPopup();

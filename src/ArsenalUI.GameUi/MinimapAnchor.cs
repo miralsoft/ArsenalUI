@@ -1,0 +1,68 @@
+using System.Numerics;
+using Dalamud.Plugin.Services;
+
+namespace ArsenalUI.GameUi;
+
+/// <summary>
+/// Attaches the launcher icon to the game's minimap: the icon sits beside its bottom-left corner
+/// and follows it when the player moves the minimap. Reads the game's <c>_NaviMap</c> addon
+/// through Dalamud's wrapper, nothing else.
+/// </summary>
+/// <remarks>
+/// Crash safety (Dalamud profile): every read is checked, and the first failure switches the
+/// anchor off for the session and says why in <see cref="Problem"/>. The icon then stays where it
+/// was placed freely, so the player loses the attachment, never the icon.
+/// </remarks>
+public sealed class MinimapAnchor : ILauncherAnchor
+{
+    private readonly IGameGui gameGui;
+    private readonly IPluginLog? log;
+
+    /// <summary>Creates the anchor.</summary>
+    /// <param name="gameGui">Dalamud's game interface service, as injected into the plugin.</param>
+    /// <param name="log">Where to report a failure, or null.</param>
+    public MinimapAnchor(IGameGui gameGui, IPluginLog? log = null)
+    {
+        ArgumentNullException.ThrowIfNull(gameGui);
+        this.gameGui = gameGui;
+        this.log = log;
+    }
+
+    /// <summary>Whether the anchor switched itself off after a failure.</summary>
+    public bool Failed { get; private set; }
+
+    /// <summary>Why it switched itself off, or null.</summary>
+    public string? Problem { get; private set; }
+
+    /// <inheritdoc />
+    public Vector2? Position
+    {
+        get
+        {
+            if (Failed)
+            {
+                return null;
+            }
+
+            try
+            {
+                var addon = gameGui.GetAddonByName("_NaviMap"u8, 1);
+                if (addon.IsNull || !addon.IsReady || !addon.IsVisible)
+                {
+                    return null;
+                }
+
+                return addon.Position + new Vector2(0f, addon.ScaledHeight);
+            }
+#pragma warning disable CA1031 // Any failure reading the game's interface ends the feature for the session, by design.
+            catch (Exception ex)
+#pragma warning restore CA1031
+            {
+                Failed = true;
+                Problem = ex.Message;
+                log?.Warning(ex, "ArsenalUI.GameUi: the minimap anchor failed and is off for this session.");
+                return null;
+            }
+        }
+    }
+}

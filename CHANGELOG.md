@@ -58,3 +58,7 @@ separately for each release.
   button; the gallery's table opens it on selection.
 - `WindowState` with `CaptureState`, `RestoreState` and `StateChanged`; click-through with an
   always clickable hand to turn it off. The gallery saves theme and window state.
+- Localisation of the library's own words in English and German, following Dalamud's language
+  unless the player chose one.
+- Plugin parts: `SettingRow`, `LanguageSetting`, `NewBadge`, `WhatsNew`, `ServerInfoEntry`,
+  `LauncherIcon`; the optional package `ArsenalUI.GameUi` with `MinimapAnchor`.
