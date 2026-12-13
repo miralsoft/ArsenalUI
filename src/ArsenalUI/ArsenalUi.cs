@@ -130,6 +130,18 @@ public sealed class ArsenalUi : IDisposable
     /// </summary>
     public Dalamud.Plugin.Services.ITextureProvider? Textures { get; set; }
 
+    /// <summary>
+    /// Dalamud's client state, as injected into the plugin. While it is set, nothing of the library's
+    /// own is drawn before a character is logged in: no launcher icon, no server info bar entry, and
+    /// no <see cref="ArsenalWindow"/> or <see cref="ArsenalOverlay"/> unless it shows before login.
+    /// What the player chose, such as a hidden launcher, is not touched. Null keeps everything drawn
+    /// from the moment the plugin loads.
+    /// </summary>
+    public Dalamud.Plugin.Services.IClientState? ClientState { get; set; }
+
+    /// <summary>True when a character is logged in, or when <see cref="ClientState"/> is not set.</summary>
+    public bool CharacterLoaded => ClientState is not { IsLoggedIn: false };
+
     /// <summary>The language the library's own words are shown in, "en" or "de".</summary>
     public string Language { get; private set; }
 
@@ -190,7 +202,13 @@ public sealed class ArsenalUi : IDisposable
         ArgumentNullException.ThrowIfNull(onClick);
         ThrowIfDisposed();
         var entry = new ServerInfoEntry(dtrBar, title, text, onClick);
+        if (serverInfoEntries.Count == 0)
+        {
+            pluginInterface.UiBuilder.Draw += SyncServerInfoEntries;
+        }
+
         serverInfoEntries.Add(entry);
+        entry.Sync(CharacterLoaded);
         return entry;
     }
 
@@ -247,6 +265,11 @@ public sealed class ArsenalUi : IDisposable
         {
             pluginInterface.UiBuilder.Draw -= DrawLaunchers;
             launchers.Clear();
+        }
+
+        if (serverInfoEntries.Count > 0)
+        {
+            pluginInterface.UiBuilder.Draw -= SyncServerInfoEntries;
         }
 
         foreach (var entry in serverInfoEntries)
@@ -312,7 +335,7 @@ public sealed class ArsenalUi : IDisposable
 
     private void DrawLaunchers()
     {
-        if (disposed)
+        if (disposed || !CharacterLoaded)
         {
             return;
         }
@@ -321,6 +344,20 @@ public sealed class ArsenalUi : IDisposable
         foreach (var launcher in launchers)
         {
             launcher.Draw(ar);
+        }
+    }
+
+    private void SyncServerInfoEntries()
+    {
+        if (disposed)
+        {
+            return;
+        }
+
+        var loaded = CharacterLoaded;
+        foreach (var entry in serverInfoEntries)
+        {
+            entry.Sync(loaded);
         }
     }
 

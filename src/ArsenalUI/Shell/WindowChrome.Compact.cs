@@ -20,7 +20,19 @@ public sealed partial class ArFrame
         var gap = Px(Style.SpaceUnit);
         var button = height * 0.72f;
         var diamond = Px(10f);
-        var buttons = (window.AllowPinning ? 3 : 2) * (button + gap);
+        var compactButtons = 0;
+        for (var i = 0; i < window.Buttons.Count; i++)
+        {
+            if (window.Buttons[i].ShowWhenCompact)
+            {
+                compactButtons++;
+            }
+        }
+
+        var hasOptions = window.HasWindowOptions;
+        var buttons = ((hasOptions ? 3 : 2) + compactButtons) * (button + gap);
+        var status = window.CompactStatusWidth;
+        var statusSpace = status > 0f ? status + pad : 0f;
 
         Vector2 titleSize;
         using (Font(FontRole.Heading))
@@ -29,7 +41,7 @@ public sealed partial class ArFrame
         }
 
         var separator = pad;
-        var width = pad + diamond + Px(Style.SpaceUnit * 2.5f) + titleSize.X + separator + buttons + (pad * 0.5f);
+        var width = pad + diamond + Px(Style.SpaceUnit * 2.5f) + titleSize.X + separator + statusSpace + buttons + (pad * 0.5f);
         var max = pos + new Vector2(width, height);
         var corner = Px(Style.WindowCorner * 0.6f);
         var corners = Style.Shape switch
@@ -59,9 +71,29 @@ public sealed partial class ArFrame
         drawList.AddLine(new Vector2(x, pos.Y + (height * 0.25f)), new Vector2(x, pos.Y + (height * 0.75f)), Style.Rule, line);
         x += separator * 0.5f;
 
+        // The plugin's state: measured as it is drawn, and the bar takes that width from the next frame.
+        ImGui.SetCursorScreenPos(new Vector2(x, pos.Y + ((height - ImGui.GetFrameHeight()) * 0.5f)));
+        ImGui.BeginGroup();
+        ImGui.PushID("##compact-status");
+        window.InvokeCompactStatus(this);
+        ImGui.PopID();
+        ImGui.EndGroup();
+        var drawn = ImGui.GetItemRectSize().X;
+        window.CompactStatusWidth = drawn > 0.5f ? drawn : 0f;
+        x += statusSpace;
+
         var by = pos.Y + ((height - button) * 0.5f);
         bool hovered;
-        if (window.AllowPinning)
+        for (var i = 0; i < window.Buttons.Count; i++)
+        {
+            if (window.Buttons[i].ShowWhenCompact)
+            {
+                OwnTitleButton(window.Buttons[i], i, drawList, new Vector2(x, by), button);
+                x += button + gap;
+            }
+        }
+
+        if (hasOptions)
         {
             if (TitleBarButton("##options", new Vector2(x, by), button, host.Texts.Options, out hovered))
             {

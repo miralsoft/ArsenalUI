@@ -44,6 +44,8 @@ public sealed class Plugin : IDalamudPlugin
         }, new ThemeSelection { ThemeId = Configuration.ThemeId, PlayerOverride = ReadPlayerTheme(Configuration.PlayerTheme) });
         ui.SetLanguage(Configuration.Language);
         ui.Textures = textures;
+        Textures = textures;
+        ui.ClientState = clientState;
         ui.EffectsEnabled = Configuration.Effects;
         foreach (var diagnostic in ui.Diagnostics)
         {
@@ -108,6 +110,9 @@ public sealed class Plugin : IDalamudPlugin
 
     /// <summary>The launcher icon.</summary>
     internal LauncherIcon Launcher { get; }
+
+    /// <summary>Dalamud's texture service, for the launcher picture demo.</summary>
+    internal ITextureProvider Textures { get; }
 
     /// <inheritdoc />
     public void Dispose()

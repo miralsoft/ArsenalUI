@@ -41,7 +41,11 @@ public sealed record GalleryImage(string Caption)
     /// <summary>A file on disk, for example a screenshot.</summary>
     public string? FilePath { get; init; }
 
-    /// <summary>A texture the plugin loaded itself, for example a downloaded image; used before the other sources.</summary>
+    /// <summary>
+    /// A texture the plugin loaded itself, for example a downloaded image; used before the other
+    /// sources. It must stay valid while the gallery shows it: a texture the plugin owns, not a handle
+    /// kept from a shared texture, which Dalamud frees after a few seconds without a request.
+    /// </summary>
     public ImTextureID? Texture { get; init; }
 }
 

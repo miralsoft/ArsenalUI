@@ -44,9 +44,18 @@ ui.AddServerInfoEntry(dtrBar, "Complete Fishbook", "Fishbook", () => { launcher.
 ```
 
 The icon opens the plugin on click, moves on drag, and offers hide, attach and reset on a right
-click. Without a picture (`launcher.Picture`) it draws a default from the theme with the plugin's
-initial. Once the player hides it, give them a way back: the server info bar entry above, and a
-setting. Both are removed when the host is disposed.
+click. Without a picture it draws a default from the theme with the plugin's initial. Give it a
+picture through `launcher.PictureSource = textures.GetFromFile(path)`: the icon asks for it every
+frame, which keeps Dalamud from freeing it. `launcher.Picture` takes a handle instead, and that
+texture must stay valid for as long as the icon draws it; a handle taken once from a shared texture
+is freed after a few seconds without a request, and drawing it then crashed the game. Once the
+player hides the icon, give them a way back: the server info bar entry above, and a setting. Both
+are removed when the host is disposed.
+
+Set `ui.ClientState = clientState` and the host draws nothing of its own before a character is
+logged in: no launcher, no server info bar entry, and no `ArsenalWindow` or `ArsenalOverlay`. What
+the player chose stays as it was; `launcher.Visible` is not touched, so no save is triggered. A
+window that has to work on the title screen overrides `ShowBeforeLogin` to return true.
 
 ## The minimap anchor (optional package)
 
@@ -61,8 +70,3 @@ launcher.Anchor = new MinimapAnchor(gameGui, log);
 This is the only part of ArsenalUI that reads the game's own interface (the minimap's position,
 through Dalamud's wrapper). It switches itself off for the session at the first failure; the icon
 then stays where it was. Leave the package out and your plugin carries none of it.
-
-With the anchor set, the icon stays off the title screen and the character selection: the minimap
-only exists once a character is logged in, and the anchor reports that through `InGame`, wherever
-the player placed the icon. Without an anchor the main package cannot tell, and the icon shows from
-the moment the plugin loads. An anchor of your own can say the same by overriding `InGame`.

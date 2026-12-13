@@ -76,6 +76,8 @@
   "dep.disabled": "deaktiviert",
   "dep.outdated": "veraltet",
   "dep.optional": "optional",
+  "dep.checkFailed": "nicht erfüllt",
+  "dep.checkWaiting": "wird geprüft",
   "dep.install": "Installieren",
   "dep.enable": "Aktivieren",
   "dep.update": "Aktualisieren",

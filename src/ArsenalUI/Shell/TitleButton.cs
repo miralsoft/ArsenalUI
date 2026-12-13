@@ -35,6 +35,12 @@ public sealed class TitleButton
     /// house colour and as a filled icon, so it does not rest on colour alone.
     /// </summary>
     public bool Attention { get; set; }
+
+    /// <summary>
+    /// Whether the button is also drawn in the compact bar, so the plugin's main switch stays
+    /// reachable while the window is folded. Off by default.
+    /// </summary>
+    public bool ShowWhenCompact { get; set; }
 }
 
 /// <summary>An entry of the navigation rail.</summary>
@@ -44,4 +50,35 @@ public sealed record NavItem(string Label, FontAwesomeIcon? Icon = null)
 {
     /// <summary>A count shown at the right end, for example open entries; null for none.</summary>
     public int? Count { get; set; }
+}
+
+/// <summary>
+/// An entry the plugin adds to the window options menu of an <see cref="ArsenalWindow"/>. With
+/// <see cref="IsChecked"/> set it is drawn as a switch that shows the state; otherwise as a menu row
+/// that runs <see cref="Click"/> and closes the menu.
+/// </summary>
+public sealed class WindowMenuItem
+{
+    /// <summary>Creates an entry.</summary>
+    /// <param name="label">The text; anything after "##" is identifier only.</param>
+    /// <param name="click">Called when it is chosen; for a switch, when it is flipped.</param>
+    public WindowMenuItem(string label, Action click)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        ArgumentNullException.ThrowIfNull(click);
+        Label = label;
+        Click = click;
+    }
+
+    /// <summary>The text.</summary>
+    public string Label { get; set; }
+
+    /// <summary>Called when it is chosen.</summary>
+    public Action Click { get; set; }
+
+    /// <summary>The current state for an on/off entry, read every frame; null for a plain action.</summary>
+    public Func<bool>? IsChecked { get; set; }
+
+    /// <summary>An icon for a plain action, from Dalamud's FontAwesome set, or null.</summary>
+    public FontAwesomeIcon? Icon { get; set; }
 }

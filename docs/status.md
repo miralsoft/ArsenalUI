@@ -5,10 +5,9 @@ between different AIs. Update this at the end of every working session (M-08, R-
 
 ## Unreleased (no version yet, not pushed)
 
-The gallery opens only when asked; the launcher icon stays off the title screen through
-`ILauncherAnchor.InGame` and `MinimapAnchor`. Built and tested, not seen in game. The owner is
-bringing ArsenalUI into Complete Fishbook and collecting what that turns up before the next
-release; no version, no push until then. No release notes file yet: it is written with the number.
+Complete Fishbook's findings A-1 to A-8 are built, with gallery demos, plus the gallery no longer
+opening itself. Built and tested, not seen in game. No version set, no release notes file yet, not
+pushed; the owner agreed two packages (minor), the number is asked for before it is set.
 
 ## Release 1.0.1
 

@@ -33,6 +33,12 @@ public readonly struct TableScope : IDisposable
     public bool SortChanged { get; }
 
     /// <summary>
+    /// Sets the height of the rows that follow, in unscaled pixels, for example two lines for
+    /// <see cref="CellWrapped"/>; 0 returns to the theme's row height.
+    /// </summary>
+    public void RowHeight(float height) => frame?.TableRowHeightSet(height);
+
+    /// <summary>
     /// Starts a row. Returns true on the frame the row is clicked, so the caller can select it.
     /// A selected row has a fill and a bar on its left edge, so selection is not told by colour alone.
     /// </summary>
@@ -47,8 +53,18 @@ public readonly struct TableScope : IDisposable
     /// </summary>
     public bool Row(bool selected, float? progress, bool dimmed, bool pinned = false) => frame?.TableRow(selected, progress, dimmed, pinned) ?? false;
 
-    /// <summary>The next cell: text, in the body colour or the one given.</summary>
-    public void Cell(string text, uint? color = null) => frame?.TableCell(text, color);
+    /// <summary>
+    /// The next cell: text, in the body colour or the one given. Text longer than the column ends in
+    /// "..." and shows in full as a tooltip on hover; <see cref="CellWrapped"/> wraps it instead.
+    /// </summary>
+    public void Cell(string text, uint? color = null) => frame?.TableCell(text, color, full: text);
+
+    /// <summary>
+    /// The next cell: text wrapped onto as many lines as the row's height holds, for a long name
+    /// that should be read in place. What does not fit ends in "..." and shows as a tooltip.
+    /// Make the rows taller with <see cref="RowHeight"/> for a second line.
+    /// </summary>
+    public void CellWrapped(string text, uint? color = null) => frame?.TableWrapped(text, color);
 
     /// <summary>The next cell: a whole number, formatted without allocating.</summary>
     public void Cell(int value)
@@ -60,7 +76,6 @@ public readonly struct TableScope : IDisposable
         }
     }
 
-    /// <summary>The next cell: muted text, for secondary facts.</summary>
     /// <summary>A game icon, or a placeholder, centred in the cell; returns true when it was clicked.</summary>
     public bool CellIcon(uint? iconId, string? tooltip = null) => frame?.TableIcon(iconId, null, tooltip, null) ?? false;
 
@@ -168,6 +183,7 @@ public sealed partial class ArFrame
             headerHeight = lineHeight + Px(Style.SpaceUnit * 4f);
             ResizeHandles(columns, tableId, min.Y, headerHeight, width);
             Span<char> headerBuffer = stackalloc char[MaxStackText];
+            Span<char> fitBuffer = stackalloc char[MaxStackText];
             for (var i = 0; i < columns.Count; i++)
             {
                 var column = columns[i];
@@ -199,9 +215,18 @@ public sealed partial class ArFrame
                     header = upper;
                 }
 
-                var textSize = ImGui.CalcTextSize(header);
                 var arrow = lineHeight * 0.32f;
                 var arrowSpace = sorted ? arrow + Px(Style.SpaceUnit * 1.5f) : 0f;
+
+                // A header wider than its column ends in "..." and shows in full on hover, rather than
+                // running into the next one.
+                var headerCut = Ellipsize(header, cellSize.X - (tableCellPad * 2f) - arrowSpace, fitBuffer, out header);
+                var textSize = ImGui.CalcTextSize(header);
+                if (headerCut && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(cellMin, cellMin + cellSize))
+                {
+                    ShowTooltip(column.Header);
+                }
+
                 var x = column.AlignRight
                     ? cellMin.X + cellSize.X - tableCellPad - textSize.X - arrowSpace
                     : cellMin.X + tableCellPad;
@@ -297,7 +322,7 @@ public sealed partial class ArFrame
         return clicked;
     }
 
-    internal void TableCell(ReadOnlySpan<char> text, uint? color, bool numeric = false)
+    internal void TableCell(ReadOnlySpan<char> text, uint? color, bool numeric = false, string? full = null)
     {
         if (!NextCell(out var cellMin, out var cellMax, out var column))
         {
@@ -307,11 +332,124 @@ public sealed partial class ArFrame
         using var figures = numeric ? Font(FontRole.Numeric) : default;
 
         var drawList = ImGui.GetWindowDrawList();
-        var textSize = ImGui.CalcTextSize(text);
+        Span<char> buffer = stackalloc char[MaxStackText];
+        var room = cellMax.X - cellMin.X - (tableCellPad * 2f);
+        var cut = Ellipsize(text, room, buffer, out var shown);
+        var textSize = ImGui.CalcTextSize(shown);
         var x = column.AlignRight ? cellMax.X - tableCellPad - textSize.X : cellMin.X + tableCellPad;
         drawList.PushClipRect(cellMin, cellMax - new Vector2(tableCellPad * 0.5f, 0f), true);
-        drawList.AddText(new Vector2(x, cellMin.Y + ((tableRowHeight - textSize.Y) * 0.5f)), tableRowDimmed ? Style.TextFaint : color ?? Style.Text, text);
+        drawList.AddText(new Vector2(x, cellMin.Y + ((tableRowHeight - textSize.Y) * 0.5f)), tableRowDimmed ? Style.TextFaint : color ?? Style.Text, shown);
         drawList.PopClipRect();
+        if (cut && full is not null && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(cellMin, cellMax))
+        {
+            ShowTooltip(full);
+        }
+    }
+
+    internal void TableRowHeightSet(float height) =>
+        tableRowHeight = height > 0f ? Px(height) : Px(Style.TableRowHeight);
+
+    internal void TableWrapped(string text, uint? color)
+    {
+        if (!NextCell(out var cellMin, out var cellMax, out _))
+        {
+            return;
+        }
+
+        var drawList = ImGui.GetWindowDrawList();
+        var lineHeight = ImGui.GetTextLineHeight();
+        var room = cellMax.X - cellMin.X - (tableCellPad * 2f);
+        var lines = Math.Max(1, (int)((tableRowHeight - Px(Style.SpaceUnit)) / lineHeight));
+        Span<char> buffer = stackalloc char[MaxStackText];
+        ReadOnlySpan<char> rest = text;
+        var y = cellMin.Y + ((tableRowHeight - (lineHeight * Math.Min(lines, CountLines(text, room, lines)))) * 0.5f);
+        var ink = tableRowDimmed ? Style.TextFaint : color ?? Style.Text;
+        var cut = false;
+        for (var line = 0; line < lines && !rest.IsEmpty; line++)
+        {
+            var take = line == lines - 1 ? rest.Length : WrapAt(rest, room);
+            scoped ReadOnlySpan<char> piece = rest[..take].TrimEnd();
+            if (line == lines - 1)
+            {
+                cut = Ellipsize(piece, room, buffer, out piece);
+            }
+
+            drawList.AddText(new Vector2(cellMin.X + tableCellPad, y), ink, piece);
+            rest = rest[take..].TrimStart();
+            y += lineHeight;
+        }
+
+        if (cut && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(cellMin, cellMax))
+        {
+            ShowTooltip(text);
+        }
+    }
+
+    /// <summary>How many characters of <paramref name="text"/> fit on one line of <paramref name="room"/>, broken at a space where there is one.</summary>
+    private static int WrapAt(ReadOnlySpan<char> text, float room)
+    {
+        if (ImGui.CalcTextSize(text).X <= room)
+        {
+            return text.Length;
+        }
+
+        var fit = FitLength(text, room);
+        var space = text[..Math.Min(text.Length, fit + 1)].LastIndexOf(' ');
+        return space > 0 ? space + 1 : Math.Max(1, fit);
+    }
+
+    private static int CountLines(ReadOnlySpan<char> text, float room, int max)
+    {
+        var count = 0;
+        while (!text.IsEmpty && count < max)
+        {
+            text = text[WrapAt(text, room)..].TrimStart();
+            count++;
+        }
+
+        return Math.Max(1, count);
+    }
+
+    /// <summary>The longest prefix of <paramref name="text"/> no wider than <paramref name="room"/>.</summary>
+    private static int FitLength(ReadOnlySpan<char> text, float room)
+    {
+        int low = 0, high = text.Length;
+        while (low < high)
+        {
+            var mid = (low + high + 1) / 2;
+            if (ImGui.CalcTextSize(text[..mid]).X <= room)
+            {
+                low = mid;
+            }
+            else
+            {
+                high = mid - 1;
+            }
+        }
+
+        return low;
+    }
+
+    /// <summary>
+    /// <paramref name="text"/> as it fits into <paramref name="room"/>: whole, or cut and ended with
+    /// "..." written into <paramref name="buffer"/>. Returns true when it was cut.
+    /// </summary>
+    private static bool Ellipsize(ReadOnlySpan<char> text, float room, Span<char> buffer, out ReadOnlySpan<char> shown)
+    {
+        shown = text;
+        if (ImGui.CalcTextSize(text).X <= room)
+        {
+            return false;
+        }
+
+        const string Dots = "...";
+        var keep = FitLength(text, MathF.Max(0f, room - ImGui.CalcTextSize(Dots).X));
+        keep = Math.Min(keep, buffer.Length - Dots.Length);
+        text[..keep].TrimEnd().CopyTo(buffer);
+        var length = text[..keep].TrimEnd().Length;
+        Dots.AsSpan().CopyTo(buffer[length..]);
+        shown = buffer[..(length + Dots.Length)];
+        return true;
     }
 
     internal void TableBadge(string text, BadgeState state)

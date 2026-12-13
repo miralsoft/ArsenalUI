@@ -89,6 +89,8 @@ internal sealed class LibraryText
         DependencyDisabled = catalog["dep.disabled"];
         DependencyOutdated = catalog["dep.outdated"];
         DependencyOptional = catalog["dep.optional"];
+        DependencyCheckFailed = catalog["dep.checkFailed"];
+        DependencyCheckWaiting = catalog["dep.checkWaiting"];
         DependencyInstall = catalog["dep.install"];
         DependencyEnable = catalog["dep.enable"];
         DependencyUpdate = catalog["dep.update"];
@@ -358,6 +360,10 @@ internal sealed class LibraryText
     public string DependencyOutdated { get; }
 
     public string DependencyOptional { get; }
+
+    public string DependencyCheckFailed { get; }
+
+    public string DependencyCheckWaiting { get; }
 
     public string DependencyInstall { get; }
 

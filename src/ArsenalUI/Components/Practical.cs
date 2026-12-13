@@ -282,7 +282,9 @@ public sealed partial class ArFrame
 
     /// <summary>
     /// A picture from a texture the plugin loaded, for example a downloaded image, fitted to the
-    /// width and at most <paramref name="maxHeight"/> high, keeping its proportions.
+    /// width and at most <paramref name="maxHeight"/> high, keeping its proportions. The texture must
+    /// be valid in this frame: take the handle from a wrap the plugin owns, or request a shared
+    /// texture's wrap in the same frame, never a handle kept from an earlier one.
     /// </summary>
     public void Picture(ImTextureID texture, Vector2 naturalSize, float maxHeight = 0f)
     {

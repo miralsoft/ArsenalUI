@@ -37,6 +37,17 @@ public abstract partial class ArsenalWindow : Window
         HandleName = $"##{ui.PluginId}.{id}.click-through";
     }
 
+    /// <summary>
+    /// Whether the window may draw before a character is logged in, for a window that has to work at
+    /// the title screen. False by default: with the host's <see cref="ArsenalUi.ClientState"/> set,
+    /// the window waits for a login, even when it is open.
+    /// </summary>
+    protected virtual bool ShowBeforeLogin => false;
+
+    /// <inheritdoc />
+    /// <remarks>Call the base when overriding: it holds the window back before a login.</remarks>
+    public override bool DrawConditions() => ShowBeforeLogin || Ui.CharacterLoaded;
+
     /// <summary>The plugin's ArsenalUI host.</summary>
     protected ArsenalUi Ui { get; }
 
@@ -48,6 +59,15 @@ public abstract partial class ArsenalWindow : Window
 
     /// <summary>The plugin's own title bar buttons, drawn right to left before Dalamud's.</summary>
     public IList<TitleButton> Buttons { get; } = new List<TitleButton>();
+
+    /// <summary>
+    /// The plugin's entries in the window options menu behind the three dots, drawn above pin,
+    /// opacity and click-through; for example "Start fishing". With entries here the menu is offered
+    /// even where pinning is not.
+    /// </summary>
+    public IList<WindowMenuItem> WindowMenuItems { get; } = new List<WindowMenuItem>();
+
+    internal bool HasWindowOptions => AllowPinning || WindowMenuItems.Count > 0;
 
     /// <summary>The entries of the navigation rail; empty for a window without one.</summary>
     public IList<NavItem> Navigation { get; } = new List<NavItem>();

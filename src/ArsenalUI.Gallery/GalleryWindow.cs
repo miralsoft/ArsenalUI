@@ -45,6 +45,8 @@ internal sealed class GalleryWindow : ArsenalWindow
     private int bait = 12;
     private int tens = 50;
     private readonly TitleButton notes;
+    private readonly TitleButton demoTask;
+    private bool demoRunning;
     private bool switchA = true;
     private bool switchB;
     private bool chipA = true;
@@ -127,7 +129,27 @@ internal sealed class GalleryWindow : ArsenalWindow
         Buttons.Add(notes);
         Buttons.Add(new TitleButton(FontAwesomeIcon.Columns, "Show or hide the side column (Table page)", () => ContextOpen = !ContextOpen));
 
+        // A plugin's main switch: also in the folded bar, and in the window menu with its state.
+        demoTask = new TitleButton(FontAwesomeIcon.Play, "Start or stop the demo task (also shown while folded)", ToggleDemoTask) { ShowWhenCompact = true };
+        Buttons.Add(demoTask);
+        WindowMenuItems.Add(new WindowMenuItem("Demo task running", ToggleDemoTask) { IsChecked = () => demoRunning });
+        WindowMenuItems.Add(new WindowMenuItem("Show a toast", () => ShowToast("From the window menu.", ToastKind.Success)) { Icon = FontAwesomeIcon.CommentDots });
+
         editor = new ThemeEditor(ui);
+    }
+
+    protected override void DrawCompactStatus(ArFrame ar)
+    {
+        // What a plugin shows while folded, for example its progress and whether it runs.
+        ImGui.TextUnformatted("668/1814");
+        ImGui.SameLine();
+        ar.Badge(demoRunning ? "running" : "stopped", demoRunning ? BadgeState.Ok : BadgeState.Neutral, compact: true);
+    }
+
+    private void ToggleDemoTask()
+    {
+        demoRunning = !demoRunning;
+        demoTask.Icon = demoRunning ? FontAwesomeIcon.Stop : FontAwesomeIcon.Play;
     }
 
     protected override bool HasStatusBar => true;

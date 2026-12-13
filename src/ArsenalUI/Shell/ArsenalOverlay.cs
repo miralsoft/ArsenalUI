@@ -46,11 +46,22 @@ public abstract class ArsenalOverlay : Window
     /// </summary>
     public IOverlayPlacement? Placement { get; set; }
 
+    /// <summary>
+    /// Whether the overlay may draw before a character is logged in. False by default: with the
+    /// host's <see cref="ArsenalUi.ClientState"/> set, it waits for a login.
+    /// </summary>
+    protected virtual bool ShowBeforeLogin => false;
+
     internal Vector2 LastSize { get; set; } = new(64f, 64f);
 
     /// <inheritdoc />
     public override bool DrawConditions()
     {
+        if (!ShowBeforeLogin && !Ui.CharacterLoaded)
+        {
+            return false;
+        }
+
         if (Placement is not { } placement)
         {
             Position = null;

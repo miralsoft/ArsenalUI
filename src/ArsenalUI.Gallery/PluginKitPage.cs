@@ -33,6 +33,22 @@ internal sealed class PluginKitPage
 
     private static readonly TableColumn[] Columns = [new("Fish", 2f), new("Bait", 1.5f), new("Status", 1f)];
 
+    private static readonly DependencyCheck[] ChecksMet =
+    [
+        new("GatherBuddy Reborn answers its automation IPC", CheckState.Ok),
+        new("GatherBuddy Reborn: auto-gather on", CheckState.Ok),
+        new("GatherBuddy Reborn: use Collectables on", CheckState.Waiting) { Help = "Asked once GatherBuddy Reborn has loaded." },
+    ];
+
+    private static readonly DependencyCheck[] ChecksFailing =
+    [
+        new("GatherBuddy Reborn answers its automation IPC", CheckState.Failed) { Help = "No answer: update GatherBuddy Reborn or reload it." },
+        new("GatherBuddy Reborn: auto-gather on", CheckState.Failed) { Help = "Turn it on in GatherBuddy Reborn's settings.", FixLabel = "Open its settings", Fix = static () => { } },
+        new("A nice extra", CheckState.Failed) { Required = false },
+    ];
+
+    private static readonly TableColumn[] NarrowColumns = [new("Fish", 1.4f), new("Ready to catch", 0.7f), new("Waiting for it", 0.7f), new("Baits", 1.6f)];
+
     private static readonly (string Name, uint Color)[] Teams = [("Static", 0xFFE8AE5A), ("Free company", 0xFF6FD39B), ("Linkshell", 0xFF5A8CE8)];
 
     private static readonly MitMechanic[] Mechanics =
@@ -78,6 +94,11 @@ internal sealed class PluginKitPage
     private string viewState = "type:ocean";
     private bool alarms = true;
     private bool sound = true;
+    private bool checksMet = true;
+    private bool requirementMet = true;
+    private bool automation;
+    private int narrowSort;
+    private bool narrowAscending = true;
     private float textScale = 1f;
     private string apiKey = string.Empty;
     private AccountState account = new(AccountStatus.Disconnected);
@@ -111,7 +132,9 @@ internal sealed class PluginKitPage
         ar.Gap();
         using (ar.Card("Dependencies"))
         {
-            var ready = ar.DependencyPanel(Dependencies);
+            ar.Switch("The plugin's own checks pass##checks", ref checksMet);
+            ar.Gap();
+            var ready = ar.DependencyPanel(Dependencies, checksMet ? ChecksMet : ChecksFailing);
             ar.Caption(ready ? "Everything required is ready." : "Something required is missing; the buttons open Dalamud's installer.");
         }
 
@@ -129,6 +152,13 @@ internal sealed class PluginKitPage
                 {
                     ar.Switch("##sound", ref sound);
                 }
+            }
+
+            ar.Gap();
+            ar.Switch("Requirement met##requirement", ref requirementMet);
+            using (ar.DependsOn(requirementMet, "Needs GatherBuddy Reborn ready.", indent: false))
+            {
+                ar.Switch("Automation (greyed, not indented, while a requirement is missing)", ref automation);
             }
 
             ar.Gap();
@@ -164,6 +194,27 @@ internal sealed class PluginKitPage
             }
 
             ar.Caption($"{selection.Count} selected. Click, Ctrl+click, Shift+click, Ctrl+A. The fish being fished is pinned; blocked ones are greyed.");
+        }
+
+        ar.Gap();
+        using (ar.Card("Table: narrow columns, cut and wrapped text"))
+        {
+            using (var table = ar.Table("narrow", NarrowColumns, ref narrowSort, ref narrowAscending))
+            {
+                table.RowHeight(48f);
+                table.Row();
+                table.Cell("Merlthor Goby");
+                table.Cell(3);
+                table.Cell(12);
+                table.CellWrapped("Versatile Lure (156), Little Wobbler (12), Moth Pupa (40), Lugworm (3)");
+                table.Row();
+                table.Cell("A fish with a remarkably long name indeed");
+                table.Cell(0);
+                table.Cell(1);
+                table.Cell("Versatile Lure (156), Little Wobbler (12)");
+            }
+
+            ar.Caption("Headers and cells too long for their column end in \"...\" and show in full on hover; the last column of the first row wraps.");
         }
 
         ar.Gap();

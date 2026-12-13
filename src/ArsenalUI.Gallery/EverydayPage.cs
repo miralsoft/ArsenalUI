@@ -184,6 +184,13 @@ internal sealed class EverydayPage
             }
 
             ar.Caption("Right-click the launcher or the server info entry: it toggles the dimming. Ctrl and a right-click opens the launcher's menu.");
+            var picture = plugin.Launcher.PictureSource is not null;
+            if (ar.Switch("Launcher shows a picture (a shared texture, asked for every frame)", ref picture))
+            {
+                plugin.Launcher.PictureSource = picture ? plugin.Textures.GetFromGameIcon(new GameIconLookup(62118)) : null;
+            }
+
+            ar.Caption("Log out to the title screen: the launcher, the server info entry and this window wait for a login (ui.ClientState is set).");
             if (ar.Button("Chat line with a link", ButtonKind.Tonal))
             {
                 plugin.Messenger.PrintWithLink("An alarm is set.", "Open the gallery", window.Toggle);

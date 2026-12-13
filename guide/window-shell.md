@@ -36,6 +36,16 @@ size of the bar, so the game receives clicks everywhere else. ArsenalUI lifts th
 minimum size while it is folded; do not set `SizeConstraints` while the window is folded, or the
 hidden area takes clicks again. `AllowCompact = false` removes the arrow.
 
+The folded bar can carry the plugin's state and its main switch. Override
+`DrawCompactStatus(ArFrame ar)` for one short line, for example the progress and a badge for what
+runs; the bar grows to fit it. Set `ShowWhenCompact = true` on a title button to draw it in the bar
+as well. Close and unfold stay where they are.
+
+The window options menu takes the plugin's own entries above pin, opacity and click-through:
+`WindowMenuItems.Add(new WindowMenuItem("Start fishing", Toggle) { IsChecked = () => running })`.
+With `IsChecked` the entry is a switch; without, a menu row with an optional icon. With entries the
+menu is offered even when pinning is not.
+
 ## Click-through
 
 With click-through on, the window takes no input at all. A small hand stays clickable where the

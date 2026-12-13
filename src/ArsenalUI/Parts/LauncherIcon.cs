@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Textures;
 using Dalamud.Interface.Utility;
 
 namespace ArsenalUI;
@@ -36,13 +37,6 @@ public interface ILauncherAnchor
 
     /// <summary>Whether the launcher should not be drawn this frame, for example while a game window covers its spot.</summary>
     bool Hidden => false;
-
-    /// <summary>
-    /// Whether the game is at a point where the launcher belongs on screen at all; false before a
-    /// character is logged in, on the title screen and the character selection. Unlike
-    /// <see cref="Hidden"/> it applies wherever the icon sits, attached or placed freely.
-    /// </summary>
-    bool InGame => true;
 }
 
 /// <summary>
@@ -77,8 +71,21 @@ public sealed class LauncherIcon
     /// <summary>The letter of the default icon.</summary>
     public string Initial { get; set; }
 
-    /// <summary>The plugin's own picture, or null for the default icon.</summary>
+    /// <summary>
+    /// The plugin's own picture as a handle, or null for the default icon. The texture behind it must
+    /// stay valid for as long as the icon draws it: a handle taken once from a shared texture is freed
+    /// by Dalamud after a few seconds without a request, and drawing it then crashes the game. Prefer
+    /// <see cref="PictureSource"/>, which cannot go wrong that way.
+    /// </summary>
     public ImTextureID? Picture { get; set; }
+
+    /// <summary>
+    /// The plugin's own picture as a shared texture, for example from
+    /// <c>ITextureProvider.GetFromFile</c>. The icon asks it for its picture on every frame, which
+    /// keeps it alive, and draws the default icon while it is loading or failed. Takes precedence
+    /// over <see cref="Picture"/>.
+    /// </summary>
+    public ISharedImmediateTexture? PictureSource { get; set; }
 
     /// <summary>What the icon can attach to, or null to offer free placement only.</summary>
     public ILauncherAnchor? Anchor { get; set; }
@@ -115,11 +122,6 @@ public sealed class LauncherIcon
     internal void Draw(ArFrame ar)
     {
         if (State.Hidden)
-        {
-            return;
-        }
-
-        if (Anchor is { InGame: false })
         {
             return;
         }
@@ -201,7 +203,7 @@ public sealed class LauncherIcon
             }
         }
 
-        ar.DrawLauncherFace(min, size, hovered, Picture, Initial);
+        ar.DrawLauncherFace(min, size, hovered, CurrentPicture(), Initial);
         if (Dimmed)
         {
             ImGui.GetWindowDrawList().AddRectFilled(min, min + new Vector2(size), 0x99000000u, size * 0.2f);
@@ -212,6 +214,18 @@ public sealed class LauncherIcon
         }
 
         DrawMenu(ar);
+    }
+
+    private ImTextureID? CurrentPicture()
+    {
+        if (PictureSource is not { } source)
+        {
+            return Picture;
+        }
+
+        // Asked every frame, so Dalamud keeps the texture; a wrap that is not ready yet, or failed,
+        // leaves the default face rather than a handle that might be gone.
+        return source.TryGetWrap(out var wrap, out _) && wrap is not null ? wrap.Handle : null;
     }
 
     private void DrawMenu(ArFrame ar)

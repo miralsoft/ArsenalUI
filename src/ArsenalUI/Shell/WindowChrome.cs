@@ -137,7 +137,7 @@ public sealed partial class ArFrame
             CompactButton(window, drawList, new Vector2(bx, by), button);
         }
 
-        if (window.AllowPinning)
+        if (window.HasWindowOptions)
         {
             bx -= button + gap;
             if (TitleBarButton("##options", new Vector2(bx, by), button, host.Texts.Options, out hovered))
@@ -189,22 +189,31 @@ public sealed partial class ArFrame
 
         for (var i = 0; i < window.Buttons.Count; i++)
         {
-            var own = window.Buttons[i];
             bx -= button + gap;
-            ImGui.PushID(1000 + i);
-            var clicked = TitleBarButton("##plugin", new Vector2(bx, by), button, own.Tooltip, out hovered);
-            ImGui.PopID();
-            if (clicked)
-            {
-                own.Click();
-            }
+            OwnTitleButton(window.Buttons[i], i, drawList, new Vector2(bx, by), button);
+        }
+    }
 
-            var color = own.Attention ? Style.HouseText : (hovered ? Style.Text : Style.TextMuted);
-            DrawIcon(drawList, own.Icon, new Vector2(bx, by) + new Vector2(button * 0.5f), color);
-            if (own.Attention)
-            {
-                drawList.AddCircleFilled(new Vector2(bx + (button * 0.82f), by + (button * 0.2f)), Px(3.2f), Style.House.Fill);
-            }
+    private void OwnTitleButton(TitleButton own, int index, ImDrawListPtr drawList, Vector2 min, float button)
+    {
+        ImGui.PushID(1000 + index);
+        var clicked = TitleBarButton("##plugin", min, button, own.Tooltip, out var hovered);
+        ImGui.PopID();
+        if (clicked)
+        {
+            own.Click();
+        }
+
+        if (hovered)
+        {
+            HoverTooltip(own.Tooltip);
+        }
+
+        var color = own.Attention ? Style.HouseText : (hovered ? Style.Text : Style.TextMuted);
+        DrawIcon(drawList, own.Icon, min + new Vector2(button * 0.5f), color);
+        if (own.Attention)
+        {
+            drawList.AddCircleFilled(new Vector2(min.X + (button * 0.82f), min.Y + (button * 0.2f)), Px(3.2f), Style.House.Fill);
         }
     }
 
@@ -231,6 +240,15 @@ public sealed partial class ArFrame
         if (ImGui.BeginPopup("##window-options"))
         {
             ImGui.PushItemWidth(Px(220f));
+            DrawWindowMenuItems(window);
+            if (!window.AllowPinning)
+            {
+                ImGui.PopItemWidth();
+                ImGui.EndPopup();
+                ImGui.PopStyleVar();
+                return;
+            }
+
             var pinned = window.IsPinned;
             if (Switch(host.Texts.Pin, ref pinned))
             {
@@ -262,6 +280,36 @@ public sealed partial class ArFrame
         }
 
         ImGui.PopStyleVar();
+    }
+
+    private void DrawWindowMenuItems(ArsenalWindow window)
+    {
+        var items = window.WindowMenuItems;
+        for (var i = 0; i < items.Count; i++)
+        {
+            var item = items[i];
+            ImGui.PushID(i);
+            if (item.IsChecked is { } isChecked)
+            {
+                var on = isChecked();
+                if (Switch(item.Label, ref on))
+                {
+                    item.Click();
+                }
+            }
+            else if (MenuItem(item.Label, item.Icon))
+            {
+                item.Click();
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.PopID();
+        }
+
+        if (items.Count > 0 && window.AllowPinning)
+        {
+            Divider();
+        }
     }
 
     private float DrawNavRail(ArsenalWindow window, ImDrawListPtr drawList, float left, float top, float bottom, float line, float alpha)

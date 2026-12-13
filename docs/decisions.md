@@ -514,3 +514,34 @@ Each entry: date, decision, short rationale.
   anchor the icon still shows from load; the guide says so. Version not set: the owner is
   collecting what the Complete Fishbook migration turns up first; a new public member makes it a
   minor by SemVer.
+- (2026-12-13) Complete Fishbook's findings A-1 to A-8 (`Fishing-Completion/docs/upstream/arsenalui.md`),
+  owner: "Ja, so umsetzen", as two packages. Choices made while building them:
+  - A-4 replaces the unreleased `ILauncherAnchor.InGame` from earlier the same day. The host now
+    takes `IClientState` as a property, `ClientState`, rather than a constructor parameter, so the
+    existing constructor stays and no overload collides on a `null`; without it nothing changes.
+    The login state gates the launcher's draw, the server info entry (the entry keeps what the plugin
+    asked for in `Shown` and the host applies "wanted and logged in" once per frame, only on change),
+    and `DrawConditions` of `ArsenalWindow` and `ArsenalOverlay`, each with `ShowBeforeLogin`.
+    Rejected: reading the minimap's existence (unreleased `InGame`), because it covered only an
+    anchored launcher and guessed at a fact Dalamud states; setting `Visible` from the host, which
+    is the mix-up Complete Fishbook had to work around.
+  - A-5 keeps `Picture` and adds `PictureSource`, asked with `TryGetWrap` every frame: asking is
+    what keeps a shared texture alive, and a failed or pending wrap draws the default face, never a
+    stale handle. The same warning went onto `Picture` and `GalleryImage.Texture`, which take
+    handles too; they were left as they are, since a page draws them only while it is open.
+  - A-2 draws the plugin's status inside a group and takes its width from the frame before, because
+    the bar's width is needed before the plugin draws; the bar may grow one frame late. Title
+    buttons with `ShowWhenCompact` sit before the window options; close and unfold keep their place.
+  - A-3 draws an entry with `IsChecked` as a `Switch`, so it carries the switch's tick and cross,
+    and a plain one as `MenuItem`.
+  - A-6 is an overload with `indent`, not a changed default: indenting only while disabled would
+    make the layout jump on every change, which is the fault reported. ImGui reads an indent of 0 as
+    its default spacing, so no indent means no call at all.
+  - A-7 cuts at the widest prefix that fits with "..." (binary search over `CalcTextSize`, written
+    into a stack buffer, nothing allocated per frame) and shows the full text on hover; headers the
+    same. Three dots rather than the ellipsis character, which not every font carries.
+    `CellWrapped` needs taller rows, so `RowHeight` came with it.
+  - A-8 adds `DependencyCheck` rows after the plugins, with the same marks and badges and two new
+    catalogue texts ("not met", "checking"), and counts required checks in the panel's result.
+  - Not yet seen in game, any of it; the gallery shows each piece (folded bar, window menu, launcher
+    picture, logout, checks, narrow table, unindented `DependsOn`).

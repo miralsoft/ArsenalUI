@@ -6,19 +6,43 @@ separately for each release.
 
 ## [Unreleased]
 
-Version not yet set: the owner is collecting what the migration of Complete Fishbook turns up
-before the next release.
+Version not yet set. What Complete Fishbook found as the pilot migration (its
+`docs/upstream/arsenalui.md`, A-1 to A-8), agreed by the owner as two packages: A-5, A-4, A-2, A-3
+and A-1 first, then A-7, A-6 and A-8. Both are new API and visible changes, so a minor.
 
 ### Added
 
-- `ILauncherAnchor.InGame`, a default member that is true; false hides the launcher icon wherever
-  it sits. `MinimapAnchor` reports it from the minimap's existence, so the icon no longer shows on
-  the title screen or the character selection.
+- `LauncherIcon.PictureSource` (A-5): the picture as an `ISharedImmediateTexture`, asked for on
+  every frame, so Dalamud cannot free it under the icon; the default face while it loads or failed.
+- `ArsenalUi.ClientState` and `CharacterLoaded` (A-4): with the client state set, the host draws no
+  launcher, keeps the server info bar entry out of the bar, and holds back every `ArsenalWindow` and
+  `ArsenalOverlay` until a character is logged in. `ShowBeforeLogin` lets a window or overlay draw on
+  the title screen. What the player chose is left alone: `LauncherIcon.Visible` and
+  `ServerInfoEntry.Shown` keep their values and no `StateChanged` is raised.
+- `ArsenalWindow.DrawCompactStatus` and `TitleButton.ShowWhenCompact` (A-2): the folded bar shows
+  the plugin's state and its main switch, and grows to fit them.
+- `ArsenalWindow.WindowMenuItems` with `WindowMenuItem` (A-3): the plugin's entries above pin,
+  opacity and click-through, as a switch with `IsChecked` or as a menu row; the menu is offered when
+  there are entries even where pinning is not.
+- `TableScope.CellWrapped` and `TableScope.RowHeight` (A-7): a cell that wraps, and taller rows for it.
+- `DependsOn(enabled, reason, indent)` (A-6): the same greying without the indent.
+- `DependencyPanel(dependencies, checks)` with `DependencyCheck` and `CheckState` (A-8): the
+  plugin's own checks as rows of the same list, with help text and a fix button.
+
+### Changed
+
+- Table headers and text cells too long for their column end in "..." and show in full as a tooltip,
+  instead of running into the next header or being cut off (A-7).
+- Title buttons show their tooltip on hover.
+- Guide: `migrating.md` describes one main window whose navigation rail holds Settings,
+  Requirements and What's new (A-1); `plugin-parts.md` and `window-shell.md` describe the above.
+- `Picture` and `GalleryImage.Texture` say that their texture must be valid while drawn.
 
 ### Fixed
 
 - The gallery no longer opens itself when it loads.
-- The summary of `ILauncherAnchor` had slipped onto `LauncherMenuItem`; each type has its own again.
+- The summaries of `ILauncherAnchor` and `ArFrame.DependsOn`'s scope had slipped or become
+  ambiguous; each type has its own again.
 
 ## [1.0.1] - 2026-12-13 (published to nuget.org)
 

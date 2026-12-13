@@ -48,11 +48,53 @@ own repository; this page is the plan for it.
 | Empty lists ("nothing here") | `ar.EmptyState(title, text, FontAwesomeIcon.Fish)` |
 | `ImGui.Button` actions (desynthesise now, retry) | `ar.Button(text, ButtonKind.Tonal)`; the automation switch stays a `Switch` |
 | `ImRaii.Disabled(blocked)` around a button | `ar.Button(text, kind, enabled: !blocked)` |
-| `SettingsWindow` with sections | An `ArsenalWindow` with a navigation rail (Fishing, General, Requirements) and `SettingRow`s |
+| `SettingsWindow` with sections | Pages of the main window (see "One main window" below): Settings in the navigation rail, its sections as cards of `SettingRow`s |
 | Language combo | `ar.LanguageSetting("##language", ref setting)` plus `ui.SetLanguage(setting)`, next to the plugin's own catalogue |
-| `ReleaseNotesWindow` | An `ArsenalWindow` whose content is `ar.WhatsNew(notes, lastSeen)`; a version's summary goes into `ReleaseNote.Summary` |
-| `MinimapButton` (`unsafe`, reads `_NaviMap`, left click main window, right click automation) | `ui.CreateLauncher("Complete Fishbook", main.Toggle, configuration.Launcher)`, `Anchor = new MinimapAnchor(gameGui, log)`, `MenuItems.Add(new LauncherMenuItem(automationText, ToggleAutomation))`, `Picture` set to the plugin's icon texture |
+| `ReleaseNotesWindow` | A page of the main window whose content is `ar.WhatsNew(notes, lastSeen)`; a version's summary goes into `ReleaseNote.Summary` |
+| `MinimapButton` (`unsafe`, reads `_NaviMap`, left click main window, right click automation) | `ui.CreateLauncher("Complete Fishbook", main.Toggle, configuration.Launcher)`, `Anchor = new MinimapAnchor(gameGui, log)`, `MenuItems.Add(new LauncherMenuItem(automationText, ToggleAutomation))`, `PictureSource` set to the plugin's icon (`textures.GetFromFile(path)`), never a handle kept from an earlier frame |
 | `StatusBarEntry` (`IDtrBar`, text changes with the state) | `ui.AddServerInfoEntry(dtrBar, "Complete Fishbook", "Fishbook", main.Toggle)`; set `Text` and `Tooltip` when the state changes, not every frame |
+| Hiding the launcher until a character is logged in | `ui.ClientState = clientState`: before a login the host draws no launcher, no server info bar entry and no window; the player's own `Visible` is left alone |
+| State shown in the title while folded | `DrawCompactStatus(ar)` for the progress, and `ShowWhenCompact = true` on the automation's title button |
+| Start and stop in a menu | `WindowMenuItems.Add(new WindowMenuItem(text, ToggleAutomation) { IsChecked = () => running })` |
+
+## One main window
+
+The owner's preferred shape, and Complete Fishbook's: one main window whose navigation rail decides
+what it shows, rather than a window per task. Settings, Requirements and What's new are pages of it,
+next to the plugin's own lists.
+
+```csharp
+internal sealed class MainWindow : ArsenalWindow
+{
+    public const int Fish = 0, Baits = 1, Requirements = 2, Settings = 3, News = 4;
+
+    public MainWindow(ArsenalUi ui) : base(ui, "Complete Fishbook", "main")
+    {
+        Navigation.Add(new NavItem("Fish", FontAwesomeIcon.Fish));
+        // ... Baits, Requirements, Settings, What's new
+    }
+
+    // Opens the window on a page: the installer's settings button, a news command.
+    public void OpenOn(int page)
+    {
+        Page = page;
+        IsOpen = true;
+    }
+
+    protected override void DrawContent(ArFrame ar)
+    {
+        switch (Page) { /* one method per page */ }
+    }
+}
+
+// In the plugin:
+pluginInterface.UiBuilder.OpenMainUi += () => main.OpenOn(MainWindow.Fish);
+pluginInterface.UiBuilder.OpenConfigUi += () => main.OpenOn(MainWindow.Settings);
+```
+
+The plugin's main state and main switch are then reachable on every page from the title bar and
+the window menu, and while folded from the compact bar. A further window is right where a task
+needs two things side by side, for example a list next to a detail view.
 
 ## What to check after each step
 

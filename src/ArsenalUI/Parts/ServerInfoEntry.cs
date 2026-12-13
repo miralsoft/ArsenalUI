@@ -12,6 +12,8 @@ public sealed class ServerInfoEntry : IDisposable
 {
     private readonly IDtrBarEntry entry;
     private bool disposed;
+    private bool wanted = true;
+    private bool loaded = true;
 
     internal ServerInfoEntry(IDtrBar dtrBar, string title, string text, Action onClick)
     {
@@ -46,11 +48,35 @@ public sealed class ServerInfoEntry : IDisposable
         set => entry.Tooltip = value is null ? null : (Dalamud.Game.Text.SeStringHandling.SeString)value;
     }
 
-    /// <summary>Whether the entry is shown.</summary>
+    /// <summary>
+    /// Whether the plugin wants the entry shown. Before a character is logged in the host keeps it
+    /// out of the bar regardless, when it knows the client state, without changing this value.
+    /// </summary>
     public bool Shown
     {
-        get => entry.Shown;
-        set => entry.Shown = value;
+        get => wanted;
+        set
+        {
+            wanted = value;
+            Apply();
+        }
+    }
+
+    internal void Sync(bool characterLoaded)
+    {
+        if (loaded != characterLoaded)
+        {
+            loaded = characterLoaded;
+            Apply();
+        }
+    }
+
+    private void Apply()
+    {
+        if (!disposed)
+        {
+            entry.Shown = wanted && loaded;
+        }
     }
 
     /// <inheritdoc />

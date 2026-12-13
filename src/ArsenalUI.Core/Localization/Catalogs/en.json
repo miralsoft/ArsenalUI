@@ -76,6 +76,8 @@
   "dep.disabled": "disabled",
   "dep.outdated": "outdated",
   "dep.optional": "optional",
+  "dep.checkFailed": "not met",
+  "dep.checkWaiting": "checking",
   "dep.install": "Install",
   "dep.enable": "Enable",
   "dep.update": "Update",

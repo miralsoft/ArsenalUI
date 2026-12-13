@@ -31,6 +31,20 @@ public abstract partial class ArsenalWindow
     /// </summary>
     public bool AllowCompact { get; set; } = true;
 
+    /// <summary>
+    /// Draws the plugin's state in the compact bar, between the title and the buttons, for example
+    /// "668/1814" and a badge saying what runs. One line, kept short: the bar grows to fit it, from
+    /// the frame after it changed width. Close and unfold stay where they are. Empty by default.
+    /// </summary>
+    /// <param name="ar">The frame scope to draw with.</param>
+    protected virtual void DrawCompactStatus(ArFrame ar)
+    {
+    }
+
+    internal void InvokeCompactStatus(ArFrame ar) => DrawCompactStatus(ar);
+
+    internal float CompactStatusWidth { get; set; }
+
     /// <summary>Whether the window is folded into its compact bar.</summary>
     public bool IsCompact { get; private set; }
 

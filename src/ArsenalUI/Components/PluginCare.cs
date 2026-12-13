@@ -5,7 +5,7 @@ using Dalamud.Interface;
 
 namespace ArsenalUI;
 
-/// <summary>Another plugin this plugin uses, for <see cref="ArFrame.DependencyPanel"/>.</summary>
+/// <summary>Another plugin this plugin uses, for <see cref="ArFrame.DependencyPanel(IReadOnlyList{PluginDependency})"/>.</summary>
 /// <param name="InternalName">Its internal name, as Dalamud lists it.</param>
 /// <param name="DisplayName">Its name for the player.</param>
 public sealed record PluginDependency(string InternalName, string DisplayName)
@@ -21,6 +21,41 @@ public sealed record PluginDependency(string InternalName, string DisplayName)
 
     /// <summary>What it is used for, shown under its name.</summary>
     public string? Purpose { get; init; }
+}
+
+/// <summary>Where one of the plugin's own checks stands, for <see cref="DependencyCheck"/>.</summary>
+public enum CheckState
+{
+    /// <summary>Met.</summary>
+    Ok,
+
+    /// <summary>Not met.</summary>
+    Failed,
+
+    /// <summary>Not known yet, for example while waiting for another plugin to answer.</summary>
+    Waiting,
+}
+
+/// <summary>
+/// A check of the plugin's own in the <see cref="ArFrame.DependencyPanel(IReadOnlyList{PluginDependency}, IReadOnlyList{DependencyCheck})"/>,
+/// drawn as a row of the same list with the same marks: for example that another plugin answers
+/// its IPC, or that a setting of it is on.
+/// </summary>
+/// <param name="Label">What is checked, for the player.</param>
+/// <param name="State">Where it stands.</param>
+public sealed record DependencyCheck(string Label, CheckState State)
+{
+    /// <summary>What to do about it, shown under the label; null for nothing.</summary>
+    public string? Help { get; init; }
+
+    /// <summary>Whether the plugin cannot work while it is not met; optional ones are marked as such.</summary>
+    public bool Required { get; init; } = true;
+
+    /// <summary>The text of a button that fixes it, shown while it is not met; null for none.</summary>
+    public string? FixLabel { get; init; }
+
+    /// <summary>What the button does, for example opening the other plugin's settings.</summary>
+    public Action? Fix { get; init; }
 }
 
 /// <summary>Where another plugin stands.</summary>
@@ -39,7 +74,7 @@ public enum DependencyState
     Outdated,
 }
 
-/// <summary>Ends a <see cref="ArFrame.DependsOn"/> block.</summary>
+/// <summary>Ends a <see cref="ArFrame.DependsOn(bool, string?)"/> block.</summary>
 public readonly struct DependentScope : IDisposable
 {
     private readonly bool disabled;
@@ -98,9 +133,17 @@ public sealed partial class ArFrame
     /// the repository settings opened, and a ready plugin with a window can be opened.
     /// </summary>
     /// <returns>True when every required plugin is ready.</returns>
-    public bool DependencyPanel(IReadOnlyList<PluginDependency> dependencies)
+    public bool DependencyPanel(IReadOnlyList<PluginDependency> dependencies) => DependencyPanel(dependencies, []);
+
+    /// <summary>
+    /// The plugins this plugin uses, as above, followed by the plugin's own <paramref name="checks"/>
+    /// in the same list with the same marks.
+    /// </summary>
+    /// <returns>True when every required plugin is ready and every required check is met.</returns>
+    public bool DependencyPanel(IReadOnlyList<PluginDependency> dependencies, IReadOnlyList<DependencyCheck> checks)
     {
         ArgumentNullException.ThrowIfNull(dependencies);
+        ArgumentNullException.ThrowIfNull(checks);
         ThrowIfClosed();
         var allReady = true;
         var lineHeight = ImGui.GetTextLineHeight();
@@ -221,9 +264,81 @@ public sealed partial class ArFrame
             ImGui.SetCursorScreenPos(new Vector2(min.X, bottom + Px(Style.SpaceUnit * 2f)));
         }
 
+        for (var i = 0; i < checks.Count; i++)
+        {
+            var check = checks[i];
+            allReady &= check.State == CheckState.Ok || !check.Required;
+            ImGui.PushID(1000 + i);
+            DependencyCheckRow(check, drawList, lineHeight);
+            ImGui.PopID();
+        }
+
         ImGui.Dummy(Vector2.Zero);
         ImGui.PopID();
         return allReady;
+    }
+
+    private void DependencyCheckRow(DependencyCheck check, ImDrawListPtr drawList, float lineHeight)
+    {
+        var min = ImGui.GetCursorScreenPos();
+        var width = AvailableWidth();
+        var mark = lineHeight * 0.8f;
+        var markAt = min + new Vector2(0f, ((lineHeight - mark) * 0.5f) + Px(2f));
+        switch (check.State)
+        {
+            case CheckState.Ok:
+                Glyphs.Check(drawList, markAt, mark, Style.Ok.Text, Px(1.8f));
+                break;
+            case CheckState.Waiting:
+                Glyphs.Clock(drawList, markAt, mark, Style.Wait.Text, Px(1.4f));
+                break;
+            default:
+                if (check.Required)
+                {
+                    Glyphs.Cross(drawList, markAt, mark, Style.Danger.Text, Px(1.8f));
+                }
+                else
+                {
+                    Glyphs.Diamond(drawList, markAt, mark, Style.TextMuted, filled: false, Px(1.3f));
+                }
+
+                break;
+        }
+
+        ImGui.SetCursorScreenPos(new Vector2(min.X + mark + Px(Style.SpaceUnit * 3f), min.Y + Px(2f)));
+        ImGui.BeginGroup();
+        ImGui.TextUnformatted(check.Label);
+        ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));
+        var (label, badge) = check.State switch
+        {
+            CheckState.Ok => (host.Texts.DependencyReady, BadgeState.Ok),
+            CheckState.Waiting => (host.Texts.DependencyCheckWaiting, BadgeState.Wait),
+            _ => (host.Texts.DependencyCheckFailed, check.Required ? BadgeState.Danger : BadgeState.Neutral),
+        };
+        Badge(label, badge, compact: true);
+        if (!check.Required)
+        {
+            ImGui.SameLine(0f, Px(Style.SpaceUnit));
+            Badge(host.Texts.DependencyOptional, BadgeState.Neutral, compact: true);
+        }
+
+        if (check.Help is { } help && check.State != CheckState.Ok)
+        {
+            using var font = Font(FontRole.Small);
+            ImGui.PushTextWrapPos(min.X + width - ImGui.GetWindowPos().X + ImGui.GetScrollX());
+            ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), help);
+            ImGui.PopTextWrapPos();
+        }
+
+        if (check.State == CheckState.Failed && check.FixLabel is { } fixLabel && check.Fix is { } fix && Button(fixLabel, ButtonKind.Tonal))
+        {
+            fix();
+        }
+
+        ImGui.EndGroup();
+        var bottom = ImGui.GetItemRectMax().Y + Px(Style.SpaceUnit * 2f);
+        drawList.AddLine(new Vector2(min.X, bottom), new Vector2(min.X + width, bottom), Style.Rule, Px(1f));
+        ImGui.SetCursorScreenPos(new Vector2(min.X, bottom + Px(Style.SpaceUnit * 2f)));
     }
 
     /// <summary>
@@ -232,11 +347,26 @@ public sealed partial class ArFrame
     /// hiding them, so the player sees what turning the parent on would offer.
     /// </summary>
     /// <example><code>using (ar.DependsOn(config.Alarms, "Needs alarms on.")) { ar.Switch("Sound", ref config.Sound); }</code></example>
-    public DependentScope DependsOn(bool enabled, string? reason = null)
+    public DependentScope DependsOn(bool enabled, string? reason = null) => DependsOn(enabled, reason, indent: true);
+
+    /// <summary>
+    /// Like <see cref="DependsOn(bool, string?)"/>, with the indent made optional: without it the
+    /// content keeps its place whether enabled or not, for a control that is greyed only while a
+    /// requirement is missing and does not sit under a parent setting.
+    /// </summary>
+    /// <param name="enabled">Whether the content can be used.</param>
+    /// <param name="reason">Said once above the content while it cannot, or null.</param>
+    /// <param name="indent">Whether the content is indented under the setting above it.</param>
+    public DependentScope DependsOn(bool enabled, string? reason, bool indent)
     {
         ThrowIfClosed();
-        var indent = Px(Style.SpaceUnit * 6f);
-        ImGui.Indent(indent);
+        var width = indent ? Px(Style.SpaceUnit * 6f) : 0f;
+        if (width > 0f)
+        {
+            // ImGui reads an indent of 0 as its default spacing, so no indent means no call.
+            ImGui.Indent(width);
+        }
+
         if (!enabled && reason is not null)
         {
             using var font = Font(FontRole.Small);
@@ -248,7 +378,7 @@ public sealed partial class ArFrame
             ImGui.BeginDisabled();
         }
 
-        return new DependentScope(!enabled, indent);
+        return new DependentScope(!enabled, width);
     }
 
     /// <summary>
