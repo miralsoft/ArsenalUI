@@ -28,6 +28,7 @@ public class PresetTests
     [InlineData(BuiltinThemes.Aetherite)]
     [InlineData(BuiltinThemes.Blueprint)]
     [InlineData(BuiltinThemes.Heraldry)]
+    [InlineData(BuiltinThemes.Arsenal)]
     public void Every_preset_meets_every_contrast_target(string id)
     {
         var (registry, _) = Load();

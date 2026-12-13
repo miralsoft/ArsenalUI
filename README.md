@@ -5,7 +5,7 @@ tokens, ready-made themes, a window shell, building blocks, effects, and a theme
 editor your plugin can embed. Built on ImGui only; it never touches the game's own interface.
 
 > **Status: 0.1.0 ready, not yet published.** Every component of contract v1, the window shell, the
-> plugin parts, four presets, the theme picker and editor, and the effects exist and are shown in
+> plugin parts, five presets, the theme picker and editor, and the effects exist and are shown in
 > the gallery plugin. Nothing is on nuget.org yet. Developer guide: [guide/](guide/README.md).
 
 ## Why

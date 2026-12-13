@@ -9,7 +9,7 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Round 2: Arsenal DNA and four presets
 - [x] Round 3: component sheet, theme picker and editor, shape proof
 - [ ] Font faces per role (OFL), shown as a design round
-- [ ] Theme "Arsenal" (last)
+- [x] Theme "Arsenal" (last): first draft; tuning with the owner open
 
 ## Approval
 
@@ -54,7 +54,8 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Phase 5: four presets, ThemePicker, ThemeEditor
 - [x] Phase 6: guide, DocGen, release chain for 0.1.0 (prepared, not published)
 - [x] Phase 7: migration guide for Complete Fishbook, handover prompt
-- [ ] Phase 8: owner theme Arsenal (draft, then tuned with the owner)
+- [x] Phase 8: owner theme Arsenal, first draft
+- [ ] Owner: tune Arsenal in the gallery
 - [x] Migration guide for Complete Fishbook (pilot runs in its own repository)
 
 ## Release

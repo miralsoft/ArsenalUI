@@ -17,6 +17,7 @@
 | `aetherite` | Ätherit | Violet crystal, facets, a seam through the spectrum, shards |
 | `blueprint` | Blaupause | White on blue, square corners, crosshair marks |
 | `heraldry` | Wappen | Gold on wine-red, softly round, a crest, gold dust |
+| `arsenal` | Arsenal | Polished steel on gunmetal, cut corners, rivets and facets, sparks; the owner's theme, a first draft |
 
 ## The plugin's options
 

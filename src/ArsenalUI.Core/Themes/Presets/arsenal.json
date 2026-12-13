@@ -1,0 +1,63 @@
+// Arsenal: the owner's own theme, first draft, to be tuned with the owner. Polished, cool steel as
+// the house colour on dark gunmetal; every facet of the Arsenal DNA at once: cut corners, rivets
+// and facet lines on the cards, a strong glint, sparks in the air. The accent stays the plugin's,
+// so every plugin of the owner is recognisably its own and recognisably Arsenal.
+{
+  "schemaVersion": 1,
+  "id": "arsenal",
+  "name": "Arsenal",
+  "version": "0.1.0",
+  "extends": "base",
+  "tokens": {
+    "surface.desk": "#08090B",
+    "surface.window": "#111317",
+    "surface.titlebar": "#16191E",
+    "surface.nav": "#0E1013",
+    "surface.card": "#171A1F",
+    "surface.field": "#0D0F12",
+    "surface.popup": "#1C2026",
+
+    "line.edge": "#3A414B",
+    "line.rule": "#262B32",
+    "line.card": "#2E343D",
+
+    "text.title": "#F2F5F8",
+    "text.primary": "#E6EAEE",
+    "text.secondary": "#BCC4CC",
+    "text.muted": "#8E98A3",
+    "text.faint": "#59626C",
+
+    "house": "#C8D2DC",
+    "house.soft": "#262C34",
+    "house.text": "#E8EEF4",
+
+    "state.ok.bg": "#1D5E55",
+    "state.ok.fg": "#CBF6EE",
+    "state.wait.bg": "#6A4E1C",
+    "state.wait.fg": "#FFE4B4",
+    "state.miss.bg": "#3D4550",
+    "state.miss.fg": "#EEF2F6",
+    "state.neutral.bg": "#262C34",
+    "state.neutral.fg": "#C9D0D7",
+
+    "shape.kind": "cut",
+    "shape.window": 14,
+    "shape.card": 10,
+    "shape.button": 6,
+    "shape.chip": 6,
+    "shape.badge": 4,
+    "shape.switch": 4,
+    "shape.knob": 3,
+    "shape.field": 6,
+
+    "card.seamLength": 0.7,
+    "card.ornaments": ["rivets", "facets"],
+    "glint.interval": 7,
+    "glint.duration": 1.1,
+    "particles.kind": "embers",
+    "particles.density": 0.2,
+
+    "type.display.case": "upper",
+    "type.display.tracking": 1.4
+  }
+}

@@ -218,3 +218,10 @@ Each entry: date, decision, short rationale.
   than left to the plugin: launcher menu entries of the plugin's own (`LauncherMenuItem`, for
   Fishbook's right-click automation toggle) and a summary line per release note
   (`ReleaseNote.Summary`).
+- (2026-12-13) Phase 8, first draft of the owner theme "Arsenal" (`arsenal`, version 0.1.0):
+  polished cool steel as the house colour on dark gunmetal, chosen because each of the four other
+  presets already owns a warm or a coloured house tone (orange, violet, white-blue, gold); every
+  piece of the DNA at once (cut corners, rivets and facets, a faster glint, sparks); the accent
+  left to each plugin, so the owner's plugins share the house and keep their own colour. Ships as
+  a preset so the owner's plugins and others can use it. To be tuned with the owner in the
+  gallery; its version rises with every visible change.

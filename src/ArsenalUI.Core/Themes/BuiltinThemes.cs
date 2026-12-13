@@ -21,8 +21,11 @@ public static class BuiltinThemes
     /// <summary>Wappen: gold on dark wine-red, like a coat of arms.</summary>
     public const string Heraldry = "heraldry";
 
+    /// <summary>Arsenal: the owner's own theme, polished steel on gunmetal. A first draft.</summary>
+    public const string Arsenal = "arsenal";
+
     /// <summary>The preset ids in the order a picker shows them.</summary>
-    public static IReadOnlyList<string> Ids { get; } = [Forge, Aetherite, Blueprint, Heraldry];
+    public static IReadOnlyList<string> Ids { get; } = [Forge, Aetherite, Blueprint, Heraldry, Arsenal];
 
     /// <summary>
     /// Parses every preset against <paramref name="schema"/> and adds it to
