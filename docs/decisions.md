@@ -312,3 +312,13 @@ Each entry: date, decision, short rationale.
   `ItemLabel` (with a high-quality mark drawn as a ringed diamond, not the game's glyph),
   `IconLabel`, `IconTile` and `IconStack`. They share one internal drawing of a game icon that
   falls back to the job's abbreviation or a diamond when the host has no texture service.
+- (2026-12-13) .NET SDK pin raised from 10.0.404 to 10.0.405 (global.json, `rollForward: disable`).
+  The machine no longer had 10.0.404 installed (only 10.0.303 and 10.0.405, after an update outside
+  this project), so restore stopped. A patch release of the same feature band; the full gate
+  passed on it. CI's setup-dotnet reads the same file.
+- (2026-12-13) FFXIV pieces: `EorzeaWeather` in Core (the game's forecast value from the time,
+  periods of 1400 seconds, a rate table to a weather; checked against GatherBuddy Reborn's
+  calculation, read only, and tested), `WeatherBadge`, `WeatherForecast`, `MapLink` (returns the
+  click; the plugin opens the map), `Currency` with a cap bar, `GearSlots` in the character
+  window's layout, `Ingredient` (have and need, tick or clock), `TimeWindow` (in, left, ended) and
+  `CharacterCard`. Rate tables, weather names and icons are game data and come from the plugin.

@@ -26,6 +26,12 @@ internal sealed class LibraryText
         NavUnfold = catalog["nav.unfold"];
         Cancel = catalog["dialog.cancel"];
         ClearFilters = catalog["filters.clear"];
+        TimeNow = catalog["time.now"];
+        TimeIn = catalog["time.in"];
+        TimeLeft = catalog["time.left"];
+        TimeEnded = catalog["time.ended"];
+        GearSlots = catalog["gear.slots"].Split('|');
+        GearEmpty = catalog["gear.empty"];
         FiltersAll = catalog["filters.all"];
         FiltersNone = catalog["filters.none"];
         FiltersSelected = catalog["filters.selected"];
@@ -110,6 +116,21 @@ internal sealed class LibraryText
     public string Cancel { get; }
 
     public string ClearFilters { get; }
+
+    public string TimeNow { get; }
+
+    /// <summary>A format with the duration.</summary>
+    public string TimeIn { get; }
+
+    /// <summary>A format with the duration.</summary>
+    public string TimeLeft { get; }
+
+    public string TimeEnded { get; }
+
+    /// <summary>The slot names in the order of <c>GearSlot</c>.</summary>
+    public string[] GearSlots { get; }
+
+    public string GearEmpty { get; }
 
     public string FiltersAll { get; }
 

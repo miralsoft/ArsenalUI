@@ -96,3 +96,4 @@ separately for each release.
 - Job picker: all and none across every group offered, besides those per role.
 - Beastmaster in the job list; limited jobs marked.
 - Display with icons: job badge, job icons, job level, item label, icon label, icon tile, icon stack.
+- FFXIV pieces: weather forecast, map link, currency, gear slots, ingredients, time windows, character card; Eorzea weather in Core.

@@ -153,6 +153,19 @@ abbreviation.
 | `ar.IconTile(iconId, "Caption", "sub", quantity, selected, owned)` | A tile for collection grids; dimmed when not owned. |
 | `ar.IconStack(iconIds, 28, max: 6)` | Overlapping icons for a party or a reward set. |
 
+## Eorzea
+
+| Call | Notes |
+|---|---|
+| `ar.WeatherForecast(slots)` | Periods with Eorzean start hour, icon and name; the current one marked. `Core.Time.EorzeaWeather.Forecast` fills the periods from a zone's rate table. |
+| `ar.WeatherBadge(iconId, name)` | A weather on one line. |
+| `ar.MapLink("Zone", x, y)` | Returns true on click; open the map from the plugin. |
+| `ar.Currency(iconId, amount, max, "Poetics")` | With a cap, a bar; the house colour when full. |
+| `ar.GearSlots("id", pieces)` | Two columns and the soul crystal as in the character window; returns the slot clicked. |
+| `ar.Ingredient(iconId, "Iron Ore", have, need)` | A tick when there is enough, a clock when not. |
+| `ar.TimeWindow("Fish", start, end, iconId)` | In, left with a running bar, or ended. |
+| `ar.CharacterCard("Name", "World", jobId, level)` | For retainers, alts and party members. |
+
 ## Overlays
 
 | Call | Notes |
