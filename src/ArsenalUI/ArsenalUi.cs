@@ -105,6 +105,12 @@ public sealed class ArsenalUi : IDisposable
     /// <summary>Whether motion is off this frame: the player switched effects off or Dalamud asks for reduced motion.</summary>
     public bool ReducedMotion => !EffectsEnabled || pluginInterface.UiBuilder.ShouldUseReducedMotion;
 
+    /// <summary>
+    /// Dalamud's texture service, for game icons. Optional: without it, <c>GameIcon</c> draws a
+    /// placeholder. The plugin hands in its injected <c>ITextureProvider</c>.
+    /// </summary>
+    public Dalamud.Plugin.Services.ITextureProvider? Textures { get; set; }
+
     /// <summary>The language the library's own words are shown in, "en" or "de".</summary>
     public string Language { get; private set; }
 

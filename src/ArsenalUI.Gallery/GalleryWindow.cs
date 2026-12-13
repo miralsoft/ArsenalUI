@@ -15,6 +15,7 @@ internal sealed class GalleryWindow : ArsenalWindow
     private readonly List<Action<ArFrame>> pages = [];
     private readonly MoreInputsPage moreInputs = new();
     private readonly LayoutPage layoutPage;
+    private readonly DisplayPage displayPage = new();
     private readonly int tablePageIndex;
     private readonly int themePageIndex;
 
@@ -68,6 +69,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         AddPage(new NavItem("Progress", FontAwesomeIcon.ChartPie), DrawProgress);
         AddPage(new NavItem("Markers", FontAwesomeIcon.Tags) { Count = 5 }, DrawMarkers);
         AddPage(new NavItem("Data", FontAwesomeIcon.ListUl), DrawData);
+        AddPage(new NavItem("Display", FontAwesomeIcon.ChartBar), displayPage.Draw);
         AddPage(new NavItem("Feedback", FontAwesomeIcon.CommentDots), DrawFeedback);
         tablePageIndex = AddPage(new NavItem("Table", FontAwesomeIcon.Table) { Count = 15 }, DrawTablePage);
         AddPage(new NavItem("Plugin parts", FontAwesomeIcon.PuzzlePiece), partsPage.Draw);

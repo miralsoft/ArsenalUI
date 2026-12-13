@@ -24,7 +24,7 @@ public sealed class Plugin : IDalamudPlugin
     private bool disposed;
 
     /// <summary>Wires the gallery up. Services arrive through Dalamud's constructor injection.</summary>
-    public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands, IDtrBar dtrBar, IGameGui gameGui, IPluginLog log)
+    public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands, IDtrBar dtrBar, IGameGui gameGui, ITextureProvider textures, IPluginLog log)
     {
         ArgumentNullException.ThrowIfNull(pluginInterface);
         ArgumentNullException.ThrowIfNull(commands);
@@ -43,6 +43,7 @@ public sealed class Plugin : IDalamudPlugin
             AllowedThemeIds = BuiltinThemes.Ids,
         }, new ThemeSelection { ThemeId = Configuration.ThemeId, PlayerOverride = ReadPlayerTheme(Configuration.PlayerTheme) });
         ui.SetLanguage(Configuration.Language);
+        ui.Textures = textures;
         ui.EffectsEnabled = Configuration.Effects;
         foreach (var diagnostic in ui.Diagnostics)
         {

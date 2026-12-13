@@ -87,3 +87,5 @@ separately for each release.
   hotkey field with key caps, Eorzea clock and Eorzea time window.
 - Layout and navigation: sections, card grid, split pane, dividers, breadcrumbs, pagination,
   context menu, menu button, split button, and a command palette on the window (Ctrl+K).
+- Display: game icons, list rows, figure tiles, sparkline, bar chart, gauge, timeline,
+  countdown, heat map, loading skeleton, spinner and callouts.

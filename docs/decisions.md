@@ -280,3 +280,10 @@ Each entry: date, decision, short rationale.
   shortcut and danger, `MenuSeparator`, `MenuButton`, `SplitButton`), and the command palette on
   `ArsenalWindow` (`Commands`, Ctrl+K or the title bar's search button, fuzzy search, arrow keys
   and Enter, and each command's own shortcut while the window has focus).
+- (2026-12-13) Display: `GameIcon` through Dalamud's texture service, which the plugin hands to
+  the host (`ArsenalUi.Textures`, optional: without it a placeholder is drawn), `ListItem`,
+  `StatTile`, `Sparkline`, `BarChart` over a tested `Core.Charts.ChartMath`, `Gauge`, `Timeline`,
+  `Countdown` over a tested `Core.Time.Durations`, `Heatmap`, `Skeleton`, `Spinner` (still under
+  reduced motion) and `Callout`. The callout measures its text first and draws its background
+  before it, instead of drawing behind itself afterwards through draw channels: it may sit inside
+  a card, whose channels are already in use.
