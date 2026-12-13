@@ -104,3 +104,8 @@ separately for each release.
 
 - A game icon id the game does not have no longer stops the window; a placeholder is drawn.
 - The reorder grip shows a hand, and the move cursor while dragging.
+
+### Added (later)
+
+- Game HUD: action slot with cooldown, status effects, item card and tooltip, Eorzea dial with time windows, market price, party list, map with markers.
+- Content: line chart with axes, formatted text from Markdown, checklist, keyboard shortcut list (?), copy field, search highlighting, stacked bar, counting number, icon toolbar, image gallery, undo bar with history, star rating.

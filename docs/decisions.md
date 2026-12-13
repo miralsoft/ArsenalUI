@@ -346,3 +346,17 @@ Each entry: date, decision, short rationale.
   (Dalamud profile): a wrong id from a plugin must cost an icon, never the window.
 - (2026-12-13) Reorder list cursor, owner feedback: the up-and-down resize arrows read as "cannot be
   moved". Now a hand while over the grip and the move cursor while carrying.
+- (2026-12-13) Game HUD and content pieces, owner: "bau alles in dieser Reihenfolge". Game:
+  `ActionSlot` (cooldown swept clockwise, seconds, charges, key), `StatusEffects`, `ItemCard` and
+  `ItemTooltip` (name in the game's rarity colours, fixed like the job colours because they carry
+  game meaning in every theme), `EorzeaDial` (24-hour dial with time windows; named Dial because
+  `EorzeaClock` is the existing one-line clock), `MarketPrice`, `PartyList`, `MapView` (pan, zoom
+  about the pointer, markers). Content: `LineChart` over tested `ChartMath.NiceTicks`,
+  `MarkdownText` over a tested `Core.Text.Markdown` reader (parsed once per text and cached; bold
+  is a second pass a hair to the right and emphasis the house text colour, because the embedded
+  faces have one weight and no italic), `Checklist`, the window's shortcut list (the ? key or
+  `ToggleShortcuts()`, made from palette commands with a shortcut), `CopyField`, `HighlightedText`
+  over tested `FuzzyMatch.Positions`, `StackedBar`, `CountUp`, `IconToolbar`, `ImageGallery`,
+  `UndoBar` over a tested `Core.Editing.UndoHistory<T>` (named History, not Stack, by CA1711),
+  `StarRating`. Every texture, game path or file, goes through a lookup that never throws, like
+  the icons.

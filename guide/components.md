@@ -179,6 +179,35 @@ abbreviation.
 | `ar.Kanban("id", columns, items, columnOf, move, title, subtitle)` | Cards dragged between columns. |
 | `window.ShowBulkBar(count, actions, clear)` | Call each frame while something is selected. |
 
+## Game HUD
+
+| Call | Notes |
+|---|---|
+| `ar.ActionSlot("id", iconId, cooldown, secondsLeft, charges, "1")` | A hotbar slot; returns true on a click. |
+| `ar.StatusEffects(effects)` | Buffs and debuffs with time, stacks, the name on hover. |
+| `ar.ItemCard(item)` / `ar.ItemTooltip(item)` | The game's item tooltip, as a card or on hover of the previous element. |
+| `ar.EorzeaDial(windows)` | A 24-hour dial with time windows on the ring. |
+| `ar.MarketPrice("World", nq, hq, trend)` | Prices in gil with the change. |
+| `ar.PartyList(members)` | Job icon, name, level, health. |
+| `ar.MapView("id", texturePath, markers)` | Pan, zoom, markers; returns the clicked marker. |
+
+## Content
+
+| Call | Notes |
+|---|---|
+| `ar.LineChart("id", series, labels)` | Axes with round ticks, tooltip under the pointer. |
+| `ar.MarkdownText(text)` | Headings, lists, quotes, rules, bold, emphasis, code, links. |
+| `ar.Checklist("id", items, done)` | "3 of 5 done" and ticking rows. |
+| `window.ToggleShortcuts()` | The shortcut list; the ? key does the same. |
+| `ar.CopyField("id", text)` | Text with a copy button. |
+| `ar.HighlightedText(text, query)` | The matched letters in the accent. |
+| `ar.StackedBar("id", values, labels)` | Shares in one bar with a legend. |
+| `ar.CountUp("id", value)` | Counts to a new value. |
+| `ar.IconToolbar("id", items, ref selected)` | Icon buttons, one chosen. |
+| `ar.ImageGallery("id", images)` | Thumbnails, one large on a click. |
+| `ar.UndoBar("id", history, apply)` | Undo, redo, history; Ctrl+Z, Ctrl+Y. |
+| `ar.StarRating("id", ref rating)` | Stars, a click on the value clears it. |
+
 ## Visuals
 
 | Call | Notes |

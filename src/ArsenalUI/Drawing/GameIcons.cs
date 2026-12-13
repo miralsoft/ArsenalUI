@@ -38,4 +38,43 @@ public sealed partial class ArFrame
         missingIcons.Add((iconId, highQuality));
         return false;
     }
+
+    private readonly HashSet<string> missingTextures = new(StringComparer.Ordinal);
+
+    /// <summary>A texture from the game's files, without ever throwing; false while it loads or when it is missing.</summary>
+    internal bool TryGamePath(string path, out ImTextureID handle) => TryTexture(path, false, out handle);
+
+    /// <summary>A texture from a file on disk, without ever throwing; false while it loads or when it is missing.</summary>
+    internal bool TryFile(string path, out ImTextureID handle) => TryTexture(path, true, out handle);
+
+    private bool TryTexture(string path, bool file, out ImTextureID handle)
+    {
+        handle = default;
+        if (host.Textures is not { } textures || missingTextures.Contains(path))
+        {
+            return false;
+        }
+
+        try
+        {
+            var shared = file ? textures.GetFromFileAbsolute(path) : textures.GetFromGame(path);
+            if (shared.TryGetWrap(out var wrap, out var error) && wrap is not null)
+            {
+                handle = wrap.Handle;
+                return true;
+            }
+
+            if (error is null)
+            {
+                return false;
+            }
+        }
+        catch (Exception)
+        {
+            // Treated like a missing texture below.
+        }
+
+        missingTextures.Add(path);
+        return false;
+    }
 }

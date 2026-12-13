@@ -23,6 +23,11 @@ public abstract partial class ArsenalWindow
 
     internal bool PaletteRequested { get; set; }
 
+    /// <summary>Shows or hides the list of this window's keyboard shortcuts; the ? key does the same.</summary>
+    public void ToggleShortcuts() => ShortcutsOpen = !ShortcutsOpen;
+
+    internal bool ShortcutsOpen { get; set; }
+
     internal string PaletteQuery { get; set; } = string.Empty;
 
     internal int PaletteSelected { get; set; }

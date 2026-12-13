@@ -21,6 +21,23 @@ public sealed partial class ArFrame
         }
 
         var io = ImGui.GetIO();
+        if (!io.WantTextInput)
+        {
+            var queue = io.InputQueueCharacters;
+            for (var i = 0; i < queue.Size; i++)
+            {
+                if (queue[i] == '?')
+                {
+                    window.ShortcutsOpen = !window.ShortcutsOpen;
+                }
+            }
+        }
+
+        if (window.ShortcutsOpen && (ImGui.IsKeyPressed(ImGuiKey.Escape, false) || ImGui.IsMouseClicked(ImGuiMouseButton.Left)))
+        {
+            window.ShortcutsOpen = false;
+        }
+
         if (io.KeyCtrl && ImGui.IsKeyPressed(ImGuiKey.K, false))
         {
             window.PaletteRequested = true;

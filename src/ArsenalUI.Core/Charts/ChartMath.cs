@@ -49,4 +49,28 @@ public static class ChartMath
 
         return new ChartRange(min, max);
     }
+
+    /// <summary>
+    /// Axis ticks at round steps (1, 2 or 5 times a power of ten) that cover <paramref name="range"/>
+    /// with about <paramref name="wanted"/> marks; written into <paramref name="ticks"/>, the
+    /// count returned. The range's ends are widened to the outer ticks.
+    /// </summary>
+    public static int NiceTicks(ChartRange range, int wanted, Span<float> ticks, out ChartRange nice)
+    {
+        var span = MathF.Max(1e-6f, range.Max - range.Min);
+        var raw = span / Math.Max(1, wanted);
+        var power = MathF.Pow(10f, MathF.Floor(MathF.Log10(raw)));
+        var fraction = raw / power;
+        var step = (fraction <= 1f ? 1f : fraction <= 2f ? 2f : fraction <= 5f ? 5f : 10f) * power;
+        var low = MathF.Floor(range.Min / step) * step;
+        var high = MathF.Ceiling(range.Max / step) * step;
+        nice = new ChartRange(low, high);
+        var count = 0;
+        for (var v = low; v <= high + (step * 0.5f) && count < ticks.Length; v += step)
+        {
+            ticks[count++] = MathF.Abs(v) < step * 1e-4f ? 0f : v;
+        }
+
+        return count;
+    }
 }

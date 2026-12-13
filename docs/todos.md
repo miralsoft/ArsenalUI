@@ -76,4 +76,5 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Filters with icons: job picker, three-way chips, multi-select, active filters
 - [x] Beastmaster; display with icons (jobs, items, tiles, stacks)
 - [x] FFXIV pieces, modern controls, visuals (owner: "bau alles in dieser Reihenfolge")
-- [ ] Owner: look at the new gallery pages in game
+- [x] Game HUD and content pieces (owner: "bau alles in dieser Reihenfolge")
+- [ ] Owner: look at the new gallery pages in game (Game HUD, Content)

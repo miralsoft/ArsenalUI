@@ -29,6 +29,18 @@ internal sealed class LibraryText
         Months = catalog["calendar.months"].Split('|');
         Weekdays = catalog["calendar.days"].Split('|');
         AchievementLocked = catalog["achievement.locked"];
+        ItemLevelShort = catalog["item.level"];
+        LevelShort = catalog["item.equip"];
+        Copy = catalog["copy.copy"];
+        Copied = catalog["copy.copied"];
+        ChecklistOf = catalog["checklist.of"];
+        ChecklistDone = catalog["checklist.done"];
+        ShortcutsTitle = catalog["shortcuts.title"];
+        ShortcutsHint = catalog["shortcuts.hint"];
+        ShortcutsPalette = catalog["shortcuts.palette"];
+        Undo = catalog["undo.undo"];
+        Redo = catalog["undo.redo"];
+        History = catalog["undo.history"];
         EditHint = catalog["edit.hint"];
         FavoriteAdd = catalog["favorite.add"];
         FavoriteRemove = catalog["favorite.remove"];
@@ -131,6 +143,30 @@ internal sealed class LibraryText
     public string[] Weekdays { get; }
 
     public string AchievementLocked { get; }
+
+    public string ItemLevelShort { get; }
+
+    public string LevelShort { get; }
+
+    public string Copy { get; }
+
+    public string Copied { get; }
+
+    public string ChecklistOf { get; }
+
+    public string ChecklistDone { get; }
+
+    public string ShortcutsTitle { get; }
+
+    public string ShortcutsHint { get; }
+
+    public string ShortcutsPalette { get; }
+
+    public string Undo { get; }
+
+    public string Redo { get; }
+
+    public string History { get; }
 
     public string EditHint { get; }
 

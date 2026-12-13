@@ -32,7 +32,8 @@ click-through, plugin parts, effects, Blaupause, Wappen, Arsenal, picker, editor
 Built and committed, not yet seen in game: filters with icons and the job picker (with
 Beastmaster from the game's sheet), icon displays for jobs and items, FFXIV pieces (Eorzea page),
 modern controls (Interaction page) and visuals (Visuals page). SDK pin raised to 10.0.405 after the
-machine lost 10.0.404. Core 184 tests.
+machine lost 10.0.404. Core 189 tests. Then the missing-icon fix, and the Game HUD and Content pages,
+not yet seen in game.
 
 ## What exists
 
