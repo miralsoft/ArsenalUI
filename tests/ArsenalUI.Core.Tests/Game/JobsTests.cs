@@ -35,4 +35,15 @@ public class JobsTests
         Assert.Equal("Fisher", fisher.Name("fr"));
         Assert.Null(Jobs.Find(999));
     }
+
+    [Fact]
+    public void The_limited_jobs_are_marked_and_Beastmaster_is_in_melee()
+    {
+        var beastmaster = Jobs.Find(43)!;
+        Assert.Equal("BST", beastmaster.Abbreviation);
+        Assert.Equal("Bestienbändiger", beastmaster.NameDe);
+        Assert.Equal(JobRole.Melee, beastmaster.Role);
+        Assert.Equal(62143u, beastmaster.IconId);
+        Assert.Equal(["BLU", "BST"], Jobs.All.Where(j => j.IsLimited).Select(j => j.Abbreviation).Order(StringComparer.Ordinal));
+    }
 }

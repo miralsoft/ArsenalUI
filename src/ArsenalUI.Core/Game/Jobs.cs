@@ -34,6 +34,9 @@ public enum JobRole
 /// <param name="IsBaseClass">Whether it is a base class that a job grows out of.</param>
 public sealed record JobInfo(uint Id, string Abbreviation, string NameEn, string NameDe, JobRole Role, bool IsBaseClass = false)
 {
+    /// <summary>Whether it is a limited job, such as Blue Mage or Beastmaster.</summary>
+    public bool IsLimited { get; init; }
+
     /// <summary>The game's icon for the class or job (the framed set, 62100 plus the id).</summary>
     public uint IconId => 62100 + Id;
 
@@ -42,7 +45,8 @@ public sealed record JobInfo(uint Id, string Abbreviation, string NameEn, string
 }
 
 /// <summary>
-/// The classes and jobs of the game as of Dawntrail, for pickers and filters. A fixed list rather
+/// The classes and jobs of the game as of Dawntrail with Beastmaster (ClassJob rows 1 to 43, checked
+/// against the game's ClassJob sheet in English and German on 2026-12-13), for pickers and filters. A fixed list rather
 /// than a read of the game's sheets, so the main package needs no game data; a plugin that reads
 /// the sheets itself can build its own options instead.
 /// </summary>
@@ -65,6 +69,7 @@ public static class Jobs
         new(34, "SAM", "Samurai", "Samurai", JobRole.Melee),
         new(39, "RPR", "Reaper", "Schnitter", JobRole.Melee),
         new(41, "VPR", "Viper", "Viper", JobRole.Melee),
+        new(43, "BST", "Beastmaster", "Bestienbändiger", JobRole.Melee) { IsLimited = true },
         new(23, "BRD", "Bard", "Barde", JobRole.PhysicalRanged),
         new(31, "MCH", "Machinist", "Maschinist", JobRole.PhysicalRanged),
         new(38, "DNC", "Dancer", "Tänzer", JobRole.PhysicalRanged),
@@ -72,7 +77,7 @@ public static class Jobs
         new(27, "SMN", "Summoner", "Beschwörer", JobRole.MagicalRanged),
         new(35, "RDM", "Red Mage", "Rotmagier", JobRole.MagicalRanged),
         new(42, "PCT", "Pictomancer", "Piktomant", JobRole.MagicalRanged),
-        new(36, "BLU", "Blue Mage", "Blaumagier", JobRole.MagicalRanged),
+        new(36, "BLU", "Blue Mage", "Blaumagier", JobRole.MagicalRanged) { IsLimited = true },
         new(8, "CRP", "Carpenter", "Zimmerer", JobRole.Crafter),
         new(9, "BSM", "Blacksmith", "Grobschmied", JobRole.Crafter),
         new(10, "ARM", "Armorer", "Plattner", JobRole.Crafter),

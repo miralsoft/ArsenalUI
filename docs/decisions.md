@@ -303,3 +303,8 @@ Each entry: date, decision, short rationale.
   `Core.Game.Jobs` (ids, abbreviations, English and German names, roles, icon ids from the framed
   set 62100 plus the id), tested; rejected: reading the game's ClassJob sheet in the main package,
   which would make it depend on game data. The bait icon ids in the gallery are examples.
+- (2026-12-13) Beastmaster added to the job list, named by the owner. Its data was read from the
+  owner's game install with Lumina (ClassJob row 43, BST, "Bestienbändiger" in German, melee,
+  limited job, icon 62143 present), not guessed; every other entry was checked against the same
+  sheet in English and German and matched. Limited jobs (Blue Mage, Beastmaster) carry
+  `IsLimited`. The job list is checked against the game again when a patch adds a job.
