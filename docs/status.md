@@ -3,12 +3,17 @@
 Purpose: the current state of the project. The shared handover channel between sessions and
 between different AIs. Update this at the end of every working session (M-08, R-02).
 
-## Release 1.0.1 (prepared, not released)
+## Release 1.0.1
+
+Published on 2026-12-13: tag `v1.0.1`, release workflow green in about three minutes, both
+packages served by nuget.org six minutes after it ended, nine minutes from the tag; downloaded from
+there and inspected with `Test-Package.ps1`, GameUi depending only on ArsenalUI 1.0.1. The GitHub
+release carries both. Still not seen in game.
 
 Switch shows a cross in its knob when off, the favourite star is hollow when off; version set to
 1.0.1 at the owner's choice, release notes written. Foundation declaration 5.6.0. Built and tested; a
 new test holds both marks at 3:1 against their knob in all five presets. Not yet seen in game; the
-owner's look there is the final judgement. Not tagged, not pushed.
+owner's look there is the final judgement.
 
 ## Release 1.0.0
 

@@ -6,7 +6,7 @@ separately for each release.
 
 ## [Unreleased]
 
-## [1.0.1] - 2026-12-13
+## [1.0.1] - 2026-12-13 (published to nuget.org)
 
 A patch at the owner's decision: it brings the code in line with what `architecture.md` already
 promised, and changes no API. The proposal was 1.1.0, since our own rule makes a visible change to a
