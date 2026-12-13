@@ -25,9 +25,10 @@ decisions.md.)
   and that its version will be recorded in the blueprint. Once ArsenalUI is finished (owner
   decision), the blueprint should name it, record the pinned version, and point plugins at it for
   the shared controls.
-- Answers the foundation waits on, to be reported when they exist: the two-version measurement
-  above, and whether nuget.org offers trusted publishing (below). The reference construction is
-  answered (decisions.md, 2026-12-13: the Dalamud SDK with packaging off, both built and packed).
+- Answers for the foundation (blueprint sections 3 and 6, open point of 2026-12-13): the reference
+  construction is settled (the Dalamud SDK with packaging off, both built and packed), and nuget.org
+  trusted publishing is confirmed (GitHub OIDC through `NuGet/login`, used by `release.yml`). Still
+  to come: the two-version measurement above, and the release chain after the first publish.
 
 (The shared-library blueprint, the "Shared libraries" profile section and the LGPL proposal arrived
 with foundation 5.5.0. Settled since: the binding offers what the shape painter needs, read off
@@ -37,5 +38,7 @@ from a `ReadOnlySpan<char>` without a managed string.)
 
 ## Release and versioning
 
-- nuget.org trusted publishing (OIDC from GitHub Actions) instead of a stored API key: to be
-  confirmed on nuget.org's documentation before release.yml is written (blueprint section 6).
+- The nuget.org validation and indexing delay, measured at the first release (D-02, docs/release.md).
+
+(Trusted publishing was confirmed on 2026-12-13 against Microsoft's documentation: GitHub OIDC through
+`NuGet/login`, a one-hour key, a policy per repository and workflow. `release.yml` uses it.)

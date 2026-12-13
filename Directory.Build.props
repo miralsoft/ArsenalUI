@@ -20,6 +20,10 @@
     <Copyright>Copyright (c) 2026 Sanaka</Copyright>
     <PackageLicenseExpression>LGPL-3.0-or-later</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/miralsoft/ArsenalUI</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/miralsoft/ArsenalUI</PackageProjectUrl>
+
+    <!-- The release notes for plugin developers, one file per version (D-12, blueprint section 8). -->
+    <PackageReleaseNotes Condition="Exists('$(MSBuildThisFileDirectory)release-notes/$(Version).md')">$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)release-notes/$(Version).md'))</PackageReleaseNotes>
   </PropertyGroup>
 
   <PropertyGroup>

@@ -52,12 +52,13 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 
 - [x] Phase 4: effects with reduced motion
 - [x] Phase 5: four presets, ThemePicker, ThemeEditor
-- [ ] Phases 6 to 8 as listed in architecture.md
+- [x] Phase 6: guide, DocGen, release chain for 0.1.0 (prepared, not published)
+- [ ] Phases 7 and 8
 - [ ] Migration guide for Complete Fishbook (pilot runs in its own repository)
 
 ## Release
 
-- [ ] Three texts per release (CHANGELOG, release notes in the GitHub release and
+- [x] Three texts per release (CHANGELOG, release notes in the GitHub release and
       `PackageReleaseNotes`, package description); inspect the published `.nupkg` (D-07, D-03).
-- [ ] Confirm nuget.org trusted publishing before release.yml is written.
+- [x] Confirm nuget.org trusted publishing before release.yml is written.
 - [x] README: what LGPL asks of a consuming plugin, the API level table.

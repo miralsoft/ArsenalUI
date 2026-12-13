@@ -72,3 +72,6 @@ separately for each release.
 ### Fixed
 
 - A folded window no longer keeps its old area: it takes the clicks only of the bar you see.
+- Developer guide, generated token reference (`tools/ArsenalUI.DocGen`, checked in CI), release
+  notes per version, `tools/Test-Package.ps1` for both packages, `release.yml` with nuget.org
+  trusted publishing, and `docs/release.md`.

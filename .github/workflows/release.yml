@@ -1,0 +1,103 @@
+# Publishes ArsenalUI and ArsenalUI.GameUi to nuget.org on a version tag (shared-library
+# blueprint section 6). The tag is pushed only after the owner's go-ahead (R-22) and only once CI
+# has passed on the commit it names; docs/release.md is the procedure.
+#
+# The credential is nuget.org trusted publishing: a key issued to this workflow through GitHub's
+# OIDC, valid for one hour, nothing stored (S-02, S-03). Confirmed against
+# https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing on 2026-12-13. The only
+# secret is NUGET_USER, the nuget.org profile name the policy belongs to.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release
+    runs-on: windows-2025
+    environment: release
+    permissions:
+      contents: write   # create the GitHub release and attach the packages
+      id-token: write   # request the OIDC token nuget.org exchanges for a short-lived key
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+
+      - name: Install Dalamud
+        shell: powershell
+        run: |
+          $target = "$env:APPDATA\XIVLauncher\addon\Hooks\dev"
+          New-Item -ItemType Directory -Path $target -Force | Out-Null
+          Invoke-WebRequest -Uri "https://goatcorp.github.io/dalamud-distrib/latest.zip" -OutFile "$env:RUNNER_TEMP\dalamud.zip" -TimeoutSec 300 -UseBasicParsing
+          Expand-Archive -Path "$env:RUNNER_TEMP\dalamud.zip" -DestinationPath $target -Force
+          if (-not (Test-Path "$target\Dalamud.dll")) { Write-Error "Dalamud.dll is missing."; exit 1 }
+
+      - name: Restore
+        run: dotnet restore ArsenalUI.slnx --locked-mode
+
+      - name: Build
+        run: dotnet build ArsenalUI.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test ArsenalUI.slnx --configuration Release --no-build
+
+      # D-04: the version is never derived from the tag; the tag has to name the version built.
+      - name: The tag names the version that was built
+        shell: powershell
+        run: |
+          $version = (dotnet msbuild src/ArsenalUI/ArsenalUI.csproj -getProperty:Version).Trim()
+          if ("v$version" -ne $env:GITHUB_REF_NAME) {
+            Write-Error "Tag $env:GITHUB_REF_NAME does not name the built version $version."
+            exit 1
+          }
+          if (-not (Test-Path "release-notes/$version.md")) {
+            Write-Error "release-notes/$version.md is missing; the release notes are part of the package."
+            exit 1
+          }
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Pack and inspect
+        shell: powershell
+        run: |
+          dotnet pack src/ArsenalUI/ArsenalUI.csproj --configuration Release --no-restore --output out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet pack src/ArsenalUI.GameUi/ArsenalUI.GameUi.csproj --configuration Release --no-restore --output out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\tools\Test-Package.ps1 -Path "out\ArsenalUI.$env:VERSION.nupkg" -Assembly ArsenalUI.dll, ArsenalUI.Core.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\tools\Test-Package.ps1 -Path "out\ArsenalUI.GameUi.$env:VERSION.nupkg" -Assembly ArsenalUI.GameUi.dll -AllowedDependency ArsenalUI
+          exit $LASTEXITCODE
+
+      - name: NuGet login (OIDC to a short-lived key)
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      # The main package first: the optional one depends on it.
+      - name: Push to nuget.org
+        shell: powershell
+        run: |
+          foreach ($package in "out\ArsenalUI.$env:VERSION.nupkg", "out\ArsenalUI.GameUi.$env:VERSION.nupkg") {
+            dotnet nuget push $package --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: GitHub release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME "out\ArsenalUI.$env:VERSION.nupkg" "out\ArsenalUI.GameUi.$env:VERSION.nupkg" --verify-tag --title "ArsenalUI $env:VERSION" --notes-file "release-notes/$env:VERSION.md"
+          exit $LASTEXITCODE

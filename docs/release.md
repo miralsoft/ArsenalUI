@@ -1,0 +1,49 @@
+# Release procedure: ArsenalUI
+
+Purpose: how a version of ArsenalUI reaches nuget.org (D-01), following the foundation's
+shared-library blueprint, section 6. Two packages: `ArsenalUI` (library and core) and
+`ArsenalUI.GameUi` (optional, depends on `ArsenalUI`).
+
+## Once, before the first release (owner)
+
+1. Create the public GitHub repository `miralsoft/ArsenalUI` and push `main` (R-22: only after the
+   owner's go-ahead).
+2. On nuget.org, signed in as the account that will own the packages: username, Trusted
+   Publishing, add a policy with Repository Owner `miralsoft`, Repository `ArsenalUI`, Workflow
+   File `release.yml`, Environment `release`. A policy for a repository that has not published yet
+   is active for 7 days; the first successful publish makes it permanent.
+3. In the GitHub repository: create the environment `release` (optionally with the owner as
+   required reviewer) and the secret `NUGET_USER` with the nuget.org profile name (not the email).
+
+## Each release
+
+1. Raise `<Version>` in `Directory.Build.props` once for the change (C-13), following SemVer; a new
+   Dalamud API level is a major version. Write `release-notes/<version>.md` for plugin developers:
+   breaking changes, what they have to do, visible changes to the look (D-17: only what a
+   consumer could have met). Update `CHANGELOG.md` and, if the API level changed, the table in
+   `README.md` and `guide/upgrading.md`, and the `dalamud-api` tag in both project files.
+2. Run `build.ps1` and `dotnet run --project tools/ArsenalUI.DocGen -- check .` locally; commit.
+3. Ask the owner before pushing (R-22). Push the commit and wait for CI to pass on it.
+4. Ask the owner before pushing the tag (R-22, a metered run). Push `v<version>` on that commit.
+   `release.yml` builds, tests, checks the tag against the version, packs, inspects both packages,
+   logs in through trusted publishing, pushes both, and creates the GitHub release with the
+   release notes and both packages attached.
+5. Wait for nuget.org to validate and index. The delay of the first release is measured and
+   written here, so a normal wait is not taken for a fault (D-02): _not yet measured_.
+6. Confirm by inspecting what was published, not by the green run (D-07):
+
+   ```powershell
+   $v = '0.1.0'
+   Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/arsenalui/$v/arsenalui.$v.nupkg" -OutFile "arsenalui.$v.nupkg"
+   .\tools\Test-Package.ps1 -Path "arsenalui.$v.nupkg" -Assembly ArsenalUI.dll, ArsenalUI.Core.dll
+   Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/arsenalui.gameui/$v/arsenalui.gameui.$v.nupkg" -OutFile "arsenalui.gameui.$v.nupkg"
+   .\tools\Test-Package.ps1 -Path "arsenalui.gameui.$v.nupkg" -Assembly ArsenalUI.GameUi.dll -AllowedDependency ArsenalUI
+   ```
+
+   Also check the version inside each package's `.nuspec` and that the release notes are there.
+
+## Withdrawing a version
+
+A published version is never deleted. Unlist it on nuget.org (it stays restorable for whoever
+pinned it) and record it as withdrawn in `CHANGELOG.md`, in the GitHub release, and in the next
+release notes (D-12).

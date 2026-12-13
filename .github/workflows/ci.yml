@@ -91,53 +91,24 @@ jobs:
       # the host provides at runtime (shared-library blueprint section 3). The detector proves
       # itself on planted lists before it reads the real one (R-20).
       - name: Package contents
-        shell: pwsh
+        shell: powershell
         run: |
           dotnet pack src/ArsenalUI/ArsenalUI.csproj --configuration Release --no-restore --output "$env:RUNNER_TEMP\pack"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet pack src/ArsenalUI.GameUi/ArsenalUI.GameUi.csproj --configuration Release --no-restore --output "$env:RUNNER_TEMP\pack"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $main = Get-ChildItem "$env:RUNNER_TEMP\pack\ArsenalUI.0*.nupkg", "$env:RUNNER_TEMP\pack\ArsenalUI.[1-9]*.nupkg" -ErrorAction SilentlyContinue | Select-Object -First 1
+          $gameUi = Get-ChildItem "$env:RUNNER_TEMP\pack\ArsenalUI.GameUi.*.nupkg" | Select-Object -First 1
+          if (-not $main -or -not $gameUi) { Write-Error 'A package was not built.'; exit 1 }
+          # The script's detector is proven on planted lists by its Pester tests (powershell-checks.yml).
+          .\tools\Test-Package.ps1 -Path $main.FullName -Assembly ArsenalUI.dll, ArsenalUI.Core.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\tools\Test-Package.ps1 -Path $gameUi.FullName -Assembly ArsenalUI.GameUi.dll -AllowedDependency ArsenalUI
+          exit $LASTEXITCODE
 
-          $required = @('lib/net10.0-windows7.0/ArsenalUI.dll', 'lib/net10.0-windows7.0/ArsenalUI.Core.dll',
-                        'lib/net10.0-windows7.0/ArsenalUI.xml', 'lib/net10.0-windows7.0/ArsenalUI.Core.xml',
-                        'LICENSE', 'COPYING', 'README.md')
-          $check = {
-            param([string[]] $entries, [string] $nuspec)
-            $problems = @()
-            foreach ($r in $required) { if ($entries -notcontains $r) { $problems += "missing $r" } }
-            foreach ($e in $entries) {
-              if ($e -like '*.dll' -and $e -notmatch '/ArsenalUI(\.Core)?\.dll$') { $problems += "foreign assembly $e" }
-            }
-            if ($nuspec -match '<dependency ') { $problems += 'the package declares a dependency' }
-            $problems
-          }
-
-          if (@(& $check ($required + 'lib/net10.0-windows7.0/Dalamud.dll') '').Count -ne 1) {
-            Write-Error 'Self-test failed: a planted Dalamud.dll was not caught.'; exit 1
-          }
-          if (@(& $check $required '<dependency id="Dalamud" />').Count -ne 1) {
-            Write-Error 'Self-test failed: a planted dependency was not caught.'; exit 1
-          }
-          if (@(& $check $required '').Count -ne 0) {
-            Write-Error 'Self-test failed: a clean list was refused.'; exit 1
-          }
-
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $package = Get-ChildItem "$env:RUNNER_TEMP\pack\ArsenalUI.*.nupkg" | Select-Object -First 1
-          $zip = [System.IO.Compression.ZipFile]::OpenRead($package.FullName)
-          try {
-            $entries = @($zip.Entries | ForEach-Object { $_.FullName })
-            $reader = New-Object System.IO.StreamReader(($zip.Entries | Where-Object { $_.FullName -eq 'ArsenalUI.nuspec' }).Open())
-            $nuspec = $reader.ReadToEnd()
-            $reader.Dispose()
-          } finally {
-            $zip.Dispose()
-          }
-          $entries | ForEach-Object { "  $_" }
-          $problems = @(& $check $entries $nuspec)
-          if ($problems.Count -gt 0) {
-            $problems | ForEach-Object { Write-Error $_ }
-            exit 1
-          }
-          "$($package.Name): library assemblies, documentation and licence texts only, no dependency."
+      # The token reference in the guide is generated; a stale one fails the build (C-16).
+      - name: Token reference is current
+        run: dotnet run --project tools/ArsenalUI.DocGen --configuration Release --no-restore -- check .
 
       # The whitespace half of C-03; the build enforces the style and analyser half.
       - name: Check layout

@@ -4,10 +4,9 @@ A themeable design system for [Dalamud](https://github.com/goatcorp/Dalamud) plu
 tokens, ready-made themes, a window shell, building blocks, effects, and a theme picker and theme
 editor your plugin can embed. Built on ImGui only; it never touches the game's own interface.
 
-> **Status: early development.** The core (tokens, theme documents, resolution, colour maths,
-> contrast guards, geometry) and the first ImGui building blocks (button, switch, chip, marker,
-> card, heading) exist, with the presets Schmiede and Ätherit. The window shell, the remaining
-> components, effects, the theme picker and editor follow. Nothing is on nuget.org yet.
+> **Status: 0.1.0 ready, not yet published.** Every component of contract v1, the window shell, the
+> plugin parts, four presets, the theme picker and editor, and the effects exist and are shown in
+> the gallery plugin. Nothing is on nuget.org yet. Developer guide: [guide/](guide/README.md).
 
 ## Why
 
@@ -41,20 +40,24 @@ using ArsenalUI.Core.Themes;
 // In your plugin's constructor: one host per plugin.
 ui = new ArsenalUi(pluginInterface, new ThemeOptions(BuiltinThemes.Forge));
 
-// In a window's Draw():
-using var ar = ui.BeginFrame();
-using (ar.Card("Today", emphasis: true))
+// A window drawn entirely in the theme.
+internal sealed class MainWindow(ArsenalUi ui) : ArsenalWindow(ui, "Complete Fishbook", "main")
 {
-    ar.Badge("ready", BadgeState.Ok);
-    if (ar.Button("Start"))
+    protected override void DrawContent(ArFrame ar)
     {
-        Start();
+        using (ar.Card("Today", emphasis: true))
+        {
+            ar.Badge("ready", BadgeState.Ok);
+            if (ar.Button("Start")) { Start(); }
+        }
     }
 }
 
 // In your plugin's Dispose(), after everything that draws with it:
 ui.Dispose();
 ```
+
+More in the [getting started guide](guide/getting-started.md).
 
 The frame scope pushes the theme onto ImGui's style stack and pops it when it is disposed, in the
 same draw call, so other plugins are never restyled by yours.

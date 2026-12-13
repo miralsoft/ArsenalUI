@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Writes guide/reference/tokens.md from the token schema, so the reference cannot drift from the
+    code (C-12, C-16). CI runs it with check and fails when the committed file differs.
+    Invocation, from the repository root: the "write" or "check" command of this tool, see Program.cs.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ArsenalUI.Core\ArsenalUI.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,53 @@
+# The window shell
+
+`ArsenalWindow` is a Dalamud `Window`, so Dalamud's window system still owns focus, the close
+hotkey and the remembered position. ArsenalUI hides ImGui's own title bar and draws everything in
+the theme.
+
+## Regions
+
+| Region | How you get it |
+|---|---|
+| Title bar | Always. `Title` and `Subtitle` set its text. |
+| Title bar buttons | `Buttons.Add(new TitleButton(FontAwesomeIcon.Cog, "Settings", OpenSettings))`; `Attention = true` adds a dot, for example for unread notes. Dalamud's own `TitleBarButtons` are drawn as well. |
+| Window options | `AllowPinning = true` adds the menu with pin and opacity; `AllowClickthrough = true` adds click-through. |
+| Navigation rail | `Navigation.Add(new NavItem("Overview", FontAwesomeIcon.Home))`; `Count` shows a number; `Page` is the chosen entry. |
+| Side column | Override `HasContextColumn` and `DrawContext`; `ContextOpen` and `ContextTitle` control it. |
+| Status bar | Override `HasStatusBar => true` and `DrawStatus`. |
+
+The side column slides in and out and stays shut when the window is too narrow. If you let the
+player close it, offer a way to open it again, for example a title bar button.
+
+## Folding
+
+The arrow in the title bar folds the whole window into a small bar with the title, the window
+options, an unfold button and the close button, animated. While folded, the window is exactly the
+size of the bar, so the game receives clicks everywhere else. ArsenalUI lifts the window's
+minimum size while it is folded; do not set `SizeConstraints` while the window is folded, or the
+hidden area takes clicks again. `AllowCompact = false` removes the arrow.
+
+## Click-through
+
+With click-through on, the window takes no input at all. A small hand stays clickable where the
+close button is and turns it off again. That hand is the player's way back; do not hide it.
+
+## Toasts
+
+`ShowToast("Route saved.", ToastKind.Success)` shows a message at the bottom right of the content
+for four seconds, with a bar that runs down. At most four at once.
+
+## Saving the window's state
+
+The library writes no file. Keep a `WindowState` in your configuration:
+
+```csharp
+main.RestoreState(configuration.MainWindow);          // once, before the first draw
+main.StateChanged += (_, _) =>
+{
+    configuration.MainWindow = main.CaptureState();
+    pluginInterface.SavePluginConfig(configuration);
+};
+```
+
+It holds folded or not, the unfolded size, the side column, the page, pin, opacity and
+click-through. Size and opacity are reported once the player lets go of the mouse.
