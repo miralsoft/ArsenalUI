@@ -60,7 +60,9 @@ public sealed class Plugin : IDalamudPlugin
         GameState = new GameState(condition, clientState);
         Fitted = new FittedWindow(ui);
         windows.AddWindow(Fitted);
-        gallery = new GalleryWindow(ui, this) { IsOpen = true, AllowPinning = true, AllowClickthrough = true };
+        // Closed at load: the gallery opens from the command, the launcher, the server info bar or the
+        // plugin installer, never by itself, and so never on the title screen before a login.
+        gallery = new GalleryWindow(ui, this) { AllowPinning = true, AllowClickthrough = true };
         gallery.RestoreState(Configuration.Window);
         windows.AddWindow(gallery);
 

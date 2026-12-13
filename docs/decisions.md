@@ -492,3 +492,9 @@ Each entry: date, decision, short rationale.
   (see the entry above and `architecture.md`), and fills the shared-library blueprint with what
   1.0.0 measured: the SDK with packaging off, trusted publishing, ten minutes from tag to served
   package. All three match this repository as it is; nothing else to change.
+- (2026-12-13) The gallery no longer opens itself when the plugin loads. Owner: it was there on
+  every start, even on the title screen before a character was logged in. It had been opened at
+  load since the first window shell, as a convenience while developing, never decided. It now
+  opens only from `/arsenalgallery`, the launcher icon, the server info bar entry and the
+  installer's open button. Rejected: opening it after the first login, because a gallery is looked
+  at on purpose and has no reason to appear unasked at any point.
