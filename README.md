@@ -5,7 +5,7 @@ tokens, ready-made themes, a window shell, building blocks, effects, and a theme
 editor your plugin can embed. Built on ImGui only; the main package never touches the game's own interface. The optional
 `ArsenalUI.GameUi` reads it, to place things beside game windows, and never changes it.
 
-> **Status: 1.0.0.** More than two hundred components, the window shell and the frameless overlay,
+> **Status: 1.0.0, on [nuget.org](https://www.nuget.org/packages/ArsenalUI).** More than two hundred components, the window shell and the frameless overlay,
 > the plugin parts, five presets, the theme picker and editor, and the effects, all shown in the
 > gallery plugin. Developer guide: [guide/](guide/README.md).
 

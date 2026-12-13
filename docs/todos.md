@@ -82,5 +82,7 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Workshop pieces and the overlay window (owner: "Füge einfach alle noch hinzu")
 - [x] Plugin kit from the survey of the four plugins (owner: "Ja, alles bauen")
 - [x] Everyday pieces from the second look at the plugins (owner: "Ja, alle bauen")
+- [x] Publish 1.0.0 (repository, nuget.org policy, tag; inspected from nuget.org)
+- [ ] Optional: narrow the nuget.org policy to "Push only new package versions" now that both packages exist
 - [ ] Owner: look at the new gallery pages in game (Game HUD, Content, Crafting, Tools, Workshop, Plugin kit, Everyday, both overlays, the fitted window)
 - [ ] Move the four plugins onto ArsenalUI once it is released (their switches, help markers, release notes, minimap buttons and DTR entries are now in the library)

@@ -5,8 +5,10 @@ between different AIs. Update this at the end of every working session (M-08, R-
 
 ## Release 1.0.0
 
-Version raised to 1.0.0 (owner's decision); the public repository `miralsoft/ArsenalUI` created and
-`main` pushed. Publishing to nuget.org waits for the owner's trusted publishing policy and the tag.
+Version 1.0.0 published on 2026-12-13: public repository `miralsoft/ArsenalUI`, trusted publishing
+policy on nuget.org (owner), environment `release` with `NUGET_USER`, tag `v1.0.0`. Both packages
+were downloaded from nuget.org and inspected with `Test-Package.ps1` (D-07); the GitHub release
+carries both. Not yet seen in game: the pages built after the first in-game test.
 
 ## Overall
 
