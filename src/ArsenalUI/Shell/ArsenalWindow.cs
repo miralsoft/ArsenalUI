@@ -1,0 +1,117 @@
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Windowing;
+
+namespace ArsenalUI;
+
+/// <summary>
+/// A Dalamud window drawn entirely in the theme: its own title bar with the window's title, the
+/// plugin's buttons, Dalamud's title bar buttons and the pin and opacity options; an optional
+/// navigation rail; the content; an optional status bar. Dalamud's window system still owns it,
+/// so focus, the close hotkey and the remembered position and size work as for any window.
+/// </summary>
+/// <remarks>
+/// The ImGui name is <c>title###PluginId.id</c>: the visible title can change while the window
+/// keeps its identity, and the plugin's id keeps two plugins' windows apart in ImGui's shared
+/// context (shared-library blueprint section 4).
+/// </remarks>
+public abstract class ArsenalWindow : Window
+{
+    private const ImGuiWindowFlags ShellFlags =
+        ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.NoCollapse;
+
+    private int pushedColors;
+    private int pushedVars;
+
+    /// <summary>Creates the window.</summary>
+    /// <param name="ui">The plugin's ArsenalUI host.</param>
+    /// <param name="title">The visible title.</param>
+    /// <param name="id">A name unique among this plugin's windows; never shown.</param>
+    /// <param name="flags">Further ImGui window flags.</param>
+    protected ArsenalWindow(ArsenalUi ui, string title, string id, ImGuiWindowFlags flags = ImGuiWindowFlags.None)
+        : base($"{title}###{ui?.PluginId}.{id}", flags | ShellFlags)
+    {
+        ArgumentNullException.ThrowIfNull(ui);
+        Ui = ui;
+        Title = title;
+    }
+
+    /// <summary>The plugin's ArsenalUI host.</summary>
+    protected ArsenalUi Ui { get; }
+
+    /// <summary>The title shown in the title bar.</summary>
+    public string Title { get; set; }
+
+    /// <summary>A short line beside the title, for example the plugin's version or the current view.</summary>
+    public string? Subtitle { get; set; }
+
+    /// <summary>The plugin's own title bar buttons, drawn right to left before Dalamud's.</summary>
+    public IList<TitleButton> Buttons { get; } = new List<TitleButton>();
+
+    /// <summary>The entries of the navigation rail; empty for a window without one.</summary>
+    public IList<NavItem> Navigation { get; } = new List<NavItem>();
+
+    /// <summary>The chosen entry of the navigation rail.</summary>
+    public int Page { get; set; }
+
+    /// <summary>Whether the window has a status bar; <see cref="DrawStatus"/> fills it.</summary>
+    protected virtual bool HasStatusBar => false;
+
+    /// <inheritdoc />
+    public sealed override void PreDraw()
+    {
+        // The window's own background, border and padding are replaced by the shell, so they are
+        // switched off for the ImGui window and drawn in the theme's shape instead. Popped in
+        // PostDraw, which Dalamud calls in the same draw call (UI-04).
+        ImGui.PushStyleColor(ImGuiCol.WindowBg, 0u);
+        ImGui.PushStyleColor(ImGuiCol.Border, 0u);
+        ImGui.PushStyleColor(ImGuiCol.ResizeGrip, 0u);
+        ImGui.PushStyleColor(ImGuiCol.ResizeGripHovered, Ui.Style.AccentLine);
+        ImGui.PushStyleColor(ImGuiCol.ResizeGripActive, Ui.Style.Accent.Fill);
+        pushedColors = 5;
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 0f);
+        pushedVars = 3;
+        PreDrawShell();
+    }
+
+    /// <inheritdoc />
+    public sealed override void PostDraw()
+    {
+        PostDrawShell();
+        ImGui.PopStyleVar(pushedVars);
+        ImGui.PopStyleColor(pushedColors);
+        pushedVars = 0;
+        pushedColors = 0;
+    }
+
+    /// <inheritdoc />
+    public sealed override void Draw()
+    {
+        using var ar = Ui.BeginFrame();
+        ar.DrawWindow(this);
+    }
+
+    /// <summary>Draws the content of the current page. The cursor starts inside the content region's padding.</summary>
+    protected internal abstract void DrawContent(ArFrame ar);
+
+    /// <summary>Draws the status bar's content, left to right on one line.</summary>
+    protected internal virtual void DrawStatus(ArFrame ar)
+    {
+    }
+
+    /// <summary>For a subclass that needs its own pushes before the window begins; popped in <see cref="PostDrawShell"/>.</summary>
+    protected virtual void PreDrawShell()
+    {
+    }
+
+    /// <summary>Pops whatever <see cref="PreDrawShell"/> pushed.</summary>
+    protected virtual void PostDrawShell()
+    {
+    }
+
+    internal bool StatusBar => HasStatusBar;
+
+    internal void CloseFromTitleBar() => IsOpen = false;
+}

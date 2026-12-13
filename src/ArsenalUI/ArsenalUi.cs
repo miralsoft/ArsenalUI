@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using ArsenalUI.Core.Themes;
 using ArsenalUI.Core.Tokens;
+using ArsenalUI.Drawing;
 using Dalamud.Plugin;
 
 namespace ArsenalUI;
@@ -54,6 +55,7 @@ public sealed class ArsenalUi : IDisposable
         BuiltinThemes.Register(Registry, TokenSchema.Default, registryDiagnostics);
 
         Style = Resolve();
+        Fonts = new FontSet(pluginInterface.UiBuilder, Style);
         frame = new ArFrame(this);
     }
 
@@ -139,10 +141,16 @@ public sealed class ArsenalUi : IDisposable
 
         disposed = true;
 
-        // Nothing is held yet that ImGui or Dalamud would have to release: no font handles, no
-        // textures, no windows. Each arrives with its own release here, in reverse order.
+        // Reverse order of creation. Windows belong to the plugin's own window system, which
+        // the plugin empties before it disposes this host.
         ThemeChanged = null;
+        Fonts.Dispose();
     }
+
+    internal FontSet Fonts { get; }
+
+    /// <summary>Dalamud's interface builder of the consuming plugin.</summary>
+    internal Dalamud.Interface.IUiBuilder UiBuilder => pluginInterface.UiBuilder;
 
     internal void RecordFrame(long startTimestamp) =>
         LastFrameMicroseconds = Stopwatch.GetElapsedTime(startTimestamp).TotalMicroseconds;
@@ -150,6 +158,7 @@ public sealed class ArsenalUi : IDisposable
     private void Apply()
     {
         Style = Resolve();
+        Fonts.Update(Style);
         ThemeChanged?.Invoke(this, EventArgs.Empty);
     }
 

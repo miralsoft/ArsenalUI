@@ -43,7 +43,7 @@ public class PresetTests
         var style = ThemeStyle.From(ThemeResolver.Resolve(TokenSchema.Default, []));
 
         Assert.Equal(ShapeKind.Cut, style.Shape);
-        Assert.Equal(30f, style.ButtonHeight);
+        Assert.Equal(34f, style.ButtonHeight);
         Assert.NotNull(style.Glint);
         Assert.False(style.DisplayUpper);
     }

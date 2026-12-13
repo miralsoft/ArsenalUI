@@ -75,19 +75,23 @@ internal static class BuiltinTokens
         // Primitives and component sizes, in unscaled pixels
         Size("space.unit", 4f, TokenLayer.Primitive, "The spacing step everything else is a multiple of.", 1f, 16f),
         Size("line.width", 1f, TokenLayer.Primitive, "Width of outlines and rules.", 1f, 4f),
-        Size("card.padding", 14f, TokenLayer.Component, "Inner padding of a card."),
+        Size("card.padding", 20f, TokenLayer.Component, "Inner padding of a card."),
         Flag("card.seam", true, "Draw the accent seam along the top edge of an emphasised card."),
         Number("card.seamLength", 0.55f, TokenLayer.Component, "Length of the seam as a share of the card width.", 0f, 1f),
         Names("card.ornaments", "Named ornaments drawn on cards, for example rivets or facets."),
-        Size("button.height", 30f, TokenLayer.Component, "Height of a normal button.", 16f, 64f),
-        Size("button.paddingX", 14f, TokenLayer.Component, "Horizontal padding of a button."),
-        Size("chip.height", 27f, TokenLayer.Component, "Height of a chip.", 16f, 64f),
+        Size("button.height", 34f, TokenLayer.Component, "Height of a normal button.", 16f, 64f),
+        Size("button.paddingX", 18f, TokenLayer.Component, "Horizontal padding of a button."),
+        Size("chip.height", 30f, TokenLayer.Component, "Height of a chip.", 16f, 64f),
         Size("badge.minWidth", 112f, TokenLayer.Component, "Minimum width of a marker, so a column of them lines up.", 0f, 400f),
-        Size("switch.width", 42f, TokenLayer.Component, "Width of a switch track.", 24f, 96f),
-        Size("switch.height", 22f, TokenLayer.Component, "Height of a switch track.", 14f, 48f),
+        Size("switch.width", 46f, TokenLayer.Component, "Width of a switch track.", 24f, 96f),
+        Size("switch.height", 26f, TokenLayer.Component, "Height of a switch track.", 14f, 48f),
         Size("table.rowHeight", 36f, TokenLayer.Component, "Height of a table row.", 18f, 80f),
         Size("nav.width", 214f, TokenLayer.Component, "Width of the open navigation rail.", 120f, 400f),
-        Size("statusbar.height", 28f, TokenLayer.Component, "Height of the status bar.", 18f, 48f),
+        Size("statusbar.height", 32f, TokenLayer.Component, "Height of the status bar.", 18f, 48f),
+        Size("titlebar.height", 48f, TokenLayer.Component, "Height of the title bar.", 28f, 96f),
+        Size("field.height", 36f, TokenLayer.Component, "Height of text fields, combos and sliders.", 20f, 64f),
+        Size("nav.itemHeight", 38f, TokenLayer.Component, "Height of one entry of the navigation rail.", 20f, 72f),
+        Size("layout.gap", 16f, TokenLayer.Component, "Space between cards and between regions of a window.", 0f, 64f),
 
         // Effects
         Flag("glint.enabled", true, "Let a light reflex travel along the header edge now and then.", TokenLayer.Effect),
@@ -105,8 +109,9 @@ internal static class BuiltinTokens
         Number("type.display.tracking", 0f, TokenLayer.Typography, "Extra letter spacing of headings, in pixels.", 0f, 6f),
         Size("type.size.body", 14f, TokenLayer.Typography, "Body text size.", 8f, 32f),
         Size("type.size.small", 12f, TokenLayer.Typography, "Captions and markers.", 8f, 32f),
-        Size("type.size.heading", 13f, TokenLayer.Typography, "Card and section headings.", 8f, 40f),
-        Size("type.size.title", 24f, TokenLayer.Typography, "Page titles.", 12f, 64f),
+        Size("type.size.heading", 16f, TokenLayer.Typography, "Card and section headings.", 8f, 40f),
+        Size("type.size.display", 26f, TokenLayer.Typography, "Page headings at the top of a view.", 12f, 72f),
+        Size("type.size.title", 19f, TokenLayer.Typography, "The window title in the title bar.", 12f, 64f),
     ];
 
     public static IReadOnlyList<ContrastRequirement> Contrast { get; } =

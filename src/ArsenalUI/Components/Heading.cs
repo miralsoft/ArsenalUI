@@ -5,11 +5,9 @@ namespace ArsenalUI;
 
 public sealed partial class ArFrame
 {
-    private const int MaxStackHeading = 256;
-
     /// <summary>
-    /// A section heading with the tang, the short house-colour bar before it. Set in capitals where
-    /// the theme asks for them, without allocating: the capitals are written into a stack buffer.
+    /// A section heading in the heading size with the tang, the short house-colour bar before it.
+    /// Set in capitals where the theme asks for them.
     /// </summary>
     /// <param name="text">The heading.</param>
     public void Heading(string text)
@@ -17,23 +15,18 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
 
-        Span<char> upper = stackalloc char[Math.Min(text.Length, MaxStackHeading)];
-        scoped ReadOnlySpan<char> shown = text;
-        if (Style.DisplayUpper && text.Length <= MaxStackHeading)
-        {
-            text.AsSpan().ToUpperInvariant(upper);
-            shown = upper;
-        }
-
-        var textSize = ImGui.CalcTextSize(shown);
-        var tang = new Vector2(Px(3f), textSize.Y * 0.8f);
-        var gap = Px(Style.SpaceUnit * 2f);
+        using var font = Font(FontRole.Heading);
+        var lineHeight = ImGui.GetTextLineHeight();
+        var tang = new Vector2(Px(3f), lineHeight * 0.72f);
+        var gap = Px(Style.SpaceUnit * 2.5f);
         var min = ImGui.GetCursorScreenPos();
-        ImGui.Dummy(new Vector2(tang.X + gap + textSize.X, textSize.Y));
 
-        var drawList = ImGui.GetWindowDrawList();
-        var tangMin = min + new Vector2(0f, (textSize.Y - tang.Y) * 0.5f);
-        drawList.AddRectFilled(tangMin, tangMin + tang, Style.House.Fill);
-        drawList.AddText(min + new Vector2(tang.X + gap, 0f), Style.Title, shown);
+        ImGui.GetWindowDrawList().AddRectFilled(
+            min + new Vector2(0f, (lineHeight - tang.Y) * 0.5f),
+            min + new Vector2(tang.X, (lineHeight + tang.Y) * 0.5f),
+            Style.House.Fill);
+
+        ImGui.SetCursorScreenPos(min + new Vector2(tang.X + gap, 0f));
+        Styled(text, Style.Title, Style.DisplayUpper);
     }
 }

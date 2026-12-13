@@ -29,14 +29,23 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Host object, frame scope, native style mapping, shape painter
 - [x] Button, Switch, Chip, Badge, Card, Heading; presets Schmiede and Ätherit as data
 - [x] Gallery plugin; one package with both assemblies, checked in CI
-- [ ] Owner: load the gallery in game, look at both presets and the round shape
-- [ ] Owner: frame cost from the gallery figure and Dalamud's plugin statistics
+- [x] Owner: load the gallery in game, look at both presets and the round shape
+- [x] Owner: frame cost from the gallery figure (90 to 108 µs); Dalamud's statistics still to read
 - [ ] Owner: two plugins on two ArsenalUI versions in one session (foundation waits on it)
 - [ ] Fonts per role, after the font-faces round
 
+## Phase 3: window shell and remaining components (in the gallery, owner reviews)
+
+- [x] More air and type roles; ArsenalWindow with own title bar, rail, status bar
+- [x] TextField, SearchField, Combo, Slider
+- [ ] Owner review in game; tune from the feedback
+- [ ] Click-through with a way back; collapse
+- [ ] SegmentedControl, Tabs, NumberField, Table, ProgressMeter, ProgressRing, Steps, EmptyState,
+      KeyValueList, Toast, Tooltip, ConfirmDialog, HelpMarker, FilterChips row, ContextColumn
+
 ## Later phases
 
-- [ ] Phases 3 to 8 as listed in architecture.md
+- [ ] Phases 4 to 8 as listed in architecture.md
 - [ ] Migration guide for Complete Fishbook (pilot runs in its own repository)
 
 ## Release

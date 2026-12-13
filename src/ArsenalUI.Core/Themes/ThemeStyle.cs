@@ -79,6 +79,14 @@ public sealed class ThemeStyle
         TableRowHeight = N("table.rowHeight");
         NavWidth = N("nav.width");
         StatusBarHeight = N("statusbar.height");
+        TitleBarHeight = N("titlebar.height");
+        FieldHeight = N("field.height");
+        NavItemHeight = N("nav.itemHeight");
+        Gap = N("layout.gap");
+        SmallSize = N("type.size.small");
+        HeadingSize = N("type.size.heading");
+        DisplaySize = N("type.size.display");
+        TitleSize = N("type.size.title");
 
         Glint = theme.Flag("glint.enabled")
             ? new GlintSchedule(N("glint.interval"), N("glint.duration"))
@@ -249,6 +257,30 @@ public sealed class ThemeStyle
 
     /// <summary>Height of the status bar.</summary>
     public float StatusBarHeight { get; }
+
+    /// <summary>Height of the title bar.</summary>
+    public float TitleBarHeight { get; }
+
+    /// <summary>Height of text fields, combos and sliders.</summary>
+    public float FieldHeight { get; }
+
+    /// <summary>Height of one navigation entry.</summary>
+    public float NavItemHeight { get; }
+
+    /// <summary>Space between cards and regions.</summary>
+    public float Gap { get; }
+
+    /// <summary>Size of captions and markers.</summary>
+    public float SmallSize { get; }
+
+    /// <summary>Size of card and section headings.</summary>
+    public float HeadingSize { get; }
+
+    /// <summary>Size of page headings.</summary>
+    public float DisplaySize { get; }
+
+    /// <summary>Size of the window title.</summary>
+    public float TitleSize { get; }
 
     /// <summary>When the glint runs, or null when the theme switches it off.</summary>
     public GlintSchedule? Glint { get; }

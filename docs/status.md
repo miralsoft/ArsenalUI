@@ -6,8 +6,9 @@ between different AIs. Update this at the end of every working session (M-08, R-
 ## Overall
 
 Architecture approved on 2026-12-13. Foundation 5.5.0 declared; the project follows
-`blueprints/dalamud-shared-library.md`. Phase 1 done; phase 2 built and committed locally, but
-**not yet seen running in the game**. Nothing pushed (R-22: ask first). No GitHub repository exists
+`blueprints/dalamud-shared-library.md`. Phase 1 and 2 done; phase 2 seen in game by the owner (90 to 108 µs per frame).
+Phase 3 started directly in the gallery (no further mockup round, owner decision): window shell,
+type roles, more air, fields. Phase 3 so far is built and committed, **not yet seen in game**. Nothing pushed (R-22: ask first). No GitHub repository exists
 yet, so CI has never run.
 
 ## Design
@@ -33,10 +34,11 @@ yet, so CI has never run.
   and licence texts, and declares no dependency; CI checks that on the built package.
 - **Not done in phase 2, and why:** fonts wait for the font-faces round (owner decision), so every
   role uses Dalamud's default font for now. Hover transitions and the glint are phase 4.
-- **Phase 2 gate still open:** (1) load the gallery as a dev plugin and look at both presets and
-  the round shape; (2) read the cost figure and Dalamud's plugin statistics; (3) two plugins on two
-  library versions in one session (the foundation waits on this measurement). All three need the
-  game, so they need the owner.
+- **Phase 3 so far (compiled, not yet seen in game):** ArsenalWindow (own title bar, rail, status
+  bar, pin and opacity), type roles via font handles, TextField, SearchField, Combo, Slider; the
+  gallery in pages. Next: the owner's review in game, then the remaining v1 components.
+- **Still open from phase 2:** Dalamud's plugin statistics; two plugins on two library versions in
+  one session (the foundation waits on this measurement).
 
 ## Checks run locally on 2026-12-13
 

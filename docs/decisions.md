@@ -103,3 +103,25 @@ Each entry: date, decision, short rationale.
 - (2026-12-13) The host takes the plugin's identifier from `IDalamudPluginInterface.InternalName`
   instead of a string the plugin passes in. Dalamud already keeps internal names unique among
   loaded plugins, and a parameter could be given a value two plugins share.
+- (2026-12-13) The gallery was seen in game for the first time: both presets and the round shape
+  render as designed, 90 to 108 µs per frame inside the ArsenalUI scope at scale 1.17. Owner
+  feedback: right direction, but too rigid and not modern enough; the title bar matters most.
+  Owner decision: no further mockup round; phase 3 is designed directly in the gallery, which the
+  owner reloads and reviews.
+- (2026-12-13) More air in the base theme: card padding 20, button 34, chip 30, switch 46 by 26,
+  status bar 32, and new tokens `titlebar.height`, `field.height`, `nav.itemHeight`, `layout.gap`
+  and `type.size.display`. Headings 16, window title 19, page headings 26. Rationale: the first in-game
+  look was dense and flat in hierarchy.
+- (2026-12-13) Until the font faces are chosen, the sized roles (small, heading, title, display) are
+  Dalamud's default font built at the theme's size through the plugin's own font atlas; body text
+  stays at the size the player set in Dalamud. Handles are released with the host and rebuilt only
+  when a size changes.
+- (2026-12-13) `ArsenalWindow` hides ImGui's title bar and draws its own: title, plugin buttons,
+  Dalamud's `TitleBarButtons`, and a window-options popup with pin and opacity. Click-through is
+  not re-offered yet: with ImGui's title bar gone, a click-through window would also stop taking
+  clicks on the title bar that turns it off, leaving the player without a way back (Dalamud
+  profile, reachability). To be solved before it is offered.
+- (2026-12-13) Fields put their label above the field, not to the right as ImGui does. Rationale: in
+  the first in-game look, ImGui's right-hand labels were cut off by the card edge.
+- (2026-12-13) The library's own words (close, window options, pin, opacity) are English constants
+  until the localisation step brings the en/de catalogue.

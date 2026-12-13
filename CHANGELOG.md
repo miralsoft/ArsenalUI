@@ -35,3 +35,15 @@ separately for each release.
 ### Changed
 
 - Declared foundation version raised to 5.5.0; the project follows the shared-library blueprint.
+- `ArsenalWindow`: a window with its own title bar (title in the title size, house seam, plugin
+  buttons with an attention marker, Dalamud's title bar buttons, pin and opacity), a navigation
+  rail with icons and counts, a padded scrolling content region and a status bar.
+- Type roles (small, heading, title, display) with font handles from the plugin's font atlas;
+  `Display`, `Caption`, `Paragraph`, `Gap`.
+- `TextField` and `SearchField` (label above, focus edge, clear button), `Combo` (themed list with a
+  tick on the chosen entry), `Slider` (value above the track, arrow keys).
+- The gallery uses the shell: pages Overview, Buttons, Inputs, Markers, Theme, Diagnostics.
+
+### Changed (since the first in-game look)
+
+- More air and a clearer size hierarchy in the base theme; headings in their own size.

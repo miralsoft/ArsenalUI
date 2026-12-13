@@ -1,0 +1,153 @@
+using System.Numerics;
+using ArsenalUI.Drawing;
+using Dalamud.Bindings.ImGui;
+
+namespace ArsenalUI;
+
+public sealed partial class ArFrame
+{
+    // The ImGui id of the field that held the keyboard last frame. The field's shape is drawn
+    // before the widget inside it, so its focus colour comes from the previous frame; one frame of
+    // delay is invisible and spares a second draw channel, which a card already uses.
+    private uint focusedField;
+
+    /// <summary>
+    /// A text field with its label above it, so a long label never pushes the field out of the
+    /// card. Focus shows as an accent edge and a heavier line, not only as a colour (UI-03).
+    /// </summary>
+    /// <param name="label">The label; empty or starting with "##" for none.</param>
+    /// <param name="value">The text, changed while the player types.</param>
+    /// <param name="maxLength">The most characters the field accepts.</param>
+    /// <param name="hint">Grey text shown while the field is empty.</param>
+    /// <returns>True on every frame the text changed.</returns>
+    public bool TextField(string label, ref string value, int maxLength = 256, string? hint = null)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        ArgumentNullException.ThrowIfNull(value);
+        ThrowIfClosed();
+
+        FieldLabel(label);
+        var (min, max) = FieldRect();
+        var padX = Px(Style.SpaceUnit * 3f);
+        DrawFieldShape(label, min, max);
+
+        var changed = InnerInput(label, ref value, maxLength, hint, new Vector2(min.X + padX, min.Y), max.X - min.X - (padX * 2f), max.Y - min.Y);
+        EndField(min, max);
+        return changed;
+    }
+
+    /// <summary>
+    /// A search field: a magnifier inside on the left, and a clear button on the right while it
+    /// holds text.
+    /// </summary>
+    /// <param name="id">The identifier; not shown.</param>
+    /// <param name="value">The search text.</param>
+    /// <param name="hint">Grey text shown while the field is empty, for example "Search fish".</param>
+    /// <returns>True on every frame the text changed, including when it was cleared.</returns>
+    public bool SearchField(string id, ref string value, string? hint = null)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        ArgumentNullException.ThrowIfNull(value);
+        ThrowIfClosed();
+
+        var (min, max) = FieldRect();
+        var height = max.Y - min.Y;
+        var icon = height * 0.42f;
+        var padX = Px(Style.SpaceUnit * 3f);
+        DrawFieldShape(id, min, max);
+
+        var drawList = ImGui.GetWindowDrawList();
+        var line = MathF.Max(1f, Px(Style.LineWidth) * 1.5f);
+        var iconMin = new Vector2(min.X + padX, min.Y + ((height - icon) * 0.5f));
+        Glyphs.Magnifier(drawList, iconMin, icon, Style.TextMuted, line);
+
+        var textStart = iconMin.X + icon + Px(Style.SpaceUnit * 2f);
+        var clearSize = value.Length > 0 ? height : 0f;
+        var changed = InnerInput(id, ref value, 256, hint, new Vector2(textStart, min.Y), max.X - textStart - padX - clearSize, height);
+
+        if (clearSize > 0f)
+        {
+            var clearMin = new Vector2(max.X - clearSize, min.Y);
+            ImGui.SetCursorScreenPos(clearMin);
+            ImGui.PushID(id);
+            if (ImGui.InvisibleButton("##clear", new Vector2(clearSize)))
+            {
+                value = string.Empty;
+                changed = true;
+            }
+
+            var hovered = ImGui.IsItemHovered();
+            ImGui.PopID();
+            var mark = height * 0.34f;
+            Glyphs.Cross(drawList, clearMin + new Vector2((clearSize - mark) * 0.5f), mark, hovered ? Style.Text : Style.TextMuted, line);
+        }
+
+        EndField(min, max);
+        return changed;
+    }
+
+    private void FieldLabel(string label)
+    {
+        if (!Label.Visible(label).IsEmpty)
+        {
+            Caption(label);
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 0.5f)));
+        }
+    }
+
+    private (Vector2 Min, Vector2 Max) FieldRect()
+    {
+        var min = ImGui.GetCursorScreenPos();
+        var width = MathF.Max(Px(60f), ImGui.CalcItemWidth());
+        return (min, min + new Vector2(width, Px(Style.FieldHeight)));
+    }
+
+    private void DrawFieldShape(string id, Vector2 min, Vector2 max)
+    {
+        var focused = focusedField != 0 && focusedField == ImGui.GetID(id);
+        var hovered = ImGui.IsMouseHoveringRect(min, max);
+        var edge = focused ? Style.Accent.Fill : (hovered ? Style.AccentLine : Style.CardLine);
+        var width = Px(Style.LineWidth) * (focused ? 2f : 1f);
+        painter.Surface(ImGui.GetWindowDrawList(), min, max, Style.Shape, CornersFor(Style.FieldCorner), Style.Field, edge, width);
+    }
+
+    private bool InnerInput(string id, ref string value, int maxLength, string? hint, Vector2 start, float width, float height)
+    {
+        var fieldId = ImGui.GetID(id);
+        var textHeight = ImGui.GetTextLineHeight();
+        ImGui.SetCursorScreenPos(new Vector2(start.X, start.Y + ((height - textHeight) * 0.5f)));
+
+        // The stock input draws only text and caret here; frame and border are the shape above.
+        ImGui.PushStyleColor(ImGuiCol.FrameBg, 0u);
+        ImGui.PushStyleColor(ImGuiCol.FrameBgHovered, 0u);
+        ImGui.PushStyleColor(ImGuiCol.FrameBgActive, 0u);
+        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, Vector2.Zero);
+        ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0f);
+        ImGui.PushID(id);
+        ImGui.SetNextItemWidth(MathF.Max(1f, width));
+        var changed = hint is null
+            ? ImGui.InputText("##value", ref value, maxLength)
+            : ImGui.InputTextWithHint("##value", hint, ref value, maxLength);
+        var active = ImGui.IsItemActive();
+        ImGui.PopID();
+        ImGui.PopStyleVar(2);
+        ImGui.PopStyleColor(3);
+
+        if (active)
+        {
+            focusedField = fieldId;
+        }
+        else if (focusedField == fieldId)
+        {
+            focusedField = 0;
+        }
+
+        return changed;
+    }
+
+    private static void EndField(Vector2 min, Vector2 max)
+    {
+        ImGui.SetCursorScreenPos(min);
+        ImGui.Dummy(max - min);
+    }
+}

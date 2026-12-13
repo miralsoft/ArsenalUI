@@ -43,7 +43,7 @@ public sealed class Plugin : IDalamudPlugin
 
         // The window system's name carries the plugin's internal name, like every root identifier.
         windows = new WindowSystem(pluginInterface.InternalName);
-        gallery = new GalleryWindow(ui) { IsOpen = true };
+        gallery = new GalleryWindow(ui) { IsOpen = true, AllowPinning = true };
         windows.AddWindow(gallery);
 
         commands.AddHandler(Command, new CommandInfo(OnCommand) { HelpMessage = "Opens or closes the ArsenalUI gallery." });

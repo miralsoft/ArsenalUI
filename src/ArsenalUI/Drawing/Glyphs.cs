@@ -63,4 +63,21 @@ internal static class Glyphs
         drawList.AddLine(new(x, min.Y + (size * 0.12f)), new(x, min.Y + (size * 0.62f)), color, thickness * 1.3f);
         drawList.AddCircleFilled(new(x, min.Y + (size * 0.84f)), thickness * 0.9f, color);
     }
+
+    /// <summary>A magnifier, for search.</summary>
+    public static void Magnifier(ImDrawListPtr drawList, Vector2 min, float size, uint color, float thickness)
+    {
+        var radius = size * 0.36f;
+        var center = min + new Vector2(radius + (thickness * 0.5f));
+        drawList.AddCircle(center, radius, color, 16, thickness);
+        var handle = center + new Vector2(radius * 0.72f);
+        drawList.AddLine(handle, min + new Vector2(size), color, thickness * 1.2f);
+    }
+
+    /// <summary>A chevron pointing down, for combos.</summary>
+    public static void ChevronDown(ImDrawListPtr drawList, Vector2 min, float size, uint color, float thickness)
+    {
+        drawList.AddLine(min + new Vector2(size * 0.15f, size * 0.35f), min + new Vector2(size * 0.5f, size * 0.7f), color, thickness);
+        drawList.AddLine(min + new Vector2(size * 0.5f, size * 0.7f), min + new Vector2(size * 0.85f, size * 0.35f), color, thickness);
+    }
 }
