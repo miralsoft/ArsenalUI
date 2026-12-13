@@ -6,7 +6,6 @@ using ArsenalUI.Core.Search;
 using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
-using Dalamud.Interface.Textures;
 
 namespace ArsenalUI;
 
@@ -231,10 +230,9 @@ public sealed partial class ArFrame
             var option = options[i];
             var inset = new Vector2(Px(3f));
             var tint = PackedColor.Lerp(0x73FFFFFFu, 0xFFFFFFFFu, MathF.Max(on, hovered ? 0.6f : 0f));
-            if (option.GameIcon is { } gameIcon && host.Textures is { } textures)
+            if (option.GameIcon is { } gameIcon && TryGameIcon(gameIcon, false, out var handle))
             {
-                var wrap = textures.GetFromGameIcon(new GameIconLookup(gameIcon)).GetWrapOrEmpty();
-                drawList.AddImage(wrap.Handle, min + inset, max - inset, Vector2.Zero, Vector2.One, tint);
+                drawList.AddImage(handle, min + inset, max - inset, Vector2.Zero, Vector2.One, tint);
             }
             else if (option.Icon is { } icon)
             {
@@ -498,10 +496,9 @@ public sealed partial class ArFrame
                 var list = ImGui.GetWindowDrawList();
                 var x = rowMin.X + box + Px(Style.SpaceUnit * 2f);
                 var option = options[i];
-                if (option.GameIcon is { } gameIcon && host.Textures is { } textures)
+                if (option.GameIcon is { } gameIcon && TryGameIcon(gameIcon, false, out var handle))
                 {
-                    var wrap = textures.GetFromGameIcon(new GameIconLookup(gameIcon)).GetWrapOrEmpty();
-                    list.AddImage(wrap.Handle, new Vector2(x, rowMin.Y), new Vector2(x + box, rowMin.Y + box));
+                    list.AddImage(handle, new Vector2(x, rowMin.Y), new Vector2(x + box, rowMin.Y + box));
                     x += box + Px(Style.SpaceUnit * 2f);
                 }
                 else if (option.Icon is { } icon)
@@ -667,10 +664,9 @@ public sealed partial class ArFrame
             x += mark + unit;
         }
 
-        if (option.GameIcon is { } gameIcon && host.Textures is { } textures)
+        if (option.GameIcon is { } gameIcon && TryGameIcon(gameIcon, false, out var handle))
         {
-            var wrap = textures.GetFromGameIcon(new GameIconLookup(gameIcon)).GetWrapOrEmpty();
-            drawList.AddImage(wrap.Handle, new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), new Vector2(x + lineHeight, min.Y + ((height + lineHeight) * 0.5f)));
+            drawList.AddImage(handle, new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), new Vector2(x + lineHeight, min.Y + ((height + lineHeight) * 0.5f)));
             x += lineHeight + (unit * 1.5f);
         }
         else if (option.Icon is { } icon)

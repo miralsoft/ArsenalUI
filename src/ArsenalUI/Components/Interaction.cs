@@ -83,7 +83,9 @@ public sealed partial class ArFrame
 
             if (gripHovered && !dragging)
             {
-                ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeNs);
+                // A hand: this can be picked up. Not the up-and-down resize arrows, which read as a
+                // size handle rather than as something to carry.
+                ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
                 ShowTooltip(host.Texts.ReorderHint);
             }
 
@@ -105,7 +107,8 @@ public sealed partial class ArFrame
                     changed = true;
                 }
 
-                ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeNs);
+                // While carried: the move cursor.
+                ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeAll);
             }
             else
             {

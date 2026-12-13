@@ -99,3 +99,8 @@ separately for each release.
 - FFXIV pieces: weather forecast, map link, currency, gear slots, ingredients, time windows, character card; Eorzea weather in Core.
 - Modern controls: reorder list, tree, virtual list, favourite star, inline edit, wizard, kanban, bulk action bar.
 - Display and feedback: ring and pie chart, calendar, comparison, achievement, status dot, and a confetti celebration on the window.
+
+### Fixed
+
+- A game icon id the game does not have no longer stops the window; a placeholder is drawn.
+- The reorder grip shows a hand, and the move cursor while dragging.

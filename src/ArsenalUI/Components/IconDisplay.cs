@@ -4,7 +4,6 @@ using ArsenalUI.Core.Game;
 using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
-using Dalamud.Interface.Textures;
 
 namespace ArsenalUI;
 
@@ -340,10 +339,9 @@ public sealed partial class ArFrame
     private void DrawGameIcon(ImDrawListPtr drawList, uint? iconId, Vector2 min, float side, string? fallback, uint tint = 0xFFFFFFFFu)
     {
         var max = min + new Vector2(side);
-        if (iconId is { } id && host.Textures is { } textures)
+        if (iconId is { } id && TryGameIcon(id, false, out var handle))
         {
-            var wrap = textures.GetFromGameIcon(new GameIconLookup(id)).GetWrapOrEmpty();
-            drawList.AddImage(wrap.Handle, min, max, Vector2.Zero, Vector2.One, tint);
+            drawList.AddImage(handle, min, max, Vector2.Zero, Vector2.One, tint);
             return;
         }
 

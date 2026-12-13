@@ -5,7 +5,6 @@ using ArsenalUI.Core.Time;
 using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
-using Dalamud.Interface.Textures;
 
 namespace ArsenalUI;
 
@@ -53,11 +52,10 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         var corners = CornersFor(Style.BadgeCorner);
         painter.Surface(drawList, min, max, Style.Shape, corners, Style.Field, Style.Edge, Px(Style.LineWidth));
-        if (host.Textures is { } textures)
+        if (TryGameIcon(iconId, highQuality, out var handle))
         {
-            var wrap = textures.GetFromGameIcon(new GameIconLookup(iconId, highQuality)).GetWrapOrEmpty();
             var inset = new Vector2(Px(2f));
-            drawList.AddImage(wrap.Handle, min + inset, max - inset);
+            drawList.AddImage(handle, min + inset, max - inset);
             painter.Stroke(drawList, min, max, Style.Shape, corners, Px(Style.LineWidth) * 0.5f, Style.Edge, Px(Style.LineWidth));
         }
         else

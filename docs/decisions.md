@@ -338,3 +338,11 @@ Each entry: date, decision, short rationale.
   unlock), `StatusDot` (online pulses, busy half filled, error a diamond, offline a ring) and the
   window's `Celebrate()`, a confetti burst over tested `Core.Motion.Confetti`, drawn on the
   foreground clipped to the window, nothing under reduced motion.
+- (2026-12-13) Fix from the owner's in-game test: the Eorzea page failed with Dalamud's
+  `IconNotFoundException` for the example icon id 33720; `ITextureProvider.GetFromGameIcon`
+  throws for an id the game does not have, and the window stopped drawing. Every game icon now goes
+  through one lookup (`TryGameIcon`) that uses `TryGetFromGameIcon`, catches any failure, draws the
+  placeholder, and remembers missing ids so they are not asked again every frame. Crash safety
+  (Dalamud profile): a wrong id from a plugin must cost an icon, never the window.
+- (2026-12-13) Reorder list cursor, owner feedback: the up-and-down resize arrows read as "cannot be
+  moved". Now a hand while over the grip and the move cursor while carrying.
