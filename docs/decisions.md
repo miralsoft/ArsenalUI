@@ -125,3 +125,15 @@ Each entry: date, decision, short rationale.
   the first in-game look, ImGui's right-hand labels were cut off by the card edge.
 - (2026-12-13) The library's own words (close, window options, pin, opacity) are English constants
   until the localisation step brings the en/de catalogue.
+- (2026-12-13) Second in-game look of the shell: owner calls it a modern design and the right way.
+  The stock ImGui widgets stay as the themed fallback for widgets without an ArsenalUI counterpart
+  and for plugins that call ImGui directly; they are not meant to match the own components.
+- (2026-12-13) Compact mode, asked for by the owner after GatherBuddy Reborn's: a title bar button
+  folds the whole window into a small bar (diamond, title, window options, unfold, close), and the
+  fold runs as a time-based animation of the window size in both directions (owner: "wirkt noch
+  moderner"), at once under reduced motion. The window keeps its expanded size and returns to it.
+  Known limit: ImGui stores the size it last saw, so a window closed while folded may reopen at the
+  bar's size after a reload; to be handled with the plugin-side window state.
+- (2026-12-13) Toasts belong to the window that shows them (`ArsenalWindow.ShowToast`), at most four,
+  drawn last inside the content region. Rejected: toasts on the host, which every window of a
+  plugin would draw again; and Dalamud's notification manager, which does not follow the theme.

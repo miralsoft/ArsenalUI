@@ -15,7 +15,7 @@ namespace ArsenalUI;
 /// keeps its identity, and the plugin's id keeps two plugins' windows apart in ImGui's shared
 /// context (shared-library blueprint section 4).
 /// </remarks>
-public abstract class ArsenalWindow : Window
+public abstract partial class ArsenalWindow : Window
 {
     private const ImGuiWindowFlags ShellFlags =
         ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.NoCollapse;

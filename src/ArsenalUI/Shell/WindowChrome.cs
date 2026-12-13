@@ -17,6 +17,19 @@ public sealed partial class ArFrame
     /// <summary>Draws an <see cref="ArsenalWindow"/>: background, title bar, rail, content, status bar.</summary>
     internal void DrawWindow(ArsenalWindow window)
     {
+        if (window.Fold != FoldState.None)
+        {
+            DrawFold(window);
+            return;
+        }
+
+        if (window.IsCompact)
+        {
+            DrawCompact(window);
+            return;
+        }
+
+        window.TrackExpandedSize();
         var pos = ImGui.GetWindowPos();
         var max = pos + ImGui.GetWindowSize();
         var drawList = ImGui.GetWindowDrawList();
@@ -106,6 +119,12 @@ public sealed partial class ArFrame
 
         var mark = button * 0.42f;
         Glyphs.Cross(drawList, new Vector2(bx, by) + new Vector2((button - mark) * 0.5f), mark, hovered ? Style.Text : Style.TextMuted, MathF.Max(1f, line * 1.5f));
+
+        if (window.AllowCompact)
+        {
+            bx -= button + gap;
+            CompactButton(window, drawList, new Vector2(bx, by), button);
+        }
 
         if (window.AllowPinning)
         {
@@ -285,6 +304,7 @@ public sealed partial class ArFrame
             ImGui.PushItemWidth(-1f);
             window.DrawContent(this);
             ImGui.PopItemWidth();
+            DrawToasts(window);
         }
 
         ImGui.EndChild();

@@ -47,3 +47,7 @@ separately for each release.
 ### Changed (since the first in-game look)
 
 - More air and a clearer size hierarchy in the base theme; headings in their own size.
+- `SegmentedControl`, `Tabs`, `Steps`, `ProgressMeter` (continuous or segmented), `ProgressRing`,
+  `NumberField`, `KeyValue`, `EmptyState`, `Tooltip`, `HelpMarker`, `ConfirmDialog`, and toasts on
+  `ArsenalWindow` (success, info, warning, error, with a running time bar).
+- Compact mode for `ArsenalWindow`: the window folds into a small bar and unfolds again, animated.

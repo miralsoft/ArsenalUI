@@ -12,7 +12,19 @@ internal sealed class GalleryWindow : ArsenalWindow
 {
     private static readonly string[] Cities = ["Limsa Lominsa", "Gridania", "Ul'dah", "Ishgard", "Kugane"];
 
+    private const int ThemePage = 8;
+
+    private static readonly string[] Views = ["List", "Map", "Timeline"];
+    private static readonly string[] TabNames = ["Missing", "Available", "Caught"];
+    private static readonly string[] StepNames = ["Travel", "Bait", "Cast", "Catch"];
+
     private readonly ThemeDocument roundShape;
+    private int view;
+    private int tab;
+    private int step = 1;
+    private float progress = 0.62f;
+    private int bait = 12;
+    private int tens = 50;
     private readonly TitleButton notes;
     private bool switchA = true;
     private bool switchB;
@@ -43,12 +55,16 @@ internal sealed class GalleryWindow : ArsenalWindow
         Navigation.Add(new NavItem("Overview", FontAwesomeIcon.Home));
         Navigation.Add(new NavItem("Buttons", FontAwesomeIcon.HandPointer));
         Navigation.Add(new NavItem("Inputs", FontAwesomeIcon.SlidersH));
+        Navigation.Add(new NavItem("Navigation", FontAwesomeIcon.Compass));
+        Navigation.Add(new NavItem("Progress", FontAwesomeIcon.ChartPie));
         Navigation.Add(new NavItem("Markers", FontAwesomeIcon.Tags) { Count = 5 });
+        Navigation.Add(new NavItem("Data", FontAwesomeIcon.ListUl));
+        Navigation.Add(new NavItem("Feedback", FontAwesomeIcon.CommentDots));
         Navigation.Add(new NavItem("Theme", FontAwesomeIcon.Palette));
         Navigation.Add(new NavItem("Diagnostics", FontAwesomeIcon.InfoCircle));
 
         notes = new TitleButton(FontAwesomeIcon.Star, "Notes (click to mark as read)", () => notes!.Attention = !notes.Attention) { Attention = true };
-        Buttons.Add(new TitleButton(FontAwesomeIcon.Cog, "Settings: opens the Theme page", () => Page = 4));
+        Buttons.Add(new TitleButton(FontAwesomeIcon.Cog, "Settings: opens the Theme page", () => Page = ThemePage));
         Buttons.Add(notes);
 
         roundShape = new ThemeDocument
@@ -74,17 +90,178 @@ internal sealed class GalleryWindow : ArsenalWindow
                 DrawInputs(ar);
                 break;
             case 3:
-                DrawMarkers(ar);
+                DrawNavigation(ar);
                 break;
             case 4:
-                DrawTheme(ar);
+                DrawProgress(ar);
                 break;
             case 5:
+                DrawMarkers(ar);
+                break;
+            case 6:
+                DrawData(ar);
+                break;
+            case 7:
+                DrawFeedback(ar);
+                break;
+            case ThemePage:
+                DrawTheme(ar);
+                break;
+            case 9:
                 DrawDiagnostics(ar);
                 break;
             default:
                 DrawOverview(ar);
                 break;
+        }
+    }
+
+    private void DrawNavigation(ArFrame ar)
+    {
+        ar.Display("Navigation", "Choices that switch a view: a segmented control, tabs, and the steps of a process.");
+        using (ar.Card("Segmented control", emphasis: true))
+        {
+            ar.SegmentedControl("view", ref view, Views);
+            ImGui.Dummy(new Vector2(0f, ar.Px(8f)));
+            ar.Caption($"Showing the {Views[view].ToLowerInvariant()} view");
+        }
+
+        ar.Gap();
+        using (ar.Card("Tabs"))
+        {
+            ar.Tabs("tabs", ref tab, TabNames);
+            ar.Paragraph(tab switch
+            {
+                0 => "Every fish still missing from the log.",
+                1 => "Fish you can catch in the next hour.",
+                _ => "Everything already caught.",
+            });
+        }
+
+        ar.Gap();
+        using (ar.Card("Steps"))
+        {
+            ar.Steps(StepNames, step);
+            ImGui.Dummy(new Vector2(0f, ar.Px(10f)));
+            if (ar.Button("Back##steps", ButtonKind.Tonal, enabled: step > 0))
+            {
+                step--;
+            }
+
+            ImGui.SameLine();
+            if (ar.Button("Next##steps", ButtonKind.Fill, enabled: step < StepNames.Length))
+            {
+                step++;
+            }
+        }
+    }
+
+    private void DrawProgress(ArFrame ar)
+    {
+        ar.Display("Progress", "The amount is always written out as well, never told by length alone.");
+        using (ar.Card("Meters", emphasis: true))
+        {
+            ar.ProgressMeter(progress, "Fishing log");
+            ImGui.Dummy(new Vector2(0f, ar.Px(12f)));
+            ar.ProgressMeter(7f / 12f, "Big fish this patch", segments: 12);
+            ImGui.Dummy(new Vector2(0f, ar.Px(12f)));
+            ar.Slider("Move the first meter", ref progress, 0f, 1f, "P0");
+        }
+
+        ar.Gap();
+        using (ar.Card("Rings"))
+        {
+            ar.ProgressRing(progress);
+            ImGui.SameLine(0f, ar.Px(24f));
+            ar.ProgressRing(7f / 12f, 64f, "7/12");
+            ImGui.SameLine(0f, ar.Px(24f));
+            ar.ProgressRing(1f, 44f);
+        }
+    }
+
+    private void DrawData(ArFrame ar)
+    {
+        ar.Display("Data", "Figures, facts and what a view shows when it has nothing to show.");
+        using (ar.Card("Number field"))
+        {
+            ar.NumberField("Bait in inventory", ref bait, 0, 999);
+            ImGui.Dummy(new Vector2(0f, ar.Px(10f)));
+            ar.NumberField("Step of ten", ref tens, 0, 1000, 10);
+        }
+
+        ar.Gap();
+        using (ar.Card("Key and value"))
+        {
+            ar.KeyValue("Fish caught", "1,284 of 1,402");
+            ar.KeyValue("Big fish", "112");
+            ar.KeyValue("Next window", "in 12 minutes");
+            ar.KeyValue("Home city", Cities[city]);
+        }
+
+        ar.Gap();
+        using (ar.Card("Empty state"))
+        {
+            ar.EmptyState("Nothing to fish right now", "Every fish you can catch at the moment is in your log. The next one becomes available in 12 minutes.", FontAwesomeIcon.Fish);
+        }
+    }
+
+    private void DrawFeedback(ArFrame ar)
+    {
+        ar.Display("Feedback", "Toasts, a confirm dialog, tooltips and help markers.");
+        using (ar.Card("Toasts", emphasis: true))
+        {
+            if (ar.Button("Success", ButtonKind.Tonal))
+            {
+                ShowToast("Route saved.", ToastKind.Success);
+            }
+
+            ImGui.SameLine();
+            if (ar.Button("Info", ButtonKind.Tonal))
+            {
+                ShowToast("A new patch adds 34 fish.", ToastKind.Info);
+            }
+
+            ImGui.SameLine();
+            if (ar.Button("Warning", ButtonKind.Tonal))
+            {
+                ShowToast("Bait runs low: 3 left.", ToastKind.Warning);
+            }
+
+            ImGui.SameLine();
+            if (ar.Button("Error", ButtonKind.Tonal))
+            {
+                ShowToast("The route could not be loaded.", ToastKind.Error, 6f);
+            }
+        }
+
+        ar.Gap();
+        using (ar.Card("Confirm dialog"))
+        {
+            if (ar.Button("Reset progress", ButtonKind.Danger))
+            {
+                ar.OpenConfirm("##reset");
+            }
+
+            var result = ar.ConfirmDialog("##reset", "Reset progress?", "This clears every fish marked as caught in this plugin. Your in-game log is not touched.", "Reset", destructive: true);
+            if (result == ConfirmResult.Confirmed)
+            {
+                ShowToast("Progress reset.", ToastKind.Success);
+            }
+            else if (result == ConfirmResult.Cancelled)
+            {
+                ShowToast("Nothing was changed.", ToastKind.Info);
+            }
+        }
+
+        ar.Gap();
+        using (ar.Card("Tooltips and help"))
+        {
+            ar.Button("Hover me", ButtonKind.Text);
+            ar.Tooltip("Tooltips use the popup surface and wrap at a readable width.");
+            ImGui.SameLine(0f, ar.Px(24f));
+            ImGui.TextUnformatted("Fisher's Intuition");
+            ImGui.SameLine();
+            ar.HelpMarker("Some fish only bite while Fisher's Intuition is active. Catch the listed fish first to get it.");
         }
     }
 

@@ -8,7 +8,9 @@ between different AIs. Update this at the end of every working session (M-08, R-
 Architecture approved on 2026-12-13. Foundation 5.5.0 declared; the project follows
 `blueprints/dalamud-shared-library.md`. Phase 1 and 2 done; phase 2 seen in game by the owner (90 to 108 µs per frame).
 Phase 3 started directly in the gallery (no further mockup round, owner decision): window shell,
-type roles, more air, fields. Phase 3 so far is built and committed, **not yet seen in game**. Nothing pushed (R-22: ask first). No GitHub repository exists
+type roles, more air, fields. Shell and fields seen in game and approved by the owner; the second batch (navigation,
+progress, data, feedback components, compact mode with fold animation) is built and committed,
+**not yet seen in game**. Nothing pushed (R-22: ask first). No GitHub repository exists
 yet, so CI has never run.
 
 ## Design

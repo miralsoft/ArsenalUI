@@ -38,10 +38,13 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 
 - [x] More air and type roles; ArsenalWindow with own title bar, rail, status bar
 - [x] TextField, SearchField, Combo, Slider
-- [ ] Owner review in game; tune from the feedback
-- [ ] Click-through with a way back; collapse
-- [ ] SegmentedControl, Tabs, NumberField, Table, ProgressMeter, ProgressRing, Steps, EmptyState,
-      KeyValueList, Toast, Tooltip, ConfirmDialog, HelpMarker, FilterChips row, ContextColumn
+- [ ] Owner review in game of the second batch; tune from the feedback
+- [x] Owner review in game of the shell (modern, right way)
+- [x] Compact mode with fold animation
+- [x] SegmentedControl, Tabs, Steps, ProgressMeter, ProgressRing, NumberField, KeyValue, EmptyState,
+      Tooltip, HelpMarker, ConfirmDialog, toasts
+- [ ] Click-through with a way back
+- [ ] Table, FilterChips row, ContextColumn; window state (compact, size) kept across reloads
 
 ## Later phases
 
