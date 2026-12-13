@@ -9,8 +9,10 @@ public sealed partial class ArFrame
     internal void DrawOverlay(ArsenalOverlay overlay)
     {
         ThrowIfClosed();
+        ImGui.SetWindowFontScale(host.TextScale);
         var pos = ImGui.GetWindowPos();
         var size = ImGui.GetWindowSize();
+        overlay.LastSize = size;
         var drawList = ImGui.GetWindowDrawList();
         var pad = Px(Style.SpaceUnit * 3f);
         var opacity = Math.Clamp(overlay.BackgroundOpacity, 0f, 1f);

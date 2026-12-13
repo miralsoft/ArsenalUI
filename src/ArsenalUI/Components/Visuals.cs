@@ -165,7 +165,45 @@ public sealed partial class ArFrame
     /// <param name="selected">The selected day, or null; set on a click.</param>
     /// <param name="marks">How many marks a day carries, for example events; null for none.</param>
     /// <returns>True on the frame a day was clicked.</returns>
-    public bool Calendar(string id, ref DateOnly? selected, Func<DateOnly, int>? marks = null)
+    public bool Calendar(string id, ref DateOnly? selected, Func<DateOnly, int>? marks = null) => CalendarCore(id, ref selected, marks, null);
+
+    /// <summary>
+    /// A month calendar with coloured marks, for example one colour per team: up to three dots per
+    /// day in the colours given, and "+N" when there are more. Pair it with <see cref="CalendarLegend"/>.
+    /// </summary>
+    /// <returns>True on the frame a day was clicked.</returns>
+    public bool Calendar(string id, ref DateOnly? selected, Func<DateOnly, IReadOnlyList<uint>> coloredMarks)
+    {
+        ArgumentNullException.ThrowIfNull(coloredMarks);
+        return CalendarCore(id, ref selected, null, coloredMarks);
+    }
+
+    /// <summary>The legend of a calendar's colours: a dot and a name each, on one line, wrapping.</summary>
+    public void CalendarLegend(IReadOnlyList<(string Name, uint Color)> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        ThrowIfClosed();
+        var lineHeight = ImGui.GetTextLineHeight();
+        using var font = Font(FontRole.Small);
+        for (var i = 0; i < entries.Count; i++)
+        {
+            var (name, color) = entries[i];
+            var size = new Vector2(lineHeight + ImGui.CalcTextSize(name).X, lineHeight);
+            if (i > 0)
+            {
+                ImGui.SameLine(0f, Px(Style.Gap));
+            }
+
+            WrapIfNeeded(size.X);
+            var at = ImGui.GetCursorScreenPos();
+            ImGui.Dummy(size);
+            var drawList = ImGui.GetWindowDrawList();
+            drawList.AddCircleFilled(at + new Vector2(lineHeight * 0.35f, lineHeight * 0.5f), lineHeight * 0.22f, color);
+            drawList.AddText(at + new Vector2(lineHeight * 0.8f, 0f), Style.TextSecondary, name);
+        }
+    }
+
+    private bool CalendarCore(string id, ref DateOnly? selected, Func<DateOnly, int>? marks, Func<DateOnly, IReadOnlyList<uint>>? coloredMarks)
     {
         ArgumentNullException.ThrowIfNull(id);
         ThrowIfClosed();
@@ -271,11 +309,25 @@ public sealed partial class ArFrame
                 drawList.AddText(cellMin + new Vector2((cellSize.X - size.X) * 0.5f, (cellSize.Y - size.Y) * 0.4f), isSelected ? Style.Accent.Text : Style.Text, digits[..written]);
             }
 
-            var count = Math.Min(3, marks?.Invoke(date) ?? 0);
+            var colors = coloredMarks?.Invoke(date);
+            var total = colors?.Count ?? marks?.Invoke(date) ?? 0;
+            var count = Math.Min(3, total);
             for (var m = 0; m < count; m++)
             {
                 var dot = new Vector2(cellMin.X + (cellSize.X * 0.5f) + ((m - ((count - 1) * 0.5f)) * Px(6f)), cellMin.Y + cellSize.Y - Px(5f));
-                drawList.AddCircleFilled(dot, Px(2f), isSelected ? Style.Accent.Text : Style.House.Fill);
+                var dotColor = colors is not null ? colors[m] : isSelected ? Style.Accent.Text : Style.House.Fill;
+                drawList.AddCircleFilled(dot, Px(2.2f), dotColor);
+            }
+
+            if (total > 3)
+            {
+                // More than fit: "+N" in the top right corner of the day.
+                var more = digits;
+                more[0] = '+';
+                (total - 3).TryFormat(more[1..], out var w, provider: CultureInfo.InvariantCulture);
+                using var small = Font(FontRole.Small);
+                var moreSize = ImGui.CalcTextSize(more[..(w + 1)]);
+                drawList.AddText(new Vector2(cellMin.X + cellSize.X - moreSize.X - Px(2f), cellMin.Y + Px(1f)), isSelected ? Style.Accent.Text : Style.TextMuted, more[..(w + 1)]);
             }
         }
 

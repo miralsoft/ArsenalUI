@@ -39,6 +39,34 @@ public abstract class ArsenalOverlay : Window
     /// <summary>The opacity of the background, 0 for none to 1 for solid. Store it in the plugin's configuration.</summary>
     public float BackgroundOpacity { get; set; } = 0.8f;
 
+    /// <summary>
+    /// Where the overlay goes, for example next to a game window: while set, it is placed there
+    /// every frame and not drawn while the placement says no (the game window is closed, or
+    /// something covers the spot). Null for a free overlay the player moves.
+    /// </summary>
+    public IOverlayPlacement? Placement { get; set; }
+
+    internal Vector2 LastSize { get; set; } = new(64f, 64f);
+
+    /// <inheritdoc />
+    public override bool DrawConditions()
+    {
+        if (Placement is not { } placement)
+        {
+            Position = null;
+            return true;
+        }
+
+        if (!placement.TryPlace(LastSize, out var position))
+        {
+            return false;
+        }
+
+        Position = position;
+        PositionCondition = ImGuiCond.Always;
+        return true;
+    }
+
     /// <summary>Raised when the overlay's own menu changed <see cref="Locked"/> or <see cref="BackgroundOpacity"/>, so the plugin can save them.</summary>
     public event Action? SettingsChanged;
 
@@ -78,4 +106,11 @@ public abstract class ArsenalOverlay : Window
     protected internal abstract void DrawContent(ArFrame ar);
 
     internal void RaiseSettingsChanged() => SettingsChanged?.Invoke();
+}
+
+/// <summary>Places an <see cref="ArsenalOverlay"/>; <c>ArsenalUI.GameUi</c> has placements next to game windows.</summary>
+public interface IOverlayPlacement
+{
+    /// <summary>The top left corner for an overlay of <paramref name="size"/>, in screen pixels; false to hide it this frame.</summary>
+    bool TryPlace(Vector2 size, out Vector2 position);
 }

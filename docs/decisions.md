@@ -410,3 +410,29 @@ Each entry: date, decision, short rationale.
   `Core.Search.QueryTokens` (only known keys become filters), `FormErrors` with `FormAnchor`,
   `DocumentTabs`, `FloatingActions`; on the window `ShowProgress` (a toast found again by key) and
   `ShowBanner`.
+- (2026-12-13) Plugin kit, from a read-only survey of the owner's four plugins (Complete
+  Fishbook, Fate Compass, Gearbook, Eorzea Arsenal), owner: "Ja, alles bauen". Shared needs:
+  release notes with Added/Changed/Fixed/Removed sections and a JSON reader in the plugins' own
+  shape (`ReleaseNotes.Parse`, tested); `DependencyPanel` over Dalamud's installed plugins with
+  install, enable, update, repository and open actions; `DependsOn` for indented, greyed settings;
+  `ArsenalUi.TextScale` (0.8 to 1.6, applied to the scale and to the window font, so popups and
+  tooltips keep Dalamud's size); table rows that are greyed or pinned, `MultiSelection` and
+  `Pinning` in Core (tested) with `Select` and `SelectAllShortcut`; `SavedViews`. Plugin-specific:
+  `CompassNeedle`, `GameTile` and `TileGrid`, `TileStrip`, `LayeredIcon`, `StageTrack`, coloured
+  calendar marks with "+N" and `CalendarLegend`, `AvailabilityGrid`, `MitigationTimeline`,
+  `SourcingSteps`, `AccountConnect`, `SecretField`, `ArmButton`.
+- (2026-12-13) `ArsenalUI.GameUi` now references FFXIVClientStructs (as shipped with Dalamud) and
+  allows unsafe code. Rejected alternative: staying on Dalamud's wrappers only, which cannot tell
+  which game windows are open, so the overlay could not step aside, and cannot play the chat
+  sound. Both the minimap launcher of two plugins and their own code need exactly this. The main
+  package stays free of it; GameUi keeps the crash-safety rule (any failure counts as "not
+  covered", an anchor that fails once is off for the session). New there: `GameWindows.IsCovered`,
+  `AddonAnchor` (an `IOverlayPlacement` for `ArsenalOverlay`, beside a game window, flipping sides
+  when there is no room), `MinimapAnchor.HideWhenCovered` (on by default) and `PluginMessenger`
+  (tagged chat lines, notifications with optional sound and echo).
+- (2026-12-13) Not built from the survey list: horizontal scrolling with a fixed first column for
+  the general table. The one place it is used, Eorzea Arsenal's mitigation table, is covered by
+  `MitigationTimeline`, which has the fixed row names and a scrolling time axis; the general table
+  draws its own columns, and a frozen column there would be a larger change than the need. Game
+  hooks (desynthesis, gear set equipping, map markers, game context menu and tooltip text) stay in
+  the plugins: they are game logic, not interface.

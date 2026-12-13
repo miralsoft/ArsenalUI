@@ -80,6 +80,40 @@ internal sealed class LibraryText
         PagePrevious = catalog["page.previous"];
         PageNext = catalog["page.next"];
         FormErrorsTitle = catalog["form.errors"];
+        NotesAdded = catalog["notes.added"];
+        NotesChanged = catalog["notes.changed"];
+        NotesFixed = catalog["notes.fixed"];
+        NotesRemoved = catalog["notes.removed"];
+        DependencyReady = catalog["dep.ready"];
+        DependencyMissing = catalog["dep.missing"];
+        DependencyDisabled = catalog["dep.disabled"];
+        DependencyOutdated = catalog["dep.outdated"];
+        DependencyOptional = catalog["dep.optional"];
+        DependencyInstall = catalog["dep.install"];
+        DependencyEnable = catalog["dep.enable"];
+        DependencyUpdate = catalog["dep.update"];
+        DependencyOpen = catalog["dep.open"];
+        DependencyCopyRepository = catalog["dep.copyRepo"];
+        DependencyRepositorySettings = catalog["dep.repoSettings"];
+        ViewDelete = catalog["view.delete"];
+        ViewHint = catalog["view.hint"];
+        ViewSave = catalog["view.save"];
+        ViewName = catalog["view.name"];
+        ViewSaveConfirm = catalog["view.saveConfirm"];
+        MitTooEarly = catalog["mit.early"];
+        AccountEnterCode = catalog["account.enterCode"];
+        AccountOpenPage = catalog["account.openPage"];
+        AccountWaiting = catalog["account.waiting"];
+        AccountConnected = catalog["account.connected"];
+        AccountNotConnected = catalog["account.notConnected"];
+        AccountConnect = catalog["account.connect"];
+        AccountDisconnect = catalog["account.disconnect"];
+        AccountFailed = catalog["account.failed"];
+        AccountRetry = catalog["account.retry"];
+        SecretShow = catalog["secret.show"];
+        SecretHide = catalog["secret.hide"];
+        SecretPaste = catalog["secret.paste"];
+        ArmConfirm = catalog["arm.confirm"];
         EditHint = catalog["edit.hint"];
         FavoriteAdd = catalog["favorite.add"];
         FavoriteRemove = catalog["favorite.remove"];
@@ -284,6 +318,74 @@ internal sealed class LibraryText
     public string PageNext { get; }
 
     public string FormErrorsTitle { get; }
+
+    public string NotesAdded { get; }
+
+    public string NotesChanged { get; }
+
+    public string NotesFixed { get; }
+
+    public string NotesRemoved { get; }
+
+    public string DependencyReady { get; }
+
+    public string DependencyMissing { get; }
+
+    public string DependencyDisabled { get; }
+
+    public string DependencyOutdated { get; }
+
+    public string DependencyOptional { get; }
+
+    public string DependencyInstall { get; }
+
+    public string DependencyEnable { get; }
+
+    public string DependencyUpdate { get; }
+
+    public string DependencyOpen { get; }
+
+    public string DependencyCopyRepository { get; }
+
+    public string DependencyRepositorySettings { get; }
+
+    public string ViewDelete { get; }
+
+    public string ViewHint { get; }
+
+    public string ViewSave { get; }
+
+    public string ViewName { get; }
+
+    public string ViewSaveConfirm { get; }
+
+    public string MitTooEarly { get; }
+
+    public string AccountEnterCode { get; }
+
+    public string AccountOpenPage { get; }
+
+    public string AccountWaiting { get; }
+
+    public string AccountConnected { get; }
+
+    public string AccountNotConnected { get; }
+
+    public string AccountConnect { get; }
+
+    public string AccountDisconnect { get; }
+
+    public string AccountFailed { get; }
+
+    public string AccountRetry { get; }
+
+    public string SecretShow { get; }
+
+    public string SecretHide { get; }
+
+    public string SecretPaste { get; }
+
+    public string ArmConfirm { get; }
 
     public string EditHint { get; }
 

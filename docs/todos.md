@@ -80,4 +80,6 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Gathering and crafting pieces (owner: "bau alles in dieser Reihenfolge")
 - [x] Tools pieces (owner: "bau alles in dieser Reihenfolge")
 - [x] Workshop pieces and the overlay window (owner: "Füge einfach alle noch hinzu")
-- [ ] Owner: look at the new gallery pages in game (Game HUD, Content, Crafting, Tools, Workshop and the overlay)
+- [x] Plugin kit from the survey of the four plugins (owner: "Ja, alles bauen")
+- [ ] Owner: look at the new gallery pages in game (Game HUD, Content, Crafting, Tools, Workshop, Plugin kit, both overlays)
+- [ ] Move the four plugins onto ArsenalUI once it is released (their switches, help markers, release notes, minimap buttons and DTR entries are now in the library)

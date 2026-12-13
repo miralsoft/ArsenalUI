@@ -16,7 +16,7 @@ public sealed record TableColumn(string Header, float Weight = 1f)
 }
 
 /// <summary>
-/// The open table, returned by <see cref="ArFrame.Table"/>. Add rows with <see cref="Row"/> and
+/// The open table, returned by <see cref="ArFrame.Table"/>. Add rows with <see cref="Row(bool, float?)"/> and
 /// fill each with one cell call per column; dispose it to close the table.
 /// </summary>
 public readonly struct TableScope : IDisposable
@@ -38,7 +38,14 @@ public readonly struct TableScope : IDisposable
     /// </summary>
     /// <param name="selected">Whether the row is the selected one.</param>
     /// <param name="progress">A share from 0 to 1 drawn as a thin bar along the row's bottom edge, or null.</param>
-    public bool Row(bool selected = false, float? progress = null) => frame?.TableRow(selected, progress) ?? false;
+    public bool Row(bool selected = false, float? progress = null) => frame?.TableRow(selected, progress, false, false) ?? false;
+
+    /// <summary>
+    /// Starts a row that may be greyed out, for an entry that does not apply now but stays in the
+    /// list, or pinned, marked in the house colour, for one kept at the top whatever the sort (put
+    /// it first with <c>Pinning.Sort</c>). Returns true on the frame it was clicked.
+    /// </summary>
+    public bool Row(bool selected, float? progress, bool dimmed, bool pinned = false) => frame?.TableRow(selected, progress, dimmed, pinned) ?? false;
 
     /// <summary>The next cell: text, in the body colour or the one given.</summary>
     public void Cell(string text, uint? color = null) => frame?.TableCell(text, color);
@@ -72,6 +79,7 @@ public sealed partial class ArFrame
     private int tableCell;
     private int tableRows;
     private Vector2 tableRowMin;
+    private bool tableRowDimmed;
     private float tableRowHeight;
     private float tableCellPad;
     private bool tableInChild;
@@ -215,7 +223,7 @@ public sealed partial class ArFrame
         return new TableScope(this, sortChanged);
     }
 
-    internal bool TableRow(bool selected, float? progress)
+    internal bool TableRow(bool selected, float? progress, bool dimmed, bool pinned)
     {
         if (tableColumns is null)
         {
@@ -250,6 +258,13 @@ public sealed partial class ArFrame
             drawList.AddRectFilled(new Vector2(min.X, max.Y - Px(2f)), new Vector2(end, max.Y), Style.AccentLine);
         }
 
+        if (pinned)
+        {
+            drawList.AddRectFilled(min, max, (Style.House.Fill & 0x00FFFFFFu) | 0x22000000u);
+            drawList.AddRectFilled(new Vector2(max.X - Px(3f), min.Y + (tableRowHeight * 0.2f)), new Vector2(max.X, max.Y - (tableRowHeight * 0.2f)), Style.House.Fill);
+        }
+
+        tableRowDimmed = dimmed;
         tableRowMin = min;
         tableCell = 0;
         return clicked;
@@ -268,7 +283,7 @@ public sealed partial class ArFrame
         var textSize = ImGui.CalcTextSize(text);
         var x = column.AlignRight ? cellMax.X - tableCellPad - textSize.X : cellMin.X + tableCellPad;
         drawList.PushClipRect(cellMin, cellMax - new Vector2(tableCellPad * 0.5f, 0f), true);
-        drawList.AddText(new Vector2(x, cellMin.Y + ((tableRowHeight - textSize.Y) * 0.5f)), color ?? Style.Text, text);
+        drawList.AddText(new Vector2(x, cellMin.Y + ((tableRowHeight - textSize.Y) * 0.5f)), tableRowDimmed ? Style.TextFaint : color ?? Style.Text, text);
         drawList.PopClipRect();
     }
 

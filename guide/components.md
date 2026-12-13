@@ -267,6 +267,29 @@ abbreviation.
 | `ar.DocumentTabs("id", tabs, ref index)` | Closable, movable tabs. |
 | `ar.FloatingActions("id", actions)` | A round button that fans out actions. |
 
+## Plugin kit
+
+| Call | Notes |
+|---|---|
+| `ReleaseNotes.Parse(json, out error)` + `ar.WhatsNew(notes, lastSeen)` | Sections New, Changed, Fixed, Removed. |
+| `ar.DependencyPanel(dependencies)` | Other plugins and how to fix them. |
+| `using (ar.DependsOn(enabled, reason))` | Indented, greyed settings. |
+| `ar.TextScaleSetting(label, ref scale)` + `ui.TextScale` | The plugin's own text size. |
+| `table.Row(selected, progress, dimmed, pinned)` | Greyed and pinned rows. |
+| `ar.Select(selection, key, order)` / `ar.SelectAllShortcut(...)` | Click, Ctrl, Shift, Ctrl+A over `MultiSelection`. |
+| `ar.SavedViews("id", views, state)` | Named filter sets. |
+| `ar.CompassNeedle(angle)` | Points to a target. |
+| `ar.GameTile("id", icon, marks)` / `ar.TileGrid(count, draw)` | Icon tiles with marks, laid out. |
+| `ar.TileStrip("id", count, draw, pinnedRight: 2)` | A scrolling strip. |
+| `ar.LayeredIcon(base, fill, overlay)` | An icon from layers. |
+| `ar.StageTrack("id", stages, names)` | Stages held, ticked, missing. |
+| `ar.Calendar("id", ref day, date => colours)` + `ar.CalendarLegend(...)` | Coloured marks. |
+| `ar.AvailabilityGrid("id", slots, days)` | Mark half hours by dragging. |
+| `ar.MitigationTimeline("id", mechanics, lanes, seconds)` | A plan over time. |
+| `ar.SourcingSteps(steps)` | How to get an item. |
+| `ar.AccountConnect("id", state)` / `ar.SecretField(...)` | Device-code connection; an API key. |
+| `ar.ArmButton("Delete")` | Asks with a second click. |
+
 ## Visuals
 
 | Call | Notes |

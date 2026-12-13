@@ -198,24 +198,49 @@ public sealed partial class ArFrame
                 ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
                 foreach (var item in note.Items)
                 {
-                    var min = ImGui.GetCursorScreenPos();
-                    var lineHeight = ImGui.GetTextLineHeight();
-                    var dot = Px(5f);
-                    ImGui.GetWindowDrawList().AddQuadFilled(
-                        min + new Vector2(dot * 0.5f, (lineHeight * 0.5f) - (dot * 0.5f)),
-                        min + new Vector2(dot, lineHeight * 0.5f),
-                        min + new Vector2(dot * 0.5f, (lineHeight * 0.5f) + (dot * 0.5f)),
-                        min + new Vector2(0f, lineHeight * 0.5f),
-                        Style.House.Fill);
-                    ImGui.SetCursorScreenPos(min + new Vector2(dot + Px(Style.SpaceUnit * 2.5f), 0f));
-                    ImGui.PushTextWrapPos(0f);
-                    ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
-                    ImGui.TextUnformatted(item);
-                    ImGui.PopStyleColor();
-                    ImGui.PopTextWrapPos();
+                    NoteBullet(item);
+                }
+
+                // Grouped notes: a badge per kind, then its items.
+                foreach (var section in note.Sections)
+                {
                     ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+                    var (label, state) = section.Kind switch
+                    {
+                        ReleaseChange.Added => (host.Texts.NotesAdded, BadgeState.Ok),
+                        ReleaseChange.Changed => (host.Texts.NotesChanged, BadgeState.Wait),
+                        ReleaseChange.Fixed => (host.Texts.NotesFixed, BadgeState.Neutral),
+                        _ => (host.Texts.NotesRemoved, BadgeState.Danger),
+                    };
+                    Badge(label, state, compact: true);
+                    ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 0.5f)));
+                    foreach (var item in section.Items)
+                    {
+                        NoteBullet(item);
+                    }
                 }
             }
         }
+    }
+
+    /// <summary>One line of a release note: a diamond in the house colour and the wrapped text.</summary>
+    private void NoteBullet(string item)
+    {
+        var min = ImGui.GetCursorScreenPos();
+        var lineHeight = ImGui.GetTextLineHeight();
+        var dot = Px(5f);
+        ImGui.GetWindowDrawList().AddQuadFilled(
+            min + new Vector2(dot * 0.5f, (lineHeight * 0.5f) - (dot * 0.5f)),
+            min + new Vector2(dot, lineHeight * 0.5f),
+            min + new Vector2(dot * 0.5f, (lineHeight * 0.5f) + (dot * 0.5f)),
+            min + new Vector2(0f, lineHeight * 0.5f),
+            Style.House.Fill);
+        ImGui.SetCursorScreenPos(min + new Vector2(dot + Px(Style.SpaceUnit * 2.5f), 0f));
+        ImGui.PushTextWrapPos(0f);
+        ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
+        ImGui.TextUnformatted(item);
+        ImGui.PopStyleColor();
+        ImGui.PopTextWrapPos();
+        ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
     }
 }

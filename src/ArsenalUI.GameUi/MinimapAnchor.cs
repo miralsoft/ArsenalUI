@@ -34,6 +34,12 @@ public sealed class MinimapAnchor : ILauncherAnchor
     /// <summary>Why it switched itself off, or null.</summary>
     public string? Problem { get; private set; }
 
+    /// <summary>Whether the launcher hides while a game window the player opened lies over it.</summary>
+    public bool HideWhenCovered { get; set; } = true;
+
+    /// <summary>The size the launcher takes, in unscaled pixels, for the covering test.</summary>
+    public float CoverSize { get; set; } = 40f;
+
     /// <inheritdoc />
     public Vector2? Position
     {
@@ -52,7 +58,9 @@ public sealed class MinimapAnchor : ILauncherAnchor
                     return null;
                 }
 
-                return addon.Position + new Vector2(0f, addon.ScaledHeight);
+                var position = addon.Position + new Vector2(0f, addon.ScaledHeight);
+                var size = new Vector2(CoverSize * Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale);
+                return HideWhenCovered && GameWindows.IsCovered(position, position + size, "_NaviMap") ? null : position;
             }
 #pragma warning disable CA1031 // Any failure reading the game's interface ends the feature for the session, by design.
             catch (Exception ex)

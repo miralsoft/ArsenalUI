@@ -76,3 +76,11 @@ internal sealed class TimerOverlay(ArsenalUi ui) : ArsenalOverlay(ui, "Timer", "
     protected override void DrawContent(ArFrame ar) => ar.EorzeaClock();
 }
 ```
+
+### Overlays beside game windows
+
+With `ArsenalUI.GameUi`, an overlay can follow a game window: set
+`Placement = new AddonAnchor(gameGui, "ItemDetail", AnchorSide.Right)` and it appears beside the
+item tooltip while it is open, on the other side when there is no room. With `HideWhenCovered` it
+steps aside when another game window lies over its spot; `MinimapAnchor` does that for the
+launcher by default.

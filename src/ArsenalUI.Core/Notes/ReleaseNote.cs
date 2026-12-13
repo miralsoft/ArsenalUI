@@ -9,6 +9,9 @@ public sealed record ReleaseNote(string Version, string Date, IReadOnlyList<stri
     /// <summary>One or two sentences above the items that say what the version is about, or null.</summary>
     public string? Summary { get; init; }
 
+    /// <summary>The changes grouped as added, changed, fixed and removed; empty when the note only has <see cref="Items"/>.</summary>
+    public IReadOnlyList<ReleaseSection> Sections { get; init; } = [];
+
     /// <summary>
     /// True when <paramref name="version"/> is newer than <paramref name="lastSeen"/>. Nothing seen
     /// yet counts every version as new; a version that does not parse is never new.
@@ -23,3 +26,24 @@ public sealed record ReleaseNote(string Version, string Date, IReadOnlyList<stri
         return lastSeen is null || !System.Version.TryParse(lastSeen, out var seen) || current > seen;
     }
 }
+
+/// <summary>What kind of change a release note section lists.</summary>
+public enum ReleaseChange
+{
+    /// <summary>New.</summary>
+    Added,
+
+    /// <summary>Works differently now.</summary>
+    Changed,
+
+    /// <summary>A fault mended.</summary>
+    Fixed,
+
+    /// <summary>Taken away.</summary>
+    Removed,
+}
+
+/// <summary>The changes of one kind in a release.</summary>
+/// <param name="Kind">The kind.</param>
+/// <param name="Items">One sentence per change.</param>
+public sealed record ReleaseSection(ReleaseChange Kind, IReadOnlyList<string> Items);

@@ -34,7 +34,7 @@ Beastmaster from the game's sheet), icon displays for jobs and items, FFXIV piec
 modern controls (Interaction page) and visuals (Visuals page). SDK pin raised to 10.0.405 after the
 machine lost 10.0.404. Core 189 tests. Then the missing-icon fix, and the Game HUD, Content and Crafting
 pages, then the Tools and Workshop pages and the overlay window, not yet seen in game.
-Core 209 tests.
+Then the plugin kit from the survey of the four plugins. Core 213 tests.
 
 ## What exists
 

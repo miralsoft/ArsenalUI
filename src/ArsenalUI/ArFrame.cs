@@ -130,7 +130,7 @@ public sealed partial class ArFrame : IDisposable
         startTimestamp = Stopwatch.GetTimestamp();
         open = true;
         Style = style;
-        Scale = ImGuiHelpers.GlobalScale;
+        Scale = ImGuiHelpers.GlobalScale * host.TextScale;
         Now = ImGui.GetTime();
         settingsQuery = string.Empty;
         DeltaSeconds = ImGui.GetIO().DeltaTime;

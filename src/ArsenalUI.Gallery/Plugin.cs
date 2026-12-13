@@ -24,7 +24,7 @@ public sealed class Plugin : IDalamudPlugin
     private bool disposed;
 
     /// <summary>Wires the gallery up. Services arrive through Dalamud's constructor injection.</summary>
-    public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands, IDtrBar dtrBar, IGameGui gameGui, ITextureProvider textures, IPluginLog log)
+    public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands, IDtrBar dtrBar, IGameGui gameGui, ITextureProvider textures, IPluginLog log, IChatGui chat, INotificationManager notifications)
     {
         ArgumentNullException.ThrowIfNull(pluginInterface);
         ArgumentNullException.ThrowIfNull(commands);
@@ -54,6 +54,9 @@ public sealed class Plugin : IDalamudPlugin
         windows = new WindowSystem(pluginInterface.InternalName);
         Overlay = new GalleryOverlay(ui);
         windows.AddWindow(Overlay);
+        TooltipOverlay = new TooltipOverlay(ui, gameGui);
+        windows.AddWindow(TooltipOverlay);
+        Messenger = new PluginMessenger(chat, "Gallery", notifications);
         gallery = new GalleryWindow(ui, this) { IsOpen = true, AllowPinning = true, AllowClickthrough = true };
         gallery.RestoreState(Configuration.Window);
         windows.AddWindow(gallery);
@@ -81,6 +84,12 @@ public sealed class Plugin : IDalamudPlugin
 
     /// <summary>The frameless overlay of the workshop page.</summary>
     internal GalleryOverlay Overlay { get; }
+
+    /// <summary>The overlay beside the game's item tooltip.</summary>
+    internal TooltipOverlay TooltipOverlay { get; }
+
+    /// <summary>Chat lines and notifications.</summary>
+    internal PluginMessenger Messenger { get; }
 
     /// <summary>The launcher icon.</summary>
     internal LauncherIcon Launcher { get; }

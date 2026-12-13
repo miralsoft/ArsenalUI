@@ -3,15 +3,18 @@
   <!--
     The optional package: the only code of ArsenalUI that reads the game's own interface, behind
     one adapter (shared-library blueprint section 3). A plugin that does not reference it carries
-    none of this. It reads through Dalamud's safe wrappers and follows the Dalamud profile's
-    crash-safety rules: the first failure switches the feature off for the session.
+    none of this. It reads through Dalamud's safe wrappers where they exist and through
+    FFXIVClientStructs, as shipped with Dalamud, only for what they lack (which game windows are
+    open, the chat sound). It follows the Dalamud profile's crash-safety rules: a failure never
+    reaches the game, and the first one switches the feature off for the session.
   -->
 
   <PropertyGroup>
     <RootNamespace>ArsenalUI.GameUi</RootNamespace>
     <AssemblyName>ArsenalUI.GameUi</AssemblyName>
     <Use_DalamudPackager>false</Use_DalamudPackager>
-    <Use_Dalamud_FFXIVClientStructs>false</Use_Dalamud_FFXIVClientStructs>
+    <Use_Dalamud_FFXIVClientStructs>true</Use_Dalamud_FFXIVClientStructs>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Use_Dalamud_Lumina>false</Use_Dalamud_Lumina>
     <Use_Dalamud_Lumina_Excel>false</Use_Dalamud_Lumina_Excel>
     <Use_Dalamud_Newtonsoft_Json>false</Use_Dalamud_Newtonsoft_Json>
@@ -19,7 +22,7 @@
 
     <IsPackable>true</IsPackable>
     <PackageId>ArsenalUI.GameUi</PackageId>
-    <Description>Optional companion to ArsenalUI: attaches the launcher icon to the game's minimap. Reads the game's interface through Dalamud. Built against Dalamud API level 15. Not affiliated with Square Enix or the Dalamud project.</Description>
+    <Description>Optional companion to ArsenalUI: attaches the launcher icon to the game's minimap, places overlays next to game windows and steps them aside when a game window covers them, and writes tagged chat lines and notifications. Reads the game's interface through Dalamud. Built against Dalamud API level 15. Not affiliated with Square Enix or the Dalamud project.</Description>
     <PackageTags>dalamud;imgui;ffxiv;dalamud-api15</PackageTags>
   </PropertyGroup>
 

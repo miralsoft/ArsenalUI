@@ -13,6 +13,7 @@ public sealed partial class ArFrame
     internal void DrawWindow(ArsenalWindow window)
     {
         currentWindow = window;
+        ImGui.SetWindowFontScale(host.TextScale);
         if (window.Fold != FoldState.None)
         {
             DrawFold(window);

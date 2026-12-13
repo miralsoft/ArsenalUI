@@ -105,6 +105,22 @@ public sealed class ArsenalUi : IDisposable
     /// </summary>
     public bool EffectsEnabled { get; set; } = true;
 
+    /// <summary>
+    /// The plugin's own text size on top of Dalamud's scale, 0.8 to 1.6: text and the spacing
+    /// around it grow together in this plugin's windows and overlays. Popups and tooltips keep the
+    /// Dalamud size. Offer it with <see cref="ArFrame.TextScaleSetting"/> and store it.
+    /// </summary>
+    public float TextScale
+    {
+        get => textScale;
+        set => textScale = Math.Clamp(float.IsFinite(value) ? value : 1f, 0.8f, 1.6f);
+    }
+
+    private float textScale = 1f;
+
+    /// <summary>The plugin's interface to Dalamud, for components that look at other plugins.</summary>
+    internal IDalamudPluginInterface PluginInterface => pluginInterface;
+
     /// <summary>Whether motion is off this frame: the player switched effects off or Dalamud asks for reduced motion.</summary>
     public bool ReducedMotion => !EffectsEnabled || pluginInterface.UiBuilder.ShouldUseReducedMotion;
 
