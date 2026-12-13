@@ -498,3 +498,19 @@ Each entry: date, decision, short rationale.
   opens only from `/arsenalgallery`, the launcher icon, the server info bar entry and the
   installer's open button. Rejected: opening it after the first login, because a gallery is looked
   at on purpose and has no reason to appear unasked at any point.
+- (2026-12-13) The launcher icon stays off the title screen and the character selection, owner:
+  "Ja, ausblenden". New default member `ILauncherAnchor.InGame` (true), checked before anything
+  else in the launcher's draw, attached or placed freely; `Hidden` keeps its narrower meaning of
+  "covered at the anchored spot". `MinimapAnchor.InGame` is true while the `_NaviMap` addon exists:
+  the game creates it at login and removes it at logout, and a minimap the player hid still exists,
+  so hiding the minimap does not take the launcher away. Not yet seen in game, so that the addon is
+  absent before login is the expectation to confirm there. After a failure it stays true, so the
+  icon falls back to its free place as before. Rejected: `MinimapAnchor.Hidden` returning true while
+  the minimap is not visible, because it applies only to an attached icon and would also hide the
+  launcher from a player who turned the minimap off; `IClientState.IsLoggedIn` passed to the
+  anchor, the authoritative signal, because it needs a new constructor overload whose optional
+  parameters collide with the existing one on a `null` argument, and the addon already tells the
+  same; a check in the main package, which has no way to know without game services. Without an
+  anchor the icon still shows from load; the guide says so. Version not set: the owner is
+  collecting what the Complete Fishbook migration turns up first; a new public member makes it a
+  minor by SemVer.

@@ -61,3 +61,8 @@ launcher.Anchor = new MinimapAnchor(gameGui, log);
 This is the only part of ArsenalUI that reads the game's own interface (the minimap's position,
 through Dalamud's wrapper). It switches itself off for the session at the first failure; the icon
 then stays where it was. Leave the package out and your plugin carries none of it.
+
+With the anchor set, the icon stays off the title screen and the character selection: the minimap
+only exists once a character is logged in, and the anchor reports that through `InGame`, wherever
+the player placed the icon. Without an anchor the main package cannot tell, and the icon shows from
+the moment the plugin loads. An anchor of your own can say the same by overriding `InGame`.

@@ -6,6 +6,20 @@ separately for each release.
 
 ## [Unreleased]
 
+Version not yet set: the owner is collecting what the migration of Complete Fishbook turns up
+before the next release.
+
+### Added
+
+- `ILauncherAnchor.InGame`, a default member that is true; false hides the launcher icon wherever
+  it sits. `MinimapAnchor` reports it from the minimap's existence, so the icon no longer shows on
+  the title screen or the character selection.
+
+### Fixed
+
+- The gallery no longer opens itself when it loads.
+- The summary of `ILauncherAnchor` had slipped onto `LauncherMenuItem`; each type has its own again.
+
 ## [1.0.1] - 2026-12-13 (published to nuget.org)
 
 A patch at the owner's decision: it brings the code in line with what `architecture.md` already

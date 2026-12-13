@@ -20,15 +20,15 @@ public sealed class LauncherState
     public bool Anchored { get; set; }
 }
 
-/// <summary>
-/// A screen point the launcher icon can attach to. ArsenalUI.GameUi offers the minimap; anything
-/// that reads the game's own interface lives there, never in the main package.
-/// </summary>
 /// <summary>An entry the plugin adds to the launcher icon's right-click menu.</summary>
 /// <param name="Label">The text.</param>
 /// <param name="Click">What it does.</param>
 public sealed record LauncherMenuItem(string Label, Action Click);
 
+/// <summary>
+/// A screen point the launcher icon can attach to. ArsenalUI.GameUi offers the minimap; anything
+/// that reads the game's own interface lives there, never in the main package.
+/// </summary>
 public interface ILauncherAnchor
 {
     /// <summary>The bottom-left corner of what the icon attaches to, in screen pixels, or null while it is not on screen.</summary>
@@ -36,6 +36,13 @@ public interface ILauncherAnchor
 
     /// <summary>Whether the launcher should not be drawn this frame, for example while a game window covers its spot.</summary>
     bool Hidden => false;
+
+    /// <summary>
+    /// Whether the game is at a point where the launcher belongs on screen at all; false before a
+    /// character is logged in, on the title screen and the character selection. Unlike
+    /// <see cref="Hidden"/> it applies wherever the icon sits, attached or placed freely.
+    /// </summary>
+    bool InGame => true;
 }
 
 /// <summary>
@@ -108,6 +115,11 @@ public sealed class LauncherIcon
     internal void Draw(ArFrame ar)
     {
         if (State.Hidden)
+        {
+            return;
+        }
+
+        if (Anchor is { InGame: false })
         {
             return;
         }

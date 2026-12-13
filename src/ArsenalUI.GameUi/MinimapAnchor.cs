@@ -56,6 +56,37 @@ public sealed class MinimapAnchor : ILauncherAnchor
         }
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// True once the game has created the minimap, which it does at login and removes at logout; a
+    /// minimap the player hid still exists, so hiding it does not take the launcher away. After a
+    /// failure this stays true, so the icon falls back to its free place rather than vanishing.
+    /// </remarks>
+    public bool InGame
+    {
+        get
+        {
+            if (Failed)
+            {
+                return true;
+            }
+
+            try
+            {
+                return !gameGui.GetAddonByName("_NaviMap"u8, 1).IsNull;
+            }
+#pragma warning disable CA1031 // Any failure reading the game's interface ends the feature for the session, by design.
+            catch (Exception ex)
+#pragma warning restore CA1031
+            {
+                Failed = true;
+                Problem = ex.Message;
+                log?.Warning(ex, "ArsenalUI.GameUi: the minimap anchor failed and is off for this session.");
+                return true;
+            }
+        }
+    }
+
     private Vector2? lastPosition;
 
     /// <inheritdoc />

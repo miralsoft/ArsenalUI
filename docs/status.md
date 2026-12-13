@@ -3,6 +3,13 @@
 Purpose: the current state of the project. The shared handover channel between sessions and
 between different AIs. Update this at the end of every working session (M-08, R-02).
 
+## Unreleased (no version yet, not pushed)
+
+The gallery opens only when asked; the launcher icon stays off the title screen through
+`ILauncherAnchor.InGame` and `MinimapAnchor`. Built and tested, not seen in game. The owner is
+bringing ArsenalUI into Complete Fishbook and collecting what that turns up before the next
+release; no version, no push until then. No release notes file yet: it is written with the number.
+
 ## Release 1.0.1
 
 Published on 2026-12-13: tag `v1.0.1`, release workflow green in about three minutes, both
