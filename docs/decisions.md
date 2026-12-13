@@ -251,3 +251,12 @@ Each entry: date, decision, short rationale.
   Both the twin and the gallery show the ArsenalUI version and the load context they run on.
   Kept out of the solution and of CI: it needs the twin build first and exists for this one
   measurement and for later ones of the same kind.
+- (2026-12-13) Two-version test, measured by the owner in one game session: the gallery on
+  ArsenalUI 0.1.0 (Arsenal) and the twin plugin on 0.0.9-twin (Ätherit) ran side by side, each in
+  its own load context (`ArsenalUI.TwinPlugin` for the twin), each keeping its own theme, neither
+  restyling the other, both foldable and drawing toasts independently. This is the measurement the
+  foundation's "Shared libraries" section waits on: every consuming plugin loads its own copy, and
+  balanced pushes keep the shared ImGui context clean. Method: observed in game, screenshot kept by
+  the owner.
+- (2026-12-13) Owner: build every element of the proposed list (input, layout and navigation,
+  display, feedback) and the architecture items not built yet; as many options as possible.

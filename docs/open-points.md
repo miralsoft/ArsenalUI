@@ -12,8 +12,6 @@ decisions.md.)
 
 ## Technical, to verify before building
 
-- Two plugins loading two versions of the library in one game session, measured. The foundation's
-  "Shared libraries" section of the Dalamud profile is `unverified` until this is done.
 - Embedding font files in the assembly and loading them through `IFontAtlas.NewDelegateFontHandle`:
   memory cost per plugin, measured in game (not yet). Whether variable faces (Inter, Oxanium,
   Cinzel, JetBrains Mono) render their default instance as expected in Dalamud's atlas: to be seen
@@ -29,8 +27,10 @@ decisions.md.)
   the shared controls.
 - Answers for the foundation (blueprint sections 3 and 6, open point of 2026-12-13): the reference
   construction is settled (the Dalamud SDK with packaging off, both built and packed), and nuget.org
-  trusted publishing is confirmed (GitHub OIDC through `NuGet/login`, used by `release.yml`). Still
-  to come: the two-version measurement above, and the release chain after the first publish.
+  trusted publishing is confirmed (GitHub OIDC through `NuGet/login`, used by `release.yml`). Also
+  answered on 2026-12-13: the two-version measurement (decisions.md: two plugins on 0.1.0 and
+  0.0.9-twin side by side, each in its own load context, no cross-styling). Still to come: the
+  release chain after the first publish.
 
 (The shared-library blueprint, the "Shared libraries" profile section and the LGPL proposal arrived
 with foundation 5.5.0. Settled since: the binding offers what the shape painter needs, read off
