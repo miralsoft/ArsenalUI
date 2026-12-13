@@ -109,3 +109,4 @@ separately for each release.
 
 - Game HUD: action slot with cooldown, status effects, item card and tooltip, Eorzea dial with time windows, market price, party list, map with markers.
 - Content: line chart with axes, formatted text from Markdown, checklist, keyboard shortcut list (?), copy field, search highlighting, stacked bar, counting number, icon toolbar, image gallery, undo bar with history, star rating.
+- Gathering and crafting: gathering schedule, recipe tree, collection grid, materia slots, item link, time picker, crafting rotation, resource bar, role slots, radar chart, grouped and horizontal bar charts, comparison view, settings search.

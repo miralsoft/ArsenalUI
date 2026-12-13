@@ -41,6 +41,13 @@ internal sealed class LibraryText
         Undo = catalog["undo.undo"];
         Redo = catalog["undo.redo"];
         History = catalog["undo.history"];
+        Open = catalog["schedule.open"];
+        NextIn = catalog["schedule.next"];
+        MateriaEmpty = catalog["materia.empty"];
+        MateriaOvermeld = catalog["materia.overmeld"];
+        SettingsNone = catalog["settings.none"];
+        CompareBefore = catalog["compare.before"];
+        CompareAfter = catalog["compare.after"];
         EditHint = catalog["edit.hint"];
         FavoriteAdd = catalog["favorite.add"];
         FavoriteRemove = catalog["favorite.remove"];
@@ -167,6 +174,20 @@ internal sealed class LibraryText
     public string Redo { get; }
 
     public string History { get; }
+
+    public string Open { get; }
+
+    public string NextIn { get; }
+
+    public string MateriaEmpty { get; }
+
+    public string MateriaOvermeld { get; }
+
+    public string SettingsNone { get; }
+
+    public string CompareBefore { get; }
+
+    public string CompareAfter { get; }
 
     public string EditHint { get; }
 

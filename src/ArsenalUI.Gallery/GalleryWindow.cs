@@ -22,6 +22,7 @@ internal sealed class GalleryWindow : ArsenalWindow
     private readonly VisualsPage visualsPage;
     private readonly GameHudPage gameHudPage;
     private readonly ContentPage contentPage;
+    private readonly CraftingPage craftingPage;
     private readonly OverlaysPage overlaysPage;
     private readonly int tablePageIndex;
     private readonly int themePageIndex;
@@ -68,6 +69,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         visualsPage = new VisualsPage(this);
         gameHudPage = new GameHudPage(this);
         contentPage = new ContentPage(this);
+        craftingPage = new CraftingPage(this);
         ShowNotificationCenter = true;
         Subtitle = "contract v1";
         Size = new Vector2(980f, 720f);
@@ -90,6 +92,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         AddPage(new NavItem("Eorzea", FontAwesomeIcon.GlobeEurope), eorzeaPage.Draw);
         AddPage(new NavItem("Game HUD", FontAwesomeIcon.Gamepad), gameHudPage.Draw);
         AddPage(new NavItem("Content", FontAwesomeIcon.FileAlt), contentPage.Draw);
+        AddPage(new NavItem("Crafting", FontAwesomeIcon.Hammer), craftingPage.Draw);
         AddPage(new NavItem("Feedback", FontAwesomeIcon.CommentDots), DrawFeedback);
         AddPage(new NavItem("Overlays", FontAwesomeIcon.LayerGroup), overlaysPage.Draw);
         tablePageIndex = AddPage(new NavItem("Table", FontAwesomeIcon.Table) { Count = 15 }, DrawTablePage);

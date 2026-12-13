@@ -360,3 +360,15 @@ Each entry: date, decision, short rationale.
   `UndoBar` over a tested `Core.Editing.UndoHistory<T>` (named History, not Stack, by CA1711),
   `StarRating`. Every texture, game path or file, goes through a lookup that never throws, like
   the icons.
+- (2026-12-13) Gathering and crafting pieces, owner: "bau alles in dieser Reihenfolge".
+  `GatheringSchedule` over tested `Core.Time.DaySchedule` (a window across midnight is two
+  segments; soonest first, sorted in place without allocating), `RecipeTree` over tested
+  `Core.Game.Recipes` (yield rounds crafts up; materials summed by name), `CollectionGrid`,
+  `MateriaSlots`, `ItemLink`, `TimePicker` (Eorzean or real), `CraftRotation` (drag to move,
+  right-click to remove), `ResourceBar`, `RoleSlots` (role colours fixed like the job colours),
+  `RadarChart` (filled as a fan from the middle, which covers any shape seen from it),
+  `GroupedBarChart`, `HorizontalBars`, `CompareView` over tested `Core.Text.LineDiff`, and
+  `SettingsSearch` with `SettingsSearchEnd`: setting rows that do not contain every word are laid
+  out under an empty clip and give their space back, so plugins need no change to their rows.
+  Not built, because they already existed and the proposal missed it: the notification centre
+  (`ShowNotificationCenter`), the number field (`NumberField`) and the simple `BarChart`.

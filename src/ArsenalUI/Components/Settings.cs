@@ -22,6 +22,7 @@ public sealed partial class ArFrame
     private float settingWidth;
     private float settingTextBottom;
     private bool settingOpen;
+    private bool settingHidden;
 
     /// <summary>
     /// A row of a settings page: what the setting is and what it does on the left, its control on
@@ -41,6 +42,18 @@ public sealed partial class ArFrame
 
         settingOpen = true;
         settingMin = ImGui.GetCursorScreenPos();
+        settingHidden = !SettingMatches(label, description);
+        if (settingHidden)
+        {
+            // Left out by the settings search: laid out under an empty clip, so nothing shows or
+            // takes the pointer, and the space is given back when the row ends.
+            ImGui.PushClipRect(settingMin, settingMin, false);
+        }
+        else
+        {
+            settingsShown++;
+        }
+
         settingWidth = ImGui.CalcItemWidth();
         var pad = Px(Style.SpaceUnit * 3f);
         var textWidth = settingWidth * 0.58f;
@@ -78,6 +91,14 @@ public sealed partial class ArFrame
         settingOpen = false;
         ImGui.PopItemWidth();
         ImGui.EndGroup();
+        if (settingHidden)
+        {
+            ImGui.PopClipRect();
+            ImGui.SetCursorScreenPos(settingMin);
+            settingHidden = false;
+            return;
+        }
+
         var bottom = MathF.Max(settingTextBottom, ImGui.GetItemRectMax().Y) + Px(Style.SpaceUnit * 3f);
         var line = Px(Style.LineWidth);
         ImGui.GetWindowDrawList().AddLine(new Vector2(settingMin.X, bottom), new Vector2(settingMin.X + settingWidth, bottom), Style.Rule, line);

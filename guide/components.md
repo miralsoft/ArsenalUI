@@ -208,6 +208,24 @@ abbreviation.
 | `ar.UndoBar("id", history, apply)` | Undo, redo, history; Ctrl+Z, Ctrl+Y. |
 | `ar.StarRating("id", ref rating)` | Stars, a click on the value clears it. |
 
+## Gathering and crafting
+
+| Call | Notes |
+|---|---|
+| `ar.GatheringSchedule(entries)` | Windows on a 24-hour line, the time now, when each opens. |
+| `ar.RecipeTree(Recipes.Expand(recipe), have)` | Totals through every level; `Recipes.Materials` sums the bottom. |
+| `ar.CollectionGrid("id", entries)` | Missing dimmed, a count; returns the clicked entry. |
+| `ar.MateriaSlots(slots)` | Filled, empty, overmeld. |
+| `ar.ItemLink(item)` | A chip in running text with the item card on hover. |
+| `ar.TimePicker("Alarm", ref h, ref m, eorzea: true)` | Hour and minute; Eorzean with the next real time. |
+| `ar.CraftRotation("id", steps)` | Numbered actions; drag to move, right-click to remove. |
+| `ar.ResourceBar("GP", 650, 950, 100)` | A gauge with marks. |
+| `ar.RoleSlots(1, 1, 1, 1, 1, 2)` | Taken and open places per role. |
+| `ar.RadarChart("id", axes, series)` | Shapes over spokes. |
+| `ar.GroupedBarChart("id", categories, series)` / `ar.HorizontalBars(values, labels)` | Bars with axes; a ranking. |
+| `ar.CompareView(LineDiff.Compare(before, after))` | Side by side, changes marked. |
+| `ar.SettingsSearch("id", ref query)` ... `ar.SettingsSearchEnd()` | Leaves out setting rows that do not match. |
+
 ## Visuals
 
 | Call | Notes |
