@@ -47,6 +47,7 @@ public sealed partial class ArFrame
             contentLeft = DrawNavRail(window, drawList, pos.X, titleBottom, bodyBottom, line, alpha);
         }
 
+        Particles(drawList, new Vector2(contentLeft, titleBottom + line), new Vector2(max.X - line, bodyBottom), alpha);
         DrawContentRegion(window, new Vector2(contentLeft, titleBottom), new Vector2(max.X - line, bodyBottom), window.StatusBar ? 0f : corners.BottomRight);
 
         if (window.StatusBar)
@@ -81,6 +82,7 @@ public sealed partial class ArFrame
         var solid = Style.House.Fill;
         var clear = solid & 0x00FFFFFFu;
         drawList.AddRectFilledMultiColor(new Vector2(seamStart, bottom - Px(1.5f)), new Vector2(seamEnd, bottom + Px(0.5f)), solid, clear, clear, solid);
+        Glint(drawList, seamStart, max.X - line, bottom - Px(0.5f), 0f);
 
         // Title: a filled diamond in the house colour, then the title in the title size.
         var pad = Px(Style.SpaceUnit * 4f);
@@ -255,6 +257,7 @@ public sealed partial class ArFrame
             var rowSize = new Vector2(width - (inset * 2f), rowHeight);
             ImGui.SetCursorScreenPos(rowMin);
             ImGui.PushID(i);
+            var rowId = ImGui.GetID("##nav");
             if (ImGui.InvisibleButton("##nav", rowSize))
             {
                 window.Page = i;
@@ -264,9 +267,11 @@ public sealed partial class ArFrame
             ImGui.PopID();
 
             var selected = i == window.Page;
-            if (selected || hovered)
+            var lit = Animate(rowId, selected || hovered);
+            if (lit > 0f)
             {
-                painter.Fill(drawList, rowMin, rowMin + rowSize, Style.Shape, CornersFor(Style.ChipCorner), 0f, selected ? Style.AccentSoft : Style.Card);
+                var target = selected ? Style.AccentSoft : Style.Card;
+                painter.Fill(drawList, rowMin, rowMin + rowSize, Style.Shape, CornersFor(Style.ChipCorner), 0f, Core.Colors.PackedColor.Fade(target, lit));
             }
 
             if (selected)
@@ -322,9 +327,20 @@ public sealed partial class ArFrame
         ImGui.PopStyleColor();
         if (open)
         {
+            // A new page fades in over the transition time.
+            if (window.PageSwitchStart == -1)
+            {
+                window.PageSwitchStart = Now;
+            }
+
+            var fade = window.PageSwitchStart < 0 || ReducedMotion
+                ? 1f
+                : Core.Motion.Easing.Progress(Now, window.PageSwitchStart, MathF.Max(0.12f, Style.TransitionSeconds * 1.2f), Core.Motion.EasingKind.OutCubic);
+            ImGui.PushStyleVar(ImGuiStyleVar.Alpha, MathF.Max(0.05f, fade));
             ImGui.PushItemWidth(-1f);
             window.DrawContent(this);
             ImGui.PopItemWidth();
+            ImGui.PopStyleVar();
             DrawToasts(window);
         }
 

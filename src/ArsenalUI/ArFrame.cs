@@ -87,6 +87,7 @@ public sealed partial class ArFrame : IDisposable
         Style = style;
         Scale = ImGuiHelpers.GlobalScale;
         Now = ImGui.GetTime();
+        DeltaSeconds = ImGui.GetIO().DeltaTime;
         ReducedMotion = reducedMotion;
         cardDepth = 0;
         pushes = NativeStyle.Push(style, Scale);

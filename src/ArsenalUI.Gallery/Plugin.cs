@@ -43,6 +43,7 @@ public sealed class Plugin : IDalamudPlugin
             AllowedThemeIds = BuiltinThemes.Ids,
         }, new ThemeSelection { ThemeId = Configuration.ThemeId });
         ui.SetLanguage(Configuration.Language);
+        ui.EffectsEnabled = Configuration.Effects;
         foreach (var diagnostic in ui.Diagnostics)
         {
             log.Warning("{Code}: {Message}", diagnostic.Code, diagnostic.Message);
@@ -126,6 +127,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         Configuration.ThemeId = ui.Selection.ThemeId;
         Configuration.Round = gallery.Round;
+        Configuration.Effects = ui.EffectsEnabled;
         Configuration.Window = gallery.CaptureState();
         pluginInterface.SavePluginConfig(Configuration);
     }

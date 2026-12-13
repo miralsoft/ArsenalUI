@@ -50,7 +50,8 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 
 ## Later phases
 
-- [ ] Phases 4 to 8 as listed in architecture.md
+- [x] Phase 4: effects with reduced motion
+- [ ] Phases 5 to 8 as listed in architecture.md
 - [ ] Migration guide for Complete Fishbook (pilot runs in its own repository)
 
 ## Release

@@ -1,4 +1,5 @@
 using System.Numerics;
+using ArsenalUI.Core.Colors;
 using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
 
@@ -50,6 +51,7 @@ public sealed partial class ArFrame
         var clicked = ImGui.InvisibleButton(label, size) && enabled;
         var hovered = enabled && ImGui.IsItemHovered();
         var held = enabled && ImGui.IsItemActive();
+        var hover = Animate(ImGui.GetID(label), hovered);
 
         if (!enabled)
         {
@@ -58,7 +60,11 @@ public sealed partial class ArFrame
 
         var max = min + size;
         var press = held ? new Vector2(0f, Px(1f)) : Vector2.Zero;
-        var (fill, edge, ink) = ButtonColors(kind, enabled, hovered);
+        var (fill, edge, ink) = ButtonColors(kind, enabled, false);
+        var (hoverFill, hoverEdge, hoverInk) = ButtonColors(kind, enabled, true);
+        fill = PackedColor.Lerp(fill, hoverFill, hover);
+        edge = PackedColor.Lerp(edge == 0u ? hoverEdge & 0x00FFFFFFu : edge, hoverEdge == 0u ? edge & 0x00FFFFFFu : hoverEdge, hover);
+        ink = PackedColor.Lerp(ink, hoverInk, hover);
         var drawList = ImGui.GetWindowDrawList();
 
         if (kind != ButtonKind.Text || !enabled)
@@ -69,11 +75,13 @@ public sealed partial class ArFrame
         var textPos = min + press + ((size - textSize) * 0.5f);
         drawList.AddText(textPos, ink, text);
 
-        if (kind == ButtonKind.Text && hovered)
+        if (kind == ButtonKind.Text && hover > 0f)
         {
-            // Hover on a text button is an underline as well as a colour change (UI-03).
+            // Hover on a text button is an underline as well as a colour change (UI-03); it grows from the middle.
             var y = textPos.Y + textSize.Y + Px(1f);
-            drawList.AddLine(new(textPos.X, y), new(textPos.X + textSize.X, y), ink, Px(Style.LineWidth));
+            var half = textSize.X * 0.5f * hover;
+            var mid = textPos.X + (textSize.X * 0.5f);
+            drawList.AddLine(new(mid - half, y), new(mid + half, y), ink, Px(Style.LineWidth));
         }
 
         return clicked;

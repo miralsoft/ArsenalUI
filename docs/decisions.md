@@ -178,3 +178,12 @@ Each entry: date, decision, short rationale.
   `MinimapAnchor`, reading `_NaviMap` through Dalamud's `AtkUnitBasePtr` wrapper and switching
   itself off for the session at the first failure. Its package depends on `ArsenalUI` through the
   project reference, which NuGet writes as a minimum version; consumers pin both packages exactly.
+- (2026-12-13) Phase 4, effects. Hover and state transitions go through one fixed-size animation
+  table keyed by ImGui id (no allocation, stale entries reused after two seconds), stepping by
+  ImGui's frame time so a transition lasts the same at any frame rate. Applied to buttons, chips,
+  the switch (the knob slides), the nav rail and the text button's underline. The glint crosses
+  the title bar's house seam and an emphasised card's accent seam on the theme's schedule, the two
+  half an interval apart. A new page fades in. Particles are pure functions of index and time
+  (embers, shards, bubbles, dust), drawn behind the content, at most 36 per window, only while the
+  window is drawn. Everything stops under Dalamud's reduced motion or the plugin's
+  `EffectsEnabled` switch.

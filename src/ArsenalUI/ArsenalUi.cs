@@ -92,8 +92,14 @@ public sealed class ArsenalUi : IDisposable
     /// <summary>How long the last frame scope was open, in microseconds. For the gallery's cost overlay.</summary>
     public double LastFrameMicroseconds { get; private set; }
 
-    /// <summary>Whether Dalamud asks for reduced motion; every effect stops when it does.</summary>
-    public bool ReducedMotion => pluginInterface.UiBuilder.ShouldUseReducedMotion;
+    /// <summary>
+    /// Whether effects run: hover and page transitions, the glint, particles, folding. A plugin binds
+    /// this to a setting of its own; Dalamud's reduced-motion request switches them off as well.
+    /// </summary>
+    public bool EffectsEnabled { get; set; } = true;
+
+    /// <summary>Whether motion is off this frame: the player switched effects off or Dalamud asks for reduced motion.</summary>
+    public bool ReducedMotion => !EffectsEnabled || pluginInterface.UiBuilder.ShouldUseReducedMotion;
 
     /// <summary>The language the library's own words are shown in, "en" or "de".</summary>
     public string Language { get; private set; }

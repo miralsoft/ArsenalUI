@@ -471,6 +471,15 @@ internal sealed class GalleryWindow : ArsenalWindow
             {
                 Ui.Select(Ui.Selection with { PlayerOverride = round ? roundShape : null });
             }
+
+            var effects = Ui.EffectsEnabled;
+            if (ar.Switch("Effects: transitions, glint, particles", ref effects))
+            {
+                Ui.EffectsEnabled = effects;
+                NotifyStateChanged();
+            }
+
+            ar.Caption("Dalamud's reduced-motion setting switches them off as well.");
         }
     }
 

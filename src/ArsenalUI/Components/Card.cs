@@ -121,6 +121,7 @@ public sealed partial class ArFrame
         var solid = Style.Accent.Fill;
         var clear = solid & 0x00FFFFFFu;
         drawList.AddRectFilledMultiColor(new Vector2(start, min.Y), new Vector2(end, min.Y + height), solid, clear, clear, solid);
+        Glint(drawList, start, end, min.Y + (height * 0.5f), 0.5f);
     }
 
     private void DrawOrnaments(ImDrawListPtr drawList, Vector2 min, Vector2 max, Corners corners)

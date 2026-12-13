@@ -1,4 +1,5 @@
 using System.Numerics;
+using ArsenalUI.Core.Colors;
 using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
 
@@ -34,9 +35,12 @@ public sealed partial class ArFrame
         }
 
         var hovered = ImGui.IsItemHovered();
+        var id = ImGui.GetID(label);
+        var on = Animate(id, selected);
+        var hover = Animate(id + 1, hovered);
         var drawList = ImGui.GetWindowDrawList();
-        var fill = selected ? Style.AccentSoft : Style.Card;
-        var edge = selected ? Style.Accent.Fill : (hovered ? Style.AccentLine : Style.CardLine);
+        var fill = PackedColor.Lerp(Style.Card, Style.AccentSoft, on);
+        var edge = PackedColor.Lerp(PackedColor.Lerp(Style.CardLine, Style.AccentLine, hover), Style.Accent.Fill, on);
         painter.Surface(drawList, min, min + size, Style.Shape, CornersFor(Style.ChipCorner), fill, edge, Px(Style.LineWidth));
 
         var x = min.X + padX;

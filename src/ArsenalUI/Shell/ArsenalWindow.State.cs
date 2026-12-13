@@ -27,6 +27,7 @@ public abstract partial class ArsenalWindow
             if (value != page)
             {
                 page = value;
+                PageSwitchStart = -1;
                 NotifyStateChanged();
             }
         }
@@ -99,7 +100,11 @@ public abstract partial class ArsenalWindow
         }
     }
 
-    internal void NotifyStateChanged() => StateChanged?.Invoke(this, EventArgs.Empty);
+    /// <summary>When the page last changed: -2 for never, -1 for "at the next draw", else the time.</summary>
+    internal double PageSwitchStart { get; set; } = -2;
+
+    /// <summary>Raises <see cref="StateChanged"/>; a plugin calls it for settings of its own that it saves alongside the window.</summary>
+    public void NotifyStateChanged() => StateChanged?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Marks a change made by dragging, reported once the mouse is let go.</summary>
     internal void NotifyWhenSettled() => settleDirty = true;

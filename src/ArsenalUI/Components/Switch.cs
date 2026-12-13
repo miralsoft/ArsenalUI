@@ -1,4 +1,5 @@
 using System.Numerics;
+using ArsenalUI.Core.Colors;
 using ArsenalUI.Core.Geometry;
 using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
@@ -33,28 +34,30 @@ public sealed partial class ArFrame
         }
 
         var hovered = ImGui.IsItemHovered();
+        var id = ImGui.GetID(label);
+        var on = Animate(id, value, 1.4f);
+        var hover = Animate(id + 1, hovered);
         var drawList = ImGui.GetWindowDrawList();
         var trackMin = min + new Vector2(0f, (height - track.Y) * 0.5f);
         var trackMax = trackMin + track;
         var line = Px(Style.LineWidth);
 
-        var fill = value ? Style.Accent.Fill : Style.Field;
-        var edge = value ? 0u : (hovered ? Style.AccentLine : Style.Edge);
+        var fill = PackedColor.Lerp(Style.Field, Style.Accent.Fill, on);
+        var edge = PackedColor.Fade(PackedColor.Lerp(Style.Edge, Style.AccentLine, hover), 1f - on);
         painter.Surface(drawList, trackMin, trackMax, Style.Shape, Corners.All(Px(Style.SwitchCorner)), fill, edge, line);
 
         var pad = Px(3f);
         var knob = track.Y - (pad * 2f);
-        var knobMin = value
-            ? new Vector2(trackMax.X - pad - knob, trackMin.Y + pad)
-            : new Vector2(trackMin.X + pad, trackMin.Y + pad);
+        // The knob slides between its two ends over the transition time.
+        var knobMin = new Vector2(trackMin.X + pad + ((track.X - knob - (pad * 2f)) * on), trackMin.Y + pad);
         var knobMax = knobMin + new Vector2(knob);
-        var knobColor = value ? Style.Accent.Text : Style.TextMuted;
+        var knobColor = PackedColor.Lerp(Style.TextMuted, Style.Accent.Text, on);
         painter.Fill(drawList, knobMin, knobMax, Style.Shape, Corners.All(Px(Style.KnobCorner)), 0f, knobColor);
 
-        if (value)
+        if (on > 0.5f)
         {
             var mark = knob * 0.7f;
-            Glyphs.Check(drawList, knobMin + new Vector2((knob - mark) * 0.5f), mark, Style.Accent.Fill, MathF.Max(1f, line * 1.6f));
+            Glyphs.Check(drawList, knobMin + new Vector2((knob - mark) * 0.5f), mark, PackedColor.Fade(Style.Accent.Fill, (on - 0.5f) * 2f), MathF.Max(1f, line * 1.6f));
         }
 
         if (!text.IsEmpty)

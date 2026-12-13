@@ -62,3 +62,6 @@ separately for each release.
   unless the player chose one.
 - Plugin parts: `SettingRow`, `LanguageSetting`, `NewBadge`, `WhatsNew`, `ServerInfoEntry`,
   `LauncherIcon`; the optional package `ArsenalUI.GameUi` with `MinimapAnchor`.
+- Effects: hover and state transitions, a sliding switch knob, the glint on title bar and
+  emphasised cards, page fade, theme particles (embers for Schmiede, shards for Ätherit), and
+  `EffectsEnabled`; all off under reduced motion.

@@ -28,4 +28,7 @@ public sealed class GalleryConfiguration : IPluginConfiguration
 
     /// <summary>The newest release note the player has seen.</summary>
     public string? LastSeenVersion { get; set; }
+
+    /// <summary>Whether effects run.</summary>
+    public bool Effects { get; set; } = true;
 }
