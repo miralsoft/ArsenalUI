@@ -33,7 +33,7 @@ Built and committed, not yet seen in game: filters with icons and the job picker
 Beastmaster from the game's sheet), icon displays for jobs and items, FFXIV pieces (Eorzea page),
 modern controls (Interaction page) and visuals (Visuals page). SDK pin raised to 10.0.405 after the
 machine lost 10.0.404. Core 189 tests. Then the missing-icon fix, and the Game HUD, Content and Crafting
-pages, not yet seen in game. Core 193 tests.
+pages, then the Tools page, not yet seen in game. Core 197 tests.
 
 ## What exists
 

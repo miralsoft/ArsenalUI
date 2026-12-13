@@ -23,6 +23,7 @@ internal sealed class GalleryWindow : ArsenalWindow
     private readonly GameHudPage gameHudPage;
     private readonly ContentPage contentPage;
     private readonly CraftingPage craftingPage;
+    private readonly ToolsPage toolsPage = new();
     private readonly OverlaysPage overlaysPage;
     private readonly int tablePageIndex;
     private readonly int themePageIndex;
@@ -93,6 +94,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         AddPage(new NavItem("Game HUD", FontAwesomeIcon.Gamepad), gameHudPage.Draw);
         AddPage(new NavItem("Content", FontAwesomeIcon.FileAlt), contentPage.Draw);
         AddPage(new NavItem("Crafting", FontAwesomeIcon.Hammer), craftingPage.Draw);
+        AddPage(new NavItem("Tools", FontAwesomeIcon.Toolbox), toolsPage.Draw);
         AddPage(new NavItem("Feedback", FontAwesomeIcon.CommentDots), DrawFeedback);
         AddPage(new NavItem("Overlays", FontAwesomeIcon.LayerGroup), overlaysPage.Draw);
         tablePageIndex = AddPage(new NavItem("Table", FontAwesomeIcon.Table) { Count = 15 }, DrawTablePage);

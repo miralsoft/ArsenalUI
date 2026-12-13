@@ -1,0 +1,475 @@
+using System.Globalization;
+using System.Numerics;
+using ArsenalUI.Core.Time;
+using ArsenalUI.Drawing;
+using Dalamud.Bindings.ImGui;
+
+namespace ArsenalUI;
+
+/// <summary>How hard a fish pulls, as the game shows it over the character.</summary>
+public enum BiteTug
+{
+    /// <summary>No bite yet.</summary>
+    None,
+
+    /// <summary>A light tug, one mark.</summary>
+    Light,
+
+    /// <summary>A medium tug, two marks.</summary>
+    Medium,
+
+    /// <summary>A heavy tug, three marks.</summary>
+    Heavy,
+}
+
+/// <summary>A slot of <see cref="ArFrame.InventoryGrid"/>.</summary>
+/// <param name="IconId">The item icon.</param>
+/// <param name="Name">The item, shown on hover and matched by the search.</param>
+/// <param name="Quantity">The stack size; 1 shows none.</param>
+/// <param name="HighQuality">Whether it is high quality.</param>
+public sealed record InventorySlot(uint IconId, string Name, int Quantity = 1, bool HighQuality = false);
+
+/// <summary>A colour of <see cref="ArFrame.DyePalette"/>.</summary>
+/// <param name="Name">The dye, shown on hover.</param>
+/// <param name="Color">The colour, packed ABGR as ImGui takes it.</param>
+public sealed record DyeColor(string Name, uint Color);
+
+/// <summary>A retainer for <see cref="ArFrame.RetainerList"/>.</summary>
+/// <param name="Name">The name.</param>
+/// <param name="JobId">The ClassJob id, for the icon.</param>
+/// <param name="VentureDone">When the venture finishes, or null for none.</param>
+/// <param name="Items">Items in the retainer's inventory.</param>
+/// <param name="Capacity">Room in the inventory.</param>
+public sealed record RetainerInfo(string Name, uint JobId, DateTimeOffset? VentureDone, int Items, int Capacity = 175);
+
+/// <summary>A duty for <see cref="ArFrame.DutyCard"/>.</summary>
+/// <param name="Name">The name.</param>
+/// <param name="IconId">The duty's icon, or null.</param>
+/// <param name="Category">The kind, for example "Dungeon".</param>
+public sealed record DutyInfo(string Name, uint? IconId, string Category)
+{
+    /// <summary>The level needed; 0 shows none.</summary>
+    public int Level { get; init; }
+
+    /// <summary>The item level needed; 0 shows none.</summary>
+    public int ItemLevel { get; init; }
+
+    /// <summary>The party: tanks, healers and damage dealers; all 0 shows none.</summary>
+    public (int Tanks, int Healers, int Damage) Party { get; init; }
+
+    /// <summary>Icons of the rewards.</summary>
+    public IReadOnlyList<uint> Rewards { get; init; } = [];
+
+    /// <summary>The time limit, or null.</summary>
+    public TimeSpan? TimeLimit { get; init; }
+}
+
+public sealed partial class ArFrame
+{
+    // Tug colours as fishing plugins show them: light green, medium yellow, heavy red. Fixed,
+    // because anglers read them by colour across every tool.
+    private static readonly uint[] TugColors = [0u, 0xFF6FD39Bu, 0xFF4FC8E8u, 0xFF4F5AE0u];
+
+    /// <summary>
+    /// The bite of a cast: the tug as one to three marks in its colour, pulsing when it comes, and
+    /// a line of the seconds since the cast with the window in which the expected fish bites.
+    /// </summary>
+    /// <param name="tug">The tug, or none while waiting.</param>
+    /// <param name="secondsSinceCast">The seconds since the line went out.</param>
+    /// <param name="windowStart">From when the expected fish bites, in seconds after the cast, or null.</param>
+    /// <param name="windowEnd">Until when it bites, or null.</param>
+    /// <param name="maxSeconds">The length of the line, in seconds.</param>
+    public void BiteIndicator(BiteTug tug, float secondsSinceCast, float? windowStart = null, float? windowEnd = null, float maxSeconds = 45f)
+    {
+        ThrowIfClosed();
+        var width = AvailableWidth();
+        var lineHeight = ImGui.GetTextLineHeight();
+        float badge;
+        using (Font(FontRole.Display))
+        {
+            badge = ImGui.GetTextLineHeight() * 1.3f;
+        }
+
+        var min = ImGui.GetCursorScreenPos();
+        ImGui.Dummy(new Vector2(width, badge));
+        var drawList = ImGui.GetWindowDrawList();
+
+        // The tug.
+        var color = TugColors[(int)tug];
+        var badgeMax = min + new Vector2(badge * 1.6f, badge);
+        if (tug == BiteTug.None)
+        {
+            painter.Surface(drawList, min, badgeMax, Style.Shape, CornersFor(Style.CardCorner), Style.Field, Style.Edge, Px(1f));
+        }
+        else
+        {
+            var pulse = ReducedMotion ? 0f : 0.5f + (0.5f * MathF.Sin((float)Now * 12f));
+            painter.Surface(drawList, min, badgeMax, Style.Shape, CornersFor(Style.CardCorner), (color & 0x00FFFFFFu) | 0x40000000u, color, Px(1.5f + pulse));
+            Span<char> marks = stackalloc char[3];
+            marks.Fill('!');
+            using var font = Font(FontRole.Display);
+            var size = ImGui.CalcTextSize(marks[..(int)tug]);
+            drawList.AddText(min + ((badgeMax - min - size) * 0.5f), color, marks[..(int)tug]);
+        }
+
+        // The line: the bite window, the time since the cast, ticks every ten seconds.
+        var lineLeft = badgeMax.X + Px(Style.Gap);
+        var lineRight = min.X + width - Px(60f);
+        var lineY = min.Y + (badge * 0.55f);
+        float X(float seconds) => lineLeft + ((lineRight - lineLeft) * Math.Clamp(seconds / MathF.Max(1f, maxSeconds), 0f, 1f));
+        drawList.AddRectFilled(new Vector2(lineLeft, lineY - Px(3f)), new Vector2(lineRight, lineY + Px(3f)), Style.Field, Px(3f));
+        if (windowStart is { } from && windowEnd is { } to)
+        {
+            var inWindow = secondsSinceCast >= from && secondsSinceCast <= to;
+            drawList.AddRectFilled(new Vector2(X(from), lineY - Px(6f)), new Vector2(X(to), lineY + Px(6f)), inWindow ? Style.House.Fill : Style.HouseSoft, Px(2f));
+        }
+
+        drawList.AddRectFilled(new Vector2(lineLeft, lineY - Px(2f)), new Vector2(X(secondsSinceCast), lineY + Px(2f)), Style.Accent.Fill, Px(2f));
+        Span<char> text = stackalloc char[12];
+        using (Font(FontRole.Small))
+        {
+            for (var s = 0; s <= maxSeconds; s += 10)
+            {
+                var x = X(s);
+                drawList.AddLine(new Vector2(x, lineY + Px(5f)), new Vector2(x, lineY + Px(8f)), Style.TextFaint, Px(1f));
+                s.TryFormat(text, out var w, provider: CultureInfo.InvariantCulture);
+                var size = ImGui.CalcTextSize(text[..w]);
+                drawList.AddText(new Vector2(x - (size.X * 0.5f), lineY + Px(9f)), Style.TextMuted, text[..w]);
+            }
+        }
+
+        var markerX = X(secondsSinceCast);
+        drawList.AddTriangleFilled(new Vector2(markerX - Px(5f), lineY - Px(12f)), new Vector2(markerX + Px(5f), lineY - Px(12f)), new Vector2(markerX, lineY - Px(4f)), Style.Title);
+        secondsSinceCast.TryFormat(text, out var written, "0.0", CultureInfo.CurrentCulture);
+        text[written++] = ' ';
+        text[written++] = 's';
+        using (Font(FontRole.Numeric))
+        {
+            var size = ImGui.CalcTextSize(text[..written]);
+            drawList.AddText(new Vector2(min.X + width - size.X, lineY - (lineHeight * 0.5f)), Style.Title, text[..written]);
+        }
+    }
+
+    /// <summary>
+    /// Inventory slots as in the game's bags: item icons with stack counts and an HQ mark, empty
+    /// slots as frames. With <paramref name="highlight"/> the matching items stay bright and the
+    /// others are dimmed.
+    /// </summary>
+    /// <returns>The index of the slot clicked this frame, or -1.</returns>
+    public int InventoryGrid(string id, IReadOnlyList<InventorySlot?> slots, int columns = 5, string? highlight = null, float cell = 40f)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        ArgumentNullException.ThrowIfNull(slots);
+        ThrowIfClosed();
+        columns = Math.Max(1, columns);
+        var side = MathF.Min(Px(cell), (AvailableWidth() - ((columns - 1) * Px(3f))) / columns);
+        var gap = Px(3f);
+        var rows = (slots.Count + columns - 1) / columns;
+        var min = ImGui.GetCursorScreenPos();
+        ImGui.InvisibleButton(id, new Vector2((columns * (side + gap)) - gap, MathF.Max(1f, (rows * (side + gap)) - gap)));
+        var hovered = ImGui.IsItemHovered();
+        var clickedNow = ImGui.IsItemClicked();
+        var mouse = ImGui.GetIO().MousePos;
+        var drawList = ImGui.GetWindowDrawList();
+        var searching = !string.IsNullOrWhiteSpace(highlight);
+        var clicked = -1;
+        Span<char> text = stackalloc char[8];
+        using var font = Font(FontRole.Small);
+        for (var i = 0; i < slots.Count; i++)
+        {
+            var at = min + new Vector2((i % columns) * (side + gap), (i / columns) * (side + gap));
+            var max = at + new Vector2(side);
+            painter.Fill(drawList, at, max, Style.Shape, CornersFor(Style.BadgeCorner * 0.6f), 0f, Style.Field);
+            var over = hovered && mouse.X >= at.X && mouse.X < max.X && mouse.Y >= at.Y && mouse.Y < max.Y;
+            if (slots[i] is not { } slot)
+            {
+                painter.Stroke(drawList, at, max, Style.Shape, CornersFor(Style.BadgeCorner * 0.6f), Px(0.5f), over ? Style.Edge : Style.Rule, Px(1f));
+                continue;
+            }
+
+            var match = !searching || slot.Name.Contains(highlight!.Trim(), StringComparison.CurrentCultureIgnoreCase);
+            DrawGameIcon(drawList, slot.IconId, at + new Vector2(Px(1f)), side - Px(2f), null, match ? 0xFFFFFFFFu : 0x40FFFFFFu);
+            if (searching && match)
+            {
+                drawList.AddRect(at, max, Style.House.Fill, 0f, ImDrawFlags.None, Px(2f));
+            }
+
+            if (slot.HighQuality)
+            {
+                var d = side * 0.26f;
+                Glyphs.Diamond(drawList, new Vector2(max.X - d - Px(2f), at.Y + Px(2f)), d, Style.House.Fill, filled: true, 1f);
+            }
+
+            if (slot.Quantity > 1)
+            {
+                slot.Quantity.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
+                var size = ImGui.CalcTextSize(text[..written]);
+                OutlinedText(drawList, max - size - new Vector2(Px(2f), 0f), Style.Title, text[..written]);
+            }
+
+            if (over)
+            {
+                drawList.AddRect(at, max, Style.HouseText, 0f, ImDrawFlags.None, Px(1.5f));
+                ShowTooltip(slot.Name);
+                if (clickedNow)
+                {
+                    clicked = i;
+                }
+            }
+        }
+
+        return clicked;
+    }
+
+    /// <summary>A palette of dyes as colour swatches: the chosen one ringed, the name on hover.</summary>
+    /// <returns>True on the frame the choice changed.</returns>
+    public bool DyePalette(string id, IReadOnlyList<DyeColor> dyes, ref int selected, float swatch = 24f)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        ArgumentNullException.ThrowIfNull(dyes);
+        ThrowIfClosed();
+        var side = Px(swatch);
+        var gap = Px(4f);
+        var perRow = Math.Max(1, (int)((AvailableWidth() + gap) / (side + gap)));
+        var rows = (dyes.Count + perRow - 1) / perRow;
+        var min = ImGui.GetCursorScreenPos();
+        ImGui.InvisibleButton(id, new Vector2((perRow * (side + gap)) - gap, MathF.Max(1f, (rows * (side + gap)) - gap)));
+        var hovered = ImGui.IsItemHovered();
+        var clickedNow = ImGui.IsItemClicked();
+        var mouse = ImGui.GetIO().MousePos;
+        var drawList = ImGui.GetWindowDrawList();
+        var changed = false;
+        for (var i = 0; i < dyes.Count; i++)
+        {
+            var at = min + new Vector2((i % perRow) * (side + gap), (i / perRow) * (side + gap));
+            var center = at + new Vector2(side * 0.5f);
+            var over = hovered && Vector2.Distance(mouse, center) <= side * 0.5f;
+            drawList.AddCircleFilled(center, (side * 0.5f) - Px(1f), dyes[i].Color | 0xFF000000u, 24);
+            drawList.AddCircle(center, (side * 0.5f) - Px(1f), Style.Edge, 24, Px(1f));
+            if (i == selected)
+            {
+                drawList.AddCircle(center, (side * 0.5f) + Px(1.5f), Style.Title, 24, Px(2f));
+            }
+
+            if (over)
+            {
+                ShowTooltip(dyes[i].Name);
+                if (clickedNow)
+                {
+                    changed = selected != i;
+                    selected = i;
+                }
+            }
+        }
+
+        return changed;
+    }
+
+    /// <summary>
+    /// Retainers in rows: job icon, name, the venture's time left or that it is done, and how full
+    /// the inventory is.
+    /// </summary>
+    public void RetainerList(IReadOnlyList<RetainerInfo> retainers)
+    {
+        ArgumentNullException.ThrowIfNull(retainers);
+        ThrowIfClosed();
+        var width = AvailableWidth();
+        var lineHeight = ImGui.GetTextLineHeight();
+        var icon = lineHeight + Px(6f);
+        var rowHeight = icon + Px(Style.SpaceUnit * 3f);
+        var min = ImGui.GetCursorScreenPos();
+        ImGui.Dummy(new Vector2(width, retainers.Count * rowHeight));
+        var drawList = ImGui.GetWindowDrawList();
+        Span<char> text = stackalloc char[16];
+        var now = DateTimeOffset.Now;
+        var fillWidth = MathF.Min(Px(110f), width * 0.25f);
+        for (var i = 0; i < retainers.Count; i++)
+        {
+            var retainer = retainers[i];
+            var top = min.Y + (i * rowHeight);
+            var textY = top + ((rowHeight - lineHeight) * 0.5f);
+            DrawGameIcon(drawList, 62100 + retainer.JobId, new Vector2(min.X, top + ((rowHeight - icon) * 0.5f)), icon, null);
+            drawList.AddText(new Vector2(min.X + icon + Px(Style.SpaceUnit * 3f), textY), Style.Text, retainer.Name);
+
+            // Inventory fill, at the right.
+            var fillMin = new Vector2(min.X + width - fillWidth, top + (rowHeight * 0.5f) + Px(4f));
+            var share = retainer.Capacity <= 0 ? 0f : Math.Clamp(retainer.Items / (float)retainer.Capacity, 0f, 1f);
+            drawList.AddRectFilled(fillMin, fillMin + new Vector2(fillWidth, Px(4f)), Style.Field, Px(2f));
+            drawList.AddRectFilled(fillMin, fillMin + new Vector2(fillWidth * share, Px(4f)), share > 0.9f ? Style.Danger.Fill : Style.Accent.Fill, Px(2f));
+            using (Font(FontRole.Small))
+            {
+                retainer.Items.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
+                text[written++] = '/';
+                retainer.Capacity.TryFormat(text[written..], out var w, provider: CultureInfo.InvariantCulture);
+                written += w;
+                var size = ImGui.CalcTextSize(text[..written]);
+                drawList.AddText(new Vector2(min.X + width - size.X, fillMin.Y - size.Y - Px(2f)), Style.TextMuted, text[..written]);
+            }
+
+            // The venture, between name and fill.
+            var ventureRight = min.X + width - fillWidth - Px(Style.Gap);
+            if (retainer.VentureDone is { } done)
+            {
+                var left = done - now;
+                using var font = Font(FontRole.Numeric);
+                if (left <= TimeSpan.Zero)
+                {
+                    var label = host.Texts.VentureDone;
+                    var size = ImGui.CalcTextSize(label);
+                    drawList.AddText(new Vector2(ventureRight - size.X, textY), Style.Ok.Text, label);
+                    var mark = lineHeight * 0.7f;
+                    Glyphs.Check(drawList, new Vector2(ventureRight - size.X - mark - Px(4f), textY + ((lineHeight - mark) * 0.5f)), mark, Style.Ok.Text, Px(1.6f));
+                }
+                else
+                {
+                    var written = Durations.Format(left, text);
+                    var size = ImGui.CalcTextSize(text[..written]);
+                    drawList.AddText(new Vector2(ventureRight - size.X, textY), Style.TextSecondary, text[..written]);
+                    var mark = lineHeight * 0.7f;
+                    Glyphs.Clock(drawList, new Vector2(ventureRight - size.X - mark - Px(4f), textY + ((lineHeight - mark) * 0.5f)), mark, Style.TextMuted, Px(1.3f));
+                }
+            }
+
+            drawList.AddLine(new Vector2(min.X, top + rowHeight), new Vector2(min.X + width, top + rowHeight), Style.Rule, Px(1f));
+        }
+    }
+
+    /// <summary>
+    /// The game's resets as one line each with the time left: daily (15:00 UTC), weekly (Tuesday
+    /// 08:00 UTC) and the Grand Company deliveries (20:00 UTC).
+    /// </summary>
+    public void ResetTimers()
+    {
+        ThrowIfClosed();
+        var now = DateTimeOffset.UtcNow;
+        ResetLine(host.Texts.ResetDaily, ResetTimes.NextDaily(now) - now);
+        ResetLine(host.Texts.ResetWeekly, ResetTimes.NextWeekly(now) - now);
+        ResetLine(host.Texts.ResetGrandCompany, ResetTimes.NextGrandCompany(now) - now);
+    }
+
+    /// <summary>
+    /// A duty as a card: its icon, name and kind, the level and item level needed, the party, the
+    /// time limit and the rewards.
+    /// </summary>
+    /// <returns>True on the frame it was clicked.</returns>
+    public bool DutyCard(string id, DutyInfo duty)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        ArgumentNullException.ThrowIfNull(duty);
+        ThrowIfClosed();
+        var width = AvailableWidth();
+        var lineHeight = ImGui.GetTextLineHeight();
+        var pad = Px(Style.SpaceUnit * 3f);
+        var icon = (lineHeight * 2f) + Px(Style.SpaceUnit);
+        var height = (pad * 2f) + icon + Px(Style.SpaceUnit * 2f) + lineHeight;
+        var min = ImGui.GetCursorScreenPos();
+        var clicked = ImGui.InvisibleButton(id, new Vector2(width, height));
+        var hovered = ImGui.IsItemHovered();
+        var drawList = ImGui.GetWindowDrawList();
+        painter.Surface(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner), hovered ? Style.Card : Style.Field, hovered ? Style.HouseText : Style.CardLine, Px(1f));
+        var iconMin = min + new Vector2(pad);
+        DrawGameIcon(drawList, duty.IconId, iconMin, icon, null);
+        var textX = iconMin.X + icon + Px(Style.SpaceUnit * 3f);
+        drawList.AddText(new Vector2(textX, iconMin.Y), Style.Title, duty.Name);
+        Span<char> text = stackalloc char[48];
+        using (Font(FontRole.Small))
+        {
+            drawList.AddText(new Vector2(textX, iconMin.Y + lineHeight + Px(2f)), Style.TextMuted, duty.Category);
+
+            // Level and item level at the top right.
+            var written = 0;
+            if (duty.Level > 0)
+            {
+                written = Compose(text, host.Texts.LevelShort, duty.Level);
+            }
+
+            if (duty.ItemLevel > 0)
+            {
+                if (written > 0)
+                {
+                    text[written++] = ' ';
+                    text[written++] = '·';
+                    text[written++] = ' ';
+                }
+
+                written += Compose(text[written..], host.Texts.ItemLevelShort, duty.ItemLevel);
+            }
+
+            var size = ImGui.CalcTextSize(text[..written]);
+            drawList.AddText(new Vector2(min.X + width - pad - size.X, iconMin.Y + Px(2f)), Style.HouseText, text[..written]);
+
+            if (duty.TimeLimit is { } limit)
+            {
+                var w = Durations.Format(limit, text);
+                var limitSize = ImGui.CalcTextSize(text[..w]);
+                var at = new Vector2(min.X + width - pad - limitSize.X, iconMin.Y + lineHeight + Px(2f));
+                drawList.AddText(at, Style.TextMuted, text[..w]);
+                var mark = ImGui.GetTextLineHeight() * 0.8f;
+                Glyphs.Clock(drawList, at - new Vector2(mark + Px(4f), -Px(1f)), mark, Style.TextMuted, Px(1.2f));
+            }
+        }
+
+        // The bottom line: party on the left, rewards on the right.
+        var bottomY = iconMin.Y + icon + Px(Style.SpaceUnit * 2f);
+        var (tanks, healers, damage) = duty.Party;
+        var x = min.X + pad;
+        var slot = lineHeight * 0.9f;
+        void Role(int count, uint color)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                drawList.AddRectFilled(new Vector2(x, bottomY), new Vector2(x + slot, bottomY + slot), color, Px(2f));
+                x += slot + Px(2f);
+            }
+
+            x += Px(Style.SpaceUnit * 2f);
+        }
+
+        Role(tanks, TankColor);
+        Role(healers, HealerColor);
+        Role(damage, DamageColor);
+        var rewardX = min.X + width - pad - lineHeight;
+        for (var i = duty.Rewards.Count - 1; i >= 0; i--)
+        {
+            DrawGameIcon(drawList, duty.Rewards[i], new Vector2(rewardX, bottomY - Px(2f)), lineHeight, null);
+            rewardX -= lineHeight + Px(3f);
+        }
+
+        return clicked;
+    }
+
+    private void ResetLine(string label, TimeSpan left)
+    {
+        var width = AvailableWidth();
+        var lineHeight = ImGui.GetTextLineHeight();
+        var rowHeight = lineHeight + Px(Style.SpaceUnit * 2f);
+        var min = ImGui.GetCursorScreenPos();
+        ImGui.Dummy(new Vector2(width, rowHeight));
+        var drawList = ImGui.GetWindowDrawList();
+        var y = min.Y + ((rowHeight - lineHeight) * 0.5f);
+        drawList.AddText(new Vector2(min.X, y), Style.TextSecondary, label);
+
+        // Days and hours for a long wait, hours, minutes and seconds below a day.
+        Span<char> text = stackalloc char[24];
+        var written = 0;
+        if (left.TotalDays >= 1)
+        {
+            left.Days.TryFormat(text, out written, provider: CultureInfo.InvariantCulture);
+            text[written++] = 'd';
+            text[written++] = ' ';
+            left.Hours.TryFormat(text[written..], out var h, provider: CultureInfo.InvariantCulture);
+            written += h;
+            text[written++] = 'h';
+        }
+        else
+        {
+            written = Durations.Format(left, text);
+        }
+
+        using var font = Font(FontRole.Numeric);
+        var size = ImGui.CalcTextSize(text[..written]);
+        var soon = left.TotalHours < 1;
+        drawList.AddText(new Vector2(min.X + width - size.X, y), soon ? Style.Wait.Text : Style.Title, text[..written]);
+        drawList.AddLine(new Vector2(min.X, min.Y + rowHeight), new Vector2(min.X + width, min.Y + rowHeight), Style.Rule, Px(1f));
+    }
+}

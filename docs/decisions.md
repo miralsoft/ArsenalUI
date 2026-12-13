@@ -387,3 +387,12 @@ Each entry: date, decision, short rationale.
   begun next was clipped to the rail and showed nothing. The rail is now clipped through ImGui
   throughout. Rule kept for this codebase: never nest `ImGui.PushClipRect` inside a draw-list-only
   clip that outlives it.
+- (2026-12-13) Tools round, owner: "bau alles in dieser Reihenfolge"; checked against the 160
+  existing components first, so nothing was built twice. `BiteIndicator` (tug colours fixed as
+  anglers read them across tools), `InventoryGrid`, `LogView` over a tested `Core.Text.LogBuffer`
+  ring (draws only the lines in view, follows new lines while at the bottom), `HoldButton`,
+  `CooldownButton`, `ResetTimers` over tested `Core.Time.ResetTimes` (15:00 UTC daily, Tuesday
+  08:00 UTC weekly, 20:00 UTC Grand Company), `RetainerList`, `DyePalette`, `DutyCard`,
+  `JsonView` (parsed once per text into rows with ready labels, at most 5000 nodes), `DateField`
+  (the calendar as a dropdown), `BusyOverlay` (covers the previous element and catches the
+  pointer) and `AreaChart` (a low-high band of convex quads with a middle line).

@@ -48,6 +48,21 @@ internal sealed class LibraryText
         SettingsNone = catalog["settings.none"];
         CompareBefore = catalog["compare.before"];
         CompareAfter = catalog["compare.after"];
+        VentureDone = catalog["venture.done"];
+        ResetDaily = catalog["reset.daily"];
+        ResetWeekly = catalog["reset.weekly"];
+        ResetGrandCompany = catalog["reset.gc"];
+        LogDebug = catalog["log.debug"];
+        LogInfo = catalog["log.info"];
+        LogWarning = catalog["log.warning"];
+        LogError = catalog["log.error"];
+        JsonInvalid = catalog["json.invalid"];
+        HoldToConfirm = catalog["hold.confirm"];
+        NoDate = catalog["date.none"];
+        Loading = catalog["busy.loading"];
+        ChartLow = catalog["chart.low"];
+        ChartMiddle = catalog["chart.middle"];
+        ChartHigh = catalog["chart.high"];
         EditHint = catalog["edit.hint"];
         FavoriteAdd = catalog["favorite.add"];
         FavoriteRemove = catalog["favorite.remove"];
@@ -188,6 +203,36 @@ internal sealed class LibraryText
     public string CompareBefore { get; }
 
     public string CompareAfter { get; }
+
+    public string VentureDone { get; }
+
+    public string ResetDaily { get; }
+
+    public string ResetWeekly { get; }
+
+    public string ResetGrandCompany { get; }
+
+    public string LogDebug { get; }
+
+    public string LogInfo { get; }
+
+    public string LogWarning { get; }
+
+    public string LogError { get; }
+
+    public string JsonInvalid { get; }
+
+    public string HoldToConfirm { get; }
+
+    public string NoDate { get; }
+
+    public string Loading { get; }
+
+    public string ChartLow { get; }
+
+    public string ChartMiddle { get; }
+
+    public string ChartHigh { get; }
 
     public string EditHint { get; }
 

@@ -226,6 +226,24 @@ abbreviation.
 | `ar.CompareView(LineDiff.Compare(before, after))` | Side by side, changes marked. |
 | `ar.SettingsSearch("id", ref query)` ... `ar.SettingsSearchEnd()` | Leaves out setting rows that do not match. |
 
+## Tools
+
+| Call | Notes |
+|---|---|
+| `ar.BiteIndicator(tug, seconds, 15, 25)` | Tug marks and the bite window on a line. |
+| `ar.InventoryGrid("id", slots, 7, search)` | Bag slots; returns the clicked index. |
+| `ar.LogView("id", logBuffer)` | Levels, search, follows new lines. |
+| `ar.HoldButton("Delete")` | Acts after being held. |
+| `ar.CooldownButton("Refresh", 5f)` | Rests after a click. |
+| `ar.ResetTimers()` | Daily, weekly, Grand Company. |
+| `ar.RetainerList(retainers)` | Venture and inventory per retainer. |
+| `ar.DyePalette("id", dyes, ref selected)` | Colour swatches. |
+| `ar.DutyCard("id", duty)` | Level, item level, party, time, rewards. |
+| `ar.JsonView("id", json)` | Data as a tree. |
+| `ar.DateField("Date", ref date)` | The calendar as a dropdown. |
+| `ar.BusyOverlay(busy)` | After a card: dimmed with a spinner. |
+| `ar.AreaChart("id", low, high, middle, labels)` | A band and a line. |
+
 ## Visuals
 
 | Call | Notes |
