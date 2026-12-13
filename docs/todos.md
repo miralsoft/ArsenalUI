@@ -73,4 +73,5 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Display: game icon, list row, stat tile, charts, gauge, timeline, countdown, heat map,
       skeleton, spinner, callout
 - [x] Overlays: popover, drawer, toast actions, notification history, tour
+- [x] Filters with icons: job picker, three-way chips, multi-select, active filters
 - [ ] Owner: look at the new gallery pages in game

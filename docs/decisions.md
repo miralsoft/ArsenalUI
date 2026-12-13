@@ -294,3 +294,12 @@ Each entry: date, decision, short rationale.
   Toasts, the drawer and the tour are child windows submitted after the content, so they lie
   above it and take its clicks; the toasts used to be drawn into the content's draw list, where
   an action could not have been clicked.
+- (2026-12-13) Filters with icons, asked for by the owner ("Klassen oder Berufe ... mit Icon dran",
+  "Filter sollte man noch mehr Möglichkeiten haben"): `FilterOption` with icon, game icon, count and
+  a short text; `FilterChips` over options, `ChoiceChips`, `TriStateChips` (include, exclude,
+  no matter; exclude is a cross and struck-through text, not only red), `IconToggleGrid`,
+  `JobPicker` (grouped by role, all and none per role), `MultiSelect` (dropdown with search) and
+  `ActiveFilters` (the filters in force, removable). The jobs are a fixed list in
+  `Core.Game.Jobs` (ids, abbreviations, English and German names, roles, icon ids from the framed
+  set 62100 plus the id), tested; rejected: reading the game's ClassJob sheet in the main package,
+  which would make it depend on game data. The bait icon ids in the gallery are examples.

@@ -16,6 +16,7 @@ internal sealed class GalleryWindow : ArsenalWindow
     private readonly MoreInputsPage moreInputs = new();
     private readonly LayoutPage layoutPage;
     private readonly DisplayPage displayPage = new();
+    private readonly FiltersPage filtersPage = new();
     private readonly OverlaysPage overlaysPage;
     private readonly int tablePageIndex;
     private readonly int themePageIndex;
@@ -67,6 +68,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         AddPage(new NavItem("Buttons", FontAwesomeIcon.HandPointer), DrawButtons);
         AddPage(new NavItem("Inputs", FontAwesomeIcon.SlidersH), DrawInputs);
         AddPage(new NavItem("More inputs", FontAwesomeIcon.Keyboard), moreInputs.Draw);
+        AddPage(new NavItem("Filters", FontAwesomeIcon.Filter), filtersPage.Draw);
         AddPage(new NavItem("Navigation", FontAwesomeIcon.Compass), DrawNavigation);
         var layoutIndex = AddPage(new NavItem("Layout", FontAwesomeIcon.ThLarge), layoutPage.Draw);
         AddPage(new NavItem("Progress", FontAwesomeIcon.ChartPie), DrawProgress);

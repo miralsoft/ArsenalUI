@@ -95,6 +95,20 @@ nothing itself: it tells you when the player clicked a header.
 
 Fields take an `error:` sentence that draws a red edge and a line with a mark beneath.
 
+## Filters
+
+Options are `FilterOption(label, icon, gameIcon) { Count = 412, ShortText = "FSH" }`.
+
+| Call | Notes |
+|---|---|
+| `ar.FilterChips("id", options, flags)` | Several at once, with icons and counts; "Clear filters" at the end. |
+| `ar.ChoiceChips("id", options, ref index)` | Exactly one. |
+| `ar.TriStateChips("id", options, states)` | No matter, only these (tick), not these (cross, struck through). |
+| `ar.IconToggleGrid("id", options, flags, 40)` | Icon tiles that toggle; the label as a tooltip. |
+| `ar.JobPicker("id", selectedJobIds, JobGroups.All)` | The game's jobs by role, with all and none per role; names in the library's language. `Core.Game.Jobs` holds the list. |
+| `ar.MultiSelect("Bait", options, flags, "Any bait")` | A dropdown with checkboxes, a search, all and none. |
+| `ar.ActiveFilters("id", labels)` | The filters in force as removable chips; returns the index removed, or -2 for all. |
+
 ## Layout and navigation
 
 | Call | Notes |

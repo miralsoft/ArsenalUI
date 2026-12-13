@@ -90,3 +90,6 @@ separately for each release.
 - Display: game icons, list rows, figure tiles, sparkline, bar chart, gauge, timeline,
   countdown, heat map, loading skeleton, spinner and callouts.
 - Overlays: popover, drawer, toasts with an action, notification history, guided tour.
+- Filters: chips with icons and counts, one-of chips, three-way chips, icon toggle grid, a job
+  picker by role, a multi-select dropdown with search, and the filters in force; a job list in
+  Core.

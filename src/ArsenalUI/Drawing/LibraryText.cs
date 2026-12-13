@@ -26,6 +26,18 @@ internal sealed class LibraryText
         NavUnfold = catalog["nav.unfold"];
         Cancel = catalog["dialog.cancel"];
         ClearFilters = catalog["filters.clear"];
+        FiltersAll = catalog["filters.all"];
+        FiltersNone = catalog["filters.none"];
+        FiltersSelected = catalog["filters.selected"];
+        FiltersNothing = catalog["filters.nothing"];
+        FiltersInclude = catalog["filters.include"];
+        FiltersExclude = catalog["filters.exclude"];
+        Language = catalog.Language;
+        RoleNames =
+        [
+            catalog["role.tank"], catalog["role.healer"], catalog["role.melee"], catalog["role.physicalRanged"],
+            catalog["role.magicalRanged"], catalog["role.crafter"], catalog["role.gatherer"],
+        ];
         NotificationsOpen = catalog["notifications.open"];
         NotificationsEmpty = catalog["notifications.empty"];
         NotificationsClear = catalog["notifications.clear"];
@@ -98,6 +110,25 @@ internal sealed class LibraryText
     public string Cancel { get; }
 
     public string ClearFilters { get; }
+
+    public string FiltersAll { get; }
+
+    public string FiltersNone { get; }
+
+    /// <summary>A format with the count.</summary>
+    public string FiltersSelected { get; }
+
+    public string FiltersNothing { get; }
+
+    public string FiltersInclude { get; }
+
+    public string FiltersExclude { get; }
+
+    /// <summary>The language of these words, "en" or "de".</summary>
+    public string Language { get; }
+
+    /// <summary>The role names in the order of <c>JobRole</c>.</summary>
+    public string[] RoleNames { get; }
 
     public string NotificationsOpen { get; }
 
