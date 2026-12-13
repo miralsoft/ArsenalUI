@@ -33,7 +33,7 @@ shared-library blueprint, section 6. Two packages: `ArsenalUI` (library and core
 6. Confirm by inspecting what was published, not by the green run (D-07):
 
    ```powershell
-   $v = '0.1.0'
+   $v = '1.0.0'
    Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/arsenalui/$v/arsenalui.$v.nupkg" -OutFile "arsenalui.$v.nupkg"
    .\tools\Test-Package.ps1 -Path "arsenalui.$v.nupkg" -Assembly ArsenalUI.dll, ArsenalUI.Core.dll
    Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/arsenalui.gameui/$v/arsenalui.gameui.$v.nupkg" -OutFile "arsenalui.gameui.$v.nupkg"

@@ -3,6 +3,11 @@
 Purpose: the current state of the project. The shared handover channel between sessions and
 between different AIs. Update this at the end of every working session (M-08, R-02).
 
+## Release 1.0.0
+
+Version raised to 1.0.0 (owner's decision); the public repository `miralsoft/ArsenalUI` created and
+`main` pushed. Publishing to nuget.org waits for the owner's trusted publishing policy and the tag.
+
 ## Overall
 
 All eight phases of architecture.md are built and committed locally (as Sanaka). Foundation

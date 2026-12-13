@@ -6,6 +6,11 @@ separately for each release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-13
+
+First release, published as 1.0.0 at the owner's decision: the public API is stable from here,
+and a breaking change means 2.0.0.
+
 ### Added
 
 - Repository skeleton from the MIRAL Soft foundation template: project memory in `docs/`, build

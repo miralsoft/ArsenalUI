@@ -452,3 +452,9 @@ Each entry: date, decision, short rationale.
   `PrintItem` built from payloads, because `SeString.CreateItemLink` drags in Lumina, which GameUi
   does not reference. `MenuItem` with a game icon, `GroupedReorder`, `Picture` and
   `GalleryImage.Texture`, `ConsentPanel`.
+- (2026-12-13) The first release is 1.0.0, not the planned 0.1.0, at the owner's decision ("Wir
+  machen jetzt eine Version 1.0 daraus"): the library is meant to be used now by the owner's
+  plugins and by others. Consequence under SemVer: the public API is stable from 1.0.0, and a
+  breaking change needs 2.0.0. The repository is public under the owner's account
+  (`miralsoft/ArsenalUI`), as the package metadata already said. Foundation declaration reviewed
+  for the release (M-17): declared 5.5.0, current 5.5.0, nothing unreleased; no change.

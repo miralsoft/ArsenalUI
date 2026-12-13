@@ -2,11 +2,12 @@
 
 A themeable design system for [Dalamud](https://github.com/goatcorp/Dalamud) plugins: design
 tokens, ready-made themes, a window shell, building blocks, effects, and a theme picker and theme
-editor your plugin can embed. Built on ImGui only; it never touches the game's own interface.
+editor your plugin can embed. Built on ImGui only; the main package never touches the game's own interface. The optional
+`ArsenalUI.GameUi` reads it, to place things beside game windows, and never changes it.
 
-> **Status: 0.1.0 ready, not yet published.** Every component of contract v1, the window shell, the
-> plugin parts, five presets, the theme picker and editor, and the effects exist and are shown in
-> the gallery plugin. Nothing is on nuget.org yet. Developer guide: [guide/](guide/README.md).
+> **Status: 1.0.0.** More than two hundred components, the window shell and the frameless overlay,
+> the plugin parts, five presets, the theme picker and editor, and the effects, all shown in the
+> gallery plugin. Developer guide: [guide/](guide/README.md).
 
 ## Why
 
@@ -29,7 +30,7 @@ Design sketches of the presets are in [`art/mockups/`](art/mockups/).
 | 0.x | 15 |
 
 A new Dalamud API level is always a new major version of ArsenalUI, even when its own API did not
-change. Pin an exact version in your plugin: `<PackageReference Include="ArsenalUI" Version="[0.1.0]" />`.
+change. Pin an exact version in your plugin: `<PackageReference Include="ArsenalUI" Version="[1.0.0]" />`.
 
 ## Quick start
 

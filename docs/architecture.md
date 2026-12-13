@@ -327,6 +327,6 @@ review of every push site.
 3. Remaining v1 components and the window shell.
 4. Effects (glint, transitions, particles) with reduced motion.
 5. Presets Schmiede and Ätherit finished, Blaupause and Wappen included; ThemePicker and ThemeEditor.
-6. Documentation, DocGen, first package `0.1.0` (after the owner's go-ahead for the push, R-22).
+6. Documentation, DocGen, first package `1.0.0` (planned as `0.1.0`; the owner chose 1.0.0) (after the owner's go-ahead for the push, R-22).
 7. Migration guide for Complete Fishbook (the pilot runs in its own repository, M-18).
 8. The owner's own theme "Arsenal", tuned with the owner.

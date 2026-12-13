@@ -23,7 +23,7 @@
       "arsenalui.gameui": {
         "type": "Project",
         "dependencies": {
-          "ArsenalUI": "[0.1.0, )"
+          "ArsenalUI": "[1.0.0, )"
         }
       }
     }
