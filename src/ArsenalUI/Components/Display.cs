@@ -81,7 +81,7 @@ public sealed partial class ArFrame
         }
 
         var height = lineHeight + (subtitle is null ? 0f : smallHeight) + Px(Style.SpaceUnit * 4f);
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var min = ImGui.GetCursorScreenPos();
         var clicked = ImGui.InvisibleButton(title, new Vector2(width, height));
         var hovered = ImGui.IsItemHovered();
@@ -573,7 +573,7 @@ public sealed partial class ArFrame
             _ => (Style.AccentLine, Style.AccentText),
         };
 
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var min = ImGui.GetCursorScreenPos();
         var drawList = ImGui.GetWindowDrawList();
         var pad = Px(Style.SpaceUnit * 3f);

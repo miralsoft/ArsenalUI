@@ -76,7 +76,7 @@ public sealed partial class ArFrame
         var changed = false;
         var any = false;
         var start = ImGui.GetCursorScreenPos().X;
-        var right = start + ImGui.GetContentRegionAvail().X;
+        var right = start + AvailableWidth();
         var x = start;
         ImGui.PushID(id);
         for (var i = 0; i < options.Count; i++)
@@ -115,7 +115,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var changed = false;
         var start = ImGui.GetCursorScreenPos().X;
-        var right = start + ImGui.GetContentRegionAvail().X;
+        var right = start + AvailableWidth();
         var x = start;
         ImGui.PushID(id);
         for (var i = 0; i < options.Count; i++)
@@ -151,7 +151,7 @@ public sealed partial class ArFrame
 
         var changed = false;
         var start = ImGui.GetCursorScreenPos().X;
-        var right = start + ImGui.GetContentRegionAvail().X;
+        var right = start + AvailableWidth();
         var x = start;
         ImGui.PushID(id);
         for (var i = 0; i < options.Count; i++)
@@ -192,7 +192,7 @@ public sealed partial class ArFrame
         var side = Px(iconSize);
         var gap = Px(Style.SpaceUnit * 1.5f);
         var start = ImGui.GetCursorScreenPos().X;
-        var right = start + ImGui.GetContentRegionAvail().X;
+        var right = start + AvailableWidth();
         var x = start;
         var changed = false;
         var drawList = ImGui.GetWindowDrawList();
@@ -513,7 +513,7 @@ public sealed partial class ArFrame
                     c.TryFormat(digits, out var written);
                     using var font = Font(FontRole.Small);
                     var countSize = ImGui.CalcTextSize(digits[..written]);
-                    list.AddText(new Vector2(rowMin.X + ImGui.GetContentRegionAvail().X - countSize.X, rowMin.Y + ((box - countSize.Y) * 0.5f)), Style.TextMuted, digits[..written]);
+                    list.AddText(new Vector2(rowMin.X + AvailableWidth() - countSize.X, rowMin.Y + ((box - countSize.Y) * 0.5f)), Style.TextMuted, digits[..written]);
                 }
             }
 
@@ -548,7 +548,7 @@ public sealed partial class ArFrame
         var pad = Px(Style.SpaceUnit * 2.5f);
         var cross = height * 0.36f;
         var start = ImGui.GetCursorScreenPos().X;
-        var right = start + ImGui.GetContentRegionAvail().X;
+        var right = start + AvailableWidth();
         var x = start;
         ImGui.PushID(id);
         for (var i = 0; i < labels.Count; i++)

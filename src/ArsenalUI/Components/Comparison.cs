@@ -47,7 +47,7 @@ public sealed partial class ArFrame
         var lineHeight = ImGui.GetTextLineHeight();
         var size = Px(diameter);
         var margin = lineHeight * 1.6f;
-        var width = MathF.Max(size + (margin * 4f), ImGui.GetContentRegionAvail().X * 0.5f);
+        var width = MathF.Max(size + (margin * 4f), AvailableWidth() * 0.5f);
         var min = ImGui.GetCursorScreenPos();
         ImGui.Dummy(new Vector2(width, size + (margin * 2f) + lineHeight));
         var drawList = ImGui.GetWindowDrawList();
@@ -166,7 +166,7 @@ public sealed partial class ArFrame
         }
 
         axisWidth += Px(Style.SpaceUnit * 2f);
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var plotMin = start + new Vector2(axisWidth, lineHeight + Px(Style.SpaceUnit * 2f));
         var plotMax = new Vector2(start.X + width, plotMin.Y + Px(height));
         ImGui.InvisibleButton(id, new Vector2(width, (plotMax.Y - start.Y) + lineHeight + Px(Style.SpaceUnit)));
@@ -254,7 +254,7 @@ public sealed partial class ArFrame
             labelWidth = MathF.Max(labelWidth, ImGui.CalcTextSize(labels[i]).X);
         }
 
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         labelWidth = MathF.Min(labelWidth, width * 0.4f) + Px(Style.SpaceUnit * 3f);
         var lineHeight = ImGui.GetTextLineHeight();
         var rowHeight = lineHeight + Px(Style.SpaceUnit * 2f);
@@ -289,7 +289,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(lines);
         ThrowIfClosed();
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var half = (width - Px(Style.Gap)) * 0.5f;
         var lineHeight = ImGui.GetTextLineHeight();
         var rowHeight = lineHeight + Px(Style.SpaceUnit * 2f);

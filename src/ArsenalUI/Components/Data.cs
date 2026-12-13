@@ -133,7 +133,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
 
         var min = ImGui.GetCursorScreenPos();
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var ring = Px(64f);
         var drawList = ImGui.GetWindowDrawList();
         var center = new Vector2(min.X + (width * 0.5f), min.Y + Px(Style.SpaceUnit * 3f) + (ring * 0.5f));

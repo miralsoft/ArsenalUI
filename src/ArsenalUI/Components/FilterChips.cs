@@ -25,7 +25,7 @@ public sealed partial class ArFrame
         }
 
         var start = ImGui.GetCursorScreenPos();
-        var right = start.X + ImGui.GetContentRegionAvail().X;
+        var right = start.X + AvailableWidth();
         var gap = Px(Style.SpaceUnit * 2f);
         var changed = false;
         var any = false;

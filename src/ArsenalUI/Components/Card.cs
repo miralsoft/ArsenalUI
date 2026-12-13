@@ -40,7 +40,7 @@ public sealed partial class ArFrame
         }
 
         var min = ImGui.GetCursorScreenPos();
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var split = cardDepth == 0;
         if (split)
         {

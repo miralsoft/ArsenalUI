@@ -54,6 +54,47 @@ public sealed partial class ArFrame : IDisposable
     /// <summary>A theme size in unscaled pixels, scaled for this frame.</summary>
     public float Px(float unscaled) => unscaled * Scale;
 
+    /// <summary>
+    /// The width a component may fill from the cursor: the space to the right, but not past the
+    /// inner edge of the open card or setting row, since ImGui's available width runs to the
+    /// window edge and would carry a component over a card's right padding.
+    /// </summary>
+    internal float AvailableWidth() => MathF.Max(1f, RightEdge() - ImGui.GetCursorScreenPos().X);
+
+    /// <summary>The right edge content may reach here: the window's, the open card's inner edge or the setting row's.</summary>
+    internal float RightEdge()
+    {
+        var right = ImGui.GetCursorScreenPos().X + ImGui.GetContentRegionAvail().X;
+        if (cardDepth > 0)
+        {
+            var card = cards[cardDepth - 1];
+            right = MathF.Min(right, card.Min.X + card.Width - Px(Style.CardPadding));
+        }
+
+        if (settingOpen)
+        {
+            right = MathF.Min(right, settingMin.X + settingWidth);
+        }
+
+        return right;
+    }
+
+    /// <summary>Starts a new line when an element of <paramref name="width"/> placed after <c>SameLine</c> would not fit.</summary>
+    internal void WrapIfNeeded(float width)
+    {
+        var x = ImGui.GetCursorScreenPos().X;
+        var lineStart = ImGui.GetWindowPos().X + ImGui.GetCursorStartPos().X - ImGui.GetScrollX();
+        if (cardDepth > 0)
+        {
+            lineStart = cards[cardDepth - 1].Min.X + Px(Style.CardPadding);
+        }
+
+        if (x > lineStart + 1f && x + width > RightEdge())
+        {
+            ImGui.NewLine();
+        }
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {

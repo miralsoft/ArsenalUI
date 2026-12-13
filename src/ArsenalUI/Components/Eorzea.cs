@@ -253,7 +253,7 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(pieces);
         ThrowIfClosed();
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var column = (width - Px(Style.Gap)) * 0.5f;
         var lineHeight = ImGui.GetTextLineHeight();
         var icon = lineHeight * 2.2f;

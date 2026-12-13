@@ -73,7 +73,7 @@ public sealed partial class ArFrame
         }
 
         var min = ImGui.GetCursorScreenPos();
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         float height;
         using (Font(FontRole.Heading))
         {
@@ -135,7 +135,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(id);
         ThrowIfClosed();
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var gap = Px(Style.Gap);
         var columns = Math.Clamp((int)((width + gap) / (Px(minCellWidth) + gap)), 1, 12);
         ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new Vector2(gap * 0.5f));
@@ -234,7 +234,7 @@ public sealed partial class ArFrame
     {
         ThrowIfClosed();
         var min = ImGui.GetCursorScreenPos();
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var drawList = ImGui.GetWindowDrawList();
         var line = Px(Style.LineWidth);
         if (label is null)

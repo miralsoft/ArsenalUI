@@ -85,7 +85,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
 
         var min = ImGui.GetCursorScreenPos();
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var lineHeight = ImGui.GetTextLineHeight();
         var height = lineHeight + Px(Style.SpaceUnit * 4f);
         var pad = Px(Style.SpaceUnit * 3f);
@@ -147,7 +147,7 @@ public sealed partial class ArFrame
         }
 
         var min = ImGui.GetCursorScreenPos();
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var marker = Px(22f);
         var slot = width / steps.Count;
         var line = Px(Style.LineWidth) * 2f;

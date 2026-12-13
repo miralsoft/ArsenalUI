@@ -42,7 +42,7 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
         var listId = ImGui.GetID(id);
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var lineHeight = ImGui.GetTextLineHeight();
         var rowHeight = lineHeight + Px(Style.SpaceUnit * 3.5f);
         var gap = Px(Style.SpaceUnit);
@@ -139,7 +139,7 @@ public sealed partial class ArFrame
 
         var lineHeight = ImGui.GetTextLineHeight();
         var height = lineHeight + Px(Style.SpaceUnit * 2f);
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var min = ImGui.GetCursorScreenPos();
         if (ImGui.InvisibleButton(label, new Vector2(width, height)))
         {
@@ -200,7 +200,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var lineHeight = ImGui.GetTextLineHeight();
         var height = lineHeight + Px(Style.SpaceUnit * 2f);
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var min = ImGui.GetCursorScreenPos();
         var clicked = ImGui.InvisibleButton(label, new Vector2(width, height));
         var hovered = ImGui.IsItemHovered();
@@ -244,7 +244,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var row = Px(rowHeight);
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
-        var open = ImGui.BeginChild(id, new Vector2(ImGui.GetContentRegionAvail().X, Px(height)), false, ImGuiWindowFlags.None);
+        var open = ImGui.BeginChild(id, new Vector2(AvailableWidth(), Px(height)), false, ImGuiWindowFlags.None);
         ImGui.PopStyleColor();
         if (open && count > 0)
         {
@@ -474,7 +474,7 @@ public sealed partial class ArFrame
 
         var listId = ImGui.GetID(id);
         var start = ImGui.GetCursorScreenPos();
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var gap = Px(Style.Gap * 0.75f);
         var columnWidth = (width - (gap * (columns.Count - 1))) / columns.Count;
         var lineHeight = ImGui.GetTextLineHeight();

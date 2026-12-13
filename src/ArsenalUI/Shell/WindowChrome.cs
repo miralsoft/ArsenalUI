@@ -282,12 +282,25 @@ public sealed partial class ArFrame
 
         Span<char> digits = stackalloc char[12];
         var lineHeight = ImGui.GetTextLineHeight();
-        var y = top + Px(Style.Gap);
+        var buttonSize = Px(Style.NavItemHeight) * 0.8f;
+        var listTop = top + Px(Style.Gap);
+        var listBottom = bottom - buttonSize - Px(Style.SpaceUnit * 4f);
+        var step = rowHeight + Px(Style.SpaceUnit);
+        var scroll = NavRailScroll(window, new Vector2(left, listTop), new Vector2(right, listBottom), window.Navigation.Count * step, step, out var scrollWidth);
+        var y = listTop - scroll;
+        ImGui.PushClipRect(new Vector2(left, listTop), new Vector2(right, listBottom), true);
+        drawList.PushClipRect(new Vector2(left, listTop), new Vector2(right, listBottom), true);
         for (var i = 0; i < window.Navigation.Count; i++)
         {
             var item = window.Navigation[i];
             var rowMin = new Vector2(left + inset, y);
-            var rowSize = new Vector2(width - (inset * 2f), rowHeight);
+            if (y + rowHeight < listTop || y > listBottom)
+            {
+                y += step;
+                continue;
+            }
+
+            var rowSize = new Vector2(width - (inset * 2f) - scrollWidth, rowHeight);
             ImGui.SetCursorScreenPos(rowMin);
             ImGui.PushID(i);
             var rowId = ImGui.GetID("##nav");
@@ -343,11 +356,14 @@ public sealed partial class ArFrame
                 }
             }
 
-            y += rowHeight + Px(Style.SpaceUnit);
+            y += step;
         }
 
+        NavRailFades(window, new Vector2(left + line, listTop), new Vector2(right, listBottom), window.Navigation.Count * step, scrollWidth);
+        drawList.PopClipRect();
+        ImGui.PopClipRect();
+
         // The fold button at the foot of the rail.
-        var buttonSize = Px(Style.NavItemHeight) * 0.8f;
         var buttonMin = new Vector2(left + ((width - buttonSize) * 0.5f), bottom - buttonSize - Px(Style.SpaceUnit * 2f));
         if (showLabels)
         {

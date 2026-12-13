@@ -55,7 +55,7 @@ public sealed partial class ArFrame
             {
                 ImGui.PushID(i);
                 var rowMin = ImGui.GetCursorScreenPos();
-                var rowSize = new Vector2(ImGui.GetContentRegionAvail().X, rowHeight);
+                var rowSize = new Vector2(AvailableWidth(), rowHeight);
                 if (ImGui.InvisibleButton("##row", rowSize))
                 {
                     changed = i != index;

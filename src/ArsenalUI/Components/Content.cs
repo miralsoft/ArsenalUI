@@ -86,7 +86,7 @@ public sealed partial class ArFrame
         }
 
         axisWidth += Px(Style.SpaceUnit * 2f);
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var plotMin = start + new Vector2(axisWidth, lineHeight + Px(Style.SpaceUnit * 2f));
         var plotMax = new Vector2(start.X + width - Px(4f), plotMin.Y + Px(height));
         var total = (plotMax.Y - start.Y) + lineHeight + Px(Style.SpaceUnit);
@@ -218,7 +218,7 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(blocks);
         ThrowIfClosed();
         var min = ImGui.GetCursorScreenPos();
-        var right = min.X + ImGui.GetContentRegionAvail().X;
+        var right = min.X + AvailableWidth();
         var drawList = ImGui.GetWindowDrawList();
         var y = min.Y;
         var gap = Px(Style.SpaceUnit * 2f);
@@ -336,7 +336,7 @@ public sealed partial class ArFrame
         var changed = false;
         var lineHeight = ImGui.GetTextLineHeight();
         var rowHeight = lineHeight + Px(Style.SpaceUnit * 2f);
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var drawList = ImGui.GetWindowDrawList();
         ImGui.PushID(id);
         for (var i = 0; i < count; i++)

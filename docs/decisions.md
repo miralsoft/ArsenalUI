@@ -372,3 +372,12 @@ Each entry: date, decision, short rationale.
   out under an empty clip and give their space back, so plugins need no change to their rows.
   Not built, because they already existed and the proposal missed it: the notification centre
   (`ShowNotificationCenter`), the number field (`NumberField`) and the simple `BarChart`.
+- (2026-12-13) Owner feedback from the gallery: the navigation rail had no way to reach pages
+  below the fold button. It now scrolls: the wheel over it, a thin bar with a draggable thumb, a
+  fade at an edge with more beyond, and a page chosen elsewhere (palette) scrolled into view; the
+  list ends above the fold button, so the last page is never hidden under it.
+- (2026-12-13) Owner feedback: content ran over a card's right edge (the collection grid) and an
+  item link after `SameLine` was cut off. Cause: a card insets its content on the left only through
+  the cursor, and ImGui's available width runs to the window edge. Every component now measures
+  with `AvailableWidth()`, bounded by the open card's inner edge and the open setting row, and an
+  item link that does not fit after `SameLine` starts a new line (`WrapIfNeeded`).

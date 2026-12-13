@@ -209,7 +209,7 @@ public sealed partial class ArFrame
             ImGui.PopStyleColor();
 
             // Inside the child the columns are laid out again: a scrollbar may take some width.
-            LayoutColumns(columns, ImGui.GetCursorScreenPos().X, ImGui.GetContentRegionAvail().X);
+            LayoutColumns(columns, ImGui.GetCursorScreenPos().X, AvailableWidth());
         }
 
         return new TableScope(this, sortChanged);

@@ -80,7 +80,7 @@ public sealed partial class ArFrame
             }
         }
 
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var lineHeight = ImGui.GetTextLineHeight();
         var rowHeight = lineHeight + Px(Style.SpaceUnit * 3f);
         var nameWidth = MathF.Min(width * 0.32f, Px(200f));
@@ -178,7 +178,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(recipe);
         ThrowIfClosed();
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var lineHeight = ImGui.GetTextLineHeight();
         var rowHeight = lineHeight + Px(Style.SpaceUnit * 3f);
         var indent = lineHeight * 1.3f;
@@ -288,7 +288,7 @@ public sealed partial class ArFrame
         ProgressMeter(entries.Count == 0 ? 0f : (float)owned / entries.Count);
         var side = Px(cell);
         var gap = Px(Style.SpaceUnit);
-        var perRow = Math.Max(1, (int)((ImGui.GetContentRegionAvail().X + gap) / (side + gap)));
+        var perRow = Math.Max(1, (int)((AvailableWidth() + gap) / (side + gap)));
         var rows = (entries.Count + perRow - 1) / perRow;
         var min = ImGui.GetCursorScreenPos();
         ImGui.InvisibleButton(id, new Vector2((perRow * (side + gap)) - gap, MathF.Max(1f, (rows * (side + gap)) - gap)));
@@ -369,6 +369,7 @@ public sealed partial class ArFrame
         var icon = lineHeight * 0.95f;
         var nameWidth = ImGui.CalcTextSize(item.Name).X;
         var size = new Vector2(Px(3f) + icon + Px(4f) + nameWidth + Px(6f), lineHeight + Px(2f));
+        WrapIfNeeded(size.X);
         var min = ImGui.GetCursorScreenPos();
         ImGui.PushID(item.Name);
         var clicked = ImGui.InvisibleButton("##item", size);
@@ -457,7 +458,7 @@ public sealed partial class ArFrame
         var dragging = rotationDrag.TryGetValue(key, out var from) ? from : -1;
         var side = Px(size);
         var gap = Px(Style.SpaceUnit * 2f);
-        var perRow = Math.Max(1, (int)((ImGui.GetContentRegionAvail().X + gap) / (side + gap)));
+        var perRow = Math.Max(1, (int)((AvailableWidth() + gap) / (side + gap)));
         var rows = Math.Max(1, (steps.Count + perRow - 1) / perRow);
         var min = ImGui.GetCursorScreenPos();
         ImGui.InvisibleButton(id, new Vector2((perRow * (side + gap)) - gap, (rows * (side + gap)) - gap));

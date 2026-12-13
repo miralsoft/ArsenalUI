@@ -119,7 +119,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(members);
         ThrowIfClosed();
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var lineHeight = ImGui.GetTextLineHeight();
         var icon = lineHeight + Px(6f);
         var rowHeight = icon + Px(Style.SpaceUnit * 2f);
@@ -170,7 +170,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var key = ImGui.GetID(id);
         var (zoom, offset) = maps.TryGetValue(key, out var state) ? state : (1f, Vector2.Zero);
-        var size = new Vector2(ImGui.GetContentRegionAvail().X, Px(height));
+        var size = new Vector2(AvailableWidth(), Px(height));
         var min = ImGui.GetCursorScreenPos();
         ImGui.InvisibleButton(id, size);
         var hovered = ImGui.IsItemHovered();
@@ -270,7 +270,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var key = ImGui.GetID(id);
         var justCopied = copiedAt.TryGetValue(key, out var at) && Now - at < 2.0;
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var lineHeight = ImGui.GetTextLineHeight();
         var height = Px(Style.FieldHeight);
         var label = justCopied ? host.Texts.Copied : host.Texts.Copy;
@@ -365,7 +365,7 @@ public sealed partial class ArFrame
             total += MathF.Max(0f, v);
         }
 
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var barHeight = Px(height);
         var min = ImGui.GetCursorScreenPos();
         ImGui.InvisibleButton(id, new Vector2(width, barHeight));
@@ -513,7 +513,7 @@ public sealed partial class ArFrame
         var key = ImGui.GetID(id);
         var side = Px(thumbnail);
         var gap = Px(Style.SpaceUnit * 2f);
-        var perRow = Math.Max(1, (int)((ImGui.GetContentRegionAvail().X + gap) / (side + gap)));
+        var perRow = Math.Max(1, (int)((AvailableWidth() + gap) / (side + gap)));
         var drawList = ImGui.GetWindowDrawList();
         ImGui.PushID(id);
         for (var i = 0; i < images.Count; i++)

@@ -178,7 +178,7 @@ public sealed partial class ArFrame
         }
 
         var grid = CalendarMath.Month(shown);
-        var width = MathF.Min(ImGui.GetContentRegionAvail().X, Px(360f));
+        var width = MathF.Min(AvailableWidth(), Px(360f));
         var cell = width / 7f;
         var lineHeight = ImGui.GetTextLineHeight();
         var min = ImGui.GetCursorScreenPos();
@@ -352,7 +352,7 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(title);
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
-        var width = ImGui.GetContentRegionAvail().X;
+        var width = AvailableWidth();
         var lineHeight = ImGui.GetTextLineHeight();
         var badge = (lineHeight * 2f) + Px(Style.SpaceUnit * 2f);
         var height = badge + Px(Style.SpaceUnit * 3f);

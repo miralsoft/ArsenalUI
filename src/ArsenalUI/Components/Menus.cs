@@ -63,7 +63,7 @@ public sealed partial class ArFrame
         var text = Label.Visible(label);
         var lineHeight = ImGui.GetTextLineHeight();
         var height = lineHeight + Px(Style.SpaceUnit * 3f);
-        var width = MathF.Max(Px(220f), ImGui.GetContentRegionAvail().X);
+        var width = MathF.Max(Px(220f), AvailableWidth());
         var min = ImGui.GetCursorScreenPos();
         var clicked = ImGui.InvisibleButton(label, new Vector2(width, height)) && enabled;
         var hovered = enabled && ImGui.IsItemHovered();
@@ -102,7 +102,7 @@ public sealed partial class ArFrame
     {
         ThrowIfClosed();
         var min = ImGui.GetCursorScreenPos();
-        var width = MathF.Max(Px(220f), ImGui.GetContentRegionAvail().X);
+        var width = MathF.Max(Px(220f), AvailableWidth());
         var y = min.Y + Px(Style.SpaceUnit);
         ImGui.GetWindowDrawList().AddLine(new Vector2(min.X + Px(Style.SpaceUnit * 2f), y), new Vector2(min.X + width - Px(Style.SpaceUnit * 2f), y), Style.Rule, Px(Style.LineWidth));
         ImGui.Dummy(new Vector2(width, Px(Style.SpaceUnit * 2f)));

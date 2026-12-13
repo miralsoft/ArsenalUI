@@ -27,7 +27,7 @@ public sealed partial class ArFrame
         var tile = new Vector2(Px(176f), Px(124f));
         var gap = Px(Style.Gap * 0.75f);
         var start = ImGui.GetCursorScreenPos();
-        var right = start.X + ImGui.GetContentRegionAvail().X;
+        var right = start.X + AvailableWidth();
         var x = start.X;
         var changed = false;
 

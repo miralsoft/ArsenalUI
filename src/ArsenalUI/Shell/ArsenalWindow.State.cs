@@ -35,6 +35,11 @@ public abstract partial class ArsenalWindow
     }
 
     /// <summary>Whether the navigation rail is folded to a strip of icons; the player toggles it at the rail's foot.</summary>
+    // How far the navigation rail is scrolled, in pixels, and the page it last scrolled to.
+    internal float NavScroll { get; set; }
+
+    internal int NavScrolledTo { get; set; } = -1;
+
     public bool NavFolded
     {
         get => navFolded;

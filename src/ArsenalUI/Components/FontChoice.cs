@@ -72,7 +72,7 @@ public sealed partial class ArFrame
                 }
 
                 var rowHeight = nameHeight + smallHeight + Px(Style.SpaceUnit * 3f);
-                var rowSize = new Vector2(ImGui.GetContentRegionAvail().X, rowHeight);
+                var rowSize = new Vector2(AvailableWidth(), rowHeight);
                 if (ImGui.InvisibleButton("##face", rowSize))
                 {
                     changed = !string.Equals(face.Id, faceId, StringComparison.Ordinal);
