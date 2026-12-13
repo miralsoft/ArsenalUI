@@ -8,6 +8,10 @@
   "version": "0.1.0",
   "extends": "base",
   "tokens": {
+    "font.display": "chakra-petch",
+    "font.body": "default",
+    "font.numeric": "ibm-plex-mono",
+
     "surface.desk": "#020A12",
     "surface.window": "#0A1A2A",
     "surface.titlebar": "#0B1D2F",

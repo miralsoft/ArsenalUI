@@ -438,6 +438,24 @@ internal sealed class GalleryWindow : ArsenalWindow
         }
 
         ar.Gap();
+        using (ar.Card("Type"))
+        {
+            ar.Paragraph("The theme picks a face per role; change them in the editor below under font.display, font.body and font.numeric.");
+            ImGui.Dummy(new Vector2(0f, ar.Px(8f)));
+            ar.Display("Today at the lake", "A page heading and its line, in the display face.");
+            ar.Heading("A card heading");
+            ImGui.Dummy(new Vector2(0f, ar.Px(4f)));
+            ar.Paragraph("Body text: three fish are ready right now. Größe, Übung, Äußerung. 日本語 falls back to Dalamud's font.", Ui.Style.Text);
+            ImGui.Dummy(new Vector2(0f, ar.Px(4f)));
+            using (ar.Font(FontRole.Numeric))
+            {
+                ImGui.TextUnformatted("1.284 / 1.402 · 91 %");
+            }
+
+            ar.Caption("A caption in the body face at the small size.");
+        }
+
+        ar.Gap();
         using (ar.Card("Motion"))
         {
             var effects = Ui.EffectsEnabled;
@@ -474,6 +492,13 @@ internal sealed class GalleryWindow : ArsenalWindow
             if (Ui.Diagnostics.Count == 0)
             {
                 ar.Badge("theme clean", BadgeState.Ok, compact: true);
+            }
+
+            foreach (var error in Ui.FontLoadErrors)
+            {
+                ar.Badge("font", BadgeState.Danger, compact: true);
+                ImGui.SameLine();
+                ImGui.TextUnformatted(error);
             }
 
             foreach (var diagnostic in Ui.Diagnostics)

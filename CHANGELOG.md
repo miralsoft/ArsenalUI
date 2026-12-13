@@ -78,3 +78,6 @@ separately for each release.
 - Migration guide with Complete Fishbook as the worked example; `LauncherIcon.MenuItems` and
   `ReleaseNote.Summary`.
 - Owner theme Arsenal, first draft.
+- Fonts: eight embedded OFL faces, the game's fonts and Dalamud's font as choices for headings,
+  text and figures; presets name their faces; the theme editor offers a font picker with
+  previews; a numbers role for figures.

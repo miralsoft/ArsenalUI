@@ -20,7 +20,7 @@ public sealed partial class ArFrame
         var width = MathF.Max(Px(40f), ImGui.CalcItemWidth());
         var drawList = ImGui.GetWindowDrawList();
 
-        using (Font(FontRole.Small))
+        using (Font(FontRole.Numeric))
         {
             Span<char> text = stackalloc char[16];
             if (fraction.TryFormat(text, out var written, "P0", System.Globalization.CultureInfo.CurrentCulture))
@@ -99,7 +99,7 @@ public sealed partial class ArFrame
             shown = text[..written];
         }
 
-        using (Font(size >= Px(56f) ? FontRole.Heading : FontRole.Small))
+        using (Font(center is null && size >= Px(56f) ? FontRole.Numeric : size >= Px(56f) ? FontRole.Heading : FontRole.Small))
         {
             var textSize = ImGui.CalcTextSize(shown);
             drawList.AddText(mid - (textSize * 0.5f), Style.Title, shown);

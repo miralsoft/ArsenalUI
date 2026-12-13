@@ -25,6 +25,7 @@ public sealed partial class ArFrame : IDisposable
     private readonly ShapePainter painter = new();
     private readonly CardState[] cards = new CardState[MaxCardDepth];
     private NativeStyle.Pushes pushes;
+    private FontScope bodyFont;
     private int cardDepth;
     private long startTimestamp;
     private bool open;
@@ -70,6 +71,8 @@ public sealed partial class ArFrame : IDisposable
             EndCard();
         }
 
+        bodyFont.Dispose();
+        bodyFont = default;
         NativeStyle.Pop(pushes);
         open = false;
         host.RecordFrame(startTimestamp);
@@ -91,6 +94,10 @@ public sealed partial class ArFrame : IDisposable
         ReducedMotion = reducedMotion;
         cardDepth = 0;
         pushes = NativeStyle.Push(style, Scale);
+
+        // The body face, when the theme names one, for everything drawn in this scope.
+        host.Fonts.Update(style);
+        bodyFont = new FontScope(host.Fonts.For(FontRole.Body));
     }
 
     private void ThrowIfClosed()

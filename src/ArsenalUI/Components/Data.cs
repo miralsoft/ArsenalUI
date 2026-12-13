@@ -38,7 +38,11 @@ public sealed partial class ArFrame
         ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0f);
         ImGui.PushID(label);
         ImGui.SetNextItemWidth(MathF.Max(1f, fieldMax.X - fieldMin.X - buttons - (padX * 2f)));
-        ImGui.InputInt("##value", ref value, 0, 0);
+        using (Font(FontRole.Numeric))
+        {
+            ImGui.InputInt("##value", ref value, 0, 0);
+        }
+
         var active = ImGui.IsItemActive();
         var fieldId = ImGui.GetID(label);
         ImGui.PopStyleVar(2);

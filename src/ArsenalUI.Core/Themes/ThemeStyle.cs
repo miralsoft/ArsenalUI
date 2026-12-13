@@ -98,6 +98,9 @@ public sealed class ThemeStyle
 
         DisplayUpper = string.Equals(theme.Text("type.display.case"), "upper", StringComparison.Ordinal);
         DisplayTracking = N("type.display.tracking");
+        FontBody = theme.Text("font.body");
+        FontDisplay = theme.Text("font.display");
+        FontNumeric = theme.Text("font.numeric");
     }
 
     /// <summary>The resolved theme this style was read from.</summary>
@@ -303,6 +306,15 @@ public sealed class ThemeStyle
 
     /// <summary>Extra letter spacing of headings.</summary>
     public float DisplayTracking { get; }
+
+    /// <summary>The face of body text and captions, an id from <c>FontFaces</c>.</summary>
+    public string FontBody { get; }
+
+    /// <summary>The face of titles and headings.</summary>
+    public string FontDisplay { get; }
+
+    /// <summary>The face of figures.</summary>
+    public string FontNumeric { get; }
 
     /// <summary>Reads <paramref name="theme"/> into a style.</summary>
     public static ThemeStyle From(ResolvedTheme theme)

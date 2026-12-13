@@ -9,6 +9,10 @@
   "version": "0.1.0",
   "extends": "base",
   "tokens": {
+    "font.display": "oxanium",
+    "font.body": "inter",
+    "font.numeric": "jetbrains-mono",
+
     "surface.desk": "#08090B",
     "surface.window": "#111317",
     "surface.titlebar": "#16191E",

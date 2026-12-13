@@ -1,4 +1,5 @@
 using ArsenalUI.Core.Colors;
+using ArsenalUI.Core.Typography;
 
 namespace ArsenalUI.Core.Tokens;
 
@@ -103,9 +104,9 @@ internal static class BuiltinTokens
         Number("particles.density", 0.3f, TokenLayer.Effect, "How many particles, 0 to 1.", 0f, 1f),
 
         // Typography
-        Text("font.body", "default", "Face for body text; 'default' is Dalamud's own font."),
-        Text("font.display", "default", "Face for titles and headings."),
-        Text("font.numeric", "default", "Face for figures in tables and counters."),
+        Choice("font.body", FontFaces.Default, FontFaces.Ids, TokenLayer.Typography, "Face for body text and captions; 'default' is Dalamud's own font at the player's size."),
+        Choice("font.display", FontFaces.Default, FontFaces.Ids, TokenLayer.Typography, "Face for the window title, page and card headings."),
+        Choice("font.numeric", FontFaces.Default, FontFaces.Ids, TokenLayer.Typography, "Face for figures in tables, meters and counters."),
         Choice("type.display.case", "none", TextCases, TokenLayer.Typography, "Letter case of titles and headings."),
         Number("type.display.tracking", 0f, TokenLayer.Typography, "Extra letter spacing of headings, in pixels.", 0f, 6f),
         Size("type.size.body", 14f, TokenLayer.Typography, "Body text size.", 8f, 32f),

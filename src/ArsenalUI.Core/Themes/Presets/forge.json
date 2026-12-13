@@ -7,6 +7,10 @@
   "version": "0.1.0",
   "extends": "base",
   "tokens": {
+    "font.display": "rajdhani",
+    "font.body": "inter",
+    "font.numeric": "rajdhani",
+
     "surface.desk": "#070605",
     "surface.window": "#1A1918",
     "surface.titlebar": "#211E1C",

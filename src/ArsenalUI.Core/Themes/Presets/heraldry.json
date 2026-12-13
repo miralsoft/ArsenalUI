@@ -8,6 +8,10 @@
   "version": "0.1.0",
   "extends": "base",
   "tokens": {
+    "font.display": "cinzel",
+    "font.body": "default",
+    "font.numeric": "default",
+
     "surface.desk": "#080506",
     "surface.window": "#1C1114",
     "surface.titlebar": "#1D1215",

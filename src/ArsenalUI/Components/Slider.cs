@@ -40,7 +40,7 @@ public sealed partial class ArFrame
         FieldLabel(label);
         if (!Label.Visible(label).IsEmpty)
         {
-            using var font = Font(FontRole.Small);
+            using var font = Font(FontRole.Numeric);
             var valueText = text[..written];
             var valueSize = ImGui.CalcTextSize(valueText);
             ImGui.GetWindowDrawList().AddText(new Vector2(rowStart.X + width - valueSize.X, rowStart.Y), Style.AccentText, valueText);

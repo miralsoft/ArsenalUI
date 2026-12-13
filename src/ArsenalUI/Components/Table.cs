@@ -49,7 +49,7 @@ public readonly struct TableScope : IDisposable
         Span<char> digits = stackalloc char[12];
         if (value.TryFormat(digits, out var written, provider: System.Globalization.CultureInfo.CurrentCulture))
         {
-            frame?.TableCell(digits[..written], null);
+            frame?.TableCell(digits[..written], null, numeric: true);
         }
     }
 
@@ -248,12 +248,14 @@ public sealed partial class ArFrame
         return clicked;
     }
 
-    internal void TableCell(ReadOnlySpan<char> text, uint? color)
+    internal void TableCell(ReadOnlySpan<char> text, uint? color, bool numeric = false)
     {
         if (!NextCell(out var cellMin, out var cellMax, out var column))
         {
             return;
         }
+
+        using var figures = numeric ? Font(FontRole.Numeric) : default;
 
         var drawList = ImGui.GetWindowDrawList();
         var textSize = ImGui.CalcTextSize(text);

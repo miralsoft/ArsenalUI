@@ -5,7 +5,7 @@ Purpose: open questions and unresolved items, grouped per component. Distinct fr
 
 ## Owner decisions
 
-- Choice of the OFL font faces per role (body, display, numeric); to be shown as a design round.
+- Font faces: decided in round 4 (2026-12-13); the owner judges them in game and may swap pairings.
 
 (Licence, launcher icon, title bar and gallery publication were answered on 2026-12-13, see
 decisions.md.)
@@ -15,7 +15,9 @@ decisions.md.)
 - Two plugins loading two versions of the library in one game session, measured. The foundation's
   "Shared libraries" section of the Dalamud profile is `unverified` until this is done.
 - Embedding font files in the assembly and loading them through `IFontAtlas.NewDelegateFontHandle`:
-  memory cost per plugin, measured.
+  memory cost per plugin, measured in game (not yet). Whether variable faces (Inter, Oxanium,
+  Cinzel, JetBrains Mono) render their default instance as expected in Dalamud's atlas: to be seen
+  in the gallery's Type card.
 - How the own title bar re-offers Dalamud's title-bar buttons and its pin, opacity and
   click-through menu; to be read off the installed `Window` class before the shell is built.
 

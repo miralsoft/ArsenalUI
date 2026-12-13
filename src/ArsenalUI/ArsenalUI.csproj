@@ -38,6 +38,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The OFL faces (Fonts/SOURCES.md). Embedded, loaded only when the active theme names them. -->
+    <EmbeddedResource Include="Fonts\*.ttf" LogicalName="ArsenalUI.Fonts.%(Filename)%(Extension)" />
+    <None Include="Fonts\licences\*.txt" Pack="true" PackagePath="licences\fonts\" />
+    <None Include="Fonts\SOURCES.md" Pack="true" PackagePath="licences\fonts\" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
     <None Include="..\..\COPYING" Pack="true" PackagePath="\" />

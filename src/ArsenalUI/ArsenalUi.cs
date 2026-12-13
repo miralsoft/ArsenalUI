@@ -59,7 +59,7 @@ public sealed class ArsenalUi : IDisposable
         BuiltinThemes.Register(Registry, TokenSchema.Default, registryDiagnostics);
 
         Style = Resolve();
-        Fonts = new FontSet(pluginInterface.UiBuilder, Style);
+        Fonts = new FontSet(pluginInterface.UiBuilder, Style, ReportFont);
         Language = LanguageResolver.Resolve(null, pluginInterface.UiLanguage, TextCatalog.Languages);
         Texts = new LibraryText(TextCatalog.Load(Language), pluginInterface.UiLanguage);
         pluginInterface.LanguageChanged += OnHostLanguageChanged;
@@ -89,6 +89,9 @@ public sealed class ArsenalUi : IDisposable
     /// here stops drawing; a plugin may log it or show it in a developer view.
     /// </summary>
     public IReadOnlyList<ThemeDiagnostic> Diagnostics => diagnostics;
+
+    /// <summary>Why a font face could not be loaded, if one could not; for a developer view. Empty when every face loaded.</summary>
+    public IEnumerable<string> FontLoadErrors => Fonts.LoadErrors();
 
     /// <summary>How long the last frame scope was open, in microseconds. For the gallery's cost overlay.</summary>
     public double LastFrameMicroseconds { get; private set; }
@@ -293,6 +296,14 @@ public sealed class ArsenalUi : IDisposable
         foreach (var launcher in launchers)
         {
             launcher.Draw(ar);
+        }
+    }
+
+    private void ReportFont(string message)
+    {
+        if (!diagnostics.Exists(d => d.Message == message))
+        {
+            diagnostics.Add(new ThemeDiagnostic(DiagnosticSeverity.Warning, "font-unavailable", message, "fonts"));
         }
     }
 

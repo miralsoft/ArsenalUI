@@ -105,9 +105,9 @@ extends and, at the end of the chain, from the defaults below. Sizes are unscale
 
 | Token | Kind | Default | Allowed | What it does |
 |---|---|---|---|---|
-| `font.body` | Text | `default` |  | Face for body text; 'default' is Dalamud's own font. |
-| `font.display` | Text | `default` |  | Face for titles and headings. |
-| `font.numeric` | Text | `default` |  | Face for figures in tables and counters. |
+| `font.body` | Choice | `default` | `default`, `inter`, `rajdhani`, `oxanium`, `marcellus`, `chakra-petch`, `cinzel`, `jetbrains-mono`, `ibm-plex-mono`, `game-axis`, `game-jupiter`, `game-trumpgothic`, `game-meidinger` | Face for body text and captions; 'default' is Dalamud's own font at the player's size. |
+| `font.display` | Choice | `default` | `default`, `inter`, `rajdhani`, `oxanium`, `marcellus`, `chakra-petch`, `cinzel`, `jetbrains-mono`, `ibm-plex-mono`, `game-axis`, `game-jupiter`, `game-trumpgothic`, `game-meidinger` | Face for the window title, page and card headings. |
+| `font.numeric` | Choice | `default` | `default`, `inter`, `rajdhani`, `oxanium`, `marcellus`, `chakra-petch`, `cinzel`, `jetbrains-mono`, `ibm-plex-mono`, `game-axis`, `game-jupiter`, `game-trumpgothic`, `game-meidinger` | Face for figures in tables, meters and counters. |
 | `type.display.case` | Choice | `none` | `none`, `upper` | Letter case of titles and headings. |
 | `type.display.tracking` | Number | `0` | 0 to 6 | Extra letter spacing of headings, in pixels. |
 | `type.size.body` | Number | `14` | 8 to 32 | Body text size. |

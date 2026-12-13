@@ -19,6 +19,9 @@ public enum FontRole
 
     /// <summary>Page headings at the top of a view.</summary>
     Display,
+
+    /// <summary>Figures in tables, meters and counters, at the body size.</summary>
+    Numeric,
 }
 
 /// <summary>

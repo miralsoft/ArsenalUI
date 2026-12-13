@@ -225,3 +225,19 @@ Each entry: date, decision, short rationale.
   left to each plugin, so the owner's plugins share the house and keep their own colour. Ships as
   a preset so the owner's plugins and others can use it. To be tuned with the owner in the
   gallery; its version rises with every visible change.
+- (2026-12-13) Fonts, from design round 4 (art/mockups/round4-fonts.html), owner: "Yes, build it".
+  Eight OFL faces are embedded in `ArsenalUI.dll`, taken unmodified from Google's font repository
+  and checked against its blob hashes (src/ArsenalUI/Fonts/SOURCES.md): Inter (text), Rajdhani,
+  Oxanium, Marcellus, Chakra Petch, Cinzel (headings), JetBrains Mono, IBM Plex Mono (figures),
+  1.9 MB together; the licence texts ship in the package. The game's own fonts (Axis, Jupiter,
+  TrumpGothic, Meidinger) come through Dalamud and ship nothing. `font.body`, `font.display` and
+  `font.numeric` became choices from this catalogue; only faces the active theme names are loaded,
+  embedded faces get missing glyphs (such as Japanese) merged from Dalamud, and a failure falls back
+  to Dalamud's font with a diagnostic. Body text keeps the size the player set in Dalamud.
+  Deviation from the round's pairings: the body faces Nunito Sans, IBM Plex Sans and Source Sans 3
+  (0.5 to 0.65 MB each, variable) were left out to stay within the 1 to 2 MB named to the owner;
+  Ätherit, Blaupause and Wappen keep Dalamud's font for body text. Saira Condensed and Exo 2, the
+  heading alternatives, were left out for the same reason. Rejected: a separate font package, which
+  would leave a preset naming a face without the face. Pairings: Schmiede Rajdhani, Inter, Rajdhani;
+  Ätherit Marcellus, Dalamud, Marcellus; Blaupause Chakra Petch, Dalamud, IBM Plex Mono; Wappen
+  Cinzel, Dalamud, Dalamud; Arsenal Oxanium, Inter, JetBrains Mono.

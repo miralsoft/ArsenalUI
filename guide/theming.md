@@ -70,6 +70,29 @@ editor.Draw(ar);                  // every token, live, with copy and paste as J
 Both change `ui.Selection`. Save it on `ui.ThemeChanged`; a player override is a theme document,
 so store it with `ToJson()` and read it back with `ThemeDocument.Parse`.
 
+## Fonts
+
+Each theme picks a face for three roles: `font.display` (window title, page and card headings),
+`font.body` (text and captions) and `font.numeric` (figures in tables, meters and counters).
+
+| Face | Id | Source | Suits |
+|---|---|---|---|
+| Dalamud | `default` | Dalamud | Body text at the size the player set in Dalamud |
+| Inter | `inter` | embedded | Body text |
+| Rajdhani | `rajdhani` | embedded | Headings in capitals, figures |
+| Oxanium | `oxanium` | embedded | Angular headings |
+| Marcellus | `marcellus` | embedded | Calm roman headings |
+| Chakra Petch | `chakra-petch` | embedded | Technical headings |
+| Cinzel | `cinzel` | embedded | Roman capitals |
+| JetBrains Mono | `jetbrains-mono` | embedded | Figures of equal width |
+| IBM Plex Mono | `ibm-plex-mono` | embedded | Figures of equal width |
+| Axis, Jupiter, TrumpGothic, Meidinger | `game-axis`, `game-jupiter`, `game-trumpgothic`, `game-meidinger` | the game, through Dalamud | The game's own look |
+
+Only the faces the active theme names are loaded. An embedded face gets the glyphs it lacks, such
+as Japanese, from Dalamud's font. A face that cannot be loaded falls back to Dalamud's font and
+shows up in `ui.Diagnostics` or `ui.FontLoadErrors`. In the editor, the three tokens open a list in
+which each face is written in itself.
+
 ## Motion
 
 `ui.EffectsEnabled = false` stops transitions, the glint, particles and the fold animation; Dalamud's

@@ -23,3 +23,7 @@
 *.jpg binary
 *.ico binary
 *.zip binary
+
+# Binary assets: never touched by line-ending normalisation.
+*.ttf binary
+*.png binary

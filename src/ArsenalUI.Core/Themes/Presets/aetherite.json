@@ -8,6 +8,10 @@
   "version": "0.1.0",
   "extends": "base",
   "tokens": {
+    "font.display": "marcellus",
+    "font.body": "default",
+    "font.numeric": "marcellus",
+
     "surface.desk": "#05040C",
     "surface.window": "#110F2C",
     "surface.titlebar": "#0D0B24",

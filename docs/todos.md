@@ -8,7 +8,7 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Round 1: three directions (rejected as base)
 - [x] Round 2: Arsenal DNA and four presets
 - [x] Round 3: component sheet, theme picker and editor, shape proof
-- [ ] Font faces per role (OFL), shown as a design round
+- [x] Font faces per role (OFL), shown as a design round (round 4), built with the editor picker
 - [x] Theme "Arsenal" (last): first draft; tuning with the owner open
 
 ## Approval
@@ -32,7 +32,7 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Owner: load the gallery in game, look at both presets and the round shape
 - [x] Owner: frame cost from the gallery figure (90 to 108 µs); Dalamud's statistics still to read
 - [ ] Owner: two plugins on two ArsenalUI versions in one session (foundation waits on it)
-- [ ] Fonts per role, after the font-faces round
+- [x] Fonts per role, after the font-faces round
 
 ## Phase 3: window shell and remaining components (in the gallery, owner reviews)
 

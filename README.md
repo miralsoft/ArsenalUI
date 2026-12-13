@@ -82,6 +82,9 @@ it. What that asks of a plugin that ships ArsenalUI:
 - do not forbid, in your plugin's own terms, modifying ArsenalUI and reverse engineering to debug
   such modifications (LGPL-3.0 section 4).
 
+The embedded fonts are under the SIL Open Font License 1.1; their licence texts are in the package
+under `licences/fonts/` and ship with your plugin as well (see `src/ArsenalUI/Fonts/SOURCES.md`).
+
 ## Not affiliated
 
 FINAL FANTASY XIV is a registered trademark of Square Enix Holdings Co., Ltd. This project is not
