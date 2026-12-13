@@ -278,7 +278,10 @@ public sealed partial class ArFrame
         var showLabels = fold < 0.5f;
         drawList.AddRectFilled(new Vector2(left + line, top + line), new Vector2(right, bottom), Faded(Style.Nav, alpha));
         drawList.AddLine(new Vector2(right, top + line), new Vector2(right, bottom), Style.Rule, line);
-        drawList.PushClipRect(new Vector2(left, top), new Vector2(right, bottom), true);
+        // Clipped through ImGui, not only the draw list: ImGui restores the window's clip from the
+        // draw list on a pop, so a draw-list-only push under an ImGui one would leave the rail's clip
+        // on the window and the content child, begun next, would be cut away entirely.
+        ImGui.PushClipRect(new Vector2(left, top), new Vector2(right, bottom), true);
 
         Span<char> digits = stackalloc char[12];
         var lineHeight = ImGui.GetTextLineHeight();
@@ -289,7 +292,6 @@ public sealed partial class ArFrame
         var scroll = NavRailScroll(window, new Vector2(left, listTop), new Vector2(right, listBottom), window.Navigation.Count * step, step, out var scrollWidth);
         var y = listTop - scroll;
         ImGui.PushClipRect(new Vector2(left, listTop), new Vector2(right, listBottom), true);
-        drawList.PushClipRect(new Vector2(left, listTop), new Vector2(right, listBottom), true);
         for (var i = 0; i < window.Navigation.Count; i++)
         {
             var item = window.Navigation[i];
@@ -360,7 +362,6 @@ public sealed partial class ArFrame
         }
 
         NavRailFades(window, new Vector2(left + line, listTop), new Vector2(right, listBottom), window.Navigation.Count * step, scrollWidth);
-        drawList.PopClipRect();
         ImGui.PopClipRect();
 
         // The fold button at the foot of the rail.
@@ -383,7 +384,7 @@ public sealed partial class ArFrame
         drawList.AddLine(c + new Vector2(-w * direction, -w * 1.5f), c + new Vector2(w * direction, 0f), chevronInk, thickness);
         drawList.AddLine(c + new Vector2(w * direction, 0f), c + new Vector2(-w * direction, w * 1.5f), chevronInk, thickness);
 
-        drawList.PopClipRect();
+        ImGui.PopClipRect();
         return right;
     }
 

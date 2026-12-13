@@ -381,3 +381,9 @@ Each entry: date, decision, short rationale.
   the cursor, and ImGui's available width runs to the window edge. Every component now measures
   with `AvailableWidth()`, bounded by the open card's inner edge and the open setting row, and an
   item link that does not fit after `SameLine` starts a new line (`WrapIfNeeded`).
+- (2026-12-13) Fix from the owner's test: after the rail scrolled, the content area stayed empty.
+  The list was clipped with `ImGui.PushClipRect` inside the rail's draw-list-only clip; ImGui's pop
+  restores the window's clip from the draw list's top, which was the rail, so the content child
+  begun next was clipped to the rail and showed nothing. The rail is now clipped through ImGui
+  throughout. Rule kept for this codebase: never nest `ImGui.PushClipRect` inside a draw-list-only
+  clip that outlives it.

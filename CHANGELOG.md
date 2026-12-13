@@ -112,3 +112,4 @@ separately for each release.
 - Gathering and crafting: gathering schedule, recipe tree, collection grid, materia slots, item link, time picker, crafting rotation, resource bar, role slots, radar chart, grouped and horizontal bar charts, comparison view, settings search.
 - The navigation rail scrolls when its pages do not fit, with a scroll bar.
 - Components no longer run over a card's right edge; item links wrap to the next line.
+- The content area stays visible beside the scrolling navigation rail.
