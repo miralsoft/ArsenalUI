@@ -95,3 +95,4 @@ separately for each release.
   Core.
 - Job picker: all and none across every group offered, besides those per role.
 - Beastmaster in the job list; limited jobs marked.
+- Display with icons: job badge, job icons, job level, item label, icon label, icon tile, icon stack.

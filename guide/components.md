@@ -138,6 +138,21 @@ Options are `FilterOption(label, icon, gameIcon) { Count = 412, ShortText = "FSH
 | `ar.Skeleton(3)`, `ar.Spinner()` | Loading states; still under reduced motion. |
 | `ar.Callout("Title", "Text", CalloutKind.Warning)` | A notice in the content. |
 
+## Jobs and items
+
+All draw game icons when the host has `ui.Textures`; without, a placeholder or the job's
+abbreviation.
+
+| Call | Notes |
+|---|---|
+| `ar.JobBadge(18, showName: true, level: 100)` | A job's icon, abbreviation or name, and level. |
+| `ar.JobIcons([19, 21, 32], 24, max: 7)` | Small job icons in a row, the rest as "+3"; names on hover. |
+| `ar.JobLevel(18, 100)` | A job with its level as a bar; the house colour at the maximum. |
+| `ar.ItemLabel(iconId, "Name", quantity: 3, highQuality: true)` | An item on one line with its icon, the high-quality mark and the quantity. |
+| `ar.IconLabel("Text", icon, gameIcon)` | Any icon with a text. |
+| `ar.IconTile(iconId, "Caption", "sub", quantity, selected, owned)` | A tile for collection grids; dimmed when not owned. |
+| `ar.IconStack(iconIds, 28, max: 6)` | Overlapping icons for a party or a reward set. |
+
 ## Overlays
 
 | Call | Notes |

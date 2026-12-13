@@ -22,7 +22,16 @@ internal sealed class DisplayPage
     ];
 
     private readonly DateTimeOffset target = DateTimeOffset.UtcNow.AddMinutes(12).AddSeconds(34);
+    private static readonly (uint Icon, string Name, string? Sub, int? Qty)[] Tiles =
+    [
+        (62118, "Fisher", "level 100", null),
+        (27023, "Versatile Lure", null, 120),
+        (62143, "Beastmaster", "limited", null),
+        (62136, "Blue Mage", "not unlocked", null),
+    ];
+
     private int selectedRow;
+    private int selectedTile = -1;
 
     public void Draw(ArFrame ar)
     {
@@ -58,6 +67,47 @@ internal sealed class DisplayPage
             if (ar.ListItem("Versatile Lure", "Bait · 3 in inventory", gameIcon: 27023, trailing: "x3", selected: selectedRow == 0)) { selectedRow = 0; }
             if (ar.ListItem("Fisher", "Job · level 100", gameIcon: 62118, trailing: "100", selected: selectedRow == 1)) { selectedRow = 1; }
             if (ar.ListItem("Moonlit Shallows", "Fishing spot · La Noscea", FontAwesomeIcon.MapMarkerAlt, trailing: "12 fish", selected: selectedRow == 2)) { selectedRow = 2; }
+        }
+
+        ar.Gap();
+        using (ar.Card("Jobs and items"))
+        {
+            ar.Caption("Job badges, with name and level");
+            ar.JobBadge(18);
+            ImGui.SameLine();
+            ar.JobBadge(43, showName: true);
+            ImGui.SameLine();
+            ar.JobBadge(19, showName: true, level: 100);
+            ImGui.Dummy(new Vector2(0f, ar.Px(8f)));
+            ar.Caption("Which jobs can use it");
+            ar.JobIcons([19, 21, 32, 37, 24, 28, 33, 40, 20, 22], 24f, max: 7);
+            ImGui.Dummy(new Vector2(0f, ar.Px(8f)));
+            ar.Caption("Levels");
+            ar.JobLevel(18, 100);
+            ar.JobLevel(16, 87);
+            ar.JobLevel(43, 30, 50);
+            ImGui.Dummy(new Vector2(0f, ar.Px(8f)));
+            ar.Caption("Items on one line");
+            ar.ItemLabel(27023, "Versatile Lure", 3);
+            ar.ItemLabel(29651, "Moonlit Shallows Eel", highQuality: true);
+            ar.IconLabel("Available now", FontAwesomeIcon.Clock);
+            ImGui.Dummy(new Vector2(0f, ar.Px(8f)));
+            ar.Caption("Overlapping icons, for a party or a reward set");
+            ar.IconStack([62119, 62124, 62122, 62123, 62125, 62138, 62141, 62143], 28f, 5);
+            ImGui.Dummy(new Vector2(0f, ar.Px(8f)));
+            ar.Caption("Tiles for collections");
+            for (var i = 0; i < Tiles.Length; i++)
+            {
+                if (i > 0)
+                {
+                    ImGui.SameLine();
+                }
+
+                if (ar.IconTile(Tiles[i].Icon, Tiles[i].Name, Tiles[i].Sub, Tiles[i].Qty, selectedTile == i, owned: i != 3))
+                {
+                    selectedTile = i;
+                }
+            }
         }
 
         ar.Gap();

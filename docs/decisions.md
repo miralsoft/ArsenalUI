@@ -308,3 +308,7 @@ Each entry: date, decision, short rationale.
   limited job, icon 62143 present), not guessed; every other entry was checked against the same
   sheet in English and German and matched. Limited jobs (Blue Mage, Beastmaster) carry
   `IsLimited`. The job list is checked against the game again when a patch adds a job.
+- (2026-12-13) Display with icons, asked for by the owner: `JobBadge`, `JobIcons`, `JobLevel`,
+  `ItemLabel` (with a high-quality mark drawn as a ringed diamond, not the game's glyph),
+  `IconLabel`, `IconTile` and `IconStack`. They share one internal drawing of a game icon that
+  falls back to the job's abbreviation or a diamond when the host has no texture service.

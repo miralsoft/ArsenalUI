@@ -74,4 +74,5 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
       skeleton, spinner, callout
 - [x] Overlays: popover, drawer, toast actions, notification history, tour
 - [x] Filters with icons: job picker, three-way chips, multi-select, active filters
+- [x] Beastmaster; display with icons (jobs, items, tiles, stacks)
 - [ ] Owner: look at the new gallery pages in game
