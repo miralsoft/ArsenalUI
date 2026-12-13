@@ -26,6 +26,9 @@ internal sealed class LibraryText
         NavUnfold = catalog["nav.unfold"];
         Cancel = catalog["dialog.cancel"];
         ClearFilters = catalog["filters.clear"];
+        HotkeyListen = catalog["hotkey.listen"];
+        HotkeyNone = catalog["hotkey.none"];
+        EorzeaTime = catalog["time.eorzea"];
         New = catalog["badge.new"];
         WhatsNewEmpty = catalog["whatsNew.empty"];
         LauncherHide = catalog["launcher.hide"];
@@ -84,6 +87,12 @@ internal sealed class LibraryText
     public string Cancel { get; }
 
     public string ClearFilters { get; }
+
+    public string HotkeyListen { get; }
+
+    public string HotkeyNone { get; }
+
+    public string EorzeaTime { get; }
 
     public string New { get; }
 

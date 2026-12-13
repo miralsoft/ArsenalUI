@@ -266,3 +266,10 @@ Each entry: date, decision, short rationale.
   header region (`HasHeader`, `DrawHeader`) above the content that does not scroll with it and
   takes the height of what is drawn in it; table columns resize by dragging a header border and
   reset on a double-click, the widths kept per table id with the host.
+- (2026-12-13) Inputs, second set: `Checkbox`, `RadioGroup` (the Arsenal diamond as the mark),
+  `RangeSlider`, `TagInput` and `AutoComplete` over a tested fuzzy match (`Core.Search.FuzzyMatch`),
+  `ColorField` with the theme's colours as quick choices, `TextArea`, `HotkeyField` with `Hotkey`
+  and key caps (`Kbd`, `Keys`), `EorzeaClock` and `EorzeaWindow` over a tested `Core.Time.EorzeaTime`.
+  The suggestion list is a small window of its own with the tooltip flag, so it stays above every
+  window without taking the keyboard from the field; it is named with the plugin id. The gallery
+  now builds its navigation from a page list.

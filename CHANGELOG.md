@@ -83,3 +83,5 @@ separately for each release.
   previews; a numbers role for figures.
 - Navigation rail folds to icons; field error state; window header region; resizable table
   columns.
+- Inputs: checkbox, radio group, range slider, tag input, autocomplete, colour field, text area,
+  hotkey field with key caps, Eorzea clock and Eorzea time window.

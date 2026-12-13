@@ -12,9 +12,10 @@ internal sealed class GalleryWindow : ArsenalWindow
 {
     private static readonly string[] Cities = ["Limsa Lominsa", "Gridania", "Ul'dah", "Ishgard", "Kugane"];
 
-    private const int TablePageIndex = 8;
-    private const int PartsPageIndex = 9;
-    private const int ThemePage = 10;
+    private readonly List<Action<ArFrame>> pages = [];
+    private readonly MoreInputsPage moreInputs = new();
+    private readonly int tablePageIndex;
+    private readonly int themePageIndex;
 
     private static readonly string[] Views = ["List", "Map", "Timeline"];
     private static readonly string[] TabNames = ["Missing", "Available", "Caught"];
@@ -56,21 +57,22 @@ internal sealed class GalleryWindow : ArsenalWindow
         SizeCondition = ImGuiCond.FirstUseEver;
         SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(640f, 420f) };
 
-        Navigation.Add(new NavItem("Overview", FontAwesomeIcon.Home));
-        Navigation.Add(new NavItem("Buttons", FontAwesomeIcon.HandPointer));
-        Navigation.Add(new NavItem("Inputs", FontAwesomeIcon.SlidersH));
-        Navigation.Add(new NavItem("Navigation", FontAwesomeIcon.Compass));
-        Navigation.Add(new NavItem("Progress", FontAwesomeIcon.ChartPie));
-        Navigation.Add(new NavItem("Markers", FontAwesomeIcon.Tags) { Count = 5 });
-        Navigation.Add(new NavItem("Data", FontAwesomeIcon.ListUl));
-        Navigation.Add(new NavItem("Feedback", FontAwesomeIcon.CommentDots));
-        Navigation.Add(new NavItem("Table", FontAwesomeIcon.Table) { Count = 15 });
-        Navigation.Add(new NavItem("Plugin parts", FontAwesomeIcon.PuzzlePiece));
-        Navigation.Add(new NavItem("Theme", FontAwesomeIcon.Palette));
-        Navigation.Add(new NavItem("Diagnostics", FontAwesomeIcon.InfoCircle));
+        AddPage(new NavItem("Overview", FontAwesomeIcon.Home), DrawOverview);
+        AddPage(new NavItem("Buttons", FontAwesomeIcon.HandPointer), DrawButtons);
+        AddPage(new NavItem("Inputs", FontAwesomeIcon.SlidersH), DrawInputs);
+        AddPage(new NavItem("More inputs", FontAwesomeIcon.Keyboard), moreInputs.Draw);
+        AddPage(new NavItem("Navigation", FontAwesomeIcon.Compass), DrawNavigation);
+        AddPage(new NavItem("Progress", FontAwesomeIcon.ChartPie), DrawProgress);
+        AddPage(new NavItem("Markers", FontAwesomeIcon.Tags) { Count = 5 }, DrawMarkers);
+        AddPage(new NavItem("Data", FontAwesomeIcon.ListUl), DrawData);
+        AddPage(new NavItem("Feedback", FontAwesomeIcon.CommentDots), DrawFeedback);
+        tablePageIndex = AddPage(new NavItem("Table", FontAwesomeIcon.Table) { Count = 15 }, DrawTablePage);
+        AddPage(new NavItem("Plugin parts", FontAwesomeIcon.PuzzlePiece), partsPage.Draw);
+        themePageIndex = AddPage(new NavItem("Theme", FontAwesomeIcon.Palette), DrawTheme);
+        AddPage(new NavItem("Diagnostics", FontAwesomeIcon.InfoCircle), DrawDiagnostics);
 
         notes = new TitleButton(FontAwesomeIcon.Star, "Notes (click to mark as read)", () => notes!.Attention = !notes.Attention) { Attention = true };
-        Buttons.Add(new TitleButton(FontAwesomeIcon.Cog, "Settings: opens the Theme page", () => Page = ThemePage));
+        Buttons.Add(new TitleButton(FontAwesomeIcon.Cog, "Settings: opens the Theme page", () => Page = themePageIndex));
         Buttons.Add(notes);
         Buttons.Add(new TitleButton(FontAwesomeIcon.Columns, "Show or hide the side column (Table page)", () => ContextOpen = !ContextOpen));
 
@@ -79,9 +81,9 @@ internal sealed class GalleryWindow : ArsenalWindow
 
     protected override bool HasStatusBar => true;
 
-    protected override bool HasContextColumn => Page == TablePageIndex;
+    protected override bool HasContextColumn => Page == tablePageIndex;
 
-    protected override bool HasHeader => Page == TablePageIndex;
+    protected override bool HasHeader => Page == tablePageIndex;
 
     protected override void DrawHeader(ArFrame ar) => tablePage.DrawHeader(ar);
 
@@ -89,52 +91,29 @@ internal sealed class GalleryWindow : ArsenalWindow
 
     protected override void DrawContent(ArFrame ar)
     {
-        switch (Page)
+        if (Page >= 0 && Page < pages.Count)
         {
-            case 1:
-                DrawButtons(ar);
-                break;
-            case 2:
-                DrawInputs(ar);
-                break;
-            case 3:
-                DrawNavigation(ar);
-                break;
-            case 4:
-                DrawProgress(ar);
-                break;
-            case 5:
-                DrawMarkers(ar);
-                break;
-            case 6:
-                DrawData(ar);
-                break;
-            case 7:
-                DrawFeedback(ar);
-                break;
-            case TablePageIndex:
-                tablePage.Draw(ar);
-                if (tablePage.SelectionMade)
-                {
-                    tablePage.SelectionMade = false;
-                    ContextOpen = true;
-                }
-
-                ContextTitle = tablePage.ContextTitle;
-                break;
-            case PartsPageIndex:
-                partsPage.Draw(ar);
-                break;
-            case ThemePage:
-                DrawTheme(ar);
-                break;
-            case 11:
-                DrawDiagnostics(ar);
-                break;
-            default:
-                DrawOverview(ar);
-                break;
+            pages[Page](ar);
         }
+    }
+
+    private int AddPage(NavItem item, Action<ArFrame> draw)
+    {
+        Navigation.Add(item);
+        pages.Add(draw);
+        return pages.Count - 1;
+    }
+
+    private void DrawTablePage(ArFrame ar)
+    {
+        tablePage.Draw(ar);
+        if (tablePage.SelectionMade)
+        {
+            tablePage.SelectionMade = false;
+            ContextOpen = true;
+        }
+
+        ContextTitle = tablePage.ContextTitle;
     }
 
     private void DrawNavigation(ArFrame ar)
