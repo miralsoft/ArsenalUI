@@ -84,12 +84,19 @@ public abstract partial class ArsenalWindow
         }
     }
 
+    /// <summary>A confetti burst over the window, for a milestone. Nothing happens under reduced motion.</summary>
+    public void Celebrate() => CelebrateRequested = true;
+
     /// <summary>Whether a guided tour is running.</summary>
     public bool TourRunning => Tour is not null;
 
     internal Action<ArFrame>? Drawer => drawer;
 
     internal bool BulkRequested { get; set; }
+
+    internal bool CelebrateRequested { get; set; }
+
+    internal double CelebrateStart { get; set; } = -1;
 
     internal int BulkCount { get; private set; }
 

@@ -26,6 +26,9 @@ internal sealed class LibraryText
         NavUnfold = catalog["nav.unfold"];
         Cancel = catalog["dialog.cancel"];
         ClearFilters = catalog["filters.clear"];
+        Months = catalog["calendar.months"].Split('|');
+        Weekdays = catalog["calendar.days"].Split('|');
+        AchievementLocked = catalog["achievement.locked"];
         EditHint = catalog["edit.hint"];
         FavoriteAdd = catalog["favorite.add"];
         FavoriteRemove = catalog["favorite.remove"];
@@ -120,6 +123,14 @@ internal sealed class LibraryText
     public string Cancel { get; }
 
     public string ClearFilters { get; }
+
+    /// <summary>Month names, January first.</summary>
+    public string[] Months { get; }
+
+    /// <summary>Short weekday names, Monday first.</summary>
+    public string[] Weekdays { get; }
+
+    public string AchievementLocked { get; }
 
     public string EditHint { get; }
 

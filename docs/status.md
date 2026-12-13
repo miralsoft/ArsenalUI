@@ -27,6 +27,13 @@ click-through, plugin parts, effects, Blaupause, Wappen, Arsenal, picker, editor
   errors, resizable columns, the second set of inputs, layout and navigation with the command
   palette, the display set and the overlays; gallery pages More inputs, Layout, Display, Overlays.
 
+## Later the same day
+
+Built and committed, not yet seen in game: filters with icons and the job picker (with
+Beastmaster from the game's sheet), icon displays for jobs and items, FFXIV pieces (Eorzea page),
+modern controls (Interaction page) and visuals (Visuals page). SDK pin raised to 10.0.405 after the
+machine lost 10.0.404. Core 184 tests.
+
 ## What exists
 
 - **Core** (169 tests): colours and contrast, token schema v1 (80 tokens), theme documents,

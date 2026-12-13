@@ -98,3 +98,4 @@ separately for each release.
 - Display with icons: job badge, job icons, job level, item label, icon label, icon tile, icon stack.
 - FFXIV pieces: weather forecast, map link, currency, gear slots, ingredients, time windows, character card; Eorzea weather in Core.
 - Modern controls: reorder list, tree, virtual list, favourite star, inline edit, wizard, kanban, bulk action bar.
+- Display and feedback: ring and pie chart, calendar, comparison, achievement, status dot, and a confetti celebration on the window.

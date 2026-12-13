@@ -331,3 +331,10 @@ Each entry: date, decision, short rationale.
   `ArsenalWindow` (`ShowBulkBar` each frame while something is selected; it slides away when it
   is no longer called). Dragging is done by hand rather than with ImGui's drag-and-drop payloads,
   which would need the items as bytes.
+- (2026-12-13) Display and feedback: `DonutChart` (ring or pie, legend, a slice lifts under the
+  pointer; a pie slice over half is filled in two convex halves), `Calendar` over a tested
+  `Core.Time.CalendarMath` (weeks from Monday, month and weekday names from the catalogue because
+  the build runs with invariant globalization), `Compare`, `Achievement` (a shine on a fresh
+  unlock), `StatusDot` (online pulses, busy half filled, error a diamond, offline a ring) and the
+  window's `Celebrate()`, a confetti burst over tested `Core.Motion.Confetti`, drawn on the
+  foreground clipped to the window, nothing under reduced motion.

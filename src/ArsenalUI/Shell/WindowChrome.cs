@@ -57,6 +57,7 @@ public sealed partial class ArFrame
         }
 
         DrawTour(window, pos, max);
+        DrawCelebration(window, pos, max);
         PaletteKeys(window);
         DrawPalette(window, pos, max - pos);
 

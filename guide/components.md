@@ -179,6 +179,17 @@ abbreviation.
 | `ar.Kanban("id", columns, items, columnOf, move, title, subtitle)` | Cards dragged between columns. |
 | `window.ShowBulkBar(count, actions, clear)` | Call each frame while something is selected. |
 
+## Visuals
+
+| Call | Notes |
+|---|---|
+| `ar.DonutChart("id", values, labels, "980", pie: false)` | A ring or pie with a legend. |
+| `ar.Calendar("id", ref selectedDay, date => marks)` | A month, weeks from Monday, today outlined, marks as dots. |
+| `ar.Compare("Item level", "690", "710", 20)` | Before, after and the change, coloured by better or worse. |
+| `ar.Achievement("Title", "Text", unlocked, icon, unlockedAt: when)` | Locked ones dimmed with a lock; a fresh unlock shines. |
+| `ar.StatusDot(StatusKind.Online, "label")` | Each status has its own shape. |
+| `window.Celebrate()` | Confetti over the window for a milestone. |
+
 ## Overlays
 
 | Call | Notes |
