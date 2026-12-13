@@ -19,4 +19,9 @@
     <InternalsVisibleTo Include="ArsenalUI.Core.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The presets are data, read through the same parser as any other theme (UI-02). -->
+    <EmbeddedResource Include="Themes\Presets\*.json" LogicalName="ArsenalUI.Core.Presets.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

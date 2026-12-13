@@ -102,10 +102,16 @@ game is shipped in the package (Dalamud profile, "Project layout").
   the library, for two reasons: a static that holds references can keep the old load context alive
   after a hot reload, and the state that really is shared between plugins is Dalamud's ImGui context
   (style stack, IDs, fonts), so nothing in the library may assume it owns more than its own pushes.
+  The plugin hands in an identifier unique to it, and every window, popup or other identifier the
+  library creates at the root of the ID stack carries it (shared-library blueprint section 4): a
+  top-level window is identified by its name alone, so two plugins drawing a library window under
+  the same name would draw into one.
   During a frame the components reach the host through a frame scope
-  (`using var frame = ui.BeginFrame();`) rather than a global.
-- **Components.** An immediate-mode API in the ImGui idiom, `if (Ar.Button("Start", ButtonKind.Fill))`,
-  one file per component, each reading its own component style from the resolved theme. Every
+  (`using var ar = ui.BeginFrame();`) rather than a global.
+- **Components.** An immediate-mode API in the ImGui idiom, called on the frame scope:
+  `if (ar.Button("Start", ButtonKind.Fill))`. A static facade (`Ar.Button`) was rejected because it
+  would need a static "current host", which is the static mutable state UI-01 forbids. One file per
+  component, each reading its own component style from the resolved theme. Every
   component draws through the same shape painter, which is what makes a shape change reach
   everything.
 - **Shape painter and ornaments.** Draws a surface as edge plus inset fill using the Core geometry,
@@ -274,7 +280,10 @@ to the host object, so library and plugin always speak the same language. Shippe
   passed between plugins (for example over IPC), because each load context has its own type.
 - **Coupled to the Dalamud API level.** The library is built against one API level. A Dalamud major
   takes priority over all other library work, because no consuming plugin can move before the
-  library does. How the package version shows the API level is an open point (open-points.md).
+  library does. A change of API level is a major version of ArsenalUI even when its own API is
+  unchanged; the API level is not written into the version number, but stated as a package tag
+  (`dalamud-api15`), a sentence in the description and a table in the README, one row per major
+  (shared-library blueprint section 5).
 - **Visual changes to a preset** are at least a minor version and named in the release notes; the
   theme document carries its own `version` so a plugin can tell which look it has.
 - **Three texts per release** (D-12): `CHANGELOG.md` for maintainers; release notes for the

@@ -1,0 +1,66 @@
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+
+namespace ArsenalUI.Drawing;
+
+/// <summary>
+/// Small vector icons, so a state is carried by a shape as well as by a colour (UI-03). Drawn
+/// with lines rather than font glyphs so they need no icon font and scale with the interface.
+/// </summary>
+internal static class Glyphs
+{
+    /// <summary>A tick inside the square of side <paramref name="size"/> at <paramref name="min"/>.</summary>
+    public static void Check(ImDrawListPtr drawList, Vector2 min, float size, uint color, float thickness)
+    {
+        var a = min + new Vector2(size * 0.14f, size * 0.52f);
+        var b = min + new Vector2(size * 0.40f, size * 0.78f);
+        var c = min + new Vector2(size * 0.88f, size * 0.22f);
+        drawList.AddLine(a, b, color, thickness);
+        drawList.AddLine(b, c, color, thickness);
+    }
+
+    /// <summary>A cross.</summary>
+    public static void Cross(ImDrawListPtr drawList, Vector2 min, float size, uint color, float thickness)
+    {
+        var inset = size * 0.2f;
+        drawList.AddLine(min + new Vector2(inset), min + new Vector2(size - inset), color, thickness);
+        drawList.AddLine(min + new Vector2(size - inset, inset), min + new Vector2(inset, size - inset), color, thickness);
+    }
+
+    /// <summary>A clock face, for waiting.</summary>
+    public static void Clock(ImDrawListPtr drawList, Vector2 min, float size, uint color, float thickness)
+    {
+        var center = min + new Vector2(size * 0.5f);
+        var radius = size * 0.42f;
+        drawList.AddCircle(center, radius, color, 16, thickness);
+        drawList.AddLine(center, center - new Vector2(0f, radius * 0.6f), color, thickness);
+        drawList.AddLine(center, center + new Vector2(radius * 0.45f, 0f), color, thickness);
+    }
+
+    /// <summary>The Arsenal state marker: a diamond, filled or hollow.</summary>
+    public static void Diamond(ImDrawListPtr drawList, Vector2 min, float size, uint color, bool filled, float thickness)
+    {
+        var c = min + new Vector2(size * 0.5f);
+        var r = size * 0.42f;
+        var top = c - new Vector2(0f, r);
+        var right = c + new Vector2(r, 0f);
+        var bottom = c + new Vector2(0f, r);
+        var left = c - new Vector2(r, 0f);
+        if (filled)
+        {
+            drawList.AddQuadFilled(top, right, bottom, left, color);
+        }
+        else
+        {
+            drawList.AddQuad(top, right, bottom, left, color, thickness);
+        }
+    }
+
+    /// <summary>An exclamation mark, for danger.</summary>
+    public static void Exclamation(ImDrawListPtr drawList, Vector2 min, float size, uint color, float thickness)
+    {
+        var x = min.X + (size * 0.5f);
+        drawList.AddLine(new(x, min.Y + (size * 0.12f)), new(x, min.Y + (size * 0.62f)), color, thickness * 1.3f);
+        drawList.AddCircleFilled(new(x, min.Y + (size * 0.84f)), thickness * 0.9f, color);
+    }
+}

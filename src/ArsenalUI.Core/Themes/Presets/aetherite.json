@@ -1,0 +1,63 @@
+// Ätherit: deep violet crystal, light breaking along the facets, a seam running through the
+// spectrum, and shards drifting in the background. Source of the values:
+// art/mockups/round3.html, preset "crystal".
+{
+  "schemaVersion": 1,
+  "id": "aetherite",
+  "name": "Ätherit",
+  "version": "0.1.0",
+  "extends": "base",
+  "tokens": {
+    "surface.desk": "#05040C",
+    "surface.window": "#110F2C",
+    "surface.titlebar": "#0D0B24",
+    "surface.card": "#171443",
+    "surface.field": "#0B0A22",
+    "surface.popup": "#1A1644",
+
+    "line.edge": "#4B3F86",
+    "line.rule": "#2C2660",
+    "line.card": "#3F3684",
+
+    "text.title": "#F1EDFF",
+    "text.primary": "#E9E6FB",
+    "text.secondary": "#C3BFE6",
+    "text.muted": "#9893C4",
+    "text.faint": "#625D90",
+
+    "house": "#B49BFF",
+    "house.soft": "#2A2160",
+    "house.text": "#D8CCFF",
+
+    "accent": "#3FD0E0",
+    "accent.hover": "#5FE0EE",
+    "accent.soft": "#113A4D",
+    "accent.line": "#2A8296",
+    "accent.text": "#A6F2FA",
+
+    "state.ok.bg": "#16676A",
+    "state.ok.fg": "#C6FBFF",
+    "state.wait.bg": "#6C4D1A",
+    "state.wait.fg": "#FFE2B3",
+    "state.miss.bg": "#4D4686",
+    "state.miss.fg": "#EEEAFF",
+    "state.neutral.bg": "#29254F",
+    "state.neutral.fg": "#CFCAF0",
+
+    "shape.kind": "cut",
+    "shape.window": 16,
+    "shape.card": 16,
+    "shape.button": 9,
+    "shape.chip": 9,
+    "shape.badge": 6,
+    "shape.switch": 6,
+    "shape.knob": 4,
+    "shape.field": 9,
+
+    "card.seamLength": 1,
+    "card.ornaments": ["facets"],
+    "particles.kind": "shards",
+
+    "type.display.tracking": 0.6
+  }
+}

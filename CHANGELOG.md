@@ -17,3 +17,21 @@ separately for each release.
   cycle handling and contrast guards, shape geometry for cut, round and square corners, easing and
   the glint schedule.
 - Tests for all of the above.
+- `ArsenalUI`, the ImGui layer, built against Dalamud API level 15: the `ArsenalUi` host object
+  each plugin creates and disposes, the frame scope that maps the theme onto the stock ImGui
+  widgets and pops it in the same draw call, the shape painter (edge plus inset fill for cut,
+  round and square corners), and the first components: `Button` (fill, tonal, house, text,
+  danger, disabled), `Switch`, `Chip`, `Badge` (five states, each with its own icon), `Card` (accent
+  seam, rivet and facet ornaments) and `Heading` (with the house-colour tang).
+- Presets Schmiede (`forge`) and Ätherit (`aetherite`) as embedded theme documents; both pass
+  every contrast target. `ThemeStyle`, the resolved theme read into fields for the draw path.
+- A non-allocating outline in `ShapeGeometry` for the draw path.
+- `ArsenalUI.Gallery`, a development plugin showing every component under both presets, a round
+  shape override, the stock widgets under the theme, and the cost of the library's frame scope.
+- One package `ArsenalUI` carrying both assemblies, their XML documentation and the licence texts;
+  CI packs it and refuses a package with any foreign assembly or a declared dependency.
+- PowerShell checks for `build.ps1` (analyzer and Pester tests on Windows PowerShell 5.1).
+
+### Changed
+
+- Declared foundation version raised to 5.5.0; the project follows the shared-library blueprint.

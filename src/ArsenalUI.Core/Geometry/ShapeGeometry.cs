@@ -56,6 +56,35 @@ public static class ShapeGeometry
     /// <param name="arcSegments">Segments per rounded corner.</param>
     public static Vector2[] Outline(Vector2 min, Vector2 max, ShapeKind kind, Corners corners, float inset = 0f, int arcSegments = 4)
     {
+        var buffer = new Vector2[MaxPoints(kind, arcSegments)];
+        var count = Outline(buffer, min, max, kind, corners, inset, arcSegments);
+        return buffer[..count];
+    }
+
+    /// <summary>
+    /// The largest number of points <see cref="Outline(Span{Vector2}, Vector2, Vector2, ShapeKind, Corners, float, int)"/>
+    /// writes for this kind, so a caller can size one buffer once and reuse it every frame.
+    /// </summary>
+    public static int MaxPoints(ShapeKind kind, int arcSegments = 4) => kind switch
+    {
+        ShapeKind.Square => 4,
+        ShapeKind.Cut => 8,
+        _ => 4 * (Math.Max(1, arcSegments) + 1),
+    };
+
+    /// <summary>
+    /// The same outline as <see cref="Outline(Vector2, Vector2, ShapeKind, Corners, float, int)"/>,
+    /// written into <paramref name="destination"/> without allocating, for the draw path (UI-05).
+    /// </summary>
+    /// <returns>The number of points written.</returns>
+    /// <exception cref="ArgumentException">The destination is shorter than <see cref="MaxPoints"/>.</exception>
+    public static int Outline(Span<Vector2> destination, Vector2 min, Vector2 max, ShapeKind kind, Corners corners, float inset = 0f, int arcSegments = 4)
+    {
+        if (destination.Length < MaxPoints(kind, arcSegments))
+        {
+            throw new ArgumentException("The destination is too short for this shape.", nameof(destination));
+        }
+
         // Fit the corners to the outer rectangle first, then inset them: fitting the inner corners
         // on their own would let a deep cut lose its parallel edge.
         var outer = Fit(corners, max.X - min.X, max.Y - min.Y);
@@ -73,7 +102,11 @@ public static class ShapeGeometry
 
         if (kind == ShapeKind.Square)
         {
-            return [min, new(max.X, min.Y), max, new(min.X, max.Y)];
+            destination[0] = min;
+            destination[1] = new(max.X, min.Y);
+            destination[2] = max;
+            destination[3] = new(min.X, max.Y);
+            return 4;
         }
 
         var inner = Fit(
@@ -84,17 +117,13 @@ public static class ShapeGeometry
                 InsetCorner(kind, outer.BottomLeft, inset)),
             max.X - min.X,
             max.Y - min.Y);
-        var tl = inner.TopLeft;
-        var tr = inner.TopRight;
-        var br = inner.BottomRight;
-        var bl = inner.BottomLeft;
 
-        var points = new List<Vector2>(kind == ShapeKind.Cut ? 8 : 4 * (arcSegments + 1));
-        AddCorner(points, kind, new(min.X, min.Y), tl, 180f, arcSegments);
-        AddCorner(points, kind, new(max.X, min.Y), tr, 270f, arcSegments);
-        AddCorner(points, kind, new(max.X, max.Y), br, 0f, arcSegments);
-        AddCorner(points, kind, new(min.X, max.Y), bl, 90f, arcSegments);
-        return [.. points];
+        var count = 0;
+        AddCorner(destination, ref count, kind, new(min.X, min.Y), inner.TopLeft, 180f, arcSegments);
+        AddCorner(destination, ref count, kind, new(max.X, min.Y), inner.TopRight, 270f, arcSegments);
+        AddCorner(destination, ref count, kind, new(max.X, max.Y), inner.BottomRight, 0f, arcSegments);
+        AddCorner(destination, ref count, kind, new(min.X, max.Y), inner.BottomLeft, 90f, arcSegments);
+        return count;
     }
 
     /// <summary>
@@ -130,11 +159,11 @@ public static class ShapeGeometry
         static float Ratio(float side, float sum) => sum > 0f ? MathF.Max(0f, side) / sum : 1f;
     }
 
-    private static void AddCorner(List<Vector2> points, ShapeKind kind, Vector2 corner, float size, float startDegrees, int segments)
+    private static void AddCorner(Span<Vector2> points, ref int count, ShapeKind kind, Vector2 corner, float size, float startDegrees, int segments)
     {
         if (size <= 0f)
         {
-            points.Add(corner);
+            points[count++] = corner;
             return;
         }
 
@@ -146,9 +175,9 @@ public static class ShapeGeometry
 
         if (kind == ShapeKind.Cut)
         {
-            points.Add(center + (new Vector2(MathF.Cos(startRad), MathF.Sin(startRad)) * size));
+            points[count++] = center + (new Vector2(MathF.Cos(startRad), MathF.Sin(startRad)) * size);
             var endRad = startRad + (MathF.PI / 2f);
-            points.Add(center + (new Vector2(MathF.Cos(endRad), MathF.Sin(endRad)) * size));
+            points[count++] = center + (new Vector2(MathF.Cos(endRad), MathF.Sin(endRad)) * size);
             return;
         }
 
@@ -156,7 +185,7 @@ public static class ShapeGeometry
         for (var i = 0; i <= steps; i++)
         {
             var angle = startRad + (MathF.PI / 2f * i / steps);
-            points.Add(center + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * size));
+            points[count++] = center + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * size);
         }
     }
 }

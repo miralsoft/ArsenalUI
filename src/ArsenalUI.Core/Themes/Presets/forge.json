@@ -1,0 +1,54 @@
+// Schmiede: dark iron, the glow of the forge in the house colour, rivets on the cards and
+// embers in the background. Source of the values: art/mockups/round3.html, preset "forge".
+{
+  "schemaVersion": 1,
+  "id": "forge",
+  "name": "Schmiede",
+  "version": "0.1.0",
+  "extends": "base",
+  "tokens": {
+    "surface.desk": "#070605",
+    "surface.window": "#1A1918",
+    "surface.titlebar": "#211E1C",
+    "surface.card": "#201F1D",
+    "surface.field": "#121110",
+    "surface.popup": "#262321",
+
+    "line.edge": "#4A4038",
+    "line.rule": "#34302C",
+    "line.card": "#3D3732",
+
+    "text.title": "#F2EDE6",
+    "text.primary": "#ECE7E0",
+    "text.secondary": "#C9C2B8",
+    "text.muted": "#958C81",
+    "text.faint": "#655E56",
+
+    "house": "#FF8F3F",
+    "house.soft": "#3A2414",
+    "house.text": "#FFC08F",
+
+    "accent": "#35C2B0",
+    "accent.hover": "#4BD6C4",
+    "accent.soft": "#163834",
+    "accent.line": "#2B7D72",
+    "accent.text": "#9CF0E3",
+
+    "state.ok.bg": "#1C6A5F",
+    "state.ok.fg": "#C9F7EE",
+    "state.wait.bg": "#7A4B1C",
+    "state.wait.fg": "#FFE1C2",
+    "state.miss.bg": "#55504B",
+    "state.miss.fg": "#F1ECE6",
+    "state.neutral.bg": "#34302D",
+    "state.neutral.fg": "#CBC4BB",
+
+    "shape.kind": "cut",
+    "card.seamLength": 0.55,
+    "card.ornaments": ["rivets"],
+    "particles.kind": "embers",
+
+    "type.display.case": "upper",
+    "type.display.tracking": 2.2
+  }
+}

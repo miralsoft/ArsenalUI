@@ -5,8 +5,9 @@ tokens, ready-made themes, a window shell, building blocks, effects, and a theme
 editor your plugin can embed. Built on ImGui only; it never touches the game's own interface.
 
 > **Status: early development.** The core (tokens, theme documents, resolution, colour maths,
-> contrast guards, geometry) exists and is tested. The ImGui layer, the components and the first
-> package are next. Nothing is on nuget.org yet.
+> contrast guards, geometry) and the first ImGui building blocks (button, switch, chip, marker,
+> card, heading) exist, with the presets Schmiede and Ätherit. The window shell, the remaining
+> components, effects, the theme picker and editor follow. Nothing is on nuget.org yet.
 
 ## Why
 
@@ -14,20 +15,69 @@ Most plugins style themselves by hand, so every plugin looks a little different 
 author rebuilds the same switch, card and settings page. ArsenalUI separates three things:
 
 - **Structure**: which building blocks exist and how they behave, including accessibility
-  guarantees no theme can remove (a switch always shows a tick or a cross, markers are filled and
-  carry an icon, "not yet" is grey and never red).
+  guarantees no theme can remove (a switch always shows its state by the knob's side and a tick,
+  markers are filled and carry an icon, "not yet" is grey and never red).
 - **Appearance**: every colour, size, shape, line, ornament, font and effect. This is the theme, and
   it is plain data. Change one token, `shape.kind` from `cut` to `round`, and every component follows.
 - **Policy**: which themes your plugin offers and whether players may switch. That stays your call.
 
 Design sketches of the presets are in [`art/mockups/`](art/mockups/).
 
+## Supported Dalamud API level
+
+| ArsenalUI | Dalamud API level |
+|---|---|
+| 0.x | 15 |
+
+A new Dalamud API level is always a new major version of ArsenalUI, even when its own API did not
+change. Pin an exact version in your plugin: `<PackageReference Include="ArsenalUI" Version="[0.1.0]" />`.
+
+## Quick start
+
+```csharp
+using ArsenalUI;
+using ArsenalUI.Core.Themes;
+
+// In your plugin's constructor: one host per plugin.
+ui = new ArsenalUi(pluginInterface, new ThemeOptions(BuiltinThemes.Forge));
+
+// In a window's Draw():
+using var ar = ui.BeginFrame();
+using (ar.Card("Today", emphasis: true))
+{
+    ar.Badge("ready", BadgeState.Ok);
+    if (ar.Button("Start"))
+    {
+        Start();
+    }
+}
+
+// In your plugin's Dispose(), after everything that draws with it:
+ui.Dispose();
+```
+
+The frame scope pushes the theme onto ImGui's style stack and pops it when it is disposed, in the
+same draw call, so other plugins are never restyled by yours.
+
+## What it does not do
+
+- It reads and writes no game memory and changes nothing in the game's own interface. The optional
+  minimap anchor for the launcher icon will live in a separate package, `ArsenalUI.GameUi`, which a
+  plugin that does not want it never references.
+- It stores nothing on its own. A player's theme choice is an object your plugin saves in its own
+  configuration.
+- It shares nothing between plugins. Each plugin loads its own copy, with its own theme.
+
 ## Licence
 
 LGPL-3.0-or-later (see [LICENSE](LICENSE) and [COPYING](COPYING)). Plugins under any licence may use
-it. What that asks of a plugin that ships ArsenalUI: include the licence texts, and keep
-`ArsenalUI.dll` and `ArsenalUI.Core.dll` as separate, replaceable files rather than merging them
-into your own assembly.
+it. What that asks of a plugin that ships ArsenalUI:
+
+- include the licence texts (LICENSE and COPYING) and say that ArsenalUI is used;
+- keep `ArsenalUI.dll` and `ArsenalUI.Core.dll` as separate, replaceable files rather than merging
+  or embedding them into your own assembly;
+- do not forbid, in your plugin's own terms, modifying ArsenalUI and reverse engineering to debug
+  such modifications (LGPL-3.0 section 4).
 
 ## Not affiliated
 

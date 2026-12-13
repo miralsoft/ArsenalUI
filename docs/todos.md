@@ -22,14 +22,26 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
 - [x] Build files: global.json, NuGet.config, Directory.Build.props, .editorconfig, build.ps1, CI
 - [x] Core: token model, theme document, resolver, colour maths, contrast guards, geometry, tests
 
+## Phase 2: ImGui layer and gallery
+
+- [x] PowerShell profile adopted for build.ps1 (POWERSHELL_TARGET, analyzer, Pester)
+- [x] Reference construction decided by building both candidates
+- [x] Host object, frame scope, native style mapping, shape painter
+- [x] Button, Switch, Chip, Badge, Card, Heading; presets Schmiede and Ätherit as data
+- [x] Gallery plugin; one package with both assemblies, checked in CI
+- [ ] Owner: load the gallery in game, look at both presets and the round shape
+- [ ] Owner: frame cost from the gallery figure and Dalamud's plugin statistics
+- [ ] Owner: two plugins on two ArsenalUI versions in one session (foundation waits on it)
+- [ ] Fonts per role, after the font-faces round
+
 ## Later phases
 
-- [ ] Phases 2 to 8 as listed in architecture.md
+- [ ] Phases 3 to 8 as listed in architecture.md
 - [ ] Migration guide for Complete Fishbook (pilot runs in its own repository)
 
-## From the foundation review (2026-12-13)
+## Release
 
-- [ ] Phase 2: measure that two plugins load two different ArsenalUI versions side by side.
-- [ ] Release: three texts per release (CHANGELOG, release notes in the GitHub release and
+- [ ] Three texts per release (CHANGELOG, release notes in the GitHub release and
       `PackageReleaseNotes`, package description); inspect the published `.nupkg` (D-07, D-03).
-- [ ] README: what LGPL asks of a consuming plugin.
+- [ ] Confirm nuget.org trusted publishing before release.yml is written.
+- [x] README: what LGPL asks of a consuming plugin, the API level table.

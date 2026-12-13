@@ -62,3 +62,44 @@ Each entry: date, decision, short rationale.
   finished, not before. The foundation change for shared libraries is handed over as a prompt
   (prompts/foundation-shared-library.md), because this repository never changes the foundation
   (M-18).
+- (2026-12-13) Raised the declared foundation version from 5.4.0 to 5.5.0 and follow
+  `blueprints/dalamud-shared-library.md`. It replaces the deviation list of 2026-12-12 (blueprint
+  "applied as far as a library allows"), which it covers entry by entry. Read the 5.5.0 changelog:
+  the release adds the library blueprint, the profile's "Shared libraries" section and the LGPL
+  proposal, and asks nothing of a plugin. Remaining differences from the blueprint: none so far.
+- (2026-12-13) The Dalamud API level is not part of the version number. A new API level is a major
+  version; the level is stated as the package tag `dalamud-api<N>`, in the description and in a
+  README table (blueprint section 5). Rejected: a major number per API level (`15.x`), which leaves
+  no number for a break in the library's own API.
+- (2026-12-13) Components are instance methods on the frame scope (`ar.Button(...)`), not a static
+  facade (`Ar.Button(...)`). Rejected the facade: it needs a static "current host", which is static
+  mutable state (UI-01, blueprint section 4).
+- (2026-12-13) Adopted the PowerShell profile for `build.ps1` with target Windows PowerShell 5.1:
+  `Restore-PinnedModules.ps1`, `PinnedModules.psd1` and `PSScriptAnalyzerSettings.psd1` copied from
+  the foundation, `POWERSHELL_TARGET=5.1` and `PSSA_MODULE` set, `.editorconfig` asks for UTF-8 with
+  BOM, `powershell-checks.yml` wired into CI, and Pester tests for the script's contract under
+  `tests/scripts/`. `build.ps1` rewritten to the normal form (One True Brace Style, console output
+  through a `Show-` function, explicit `exit`). Seen passing locally on 5.1: analyzer clean on all
+  five files, 5 Pester tests. The Windows runner costs more minutes (R-22); accepted because the
+  repository is public, where Actions minutes are free.
+- (2026-12-13) The library project is built with `Dalamud.NET.Sdk/15.0.0`, with
+  `Use_DalamudPackager=false` and the references it does not compile against switched off
+  (FFXIVClientStructs, Lumina, Lumina.Excel, Newtonsoft.Json, ObjectPool). Answers the open
+  construction of shared-library blueprint section 3. Both candidates were built and packed on
+  2026-12-13 from the same sources: the SDK project, and a plain `Microsoft.NET.Sdk` project
+  referencing `Dalamud.dll` and `Dalamud.Bindings.ImGui.dll` from the local installation with
+  `Private=false`. Both packages contained only the library's own assemblies, the XML
+  documentation and the readme and licence texts, and declared no dependency; neither carried a
+  Dalamud or game assembly. Chosen the SDK because it keeps the target framework, platform,
+  language version and the lookup of the Dalamud installation (including `DALAMUD_HOME` and the
+  Linux and macOS paths) identical to what every consuming plugin uses, so the next API level is
+  one version number in one place. Rejected the plain project: it restates all of that by hand and
+  drifts from the consumers at the next API level. The package targets `net10.0-windows`, the
+  lowest Windows target, so plugins that target a newer Windows SDK (Complete Fishbook targets
+  `net10.0-windows10.0.26100.0`) can reference it.
+- (2026-12-13) `ArsenalUI.Core` ships inside the `ArsenalUI` package (its assembly and XML
+  documentation added to the package by a build target), not as a package of its own (blueprint
+  section 3).
+- (2026-12-13) The host takes the plugin's identifier from `IDalamudPluginInterface.InternalName`
+  instead of a string the plugin passes in. Dalamud already keeps internal names unique among
+  loaded plugins, and a parameter could be given a value two plugins share.

@@ -1,0 +1,27 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+
+  <!--
+    The development plugin: every component in every state, both presets, the native widgets
+    under the theme, and the library's frame cost. Built from source by whoever develops against
+    ArsenalUI; never packed and never submitted to the plugin index (decisions.md, 2026-12-13).
+    The SDK's packager stays on so the build output loads as a dev plugin.
+  -->
+
+  <PropertyGroup>
+    <AssemblyName>ArsenalUI.Gallery</AssemblyName>
+    <RootNamespace>ArsenalUI.Gallery</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <Use_Dalamud_FFXIVClientStructs>false</Use_Dalamud_FFXIVClientStructs>
+    <Use_Dalamud_Lumina>false</Use_Dalamud_Lumina>
+    <Use_Dalamud_Lumina_Excel>false</Use_Dalamud_Lumina_Excel>
+    <Use_Dalamud_Newtonsoft_Json>false</Use_Dalamud_Newtonsoft_Json>
+    <Use_Dalamud_MSObjectPool>false</Use_Dalamud_MSObjectPool>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ArsenalUI\ArsenalUI.csproj" />
+    <!-- The package carries Core inside it; a project reference has to name it. -->
+    <ProjectReference Include="..\ArsenalUI.Core\ArsenalUI.Core.csproj" />
+  </ItemGroup>
+
+</Project>

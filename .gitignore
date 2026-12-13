@@ -25,3 +25,6 @@ dist/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# PowerShell modules restored by Restore-PinnedModules.ps1
+.modules/

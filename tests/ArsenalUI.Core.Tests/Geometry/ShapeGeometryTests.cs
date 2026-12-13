@@ -119,6 +119,29 @@ public class ShapeGeometryTests
         Assert.Equal(expected, ShapeGeometry.ParseKind(text));
     }
 
+    [Theory]
+    [InlineData(ShapeKind.Cut, 4)]
+    [InlineData(ShapeKind.Round, 4)]
+    [InlineData(ShapeKind.Round, 1)]
+    [InlineData(ShapeKind.Square, 4)]
+    public void The_span_form_writes_the_same_points_as_the_array_form_within_its_announced_size(ShapeKind kind, int segments)
+    {
+        var corners = new Corners(9f, 3f, 12f, 0f);
+        var expected = ShapeGeometry.Outline(Min, Max, kind, corners, 1.5f, segments);
+
+        Span<Vector2> buffer = stackalloc Vector2[ShapeGeometry.MaxPoints(kind, segments)];
+        var count = ShapeGeometry.Outline(buffer, Min, Max, kind, corners, 1.5f, segments);
+
+        Assert.Equal(expected, buffer[..count].ToArray());
+    }
+
+    [Fact]
+    public void A_destination_too_short_is_refused_before_anything_is_written()
+    {
+        var buffer = new Vector2[3];
+        Assert.Throws<ArgumentException>(() => ShapeGeometry.Outline(buffer, Min, Max, ShapeKind.Cut, Corners.All(4f)));
+    }
+
     private static List<Vector2> Distinct(Vector2[] points)
     {
         var result = new List<Vector2>();

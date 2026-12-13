@@ -1,0 +1,54 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+
+  <!--
+    The ImGui layer and the package. It is built with the Dalamud SDK so that the target
+    framework, the platform and the language version are the ones every consuming plugin has, and
+    so that Dalamud's assemblies are resolved from the local installation exactly as a plugin
+    resolves them. The SDK marks each of them Private="false", so none is copied or packed
+    (Dalamud profile, "Shared libraries"; the comparison with a plain SDK project is in
+    decisions.md).
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>ArsenalUI</RootNamespace>
+    <AssemblyName>ArsenalUI</AssemblyName>
+
+    <!-- A library is not a plugin: no manifest, no plugin archive (blueprint section 2). -->
+    <Use_DalamudPackager>false</Use_DalamudPackager>
+
+    <!-- Only what the ImGui layer compiles against; game data and game memory are not used here. -->
+    <Use_Dalamud_FFXIVClientStructs>false</Use_Dalamud_FFXIVClientStructs>
+    <Use_Dalamud_Lumina>false</Use_Dalamud_Lumina>
+    <Use_Dalamud_Lumina_Excel>false</Use_Dalamud_Lumina_Excel>
+    <Use_Dalamud_Newtonsoft_Json>false</Use_Dalamud_Newtonsoft_Json>
+    <Use_Dalamud_MSObjectPool>false</Use_Dalamud_MSObjectPool>
+
+    <IsPackable>true</IsPackable>
+    <PackageId>ArsenalUI</PackageId>
+    <Description>A themeable ImGui design system for Dalamud plugins: design tokens, preset themes, building blocks and a shape painter. Built against Dalamud API level 15. Not affiliated with Square Enix or the Dalamud project.</Description>
+    <PackageTags>dalamud;imgui;ffxiv;design-system;themes;dalamud-api15</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!-- Core is shipped inside this package, never on its own (blueprint section 3). -->
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeCoreInPackage</TargetsForTfmSpecificBuildOutput>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ArsenalUI.Core\ArsenalUI.Core.csproj" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\..\COPYING" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <Target Name="IncludeCoreInPackage" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths->WithMetadataValue('Filename', 'ArsenalUI.Core')->WithMetadataValue('Extension', '.dll'))" />
+      <!-- The documentation file sits beside the assembly and is not itself a copy-local item. -->
+      <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths->WithMetadataValue('Filename', 'ArsenalUI.Core')->WithMetadataValue('Extension', '.dll')->'%(RootDir)%(Directory)%(Filename).xml')" />
+    </ItemGroup>
+  </Target>
+
+</Project>

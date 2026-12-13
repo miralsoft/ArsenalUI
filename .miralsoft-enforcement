@@ -22,3 +22,8 @@ CONTENT_EXCLUDE=*packages.lock.json
 # No material written by somebody else needs excluding, and the product issues no keys of its own.
 SECRET_EXCLUDE=
 SECRET_PREFIXES=
+
+# rules/languages/powershell.md: build.ps1 and the release helpers run on Windows PowerShell 5.1.
+# PSSA_MODULE names the module restored by Restore-PinnedModules.ps1 into .modules/.
+POWERSHELL_TARGET=5.1
+PSSA_MODULE=.modules/PSScriptAnalyzer/1.25.0/PSScriptAnalyzer.psd1

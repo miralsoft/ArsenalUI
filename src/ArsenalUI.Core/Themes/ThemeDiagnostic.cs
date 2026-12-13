@@ -42,4 +42,5 @@ public static class DiagnosticCodes
     public const string ThemeNotAllowed = "theme-not-allowed";
     public const string ContrastRejected = "contrast-rejected";
     public const string ContrastLow = "contrast-low";
+    public const string MissingPreset = "missing-preset";
 }

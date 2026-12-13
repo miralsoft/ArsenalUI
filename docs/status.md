@@ -5,8 +5,10 @@ between different AIs. Update this at the end of every working session (M-08, R-
 
 ## Overall
 
-Architecture approved on 2026-12-13. Phase 1 (skeleton and Core) is done and committed locally;
-nothing pushed (R-22: ask first). No GitHub repository exists yet.
+Architecture approved on 2026-12-13. Foundation 5.5.0 declared; the project follows
+`blueprints/dalamud-shared-library.md`. Phase 1 done; phase 2 built and committed locally, but
+**not yet seen running in the game**. Nothing pushed (R-22: ask first). No GitHub repository exists
+yet, so CI has never run.
 
 ## Design
 
@@ -16,22 +18,35 @@ nothing pushed (R-22: ask first). No GitHub repository exists yet.
 
 ## Core (src/ArsenalUI.Core)
 
-- **Done:** colour maths, token schema v1 (base theme passes every contrast target, tested), theme
-  documents, registry, composer, resolver with contrast guards, shape geometry, easing and glint.
-  103 tests. Gates run locally with `build.ps1`: build with warnings as errors (0 warnings), tests
-  (103 passed), `dotnet format whitespace --verify-no-changes` (clean); `dotnet list package
-  --vulnerable --include-transitive` reported no known vulnerable packages. CI has not run yet,
-  because nothing is pushed.
-- **Found by the tests and fixed:** a reference cycle produced transparent black instead of the
-  default (cycles are now removed before evaluation, including cycles through schema defaults); an
-  inset cut lost its parallel edge when the corner was clamped (corners are now fitted per side,
-  as CSS does with radii).
-- **Next:** phase 2: decide by building how a library references Dalamud (open-points.md), the
-  ImGui layer (host object, shape painter, native style mapping, fonts), first components, gallery.
+- **Done:** colour maths, token schema v1, theme documents, registry, composer, resolver with
+  contrast guards, shape geometry (now also written into a caller's buffer without allocating),
+  easing and glint, presets Schmiede (`forge`) and Ätherit (`aetherite`) as embedded JSON,
+  `ThemeStyle`. 113 tests; both presets pass every contrast target.
+
+## ImGui layer (src/ArsenalUI) and gallery (src/ArsenalUI.Gallery)
+
+- **Done (compiled, packed, not run in game):** host object `ArsenalUi`, frame scope `ArFrame` with
+  the native style mapping, shape painter, components Button, Switch, Chip, Badge, Card, Heading;
+  the gallery plugin with theme switch, round-shape override, stock widgets and a cost figure.
+- **Reference construction decided** by building both candidates: Dalamud SDK with packaging off
+  (decisions.md). The package holds only ArsenalUI.dll, ArsenalUI.Core.dll, their XML docs, README
+  and licence texts, and declares no dependency; CI checks that on the built package.
+- **Not done in phase 2, and why:** fonts wait for the font-faces round (owner decision), so every
+  role uses Dalamud's default font for now. Hover transitions and the glint are phase 4.
+- **Phase 2 gate still open:** (1) load the gallery as a dev plugin and look at both presets and
+  the round shape; (2) read the cost figure and Dalamud's plugin statistics; (3) two plugins on two
+  library versions in one session (the foundation waits on this measurement). All three need the
+  game, so they need the owner.
+
+## Checks run locally on 2026-12-13
+
+`build.ps1` on Windows PowerShell 5.1: restore locked, build Release with warnings as errors (0
+warnings), 113 tests passed, `dotnet format whitespace --verify-no-changes` clean. PSScriptAnalyzer
+1.25.0 clean on all five PowerShell files, Pester 6.2.0: 5 tests passed. The package check from
+ci.yml run locally: passed. `dotnet list package --vulnerable --include-transitive`: no finding.
 
 ## Foundation
 
-- Prompt for a shared-library blueprint handed to the owner (prompts/foundation-shared-library.md).
-  The foundation session's review raised points that also change this project; they are taken into
-  architecture.md (lifecycle, UI-01 rationale, API-level coupling, three release texts, trusted
-  publishing, LGPL obligations, `.nupkg` inspection) and listed in todos.md and open-points.md.
+- 5.5.0 brought the shared-library blueprint the prompt asked for. Still to report back once known:
+  the two-version measurement and nuget.org trusted publishing (open-points.md). Naming ArsenalUI
+  in the plugin blueprint waits until ArsenalUI is finished (owner decision).

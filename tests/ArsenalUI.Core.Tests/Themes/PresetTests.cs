@@ -1,0 +1,62 @@
+using ArsenalUI.Core.Geometry;
+using ArsenalUI.Core.Themes;
+using ArsenalUI.Core.Tokens;
+using Xunit;
+
+namespace ArsenalUI.Core.Tests.Themes;
+
+public class PresetTests
+{
+    private static (ThemeRegistry Registry, List<ThemeDiagnostic> Diagnostics) Load()
+    {
+        var registry = new ThemeRegistry();
+        var diagnostics = new List<ThemeDiagnostic>();
+        BuiltinThemes.Register(registry, TokenSchema.Default, diagnostics);
+        return (registry, diagnostics);
+    }
+
+    [Fact]
+    public void Every_preset_is_embedded_and_reads_without_a_single_diagnostic()
+    {
+        var (registry, diagnostics) = Load();
+        Assert.Empty(diagnostics);
+        Assert.All(BuiltinThemes.Ids, id => Assert.True(registry.TryGet(id, out _), id));
+    }
+
+    [Theory]
+    [InlineData(BuiltinThemes.Forge)]
+    [InlineData(BuiltinThemes.Aetherite)]
+    public void Every_preset_meets_every_contrast_target(string id)
+    {
+        var (registry, _) = Load();
+        var diagnostics = new List<ThemeDiagnostic>();
+        var layers = ThemeComposer.Compose(registry, new ThemeOptions(id), null, diagnostics);
+        var resolved = ThemeResolver.Resolve(TokenSchema.Default, layers);
+
+        Assert.Empty(diagnostics);
+        Assert.Empty(resolved.Diagnostics);
+    }
+
+    [Fact]
+    public void A_style_reads_every_token_it_names_from_the_base_theme()
+    {
+        var style = ThemeStyle.From(ThemeResolver.Resolve(TokenSchema.Default, []));
+
+        Assert.Equal(ShapeKind.Cut, style.Shape);
+        Assert.Equal(30f, style.ButtonHeight);
+        Assert.NotNull(style.Glint);
+        Assert.False(style.DisplayUpper);
+    }
+
+    [Fact]
+    public void A_style_carries_what_the_preset_sets()
+    {
+        var (registry, _) = Load();
+        var layers = ThemeComposer.Compose(registry, new ThemeOptions(BuiltinThemes.Forge), null, []);
+        var style = ThemeStyle.From(ThemeResolver.Resolve(TokenSchema.Default, layers));
+
+        Assert.True(style.DisplayUpper);
+        Assert.Equal(["rivets"], style.CardOrnaments);
+        Assert.Equal(0xFF3F8FFFu, style.House.Fill);
+    }
+}

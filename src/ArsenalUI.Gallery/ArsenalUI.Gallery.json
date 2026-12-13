@@ -1,0 +1,11 @@
+{
+  "Author": "Sanaka",
+  "Name": "ArsenalUI Gallery",
+  "InternalName": "ArsenalUI.Gallery",
+  "Punchline": "Every ArsenalUI component in every state, for developing the library.",
+  "Description": "The development and visual test bed of ArsenalUI, a themeable ImGui design system for Dalamud plugins. Shows every component in every state under each preset theme, the stock ImGui widgets under the theme, and the library's own cost per frame. Built from source; not published in any plugin repository.",
+  "RepoUrl": "https://github.com/miralsoft/ArsenalUI",
+  "Tags": [ "ui", "imgui", "development" ],
+  "CategoryTags": [ "utility" ],
+  "AcceptsFeedback": false
+}

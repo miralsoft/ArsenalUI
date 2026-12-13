@@ -61,6 +61,21 @@ jobs:
 
           Write-Host "The developer-tools switch is not committed."
 
+      # The library and the gallery compile against a real Dalamud installation, as every plugin
+      # does. Nothing Dalamud owns is committed: it is fetched here and never packed (checked in
+      # the package step below).
+      - name: Install Dalamud
+        shell: pwsh
+        run: |
+          $target = "$env:APPDATA\XIVLauncher\addon\Hooks\dev"
+          New-Item -ItemType Directory -Path $target -Force | Out-Null
+          Invoke-WebRequest -Uri "https://goatcorp.github.io/dalamud-distrib/latest.zip" -OutFile "$env:RUNNER_TEMP\dalamud.zip" -TimeoutSec 300
+          Expand-Archive -Path "$env:RUNNER_TEMP\dalamud.zip" -DestinationPath $target -Force
+          if (-not (Test-Path "$target\Dalamud.dll")) {
+            Write-Error "Dalamud.dll is not where the SDK expects it. The build would fail later and less clearly."
+            exit 1
+          }
+
       # Locked mode, so an unnoticed version drift fails the build instead of shipping.
       - name: Restore
         run: dotnet restore ArsenalUI.slnx --locked-mode
@@ -70,6 +85,59 @@ jobs:
 
       - name: Test
         run: dotnet test ArsenalUI.slnx --configuration Release --no-build
+
+      # The package is checked as built, not as the project file describes it (D-03): it carries
+      # the library's own assemblies, their documentation and the licence texts, and nothing that
+      # the host provides at runtime (shared-library blueprint section 3). The detector proves
+      # itself on planted lists before it reads the real one (R-20).
+      - name: Package contents
+        shell: pwsh
+        run: |
+          dotnet pack src/ArsenalUI/ArsenalUI.csproj --configuration Release --no-restore --output "$env:RUNNER_TEMP\pack"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $required = @('lib/net10.0-windows7.0/ArsenalUI.dll', 'lib/net10.0-windows7.0/ArsenalUI.Core.dll',
+                        'lib/net10.0-windows7.0/ArsenalUI.xml', 'lib/net10.0-windows7.0/ArsenalUI.Core.xml',
+                        'LICENSE', 'COPYING', 'README.md')
+          $check = {
+            param([string[]] $entries, [string] $nuspec)
+            $problems = @()
+            foreach ($r in $required) { if ($entries -notcontains $r) { $problems += "missing $r" } }
+            foreach ($e in $entries) {
+              if ($e -like '*.dll' -and $e -notmatch '/ArsenalUI(\.Core)?\.dll$') { $problems += "foreign assembly $e" }
+            }
+            if ($nuspec -match '<dependency ') { $problems += 'the package declares a dependency' }
+            $problems
+          }
+
+          if (@(& $check ($required + 'lib/net10.0-windows7.0/Dalamud.dll') '').Count -ne 1) {
+            Write-Error 'Self-test failed: a planted Dalamud.dll was not caught.'; exit 1
+          }
+          if (@(& $check $required '<dependency id="Dalamud" />').Count -ne 1) {
+            Write-Error 'Self-test failed: a planted dependency was not caught.'; exit 1
+          }
+          if (@(& $check $required '').Count -ne 0) {
+            Write-Error 'Self-test failed: a clean list was refused.'; exit 1
+          }
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $package = Get-ChildItem "$env:RUNNER_TEMP\pack\ArsenalUI.*.nupkg" | Select-Object -First 1
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($package.FullName)
+          try {
+            $entries = @($zip.Entries | ForEach-Object { $_.FullName })
+            $reader = New-Object System.IO.StreamReader(($zip.Entries | Where-Object { $_.FullName -eq 'ArsenalUI.nuspec' }).Open())
+            $nuspec = $reader.ReadToEnd()
+            $reader.Dispose()
+          } finally {
+            $zip.Dispose()
+          }
+          $entries | ForEach-Object { "  $_" }
+          $problems = @(& $check $entries $nuspec)
+          if ($problems.Count -gt 0) {
+            $problems | ForEach-Object { Write-Error $_ }
+            exit 1
+          }
+          "$($package.Name): library assemblies, documentation and licence texts only, no dependency."
 
       # The whitespace half of C-03; the build enforces the style and analyser half.
       - name: Check layout

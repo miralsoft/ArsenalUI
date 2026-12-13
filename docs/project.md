@@ -18,18 +18,19 @@ Purpose: the identity card of the project. Who it is, what it is, which rules ap
 
 - C# (`rules/languages/csharp.md`)
 - Dalamud (`rules/frameworks/dalamud.md`)
-- PowerShell for `build.ps1` and release helpers (`rules/languages/powershell.md`)
+- PowerShell 5.1 for `build.ps1` and release helpers: `rules/languages/powershell.md`
 - The HTML files under `art/mockups/` are design sketches rendered to pictures, not shipped
   product code; see decisions.md.
 
-Blueprint: `blueprints/dalamud-plugin.md`, applied as far as a library allows (decisions.md).
+Blueprint: `blueprints/dalamud-shared-library.md` (from foundation 5.5.0), which names the sections
+of `blueprints/dalamud-plugin.md` that apply to a library. Deviations are in decisions.md.
 
 Nothing generated is committed except the guide's token reference, which is produced by
 `tools/ArsenalUI.DocGen` (C-16; invocation to be recorded with the tool).
 
 ## Targeted foundation version
 
-5.4.0
+5.5.0
 
 ## Code repositories
 
