@@ -50,7 +50,7 @@ public sealed partial class ArFrame
             contentLeft = DrawNavRail(window, drawList, pos.X, titleBottom, bodyBottom, line, alpha);
         }
 
-        DrawContentRegion(window, new Vector2(contentLeft, titleBottom), new Vector2(max.X - line, bodyBottom));
+        DrawContentRegion(window, new Vector2(contentLeft, titleBottom), new Vector2(max.X - line, bodyBottom), window.StatusBar ? 0f : corners.BottomRight);
 
         if (window.StatusBar)
         {
@@ -291,12 +291,19 @@ public sealed partial class ArFrame
         return right;
     }
 
-    private void DrawContentRegion(ArsenalWindow window, Vector2 min, Vector2 max)
+    private void DrawContentRegion(ArsenalWindow window, Vector2 min, Vector2 max, float bottomRightCorner)
     {
+        var context = ContextWidthNow(window, max.X - min.X);
+        var contentMax = new Vector2(max.X - context, max.Y);
+        if (context > 0.5f)
+        {
+            DrawContextColumn(window, new Vector2(contentMax.X, min.Y), max, bottomRightCorner);
+        }
+
         ImGui.SetCursorScreenPos(min);
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.Gap * 1.5f), Px(Style.Gap * 1.25f)));
-        var open = ImGui.BeginChild("##content", Vector2.Max(max - min, Vector2.One), false, ImGuiWindowFlags.AlwaysUseWindowPadding);
+        var open = ImGui.BeginChild("##content", Vector2.Max(contentMax - min, Vector2.One), false, ImGuiWindowFlags.AlwaysUseWindowPadding);
         ImGui.PopStyleVar();
         ImGui.PopStyleColor();
         if (open)

@@ -83,6 +83,7 @@ public sealed class ThemeStyle
         FieldHeight = N("field.height");
         NavItemHeight = N("nav.itemHeight");
         Gap = N("layout.gap");
+        ContextWidth = N("context.width");
         SmallSize = N("type.size.small");
         HeadingSize = N("type.size.heading");
         DisplaySize = N("type.size.display");
@@ -266,6 +267,9 @@ public sealed class ThemeStyle
 
     /// <summary>Height of one navigation entry.</summary>
     public float NavItemHeight { get; }
+
+    /// <summary>Width of the context column.</summary>
+    public float ContextWidth { get; }
 
     /// <summary>Space between cards and regions.</summary>
     public float Gap { get; }

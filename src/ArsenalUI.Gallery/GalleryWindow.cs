@@ -12,6 +12,7 @@ internal sealed class GalleryWindow : ArsenalWindow
 {
     private static readonly string[] Cities = ["Limsa Lominsa", "Gridania", "Ul'dah", "Ishgard", "Kugane"];
 
+    private const int TablePageIndex = 8;
     private const int ThemePage = 9;
 
     private static readonly string[] Views = ["List", "Map", "Timeline"];
@@ -68,6 +69,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         notes = new TitleButton(FontAwesomeIcon.Star, "Notes (click to mark as read)", () => notes!.Attention = !notes.Attention) { Attention = true };
         Buttons.Add(new TitleButton(FontAwesomeIcon.Cog, "Settings: opens the Theme page", () => Page = ThemePage));
         Buttons.Add(notes);
+        Buttons.Add(new TitleButton(FontAwesomeIcon.Columns, "Show or hide the side column (Table page)", () => ContextOpen = !ContextOpen));
 
         roundShape = new ThemeDocument
         {
@@ -80,6 +82,10 @@ internal sealed class GalleryWindow : ArsenalWindow
     }
 
     protected override bool HasStatusBar => true;
+
+    protected override bool HasContextColumn => Page == TablePageIndex;
+
+    protected override void DrawContext(ArFrame ar) => tablePage.DrawContext(ar);
 
     protected override void DrawContent(ArFrame ar)
     {
@@ -106,8 +112,15 @@ internal sealed class GalleryWindow : ArsenalWindow
             case 7:
                 DrawFeedback(ar);
                 break;
-            case 8:
+            case TablePageIndex:
                 tablePage.Draw(ar);
+                if (tablePage.SelectionMade)
+                {
+                    tablePage.SelectionMade = false;
+                    ContextOpen = true;
+                }
+
+                ContextTitle = tablePage.ContextTitle;
                 break;
             case ThemePage:
                 DrawTheme(ar);

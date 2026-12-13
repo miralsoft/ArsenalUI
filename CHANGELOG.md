@@ -53,3 +53,6 @@ separately for each release.
 - Compact mode for `ArsenalWindow`: the window folds into a small bar and unfolds again, animated.
 - `Table`: sortable header, selection, row progress, text, number and marker cells, optional
   scrolling body. The gallery's Table page shows it with search and an empty state.
+- `FilterChips`: a wrapping row of filter chips with "Clear filters".
+- Context column for `ArsenalWindow`: details on the right, sliding in and out, with a close
+  button; the gallery's table opens it on selection.

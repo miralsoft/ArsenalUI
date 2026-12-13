@@ -9,7 +9,7 @@ Architecture approved on 2026-12-13. Foundation 5.5.0 declared; the project foll
 `blueprints/dalamud-shared-library.md`. Phase 1 and 2 done; phase 2 seen in game by the owner (90 to 108 µs per frame).
 Phase 3 started directly in the gallery (no further mockup round, owner decision): window shell,
 type roles, more air, fields. Shell and fields seen in game and approved by the owner; the second batch (navigation,
-progress, data, feedback components, compact mode with fold animation) and the table are built
+progress, data, feedback components, compact mode with fold animation), the table, filter chips and the context column are built
 and committed,
 **not yet seen in game**. Nothing pushed (R-22: ask first). No GitHub repository exists
 yet, so CI has never run.

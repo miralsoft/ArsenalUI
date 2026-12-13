@@ -91,6 +91,7 @@ internal static class BuiltinTokens
         Size("titlebar.height", 48f, TokenLayer.Component, "Height of the title bar.", 28f, 96f),
         Size("field.height", 36f, TokenLayer.Component, "Height of text fields, combos and sliders.", 20f, 64f),
         Size("nav.itemHeight", 38f, TokenLayer.Component, "Height of one entry of the navigation rail.", 20f, 72f),
+        Size("context.width", 300f, TokenLayer.Component, "Width of the context column on the right of a window.", 160f, 480f),
         Size("layout.gap", 16f, TokenLayer.Component, "Space between cards and between regions of a window.", 0f, 64f),
 
         // Effects

@@ -33,6 +33,9 @@ internal sealed class TablePage
         new("Black Tide Grouper", "Moonlit Shallows", 410, BadgeState.Danger, "route failed", null),
     ];
 
+    private static readonly string[] Places = Rows.Select(r => r.Place).Distinct().Order(StringComparer.CurrentCulture).ToArray();
+
+    private readonly bool[] placeFilter = new bool[Places.Length];
     private int[] order = Enumerable.Range(0, Rows.Length).ToArray();
     private int sortColumn;
     private bool ascending = true;
@@ -40,10 +43,22 @@ internal sealed class TablePage
     private string search = string.Empty;
     private string lastSearch = string.Empty;
 
+    /// <summary>The heading for the context column.</summary>
+    public string ContextTitle => selected < 0 ? "Details" : Rows[selected].Name;
+
+    /// <summary>Set when a row was selected this frame, so the window can open its context column.</summary>
+    public bool SelectionMade { get; set; }
+
     public void Draw(ArFrame ar)
     {
-        ar.Display("Table", "Sortable headers, selection with a bar as well as a fill, markers in cells and progress along a row.");
+        ar.Display("Table", "Filter by place, sort by a header, select a row: its details open in the column on the right.");
         if (ar.SearchField("table-search", ref search, "Filter by fish or place") || !ReferenceEquals(search, lastSearch))
+        {
+            Filter();
+        }
+
+        ImGui.Dummy(new Vector2(0f, ar.Px(10f)));
+        if (ar.FilterChips("places", Places, placeFilter))
         {
             Filter();
         }
@@ -69,6 +84,7 @@ internal sealed class TablePage
                     if (table.Row(index == selected, row.Progress))
                     {
                         selected = index == selected ? -1 : index;
+                        SelectionMade = selected >= 0;
                     }
 
                     table.Cell(row.Name);
@@ -87,22 +103,28 @@ internal sealed class TablePage
             }
         }
 
-        ar.Gap();
-        using (ar.Card(selected < 0 ? "Selection" : Rows[selected].Name))
+    }
+
+    public void DrawContext(ArFrame ar)
+    {
+        if (selected < 0)
         {
-            if (selected < 0)
-            {
-                ar.Paragraph("Click a row to select it; click it again to clear the selection.");
-            }
-            else
-            {
-                var row = Rows[selected];
-                ar.KeyValue("Place", row.Place);
-                ar.KeyValue("Opens in", row.Minutes == 0 ? "now" : $"{row.Minutes} minutes");
-                ar.KeyValue("State", row.StateText);
-                ImGui.Dummy(new Vector2(0f, ar.Px(6f)));
-                ar.ProgressMeter(row.Progress ?? 0f, "Attempts towards the next catch");
-            }
+            ar.Paragraph("Click a row to select it; click it again to clear the selection.");
+        }
+        else
+        {
+            var row = Rows[selected];
+            ar.KeyValue("Place", row.Place);
+            ar.KeyValue("Opens in", row.Minutes == 0 ? "now" : $"{row.Minutes} minutes");
+            ar.KeyValue("State", row.StateText);
+            ImGui.Dummy(new Vector2(0f, ar.Px(6f)));
+            ar.ProgressMeter(row.Progress ?? 0f, "Attempts towards the next catch");
+            ImGui.Dummy(new Vector2(0f, ar.Px(12f)));
+            ar.Badge(row.StateText, row.State);
+            ImGui.Dummy(new Vector2(0f, ar.Px(12f)));
+            ar.Button("Show route", ButtonKind.Tonal);
+            ImGui.SameLine();
+            ar.Button("Mark caught", ButtonKind.Text);
         }
     }
 
@@ -113,6 +135,7 @@ internal sealed class TablePage
             .Where(i => search.Length == 0
                 || Rows[i].Name.Contains(search, StringComparison.OrdinalIgnoreCase)
                 || Rows[i].Place.Contains(search, StringComparison.OrdinalIgnoreCase))
+            .Where(i => !placeFilter.Any(f => f) || placeFilter[Array.IndexOf(Places, Rows[i].Place)])
             .ToArray();
         Sort();
     }

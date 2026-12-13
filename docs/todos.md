@@ -45,7 +45,8 @@ Phases and their gates are in `architecture.md`, "Build phases and their gates".
       Tooltip, HelpMarker, ConfirmDialog, toasts
 - [ ] Click-through with a way back
 - [x] Table
-- [ ] FilterChips row, ContextColumn; window state (compact, size) kept across reloads
+- [x] FilterChips row, ContextColumn
+- [ ] Window state (compact, size, context column) kept across reloads
 
 ## Later phases
 

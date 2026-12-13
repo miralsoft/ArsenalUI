@@ -145,3 +145,10 @@ Each entry: date, decision, short rationale.
   few colours, and whose draw splitter would sit on the same draw list as a card's channels. Not in
   v1: resizable and reorderable columns, which ImGui's tables would have given; to be added only if
   a plugin needs them.
+- (2026-12-13) `FilterChips` wraps onto further lines instead of scrolling sideways, and offers
+  "Clear filters" while any chip is on. The flags live in an array the plugin owns, so the row
+  allocates nothing per frame.
+- (2026-12-13) The context column is part of `ArsenalWindow` (new token `context.width`, 300): it
+  slides in and out over the theme's transition time, stays shut while the window is too narrow to
+  leave the content 360 pixels, and carries its own close button. Whoever lets it be closed offers
+  a way to open it again (the gallery: a title bar button, and selecting a row).
