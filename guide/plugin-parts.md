@@ -51,7 +51,7 @@ setting. Both are removed when the host is disposed.
 ## The minimap anchor (optional package)
 
 ```xml
-<PackageReference Include="ArsenalUI.GameUi" Version="[1.0.0]" />
+<PackageReference Include="ArsenalUI.GameUi" Version="[1.0.1]" />
 ```
 
 ```csharp

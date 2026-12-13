@@ -272,7 +272,7 @@ public sealed partial class ArFrame
         ImGui.EndChild();
     }
 
-    /// <summary>A favourite star: filled in the house colour when on, with a short pop when switched on.</summary>
+    /// <summary>A favourite star: filled in the house colour when on, hollow when off, with a short pop when switched on.</summary>
     /// <returns>True on the frame it changed.</returns>
     public bool Favorite(string id, ref bool on)
     {
@@ -295,7 +295,16 @@ public sealed partial class ArFrame
             drawList.AddCircle(center, size * (0.3f + (0.4f * lit)), PackedColor.Fade(Style.House.Fill, 1f - lit), 24, Px(1.5f));
         }
 
-        DrawIcon(drawList, FontAwesomeIcon.Star, center, on ? Style.House.Fill : hovered ? Style.TextSecondary : Style.TextFaint);
+        // Off is a hollow star and on a filled one, so the state survives greyscale (UI-03).
+        var radius = ImGui.GetTextLineHeight() * 0.5f;
+        if (on)
+        {
+            Star(drawList, center, radius, Style.House.Fill, 0u);
+        }
+        else
+        {
+            Star(drawList, center, radius, 0u, hovered ? Style.TextSecondary : Style.TextMuted, Px(1.5f));
+        }
         if (hovered)
         {
             ShowTooltip(on ? host.Texts.FavoriteRemove : host.Texts.FavoriteAdd);

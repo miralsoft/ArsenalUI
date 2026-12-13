@@ -1,3 +1,4 @@
+using ArsenalUI.Core.Colors;
 using ArsenalUI.Core.Geometry;
 using ArsenalUI.Core.Themes;
 using ArsenalUI.Core.Tokens;
@@ -38,6 +39,27 @@ public class PresetTests
 
         Assert.Empty(diagnostics);
         Assert.Empty(resolved.Diagnostics);
+    }
+
+    [Theory]
+    [InlineData(BuiltinThemes.Forge)]
+    [InlineData(BuiltinThemes.Aetherite)]
+    [InlineData(BuiltinThemes.Blueprint)]
+    [InlineData(BuiltinThemes.Heraldry)]
+    [InlineData(BuiltinThemes.Arsenal)]
+    public void The_switch_marks_stand_out_from_their_knob_in_every_preset(string id)
+    {
+        // The switch draws its tick in `accent` on a knob in `on.accent`, and its cross in
+        // `surface.field` on a knob in `text.muted`. Both marks carry the state where colour
+        // cannot, so each must hold the 3:1 a non-text mark needs, in every preset.
+        var (registry, _) = Load();
+        var resolved = ThemeResolver.Resolve(TokenSchema.Default, ThemeComposer.Compose(registry, new ThemeOptions(id), null, []));
+
+        var tick = ColorMath.ContrastRatio(resolved.Color("accent"), resolved.Color("on.accent"));
+        var cross = ColorMath.ContrastRatio(resolved.Color("surface.field"), resolved.Color("text.muted"));
+
+        Assert.True(tick >= 3f, $"tick {tick:0.00}:1");
+        Assert.True(cross >= 3f, $"cross {cross:0.00}:1");
     }
 
     [Fact]

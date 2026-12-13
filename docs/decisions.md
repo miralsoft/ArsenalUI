@@ -458,3 +458,37 @@ Each entry: date, decision, short rationale.
   breaking change needs 2.0.0. The repository is public under the owner's account
   (`miralsoft/ArsenalUI`), as the package metadata already said. Foundation declaration reviewed
   for the release (M-17): declared 5.5.0, current 5.5.0, nothing unreleased; no change.
+- (2026-12-13) The switch's off state, raised by the foundation session for 5.6.0: `architecture.md`
+  promised a tick on the on side and a cross on the off side, the 1.0.0 code drew a tick in the
+  knob when on and nothing when off. Owner's choice among three, as recommended: a cross in the
+  knob when off, mirroring the tick. The cross is drawn in `surface.field` on the knob in
+  `text.muted`, the pair the contrast guard already holds against `surface.card` at 3:1 (field is
+  card darkened by 4 %), so no new token and nothing a theme can switch off (UI-03). A test measures both marks
+  against their knob in all five presets and requires 3:1, the WCAG figure for a non-text mark;
+  contrast is a luminance ratio, so it is the greyscale check, and the knob is the mark's own
+  background, so the card behind it, light or dark, does not enter. It fades out
+  as the knob passes the middle, where the tick fades in; under reduced motion `Animate` jumps, and
+  the mark with it (UI-06). Rejected: the marks on the free half of the track, as the old blueprint
+  worded it, because they need a colour pair per track fill that no guard covers yet, and "the on
+  side" was ambiguous about which half; leaving the code and correcting the text, because a single
+  switch without a neighbour does not say which side means on, and a missing mark is weaker than
+  one that is there.
+  Searched for the same promise, by: public methods with `ref bool` or a boolean state parameter
+  (`value`, `on`, `selected`, `active`, `checked`, `done`, `enabled`, `pinned`, `armed`), every use
+  of `Glyphs.Check` and `Glyphs.Cross`, and native `ImGui.Checkbox`, `RadioButton` and
+  `Selectable`. This cannot find a state shown only through colour in code that takes neither such
+  a parameter nor those glyphs. Found and kept: `Checkbox`, `CellCheckbox` and `Checklist` (an empty
+  outlined box against a filled box with a tick, a shape difference), `Chip` (tick and fill when
+  on), the three-way filter chip (tick, cross or none), radio and tree leaf (diamond filled or
+  hollow), `Segmented` (tick), selected rows, list items, menu items and tiles (accent bar or
+  thicker edge beside the fill), `CellStar` (filled against outlined), `ArmButton` (its text and
+  running bar), `DependsOn` (greyed with an optional reason; without a reason only the greying
+  says it, left as is because the parent switch above it carries the state). Found and fixed:
+  `Favorite`, the same filled star in the house colour or a faint grey, now hollow when off.
+  Version: proposed 1.1.0 by our rule that a visible change to a preset is at least a minor; the
+  owner chose 1.0.1.
+- (2026-12-13) Foundation declaration raised from 5.5.0 to 5.6.0 (M-17). 5.6.0 recommends ArsenalUI
+  for the plugins, moves the details of the controls from the plugin blueprint to this library
+  (see the entry above and `architecture.md`), and fills the shared-library blueprint with what
+  1.0.0 measured: the SDK with packaging off, trusted publishing, ten minutes from tag to served
+  package. All three match this repository as it is; nothing else to change.

@@ -10,7 +10,8 @@ public sealed partial class ArFrame
 {
     /// <summary>
     /// An on/off switch with its label to the right; the label is part of the click target. On is
-    /// told apart from off by the knob's side and a tick in the knob, not only by the fill (UI-03).
+    /// told apart from off by the knob's side and by the mark in the knob, a tick when on and a cross
+    /// when off, not only by the fill (UI-03).
     /// </summary>
     /// <param name="label">The text; anything after "##" is identifier only.</param>
     /// <param name="value">The setting; flipped on click.</param>
@@ -54,10 +55,19 @@ public sealed partial class ArFrame
         var knobColor = PackedColor.Lerp(Style.TextMuted, Style.Accent.Text, on);
         painter.Fill(drawList, knobMin, knobMax, Style.Shape, Corners.All(Px(Style.KnobCorner)), 0f, knobColor);
 
+        // The knob always carries a mark, so a single switch reads without a second one to compare
+        // against: a tick when on, a cross when off, crossing over at the middle of the slide. The
+        // ink is the colour the knob's fill is guarded against (UI-03); no token can remove it.
+        var markThickness = MathF.Max(1f, line * 1.6f);
         if (on > 0.5f)
         {
             var mark = knob * 0.7f;
-            Glyphs.Check(drawList, knobMin + new Vector2((knob - mark) * 0.5f), mark, PackedColor.Fade(Style.Accent.Fill, (on - 0.5f) * 2f), MathF.Max(1f, line * 1.6f));
+            Glyphs.Check(drawList, knobMin + new Vector2((knob - mark) * 0.5f), mark, PackedColor.Fade(Style.Accent.Fill, (on - 0.5f) * 2f), markThickness);
+        }
+        else
+        {
+            var mark = knob * 0.6f;
+            Glyphs.Cross(drawList, knobMin + new Vector2((knob - mark) * 0.5f), mark, PackedColor.Fade(Style.Field, (0.5f - on) * 2f), markThickness);
         }
 
         if (!text.IsEmpty)

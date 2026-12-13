@@ -6,6 +6,24 @@ separately for each release.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-13
+
+A patch at the owner's decision: it brings the code in line with what `architecture.md` already
+promised, and changes no API. The proposal was 1.1.0, since our own rule makes a visible change to a
+preset at least a minor; the owner chose 1.0.1.
+
+### Fixed
+
+- `Switch` draws a cross in the knob when off, in the field colour on the muted knob, a pair the
+  contrast guard already holds; the tick when on is unchanged. The two cross over at the middle of
+  the slide and jump under reduced motion.
+- `Favorite` is a hollow outlined star when off instead of the same filled star in a faint colour.
+
+### Changed
+
+- Foundation declaration raised to 5.6.0 (M-17).
+- README: the Dalamud API level table names 1.x.
+
 ## [1.0.0] - 2026-12-13 (published to nuget.org)
 
 First release, published as 1.0.0 at the owner's decision: the public API is stable from here,

@@ -6,7 +6,7 @@ Reference the package with an exact version. Each plugin ships its own copy, and
 means your plugin changes its look when you decide, not when a restore runs.
 
 ```xml
-<PackageReference Include="ArsenalUI" Version="[1.0.0]" />
+<PackageReference Include="ArsenalUI" Version="[1.0.1]" />
 ```
 
 The package carries `ArsenalUI.dll` and `ArsenalUI.Core.dll`. It contains no Dalamud assembly and

@@ -685,7 +685,7 @@ public sealed partial class ArFrame
         return changed;
     }
 
-    private static void Star(ImDrawListPtr drawList, Vector2 center, float radius, uint fill, uint outline)
+    private static void Star(ImDrawListPtr drawList, Vector2 center, float radius, uint fill, uint outline, float thickness = 1f)
     {
         Span<Vector2> points = stackalloc Vector2[10];
         for (var i = 0; i < 10; i++)
@@ -696,19 +696,23 @@ public sealed partial class ArFrame
         }
 
         // A star is not convex: filled as five tips around its inner pentagon.
-        for (var i = 0; i < 10; i += 2)
+        if (fill != 0u)
         {
-            drawList.AddTriangleFilled(points[i], points[(i + 1) % 10], points[(i + 9) % 10], fill);
+            for (var i = 0; i < 10; i += 2)
+            {
+                drawList.AddTriangleFilled(points[i], points[(i + 1) % 10], points[(i + 9) % 10], fill);
+            }
+
+            drawList.AddTriangleFilled(points[1], points[3], points[5], fill);
+            drawList.AddTriangleFilled(points[1], points[5], points[7], fill);
+            drawList.AddTriangleFilled(points[1], points[7], points[9], fill);
         }
 
-        drawList.AddTriangleFilled(points[1], points[3], points[5], fill);
-        drawList.AddTriangleFilled(points[1], points[5], points[7], fill);
-        drawList.AddTriangleFilled(points[1], points[7], points[9], fill);
         if (outline != 0u)
         {
             for (var i = 0; i < 10; i++)
             {
-                drawList.AddLine(points[i], points[(i + 1) % 10], outline, 1f);
+                drawList.AddLine(points[i], points[(i + 1) % 10], outline, thickness);
             }
         }
     }

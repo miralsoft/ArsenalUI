@@ -222,10 +222,14 @@ plugin.
 
 ### What a theme cannot change
 
-These live in component code, because they are load-bearing in blueprint section 9 and the
-accessibility requirements:
+These live in component code (UI-03). Since foundation 5.6.0 the plugin blueprint leaves the
+details of the controls to this library and keeps one principle, that a state is never told by
+colour alone; the entries below are how the library keeps it, taken over from the former
+blueprint section 9:
 
-- the switch draws a tick on the on side and a cross on the off side;
+- the switch carries a mark in its knob in every state, a tick when on and a cross when off, so a
+  single switch reads without another to compare with; the favourite star is filled when on and
+  hollow when off;
 - markers are filled and carry an icon next to the word, with a shared minimum width in a column;
 - "not yet" is neutral grey, never the danger colour;
 - a visible focus indicator on every interactive element;

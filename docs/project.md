@@ -22,7 +22,7 @@ Purpose: the identity card of the project. Who it is, what it is, which rules ap
 - The HTML files under `art/mockups/` are design sketches rendered to pictures, not shipped
   product code; see decisions.md.
 
-Blueprint: `blueprints/dalamud-shared-library.md` (from foundation 5.5.0), which names the sections
+Blueprint: `blueprints/dalamud-shared-library.md` (from foundation 5.6.0), which names the sections
 of `blueprints/dalamud-plugin.md` that apply to a library. Deviations are in decisions.md.
 
 Nothing generated is committed except the guide's token reference, which is produced by
@@ -30,11 +30,11 @@ Nothing generated is committed except the guide's token reference, which is prod
 
 ## Targeted foundation version
 
-5.5.0
+5.6.0
 
 ## Code repositories
 
-- `ArsenalUI` (this repository, public on GitHub once approved): the library, its gallery plugin,
+- `ArsenalUI` (this repository, public on GitHub): the library, its gallery plugin,
   tests, tools, and the developer guide.
 
 ## Hosting and deploy summary
