@@ -121,16 +121,61 @@ public sealed partial class ArFrame
         return result;
     }
 
+    private void ShowTooltip(ReadOnlySpan<char> text)
+    {
+        BeginThemedTooltip(360f);
+        ImGui.PushStyleColor(ImGuiCol.Text, Style.Text);
+        ImGui.TextUnformatted(text);
+        ImGui.PopStyleColor();
+        EndThemedTooltip();
+    }
+
     private void ShowTooltip(string text)
     {
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit * 2f)));
-        ImGui.PushStyleColor(ImGuiCol.Border, Style.AccentLine);
-        ImGui.BeginTooltip();
-        ImGui.PushTextWrapPos(Px(320f));
+        BeginThemedTooltip(360f);
+        ImGui.PushStyleColor(ImGuiCol.Text, Style.Text);
         ImGui.TextUnformatted(text);
-        ImGui.PopTextWrapPos();
-        ImGui.EndTooltip();
         ImGui.PopStyleColor();
-        ImGui.PopStyleVar();
+        EndThemedTooltip();
     }
+
+    /// <summary>
+    /// Opens a tooltip in the theme's look: its own frame in the theme's shape and popup colour, the
+    /// theme's padding, text wrapped at <paramref name="maxWidth"/>. Cards open under it do not limit
+    /// its width. Close with <see cref="EndThemedTooltip"/>.
+    /// </summary>
+    private void BeginThemedTooltip(float maxWidth)
+    {
+        ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
+        ImGui.PushStyleColor(ImGuiCol.Border, 0u);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3.5f), Px(Style.SpaceUnit * 2.5f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
+        ImGui.BeginTooltip();
+
+        // The frame is drawn first, at the size ImGui fitted last frame; a tooltip is hidden on its
+        // first frame while ImGui measures it, so the frame never shows at a wrong size.
+        var pos = ImGui.GetWindowPos();
+        var size = ImGui.GetWindowSize();
+        painter.Surface(ImGui.GetWindowDrawList(), pos, pos + size, Style.Shape, CornersFor(Style.CardCorner * 0.6f), Style.Popup, Style.Edge, Px(Style.LineWidth));
+        ImGui.GetWindowDrawList().AddLine(pos + new Vector2(Px(Style.CardCorner * 0.6f), Px(1f)), new Vector2(pos.X + (size.X * 0.4f), pos.Y + Px(1f)), Style.House.Fill, Px(1.5f));
+
+        tooltipFloors[tooltipDepth++ & 7] = cardFloor;
+        cardFloor = cardDepth;
+        ImGui.PushTextWrapPos(Px(maxWidth));
+        ImGui.PushItemWidth(Px(maxWidth));
+    }
+
+    /// <summary>Closes a tooltip opened by <see cref="BeginThemedTooltip"/>.</summary>
+    private void EndThemedTooltip()
+    {
+        ImGui.PopItemWidth();
+        ImGui.PopTextWrapPos();
+        cardFloor = tooltipFloors[--tooltipDepth & 7];
+        ImGui.EndTooltip();
+        ImGui.PopStyleVar(2);
+        ImGui.PopStyleColor(2);
+    }
+
+    private readonly int[] tooltipFloors = new int[8];
+    private int tooltipDepth;
 }

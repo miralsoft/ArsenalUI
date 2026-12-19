@@ -230,7 +230,7 @@ public sealed partial class ArFrame
             painter.Fill(ImGui.GetWindowDrawList(), min, min + new Vector2(size), Style.Shape, CornersFor(Style.ButtonCorner), 0f, Style.Card);
             if (tooltip is not null)
             {
-                ImGui.SetTooltip(tooltip);
+                ShowTooltip(tooltip);
             }
         }
 
@@ -239,19 +239,21 @@ public sealed partial class ArFrame
 
     private void DrawWindowOptions(ArsenalWindow window)
     {
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 4f)));
-        if (ImGui.BeginPopup("##window-options"))
+        // The same themed menu as every other: its frame, rows with the accent bar, the hand cursor.
+        if (!BeginMenu("##window-options"))
         {
-            ImGui.PushItemWidth(Px(220f));
-            DrawWindowMenuItems(window);
-            if (!window.AllowPinning)
-            {
-                ImGui.PopItemWidth();
-                ImGui.EndPopup();
-                ImGui.PopStyleVar();
-                return;
-            }
+            return;
+        }
 
+        DrawWindowMenuItems(window);
+        if (window.AllowPinning)
+        {
+            // The window's own settings below the plugin's entries, with the room switches need.
+            var indent = Px(Style.SpaceUnit * 3f);
+            ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(Px(Style.SpaceUnit * 2f), Px(Style.SpaceItem)));
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+            ImGui.Indent(indent);
+            ImGui.PushItemWidth(Px(220f));
             var pinned = window.IsPinned;
             if (Switch(host.Texts.Pin, ref pinned))
             {
@@ -279,10 +281,12 @@ public sealed partial class ArFrame
             }
 
             ImGui.PopItemWidth();
-            ImGui.EndPopup();
+            ImGui.Unindent(indent);
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+            ImGui.PopStyleVar();
         }
 
-        ImGui.PopStyleVar();
+        EndMenu();
     }
 
     private void DrawWindowMenuItems(ArsenalWindow window)
@@ -294,8 +298,7 @@ public sealed partial class ArFrame
             ImGui.PushID(i);
             if (item.IsChecked is { } isChecked)
             {
-                var on = isChecked();
-                if (Switch(item.Label, ref on))
+                if (MenuCheck(item.Label, isChecked(), item.Icon))
                 {
                     item.Click();
                 }
@@ -311,7 +314,7 @@ public sealed partial class ArFrame
 
         if (items.Count > 0 && window.AllowPinning)
         {
-            Divider();
+            MenuSeparator();
         }
     }
 

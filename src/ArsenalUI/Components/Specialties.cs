@@ -547,7 +547,7 @@ public sealed partial class ArFrame
             var count = others[Math.Min(hoverDay, others.GetLength(0) - 1), Math.Min(hoverRow, others.GetLength(1) - 1)];
             Span<char> text = stackalloc char[8];
             count.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
-            ImGui.SetTooltip(text[..written]);
+            ShowTooltip(text[..written]);
         }
 
         ImGui.SetCursorScreenPos(min);
@@ -663,7 +663,7 @@ public sealed partial class ArFrame
 
                     if (hovered && mouse.X >= iconMin.X && mouse.X < iconMin.X + iconSide && mouse.Y >= iconMin.Y && mouse.Y < iconMin.Y + iconSide)
                     {
-                        ImGui.BeginTooltip();
+                        BeginThemedTooltip(360f);
                         ImGui.TextUnformatted(action.Name);
                         var w = FormatSeconds(action.Time, time);
                         ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), time[..w]);
@@ -672,7 +672,7 @@ public sealed partial class ArFrame
                             ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.Danger.Text), host.Texts.MitTooEarly);
                         }
 
-                        ImGui.EndTooltip();
+                        EndThemedTooltip();
                     }
                 }
             }

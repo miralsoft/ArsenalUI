@@ -19,6 +19,11 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(label);
         ArgumentNullException.ThrowIfNull(items);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return false;
+        }
+
 
         FieldLabel(label);
         var (min, max) = FieldRect();

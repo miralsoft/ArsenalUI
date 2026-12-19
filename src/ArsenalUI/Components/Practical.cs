@@ -119,7 +119,7 @@ public sealed partial class ArFrame
         ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), text[..written]);
         if (ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip(moment.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
+            ShowTooltip(moment.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
         }
     }
 
@@ -179,13 +179,7 @@ public sealed partial class ArFrame
             return false;
         }
 
-        ImGui.PushStyleColor(ImGuiCol.PopupBg, Style.Popup);
-        ImGui.PushStyleColor(ImGuiCol.Border, Style.House.Fill);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, Px(1f));
-        ImGui.BeginTooltip();
-        ImGui.PushTextWrapPos(Px(maxWidth));
-        ImGui.PushItemWidth(Px(maxWidth));
+        BeginThemedTooltip(maxWidth);
         return true;
     }
 
@@ -193,11 +187,7 @@ public sealed partial class ArFrame
     public void EndRichTooltip()
     {
         ThrowIfClosed();
-        ImGui.PopItemWidth();
-        ImGui.PopTextWrapPos();
-        ImGui.EndTooltip();
-        ImGui.PopStyleVar(2);
-        ImGui.PopStyleColor(2);
+        EndThemedTooltip();
     }
 
     /// <summary>A menu entry with a game icon, for example a role or category; true when chosen.</summary>

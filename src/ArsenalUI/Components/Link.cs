@@ -41,6 +41,11 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return false;
+        }
+
         var text = Label.Visible(label);
         var textSize = ImGui.CalcTextSize(text);
         var iconSize = textSize.Y * 0.8f;

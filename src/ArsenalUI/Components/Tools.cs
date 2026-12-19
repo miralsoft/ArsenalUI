@@ -486,7 +486,7 @@ public sealed partial class ArFrame
             var index = points <= 1 ? 0 : Math.Clamp((int)MathF.Round((mouse.X - plotMin.X) / (plotMax.X - plotMin.X) * (points - 1)), 0, points - 1);
             var x = X(index);
             drawList.AddLine(new Vector2(x, plotMin.Y), new Vector2(x, plotMax.Y), Style.TextFaint, Px(1f));
-            ImGui.BeginTooltip();
+            BeginThemedTooltip(360f);
             if (labels is not null && index < labels.Count)
             {
                 ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), labels[index]);
@@ -499,7 +499,7 @@ public sealed partial class ArFrame
             }
 
             ChartTooltipLine(host.Texts.ChartLow, low[index], format, text);
-            ImGui.EndTooltip();
+            EndThemedTooltip();
         }
     }
 

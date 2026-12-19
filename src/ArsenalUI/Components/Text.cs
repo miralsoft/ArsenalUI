@@ -24,7 +24,7 @@ public sealed partial class ArFrame
 
         using (Font(FontRole.Display))
         {
-            Styled(text, Style.Title, Style.DisplayUpper);
+            Styled(Label.Visible(text), Style.Title, Style.DisplayUpper);
         }
 
         if (subtitle is not null)
@@ -72,7 +72,7 @@ public sealed partial class ArFrame
     private void SpaceBeforeSection()
     {
         var y = ImGui.GetCursorScreenPos().Y;
-        var top = cardDepth > 0
+        var top = cardDepth > cardFloor
             ? cards[cardDepth - 1].Min.Y + Px(Style.CardPadding)
             : ImGui.GetWindowPos().Y + ImGui.GetCursorStartPos().Y - ImGui.GetScrollY();
         if (y > top + Px(2f))
@@ -98,6 +98,11 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
         ImGui.AlignTextToFramePadding();
         var shown = Label.Visible(text);
         var height = ImGui.GetFrameHeight();
@@ -112,6 +117,11 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
         using (Font(FontRole.Small))
         {
             Styled(Label.Visible(text), Style.TextMuted, upper: false);
@@ -123,6 +133,11 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
         ImGui.PushStyleColor(ImGuiCol.Text, color ?? Style.TextSecondary);
         ImGui.PushTextWrapPos(ReadableWrap());
         ImGui.TextUnformatted(text);

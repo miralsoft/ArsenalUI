@@ -37,6 +37,11 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return false;
+        }
+
         return ButtonCore(label, kind, enabled, 0f, out _, out _);
     }
 

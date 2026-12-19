@@ -202,7 +202,7 @@ public sealed partial class ArFrame
             if (over)
             {
                 (start + i).TryFormat(text, out written, provider: CultureInfo.InvariantCulture);
-                ImGui.SetTooltip(text[..written]);
+                ShowTooltip(text[..written]);
             }
         }
 

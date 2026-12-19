@@ -37,6 +37,11 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
 
         var textSize = ImGui.CalcTextSize(text);
         var pad = Px(Style.SpaceUnit * 2f);

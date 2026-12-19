@@ -361,13 +361,13 @@ public sealed partial class ArFrame
         DrawGameIcon(drawList, toIcon, new Vector2(min.X + Px(6f) + icon + arrow, y), icon, null);
         if (hovered)
         {
-            ImGui.BeginTooltip();
+            BeginThemedTooltip(360f);
             ImGui.TextUnformatted(fromName);
             ImGui.SameLine();
             ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), "->");
             ImGui.SameLine();
             ImGui.TextUnformatted(toName);
-            ImGui.EndTooltip();
+            EndThemedTooltip();
         }
     }
 
