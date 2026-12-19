@@ -6,7 +6,7 @@ separately for each release.
 
 ## [Unreleased]
 
-## [1.2.0] - 2026-12-20
+## [1.2.0] - 2026-12-20 (published to nuget.org)
 
 What Eorzea Arsenal 2.0 found after moving its whole interface onto 1.1.0 (its prompts
 `arsenalui-1-2-0.md` and `arsenalui-gaps-2-0.md`, items A1 to A7, B8 to B17, C18 to C35 and the

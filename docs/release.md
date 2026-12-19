@@ -32,7 +32,8 @@ shared-library blueprint, section 6. Two packages: `ArsenalUI` (library and core
    written here, so a normal wait is not taken for a fault (D-02): for 1.0.0 (2026-12-13) the
    workflow took about 3 minutes, and both packages were served by the flat container about 7
    minutes after it ended, 10 minutes from the tag push; for 1.0.1 the same day, 3 and 6 minutes,
-   9 from the tag; for 1.1.0 (2026-12-19), 3 and 4 minutes, 7 from the tag.
+   9 from the tag; for 1.1.0 (2026-12-19), 3 and 4 minutes, 7 from the tag; for 1.2.0 (2026-12-20), 3 and 6 minutes,
+   9 from the tag.
 6. Confirm by inspecting what was published, not by the green run (D-07):
 
    ```powershell

@@ -3,7 +3,13 @@
 Purpose: the current state of the project. The shared handover channel between sessions and
 between different AIs. Update this at the end of every working session (M-08, R-02).
 
-## Release 1.2.0 (prepared, not released)
+## Release 1.2.0
+
+Published on 2026-12-20: tag `v1.2.0`, release workflow green in about three minutes, both
+packages served by nuget.org six minutes after it ended, nine minutes from the tag; downloaded from
+there and inspected with `Test-Package.ps1`, GameUi depending only on ArsenalUI 1.2.0. The GitHub
+release carries both. Eorzea Arsenal can raise to 1.2.0 and drop its workarounds in the same
+change (R-24).
 
 Every item of Eorzea Arsenal 2.0's findings is built, tried in the game by the owner and corrected
 there; version 1.2.0 set, release notes written, the release branch merged into `main`. The report
