@@ -65,6 +65,7 @@ new API and visible changes; where a changed default is the fix, it is listed he
 - The line between sourcing steps runs from one circle to the next, however tall a step is.
 - A hover popover opens again every time the pointer comes back to its element.
 - The guided tour's card grows to its content, so its buttons are always there; a click on the darkened window or closing the window ends the tour.
+- Everything that floats over a window, tooltips, popovers, menus, the confirm dialog, the command palette, the notification list and the tour's card, shares one frame: a soft shadow, the theme's shape, the two cut corners traced in the accent, and a pointer to the element it belongs to.
 - A progress bar with its value is as tall as the row's controls, on their centre line.
 - A cursor on a launcher icon is the hand, the four arrows while it is dragged; a locked icon
   cannot be dragged.

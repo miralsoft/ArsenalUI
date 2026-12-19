@@ -64,10 +64,12 @@ public sealed partial class ArFrame
             ImGui.OpenPopup(id);
         }
 
+        // A little below the element, with room for the pointer that leads to it.
+        ImGui.SetNextWindowPos(new Vector2(popoverItemMin.X, popoverItemMax.Y + Px(10f)), ImGuiCond.Appearing);
         PopoverStyle();
         if (ImGui.BeginPopup(id))
         {
-            PopoverSeam();
+            PopoverFrame(new Vector2((popoverItemMin.X + popoverItemMax.X) * 0.5f, popoverItemMax.Y));
             return true;
         }
 
@@ -103,12 +105,14 @@ public sealed partial class ArFrame
         PopoverStyle();
         const ImGuiWindowFlags flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings
             | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav;
-        ImGui.PushStyleColor(ImGuiCol.WindowBg, Style.Popup);
+        ImGui.PushStyleColor(ImGuiCol.WindowBg, 0u);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
         var open = ImGui.Begin(name, flags);
+        ImGui.PopStyleVar();
         ImGui.PopStyleColor();
         if (open)
         {
-            PopoverSeam();
+            PopoverFrame(null);
         }
 
         return true;
@@ -118,17 +122,15 @@ public sealed partial class ArFrame
     {
         ImGui.SetNextWindowSizeConstraints(new Vector2(Px(200f), 0f), new Vector2(Px(420f), Px(480f)));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 4f)));
-        ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, Px(Style.LineWidth));
-        ImGui.PushStyleColor(ImGuiCol.Border, Style.AccentLine);
-        ImGui.PushStyleColor(ImGuiCol.PopupBg, Style.Popup);
+        ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0f);
+        ImGui.PushStyleColor(ImGuiCol.Border, 0u);
+        ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
     }
 
-    /// <summary>The house seam along the top edge, as on an emphasised card.</summary>
-    private void PopoverSeam()
+    /// <summary>The floating frame of every panel over a window, with a pointer to the element when given.</summary>
+    private void PopoverFrame(Vector2? pointTo)
     {
         var min = ImGui.GetWindowPos();
-        var width = ImGui.GetWindowSize().X;
-        var solid = Style.House.Fill;
-        ImGui.GetWindowDrawList().AddRectFilledMultiColor(min, min + new Vector2(width * 0.6f, Px(2f)), solid, solid & 0x00FFFFFFu, solid & 0x00FFFFFFu, solid);
+        FloatingFrame(ImGui.GetWindowDrawList(), min, min + ImGui.GetWindowSize(), pointTo);
     }
 }
