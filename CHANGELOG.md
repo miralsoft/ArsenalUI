@@ -59,6 +59,7 @@ new API and visible changes; where a changed default is the fix, it is listed he
 - A setting row with an action keeps room for it: the control before it ends short of the action.
 - `AlignEnd` starts the next line, still flush right, when the line has no room left for its group.
 - The log selects single lines with Ctrl and a click, as well as ranges with Shift and a drag.
+- The confirm dialog darkens only its plugin window, not the whole game, and stays clear itself; a click beside it cancels.
 - A cursor on a launcher icon is the hand, the four arrows while it is dragged; a locked icon
   cannot be dragged.
 

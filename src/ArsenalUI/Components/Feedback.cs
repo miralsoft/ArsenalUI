@@ -137,13 +137,24 @@ public sealed partial class ArFrame
         ThrowIfClosed();
 
         var result = ConfirmResult.None;
-        var viewport = ImGui.GetMainViewport();
-        ImGui.SetNextWindowPos(viewport.GetCenter(), ImGuiCond.Appearing, new Vector2(0.5f));
+
+        // Not an ImGui modal: ImGui dims a modal's background at the end of the frame with the
+        // style of the whole game, a pale veil over everything and over the dialog. Instead a
+        // window of its own lies over the plugin's window while the dialog is open: it darkens only
+        // that window and takes the clicks, and a click on it cancels.
+        var areaMin = currentWindow is not null ? windowMin : ImGui.GetWindowPos();
+        var areaMax = currentWindow is not null ? windowMax : areaMin + ImGui.GetWindowSize();
+        if (ImGui.IsPopupOpen(id) && DialogVeil(areaMin, areaMax))
+        {
+            result = ConfirmResult.Cancelled;
+        }
+
+        ImGui.SetNextWindowPos((areaMin + areaMax) * 0.5f, ImGuiCond.Appearing, new Vector2(0.5f));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 6f)));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, Px(Style.LineWidth));
         ImGui.PushStyleColor(ImGuiCol.Border, destructive ? Style.Danger.Fill : Style.AccentLine);
-        ImGui.PushStyleColor(ImGuiCol.ModalWindowDimBg, 0x66000000u);
-        if (ImGui.BeginPopupModal(id, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings))
+        ImGui.PushStyleColor(ImGuiCol.PopupBg, Style.Popup);
+        if (ImGui.BeginPopup(id, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoMove))
         {
             Heading(title);
             ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 2f)));
@@ -173,6 +184,33 @@ public sealed partial class ArFrame
         ImGui.PopStyleVar(2);
         return result;
     }
+
+    /// <summary>
+    /// The veil under an open dialog: a window over <paramref name="min"/> to <paramref name="max"/>
+    /// that darkens it in the window's shape and takes every click; true when it was clicked.
+    /// </summary>
+    private bool DialogVeil(Vector2 min, Vector2 max)
+    {
+        veilName ??= "##" + host.PluginId + ".dialog-veil";
+        ImGui.SetNextWindowPos(min);
+        ImGui.SetNextWindowSize(max - min);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
+        const ImGuiWindowFlags flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoMove
+            | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoScrollbar;
+        var clicked = false;
+        if (ImGui.Begin(veilName, flags))
+        {
+            painter.Fill(ImGui.GetWindowDrawList(), min, max, Style.Shape, WindowCorners(), 0f, 0x8C000000u);
+            clicked = ImGui.InvisibleButton("##veil", Vector2.Max(max - min, Vector2.One));
+        }
+
+        ImGui.End();
+        ImGui.PopStyleVar(2);
+        return clicked;
+    }
+
+    private string? veilName;
 
     private void ShowTooltip(ReadOnlySpan<char> text)
     {
