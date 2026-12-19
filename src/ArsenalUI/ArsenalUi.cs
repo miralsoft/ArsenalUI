@@ -143,6 +143,13 @@ public sealed class ArsenalUi : IDisposable
     /// </summary>
     public Dalamud.Plugin.Services.IClientState? ClientState { get; set; }
 
+    /// <summary>
+    /// The icon before the title of every window of this plugin that sets none of its own, for
+    /// example the plugin's icon from <c>ITextureProvider.GetFromFile</c>; asked for every frame.
+    /// Null for the theme's diamond.
+    /// </summary>
+    public Dalamud.Interface.Textures.ISharedImmediateTexture? WindowIcon { get; set; }
+
     /// <summary>True when a character is logged in, or when <see cref="ClientState"/> is not set.</summary>
     public bool CharacterLoaded => ClientState is not { IsLoggedIn: false };
 

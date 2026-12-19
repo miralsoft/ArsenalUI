@@ -50,6 +50,13 @@ public sealed record NavItem(string Label, FontAwesomeIcon? Icon = null)
 {
     /// <summary>A count shown at the right end, for example open entries; null for none.</summary>
     public int? Count { get; set; }
+
+    /// <summary>
+    /// The group the entry belongs to, shown as a small heading above the first entry of each group,
+    /// like a website sidebar; a thin rule while the rail is folded. Null for an entry outside any
+    /// group, such as a first overview page. Entries of one group follow each other.
+    /// </summary>
+    public string? Group { get; init; }
 }
 
 /// <summary>
