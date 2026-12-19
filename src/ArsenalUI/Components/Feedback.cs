@@ -1,7 +1,21 @@
 using System.Numerics;
+using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
 
 namespace ArsenalUI;
+
+/// <summary>Which button of a <see cref="ArFrame.DialogButtons"/> pair was clicked this frame.</summary>
+public enum DialogChoice
+{
+    /// <summary>Neither.</summary>
+    None,
+
+    /// <summary>The primary action.</summary>
+    Primary,
+
+    /// <summary>The secondary action, usually cancel.</summary>
+    Secondary,
+}
 
 /// <summary>What the player did with a confirm dialog this frame.</summary>
 public enum ConfirmResult
@@ -18,6 +32,40 @@ public enum ConfirmResult
 
 public sealed partial class ArFrame
 {
+
+    /// <summary>
+    /// The buttons that end a dialog: the secondary action as a quiet button, then the primary one
+    /// filled, flush right, with the same order and spacing in every dialog.
+    /// </summary>
+    /// <param name="primary">The primary action, a verb: "Save", "Delete".</param>
+    /// <param name="secondary">The secondary action, usually "Cancel".</param>
+    /// <param name="primaryEnabled">Whether the primary action can be clicked now.</param>
+    /// <param name="destructive">Draws the primary action as a danger button.</param>
+    public DialogChoice DialogButtons(string primary, string secondary, bool primaryEnabled = true, bool destructive = false)
+    {
+        ArgumentNullException.ThrowIfNull(primary);
+        ArgumentNullException.ThrowIfNull(secondary);
+        ThrowIfClosed();
+        var gap = Px(Style.SpaceUnit * 2f);
+        var pad = Px(Style.ButtonPaddingX) * 2f;
+        var total = ImGui.CalcTextSize(Label.Visible(primary)).X + ImGui.CalcTextSize(Label.Visible(secondary)).X + (pad * 2f) + gap;
+        var start = ImGui.GetCursorScreenPos();
+        var left = MathF.Max(start.X, RightEdge() - total);
+        ImGui.SetCursorScreenPos(new Vector2(left, start.Y));
+        var choice = DialogChoice.None;
+        if (Button(secondary, ButtonKind.Tonal))
+        {
+            choice = DialogChoice.Secondary;
+        }
+
+        ImGui.SameLine(0f, gap);
+        if (Button(primary, destructive ? ButtonKind.Danger : ButtonKind.Fill, primaryEnabled))
+        {
+            choice = DialogChoice.Primary;
+        }
+
+        return choice;
+    }
 
     /// <summary>Shows <paramref name="text"/> in a themed tooltip while the previous item is hovered.</summary>
     public void Tooltip(string text)
@@ -57,7 +105,7 @@ public sealed partial class ArFrame
         }
     }
 
-    /// <summary>Opens the confirm dialog <paramref name="id"/>; draw it every frame with <see cref="ConfirmDialog"/>.</summary>
+    /// <summary>Opens the confirm dialog <paramref name="id"/>; draw it every frame with <see cref="ConfirmDialog(string, string, string, string, bool)"/>.</summary>
     public void OpenConfirm(string id)
     {
         ArgumentNullException.ThrowIfNull(id);
@@ -74,7 +122,13 @@ public sealed partial class ArFrame
     /// <param name="text">What happens on confirm, in a sentence or two.</param>
     /// <param name="confirm">The confirm button's text, a verb: "Delete", "Reset".</param>
     /// <param name="destructive">Draws the confirm button as a danger button.</param>
-    public ConfirmResult ConfirmDialog(string id, string title, string text, string confirm, bool destructive = false)
+    public ConfirmResult ConfirmDialog(string id, string title, string text, string confirm, bool destructive = false) => ConfirmDialog(id, title, text, confirm, destructive, true);
+
+    /// <summary>
+    /// The confirm dialog, its confirm button greyed while <paramref name="confirmEnabled"/> is false,
+    /// for example while the call a previous confirm started is still running.
+    /// </summary>
+    public ConfirmResult ConfirmDialog(string id, string title, string text, string confirm, bool destructive, bool confirmEnabled)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(title);
@@ -100,14 +154,13 @@ public sealed partial class ArFrame
             ImGui.PopTextWrapPos();
             ImGui.Dummy(new Vector2(Px(360f), Px(Style.SpaceUnit * 5f)));
 
-            if (Button(host.Texts.Cancel, ButtonKind.Tonal) || ImGui.IsKeyPressed(ImGuiKey.Escape))
+            var choice = DialogButtons(confirm, host.Texts.Cancel, confirmEnabled, destructive);
+            if (choice == DialogChoice.Secondary || ImGui.IsKeyPressed(ImGuiKey.Escape))
             {
                 result = ConfirmResult.Cancelled;
                 ImGui.CloseCurrentPopup();
             }
-
-            ImGui.SameLine();
-            if (Button(confirm, destructive ? ButtonKind.Danger : ButtonKind.Fill))
+            else if (choice == DialogChoice.Primary)
             {
                 result = ConfirmResult.Confirmed;
                 ImGui.CloseCurrentPopup();

@@ -56,13 +56,41 @@ public enum StageState
     Held,
 }
 
-/// <summary>A mechanic on a <see cref="ArFrame.MitigationTimeline"/>.</summary>
+/// <summary>A mechanic on a <see cref="ArFrame.MitigationTimeline(string, IReadOnlyList{MitMechanic}, IReadOnlyList{MitLane}, float, MitTimelineOptions)"/>.</summary>
 /// <param name="Time">Seconds from the pull.</param>
 /// <param name="Name">The mechanic.</param>
 /// <param name="Heavy">A raid-wide or tank buster that needs mitigation, drawn stronger.</param>
-public sealed record MitMechanic(float Time, string Name, bool Heavy = false);
+public sealed record MitMechanic(float Time, string Name, bool Heavy = false)
+{
+    /// <summary>What kind of mechanic it is, which gives its colour; a heavy one without a kind is a raid-wide.</summary>
+    public MechanicKind Kind { get; init; }
+}
 
-/// <summary>A use of an action on a <see cref="ArFrame.MitigationTimeline"/>.</summary>
+/// <summary>The kind of a mechanic on a <see cref="ArFrame.MitigationTimeline(string, IReadOnlyList{MitMechanic}, IReadOnlyList{MitLane}, float, MitTimelineOptions)"/>, each in its own colour.</summary>
+public enum MechanicKind
+{
+    /// <summary>Anything else.</summary>
+    Other,
+
+    /// <summary>Damage to the whole party.</summary>
+    Raidwide,
+
+    /// <summary>A heavy hit on a tank.</summary>
+    TankBuster,
+
+    /// <summary>Players spread out.</summary>
+    Spread,
+
+    /// <summary>Players stack together.</summary>
+    Stack,
+}
+
+/// <summary>A phase of a fight, from its start until the next phase, for a mitigation timeline.</summary>
+/// <param name="Start">Seconds from the pull.</param>
+/// <param name="Name">The phase, for example "P2 Adds".</param>
+public sealed record MitPhase(float Start, string Name);
+
+/// <summary>A use of an action on a <see cref="ArFrame.MitigationTimeline(string, IReadOnlyList{MitMechanic}, IReadOnlyList{MitLane}, float, MitTimelineOptions)"/>.</summary>
 /// <param name="Time">Seconds from the pull.</param>
 /// <param name="IconId">The action icon.</param>
 /// <param name="Name">The action.</param>
@@ -70,7 +98,7 @@ public sealed record MitMechanic(float Time, string Name, bool Heavy = false);
 /// <param name="Cooldown">How long until it can be used again, in seconds.</param>
 public sealed record MitAction(float Time, uint IconId, string Name, float Duration, float Cooldown);
 
-/// <summary>A row of a <see cref="ArFrame.MitigationTimeline"/>, usually one player or job.</summary>
+/// <summary>A row of a <see cref="ArFrame.MitigationTimeline(string, IReadOnlyList{MitMechanic}, IReadOnlyList{MitLane}, float, MitTimelineOptions)"/>, usually one player or job.</summary>
 /// <param name="Label">The row's name.</param>
 /// <param name="IconId">A job icon, or null.</param>
 /// <param name="Actions">The planned uses.</param>
@@ -556,136 +584,6 @@ public sealed partial class ArFrame
     }
 
     /// <summary>
-    /// A mitigation plan over time: the row names fixed on the left, and a horizontally scrolling
-    /// timeline with a time scale, the mechanics as lines (heavy ones stronger), and per row the
-    /// actions as icons with their effect as a bar and their cooldown as a faint bar; a use before
-    /// the cooldown has run shows in the danger colour.
-    /// </summary>
-    public void MitigationTimeline(string id, IReadOnlyList<MitMechanic> mechanics, IReadOnlyList<MitLane> lanes, float duration, float pixelsPerSecond = 5f)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-        ArgumentNullException.ThrowIfNull(mechanics);
-        ArgumentNullException.ThrowIfNull(lanes);
-        ThrowIfClosed();
-        var width = AvailableWidth();
-        var lineHeight = ImGui.GetTextLineHeight();
-        var laneHeight = lineHeight + Px(14f);
-        var header = (lineHeight * 2f) + Px(Style.SpaceUnit * 3f);
-        var labelWidth = MathF.Min(Px(150f), width * 0.3f);
-        var height = header + (lanes.Count * laneHeight) + Px(16f);
-        var min = ImGui.GetCursorScreenPos();
-        var drawList = ImGui.GetWindowDrawList();
-
-        // The fixed column of row names.
-        for (var l = 0; l < lanes.Count; l++)
-        {
-            var top = min.Y + header + (l * laneHeight);
-            var x = min.X;
-            if (lanes[l].IconId is { } icon)
-            {
-                DrawGameIcon(drawList, icon, new Vector2(x, top + ((laneHeight - lineHeight) * 0.5f)), lineHeight, null);
-                x += lineHeight + Px(Style.SpaceUnit * 2f);
-            }
-
-            drawList.PushClipRect(new Vector2(min.X, top), new Vector2(min.X + labelWidth - Px(4f), top + laneHeight), true);
-            drawList.AddText(new Vector2(x, top + ((laneHeight - lineHeight) * 0.5f)), Style.Text, lanes[l].Label);
-            drawList.PopClipRect();
-        }
-
-        ImGui.SetCursorScreenPos(new Vector2(min.X + labelWidth, min.Y));
-        ImGui.PushID(id);
-        ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
-        if (ImGui.BeginChild("##timeline", new Vector2(width - labelWidth, height), false, ImGuiWindowFlags.HorizontalScrollbar))
-        {
-            var scale = Px(pixelsPerSecond);
-            var origin = ImGui.GetCursorScreenPos();
-            var span = MathF.Max(1f, duration) * scale;
-            ImGui.Dummy(new Vector2(span + Px(20f), height - Px(16f)));
-            var list = ImGui.GetWindowDrawList();
-            var mouse = ImGui.GetIO().MousePos;
-            var hovered = ImGui.IsWindowHovered();
-            float X(float seconds) => origin.X + Px(6f) + (seconds * scale);
-
-            // The time scale, every ten seconds, labelled every thirty.
-            Span<char> time = stackalloc char[8];
-            using (Font(FontRole.Small))
-            {
-                for (var s = 0; s <= duration; s += 10)
-                {
-                    var x = X(s);
-                    var major = s % 30 == 0;
-                    list.AddLine(new Vector2(x, origin.Y + header - Px(4f)), new Vector2(x, origin.Y + height - Px(16f)), major ? Style.Rule : (Style.Rule & 0x00FFFFFFu) | 0x50000000u, 1f);
-                    if (major)
-                    {
-                        var minutes = s / 60;
-                        minutes.TryFormat(time, out var w, provider: CultureInfo.InvariantCulture);
-                        time[w++] = ':';
-                        Two(time, w, s % 60);
-                        list.AddText(new Vector2(x + Px(2f), origin.Y + header - ImGui.GetTextLineHeight() - Px(4f)), Style.TextFaint, time[..(w + 2)]);
-                    }
-                }
-
-                // Mechanics: a line through all rows and the name in the header, on two levels so close ones do not collide.
-                for (var m = 0; m < mechanics.Count; m++)
-                {
-                    var mechanic = mechanics[m];
-                    var x = X(mechanic.Time);
-                    list.AddLine(new Vector2(x, origin.Y + (m % 2 == 0 ? 0f : lineHeight)), new Vector2(x, origin.Y + height - Px(16f)), mechanic.Heavy ? Style.Danger.Text : Style.TextMuted, Px(mechanic.Heavy ? 1.5f : 1f));
-                    list.AddText(new Vector2(x + Px(3f), origin.Y + (m % 2 == 0 ? 0f : lineHeight)), mechanic.Heavy ? Style.Danger.Text : Style.TextSecondary, mechanic.Name);
-                }
-            }
-
-            for (var l = 0; l < lanes.Count; l++)
-            {
-                var top = origin.Y + header + (l * laneHeight);
-                list.AddLine(new Vector2(origin.X, top + laneHeight), new Vector2(origin.X + span + Px(12f), top + laneHeight), Style.Rule, 1f);
-                var actions = lanes[l].Actions;
-                for (var a = 0; a < actions.Count; a++)
-                {
-                    var action = actions[a];
-                    var tooEarly = false;
-                    for (var b = 0; b < actions.Count; b++)
-                    {
-                        tooEarly |= b != a && actions[b].IconId == action.IconId && actions[b].Time < action.Time && action.Time < actions[b].Time + actions[b].Cooldown;
-                    }
-
-                    var x = X(action.Time);
-                    var barY = top + laneHeight - Px(7f);
-                    list.AddRectFilled(new Vector2(x, barY), new Vector2(X(action.Time + action.Cooldown), barY + Px(3f)), (Style.TextFaint & 0x00FFFFFFu) | 0x50000000u, Px(1.5f));
-                    list.AddRectFilled(new Vector2(x, barY), new Vector2(X(action.Time + action.Duration), barY + Px(3f)), tooEarly ? Style.Danger.Fill : Style.House.Fill, Px(1.5f));
-                    var iconSide = lineHeight + Px(2f);
-                    var iconMin = new Vector2(x - (iconSide * 0.5f), top + Px(2f));
-                    DrawGameIcon(list, action.IconId, iconMin, iconSide, null);
-                    if (tooEarly)
-                    {
-                        list.AddRect(iconMin, iconMin + new Vector2(iconSide), Style.Danger.Text, 0f, ImDrawFlags.None, Px(2f));
-                    }
-
-                    if (hovered && mouse.X >= iconMin.X && mouse.X < iconMin.X + iconSide && mouse.Y >= iconMin.Y && mouse.Y < iconMin.Y + iconSide)
-                    {
-                        BeginThemedTooltip(360f);
-                        ImGui.TextUnformatted(action.Name);
-                        var w = FormatSeconds(action.Time, time);
-                        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), time[..w]);
-                        if (tooEarly)
-                        {
-                            ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.Danger.Text), host.Texts.MitTooEarly);
-                        }
-
-                        EndThemedTooltip();
-                    }
-                }
-            }
-        }
-
-        ImGui.EndChild();
-        ImGui.PopStyleColor();
-        ImGui.PopID();
-        ImGui.SetCursorScreenPos(min);
-        ImGui.Dummy(new Vector2(width, height));
-    }
-
-    /// <summary>
     /// How to get an item, step by step: a number that becomes a tick when the step is done, an
     /// icon, what to do, "have/need" and a link such as "Show on map".
     /// </summary>
@@ -913,12 +811,20 @@ public sealed partial class ArFrame
     /// <summary>
     /// A button that asks twice: the first click arms it, it then says "Click again to confirm"
     /// with a bar running down for <paramref name="seconds"/>, and only a second click in that time
-    /// acts. For a destructive action where a dialog would be too much.
+    /// acts. For a destructive action where a dialog would be too much. The button keeps its size
+    /// and place in both states, as wide as the longer text, so nothing beside it moves.
     /// </summary>
-    public bool ArmButton(string label, float seconds = 4f, ButtonKind kind = ButtonKind.Fill)
+    public bool ArmButton(string label, float seconds = 4f, ButtonKind kind = ButtonKind.Fill) => ArmButton(label, true, seconds, kind);
+
+    /// <summary>The arm-to-confirm button, greyed and never armed while <paramref name="enabled"/> is false.</summary>
+    public bool ArmButton(string label, bool enabled, float seconds = 4f, ButtonKind kind = ButtonKind.Fill)
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return false;
+        }
         var key = ImGui.GetID(label);
         var armed = armedUntil.TryGetValue(key, out var until) && Now < until;
         if (!armedLabels.TryGetValue(key, out var armedLabel))
@@ -927,7 +833,15 @@ public sealed partial class ArFrame
             armedLabels[key] = armedLabel;
         }
 
-        var clicked = ButtonCore(armed ? armedLabel : label, armed ? ButtonKind.House : kind, true, 0f, out var min, out var max);
+        if (!enabled)
+        {
+            armedUntil.Remove(key);
+            armed = false;
+        }
+
+        // One width for both texts, so arming changes what the button says, not its size.
+        var width = MathF.Max(ImGui.CalcTextSize(Label.Visible(label)).X, ImGui.CalcTextSize(host.Texts.ArmConfirm).X) + (Px(Style.ButtonPaddingX) * 2f);
+        var clicked = ButtonCore(armed ? armedLabel : label, kind, enabled, 0f, out var min, out var max, width);
         if (armed)
         {
             var share = (float)Math.Clamp((until - Now) / seconds, 0.0, 1.0);

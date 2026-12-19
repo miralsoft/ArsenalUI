@@ -21,6 +21,9 @@ public enum BadgeState
 
     /// <summary>An error, with an exclamation mark.</summary>
     Danger,
+
+    /// <summary>Partly there, for example the right item with other materia: a half-filled diamond.</summary>
+    Partly,
 }
 
 public sealed partial class ArFrame
@@ -65,6 +68,7 @@ public sealed partial class ArFrame
             BadgeState.Wait => Style.Wait,
             BadgeState.Miss => Style.Miss,
             BadgeState.Danger => Style.Danger,
+            BadgeState.Partly => Style.Wait,
             _ => Style.Neutral,
         };
 
@@ -86,6 +90,9 @@ public sealed partial class ArFrame
                 break;
             case BadgeState.Danger:
                 Glyphs.Exclamation(drawList, iconMin, icon, colors.Text, thickness);
+                break;
+            case BadgeState.Partly:
+                Glyphs.HalfDiamond(drawList, iconMin, icon, colors.Text, thickness);
                 break;
             default:
                 Glyphs.Diamond(drawList, iconMin, icon, colors.Text, filled: false, thickness);

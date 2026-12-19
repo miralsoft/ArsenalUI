@@ -56,6 +56,19 @@ internal static class Glyphs
         }
     }
 
+    /// <summary>A diamond with its left half filled, for "partly": a shape of its own, not a shade.</summary>
+    public static void HalfDiamond(ImDrawListPtr drawList, Vector2 min, float size, uint color, float thickness)
+    {
+        var c = min + new Vector2(size * 0.5f);
+        var r = size * 0.42f;
+        var top = c - new Vector2(0f, r);
+        var right = c + new Vector2(r, 0f);
+        var bottom = c + new Vector2(0f, r);
+        var left = c - new Vector2(r, 0f);
+        drawList.AddTriangleFilled(top, bottom, left, color);
+        drawList.AddQuad(top, right, bottom, left, color, thickness);
+    }
+
     /// <summary>An exclamation mark, for danger.</summary>
     public static void Exclamation(ImDrawListPtr drawList, Vector2 min, float size, uint color, float thickness)
     {
