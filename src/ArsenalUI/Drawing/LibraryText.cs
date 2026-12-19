@@ -53,6 +53,10 @@ internal sealed class LibraryText
         ResetWeekly = catalog["reset.weekly"];
         ResetGrandCompany = catalog["reset.gc"];
         LogDebug = catalog["log.debug"];
+        LogSearch = catalog["log.search"];
+        LogCopyAll = catalog["log.copyAll"];
+        LogCopySelection = catalog["log.copySelection"];
+        LogClear = catalog["log.clear"];
         LogInfo = catalog["log.info"];
         LogWarning = catalog["log.warning"];
         LogError = catalog["log.error"];
@@ -133,6 +137,7 @@ internal sealed class LibraryText
         AgoNow = catalog["ago.now"];
         (AgoPrefix, AgoSuffix) = SplitPattern(catalog["ago.past"]);
         (InPrefix, InSuffix) = SplitPattern(catalog["ago.future"]);
+        DateLong = catalog["date.long"];
         UnitMinutes = catalog["unit.minutes"];
         UnitHours = catalog["unit.hours"];
         UnitDays = catalog["unit.days"];
@@ -288,6 +293,14 @@ internal sealed class LibraryText
     public string ResetGrandCompany { get; }
 
     public string LogDebug { get; }
+
+    public string LogSearch { get; }
+
+    public string LogCopyAll { get; }
+
+    public string LogCopySelection { get; }
+
+    public string LogClear { get; }
 
     public string LogInfo { get; }
 
@@ -464,6 +477,9 @@ internal sealed class LibraryText
     public string UnitYears { get; }
 
     // A pattern such as "vor {0}" split once into the text before and after the number.
+    /// <summary>The long date pattern of the language: {d} the day, {m} the month's name, {y} the year.</summary>
+    public string DateLong { get; }
+
     private static (string Prefix, string Suffix) SplitPattern(string pattern)
     {
         var at = pattern.IndexOf("{0}", StringComparison.Ordinal);
