@@ -141,10 +141,7 @@ public sealed partial class ArFrame
         }
 
         using var figures = Font(FontRole.Numeric);
-        CentreOnLine(ImGui.GetTextLineHeight());
-        ImGui.PushStyleColor(ImGuiCol.Text, color ?? Style.Text);
-        ImGui.TextUnformatted(text);
-        ImGui.PopStyleColor();
+        InlineText(text, color ?? Style.Text);
     }
 
     /// <summary>A ring that fills clockwise) from the top, with the share or a short text in its middle.</summary>
