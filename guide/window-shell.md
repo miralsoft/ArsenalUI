@@ -98,3 +98,19 @@ With `ArsenalUI.GameUi`, an overlay can follow a game window: set
 item tooltip while it is open, on the other side when there is no room. With `HideWhenCovered` it
 steps aside when another game window lies over its spot; `MinimapAnchor` does that for the
 launcher by default.
+
+## Title, icon, menu, navigation groups
+
+- `ui.WindowIcon = textures.GetFromFile(path)` puts the plugin's icon before the title of every
+  window, open, folded and compact; `window.TitleIcon` sets one per window. Both are shared textures
+  asked for every frame; without one the theme's diamond stands there.
+- `window.KeepTitleCase = true` keeps a title as written where the theme sets titles in capitals,
+  for a file name or a proper name.
+- `window.ShowWindowMenu = false` takes the three-dot menu away, for a small dialog.
+- `new NavItem("Gear", icon) { Group = "Character" }` gives the rail small group headings, like a
+  website's sidebar; entries of a group follow each other, and an entry without a group comes
+  first. Folded, a thin rule stands between the groups.
+- The command palette darkens only the window under it and scrolls through every match, each
+  command's shortcut at its right.
+- The content keeps its scrollbars inside the frame, clear of the bevel and the resize corner, and
+  shows a horizontal one when it is wider than the window.

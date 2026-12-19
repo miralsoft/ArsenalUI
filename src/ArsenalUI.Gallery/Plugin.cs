@@ -1,6 +1,7 @@
 using ArsenalUI.Core.Themes;
 using ArsenalUI.GameUi;
 using Dalamud.Game.Command;
+using Dalamud.Interface.Textures;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
@@ -46,6 +47,7 @@ public sealed class Plugin : IDalamudPlugin
         ui.Textures = textures;
         Textures = textures;
         ui.ClientState = clientState;
+        ui.WindowIcon = textures.GetFromGameIcon(new GameIconLookup(62118));
         ui.EffectsEnabled = Configuration.Effects;
         foreach (var diagnostic in ui.Diagnostics)
         {
