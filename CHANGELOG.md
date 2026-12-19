@@ -62,6 +62,7 @@ new API and visible changes; where a changed default is the fix, it is listed he
 - The confirm dialog darkens only its plugin window, not the whole game, and stays clear itself. It is a window of its own: a click beside it does nothing, only cancel, confirm or Escape close it, and the darkening is there every time it opens. It takes the focus only on the frame it opens, so its own buttons and every other window keep working, and it counts as cancelled when its window is closed from outside, by the launcher or a command.
 - The vertical mitigation timeline keeps its time column free: no line crosses the times, and the phase names stand there under their start.
 - Sourcing steps put their counts and link on a line under the text where the text would be too narrow beside them.
+- The line between sourcing steps runs from one circle to the next, however tall a step is.
 - A progress bar with its value is as tall as the row's controls, on their centre line.
 - A cursor on a launcher icon is the hand, the four arrows while it is dragged; a locked icon
   cannot be dragged.

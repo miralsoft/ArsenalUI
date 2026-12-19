@@ -646,11 +646,6 @@ public sealed partial class ArFrame
             var width = MathF.Max(AvailableWidth(), floor);
             var circle = lineHeight + Px(4f);
             var center = min + new Vector2(circle * 0.5f, circle * 0.5f);
-            if (i < steps.Count - 1)
-            {
-                drawList.AddLine(center + new Vector2(0f, circle * 0.5f), center + new Vector2(0f, circle * 1.6f), Style.Edge, Px(1f));
-            }
-
             drawList.AddCircleFilled(center, circle * 0.5f, done ? Style.Ok.Fill : gone ? Style.Miss.Fill : Style.Field, 20);
             if (done)
             {
@@ -730,8 +725,17 @@ public sealed partial class ArFrame
             }
 
             var used = stacked ? (sideTop - min.Y) + lineHeight + Px(2f) : textSize.Y + Px(4f);
+            var rowHeight = MathF.Max(circle, used) + Px(Style.SpaceUnit * 3f);
+
+            // The line joins this step's circle to the next one's, however tall the step grew.
+            if (i < steps.Count - 1)
+            {
+                var nextTop = min.Y + rowHeight + ImGui.GetStyle().ItemSpacing.Y;
+                drawList.AddLine(center + new Vector2(0f, circle * 0.5f), new Vector2(center.X, nextTop), Style.Edge, Px(1f));
+            }
+
             ImGui.SetCursorScreenPos(min);
-            ImGui.Dummy(new Vector2(width, MathF.Max(circle, used) + Px(Style.SpaceUnit * 3f)));
+            ImGui.Dummy(new Vector2(width, rowHeight));
         }
 
         ImGui.PopID();
