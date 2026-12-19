@@ -57,7 +57,7 @@ new API and visible changes; where a changed default is the fix, it is listed he
   automatic height follows the page.
 - The arm-to-confirm button keeps its size when armed.
 - A setting row with an action keeps room for it: the control before it ends short of the action.
-- `AlignEnd` starts the next line, still flush right, when the line has no room left for its group.
+- `AlignEnd` starts the next line with its group, from the left, when the line has no room left for it.
 - The log selects single lines with Ctrl and a click, as well as ranges with Shift and a drag.
 - The confirm dialog darkens only its plugin window, not the whole game, and stays clear itself. It is a window of its own: a click beside it does nothing, only cancel, confirm or Escape close it, and the darkening is there every time it opens. It takes the focus only on the frame it opens, so its own buttons and every other window keep working, and it counts as cancelled when its window is closed from outside, by the launcher or a command.
 - The vertical mitigation timeline keeps its time column free: no line crosses the times, and the phase names stand there under their start.
