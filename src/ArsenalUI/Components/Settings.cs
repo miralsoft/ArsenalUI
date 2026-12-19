@@ -98,7 +98,11 @@ public sealed partial class ArFrame
 
         ImGui.SetCursorScreenPos(new Vector2(controlLeft, settingMin.Y + pad));
         ImGui.BeginGroup();
-        ImGui.PushItemWidth(settingMin.X + settingWidth - controlLeft);
+        // A row with an action keeps room for it at the right, measured when it was drawn last frame,
+        // so the control before it ends short of it instead of pushing it past the edge.
+        settingKey = ImGui.GetID(label);
+        var reserved = settingActions.GetValueOrDefault(settingKey);
+        ImGui.PushItemWidth(MathF.Max(Px(60f), settingMin.X + settingWidth - controlLeft - reserved));
         return new SettingRowScope(this);
     }
 
@@ -111,13 +115,21 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
-        if (settingOpen)
+        if (!settingOpen)
         {
-            ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));
+            return Button(label, kind);
         }
 
-        return Button(label, kind);
+        var gap = Px(Style.SpaceUnit * 2f);
+        ImGui.SameLine(0f, gap);
+        var clicked = Button(label, kind);
+        settingActions[settingKey] = ImGui.GetItemRectSize().X + gap;
+        return clicked;
     }
+
+    // The room each row's action took last frame, by the row's id; the id of the open row.
+    private readonly Dictionary<uint, float> settingActions = [];
+    private uint settingKey;
 
     /// <summary>
     /// A text setting: a setting row whose control is a text field, the name on the left like every
