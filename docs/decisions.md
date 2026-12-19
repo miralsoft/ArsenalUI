@@ -596,3 +596,44 @@ Each entry: date, decision, short rationale.
   without saying so, where `MinimapAnchor` logs and sets `Problem`. Both are cosmetic (a launcher
   not hidden behind a window, a sound not played), and the crash-safety section asks for the
   feature to stop and say why; a log line on the first failure would close that.
+- (2026-12-19) Eorzea Arsenal 2.0's findings for 1.2.0 (its `docs/agents/prompts/arsenalui-1-2-0.md`
+  and `arsenalui-gaps-2-0.md`, read only, M-18), owner: all items, no stopping between them. The
+  owner's way of working for this release: a branch `release/1.2.0` from `main`, one feature branch
+  per group of items merged into it with a merge commit and the release branch pushed after each
+  merge; at the end the release branch goes to `main` and the version is cut from there. Pushing the
+  release branch was the owner's instruction; the repository is public, so its CI is not a metered
+  budget (R-22). Choices made while building:
+  - One row height (A1): `ControlHeight` is the larger of `field.height` and `button.height`, and
+    ImGui's frame padding is pushed so a stock field is as tall; every ArsenalUI control calls
+    `AlignTextToFramePadding` before its item, so text after it on the line centres. Text before a
+    control cannot be moved after it is drawn, hence `RowText`. A badge or a value after a taller
+    item centres on that item (`CentreOnLine`, from the last item's rectangle). Rejected: a row
+    scope that measures and redraws, because ImGui draws in order and a second pass would double
+    every item.
+  - Spacing (A2): a three-step scale as tokens; the item spacing is the middle step, headings and
+    sections add the section step unless they open their window or card.
+  - Hand cursor (A3): one helper, `Clickable`, in place of every `InvisibleButton` whose click is
+    used; table rows and plain list rows that only select keep the arrow, since their click is not
+    an action. A list row that acts says so with `ListEntry.Opens` and the chevron.
+  - Font size (A5): sizes derived in `Core.Typography.TypeSizes` and tested; the body is a font
+    handle of its own only when its size or face differs from Dalamud's.
+  - Readable lines (A7): about forty font sizes, roughly eighty characters.
+  - Palette veil (B14): drawn from inside the palette popup in four bands around it, each clipped
+    to the window's shape, because the window's own draw list lies under its child panels and the
+    foreground list over the palette.
+  - Tooltips and menus (C18, C19): a frame drawn at the size ImGui fitted last frame; ImGui hides an
+    auto-sized popup on its first frame, so the frame is never seen at a wrong size. Submenus close
+    from inside, the only way ImGui allows, and a choice in one closes the chain. Rejected: ImGui's
+    own `BeginMenu`, whose rows cannot take the theme's height and accent bar.
+  - Settings search (C23): ArsenalUI's own components outside a row or a block leave themselves out
+    while searching, only in the window the search runs in; a card is left out when none of its
+    rows matched the frame before; a section stays open so its rows can match, without its heading.
+    A plugin's own ImGui drawing is guarded with `IsSearchingSettings`.
+  - Log view (C24): wrapping with heights measured again only when the log or the width changes;
+    selection by line in the buffer, cleared when a full buffer moves its lines.
+  - Carousel (D11): stopping at the ends is the new default, as the finding asked; a carousel that
+    turns by itself still goes round.
+  - Unused texts: a second test checks that every text `LibraryText` reads is used outside it; it
+    found `launcher.free` and `launcher.hidden`, removed, and `gear.empty`, now used by the gear
+    slots' tooltips.
+  Not seen in game; the gallery's page "New in 1.2" shows every piece.

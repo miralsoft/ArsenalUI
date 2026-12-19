@@ -6,6 +6,63 @@ separately for each release.
 
 ## [Unreleased]
 
+What Eorzea Arsenal 2.0 found after moving its whole interface onto 1.1.0 (its prompts
+`arsenalui-1-2-0.md` and `arsenalui-gaps-2-0.md`, items A1 to A7, B8 to B17, C18 to C35 and the
+earlier gaps D1 to D18). Built on the branch `release/1.2.0`, one feature branch per group. A minor:
+new API and visible changes; where a changed default is the fix, it is listed here.
+
+### Added
+
+- `ArFrame.ControlHeight`, `RowText`, `Value`, `Space(Spacing)`, `Link` with `LinkKind`, `Button`
+  with an icon and a description, `ProgressBar`, `Legend`, `StateLine`, `Callout` without a title,
+  `ListItem(ListEntry)`, `SettingRow` with help, `SettingAction`, `SettingTextField`,
+  `LauncherSettings`, `SettingsBlock`, `IsSearchingSettings`, `LogView` with `LogViewOptions`,
+  `Picker` with `PickerItem`, `Flow` and `FlowBlock`, `DialogButtons` with `DialogChoice`,
+  `ConfirmDialog` with `confirmEnabled`, `ArmButton` with `enabled`, `MenuHeader`, `MenuCheck`,
+  `BeginSubmenu`, `MitigationTimeline` with `MitTimelineOptions`, `MitPhase` and `MechanicKind`,
+  `GearSlots` with `GearSlotsOptions`, `GearCompare` with `GearMatch`, `SourceStep.Done`,
+  `Unavailable` and `Counts`, `SourcingSteps` with a width floor, `SetCalendarMonth`,
+  `SetCalendarRange`, `SeriesColor`, `Carousel` with `CarouselOptions`, `SetCarouselPage`,
+  `AvailabilityGrid` read only, `AlignEnd`, `GroupGap`, `BadgeState.Partly`.
+- Window shell: `ArsenalUi.WindowIcon`, `ArsenalWindow.TitleIcon`, `KeepTitleCase`,
+  `ShowWindowMenu`, `NavItem.Group`.
+- Launcher: `LauncherState.Locked`, `LauncherIcon.Locked`, `HiddenNotice`, `LauncherMenuItem.Icon`.
+- Tokens `type.scale` (Arsenal 1.08), `space.tight`, `space.item`, `space.section`.
+- Tests: the derived type sizes, and that every library text is drawn somewhere.
+
+### Changed
+
+- Every inline control shares one height and sets the row's centre line; plain text placed with
+  `RowText` or after a control sits on it. ImGui's frame padding and item spacing follow the theme.
+- Headings and sections keep the section step before them; a progress meter keeps air beneath it.
+- Every clickable element shows the hand cursor, nothing else does.
+- Text buttons and links share one colour.
+- Body text follows Dalamud's size times `type.scale`; captions, headings and titles keep their
+  proportion to it, captions never below 13 pixels.
+- Running text, What's new, callouts and Markdown stop at a readable line length.
+- Tooltips, the window menu, the launcher menu and context menus draw in the theme's frame.
+- `Section` shows its title without the `##` part. `Combo` and the other fields keep a width set
+  with `ImGui.SetNextItemWidth`.
+- Settings search: while searching only matching rows and blocks show, empty cards and sections
+  stay away.
+- The content's scrollbars stay inside the frame and clear of the resize corner; content wider than
+  the window gets a horizontal scrollbar.
+- The unfold button of a folded window is a chevron. The command palette darkens only its window
+  and scrolls.
+- Sliders without a label show their value on the same line.
+- The calendar fills the width, up to 840 pixels, with more marks per day.
+- Long dates follow the language: "30. Dezember 2026".
+- Tabs wrap to further rows.
+- The carousel stops at the first and the last page unless it turns by itself or wraps, and an
+  automatic height follows the page.
+- The arm-to-confirm button keeps its size when armed.
+- A cursor on a launcher icon is the hand, the four arrows while it is dragged; a locked icon
+  cannot be dragged.
+
+### Removed
+
+- The texts `launcher.free` and `launcher.hidden`, which nothing drew any more.
+
 ## [1.1.0] - 2026-12-19 (published to nuget.org)
 
 What Complete Fishbook found as the pilot migration (its `docs/upstream/arsenalui.md`, A-1 to

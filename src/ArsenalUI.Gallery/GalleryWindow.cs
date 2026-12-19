@@ -27,6 +27,7 @@ internal sealed class GalleryWindow : ArsenalWindow
     private readonly WorkshopPage workshopPage;
     private readonly PluginKitPage pluginKitPage;
     private readonly EverydayPage everydayPage;
+    private readonly Release12Page release12Page;
     private readonly OverlaysPage overlaysPage;
     private readonly int tablePageIndex;
     private readonly int themePageIndex;
@@ -71,6 +72,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         workshopPage = new WorkshopPage(this, plugin);
         pluginKitPage = new PluginKitPage(this, ui, plugin);
         everydayPage = new EverydayPage(this, ui, plugin);
+        release12Page = new Release12Page(this, plugin);
         layoutPage = new LayoutPage(text => ShowToast(text, ToastKind.Info));
         overlaysPage = new OverlaysPage(this);
         eorzeaPage = new EorzeaPage(text => ShowToast(text, ToastKind.Info));
@@ -86,32 +88,33 @@ internal sealed class GalleryWindow : ArsenalWindow
         SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(640f, 420f) };
 
         AddPage(new NavItem("Overview", FontAwesomeIcon.Home), DrawOverview);
-        AddPage(new NavItem("Buttons", FontAwesomeIcon.HandPointer), DrawButtons);
-        AddPage(new NavItem("Inputs", FontAwesomeIcon.SlidersH), DrawInputs);
-        AddPage(new NavItem("More inputs", FontAwesomeIcon.Keyboard), moreInputs.Draw);
-        AddPage(new NavItem("Filters", FontAwesomeIcon.Filter), filtersPage.Draw);
-        AddPage(new NavItem("Navigation", FontAwesomeIcon.Compass), DrawNavigation);
-        var layoutIndex = AddPage(new NavItem("Layout", FontAwesomeIcon.ThLarge), layoutPage.Draw);
-        AddPage(new NavItem("Interaction", FontAwesomeIcon.HandPaper), interactionPage.Draw);
-        AddPage(new NavItem("Progress", FontAwesomeIcon.ChartPie), DrawProgress);
-        AddPage(new NavItem("Markers", FontAwesomeIcon.Tags) { Count = 5 }, DrawMarkers);
-        AddPage(new NavItem("Data", FontAwesomeIcon.ListUl), DrawData);
-        AddPage(new NavItem("Display", FontAwesomeIcon.ChartBar), displayPage.Draw);
-        AddPage(new NavItem("Visuals", FontAwesomeIcon.ChartPie), visualsPage.Draw);
-        AddPage(new NavItem("Eorzea", FontAwesomeIcon.GlobeEurope), eorzeaPage.Draw);
-        AddPage(new NavItem("Game HUD", FontAwesomeIcon.Gamepad), gameHudPage.Draw);
-        AddPage(new NavItem("Content", FontAwesomeIcon.FileAlt), contentPage.Draw);
-        AddPage(new NavItem("Crafting", FontAwesomeIcon.Hammer), craftingPage.Draw);
-        AddPage(new NavItem("Tools", FontAwesomeIcon.Toolbox), toolsPage.Draw);
-        AddPage(new NavItem("Workshop", FontAwesomeIcon.Tools), workshopPage.Draw);
-        AddPage(new NavItem("Plugin kit", FontAwesomeIcon.BoxOpen), pluginKitPage.Draw);
-        AddPage(new NavItem("Everyday", FontAwesomeIcon.Briefcase), everydayPage.Draw);
-        AddPage(new NavItem("Feedback", FontAwesomeIcon.CommentDots), DrawFeedback);
-        AddPage(new NavItem("Overlays", FontAwesomeIcon.LayerGroup), overlaysPage.Draw);
-        tablePageIndex = AddPage(new NavItem("Table", FontAwesomeIcon.Table) { Count = 15 }, DrawTablePage);
-        AddPage(new NavItem("Plugin parts", FontAwesomeIcon.PuzzlePiece), partsPage.Draw);
-        themePageIndex = AddPage(new NavItem("Theme", FontAwesomeIcon.Palette), DrawTheme);
-        AddPage(new NavItem("Diagnostics", FontAwesomeIcon.InfoCircle), DrawDiagnostics);
+        AddPage(new NavItem("New in 1.2", FontAwesomeIcon.Star), release12Page.Draw);
+        AddPage(new NavItem("Buttons", FontAwesomeIcon.HandPointer) { Group = "Controls" }, DrawButtons);
+        AddPage(new NavItem("Inputs", FontAwesomeIcon.SlidersH) { Group = "Controls" }, DrawInputs);
+        AddPage(new NavItem("More inputs", FontAwesomeIcon.Keyboard) { Group = "Controls" }, moreInputs.Draw);
+        AddPage(new NavItem("Filters", FontAwesomeIcon.Filter) { Group = "Controls" }, filtersPage.Draw);
+        AddPage(new NavItem("Navigation", FontAwesomeIcon.Compass) { Group = "Structure" }, DrawNavigation);
+        var layoutIndex = AddPage(new NavItem("Layout", FontAwesomeIcon.ThLarge) { Group = "Structure" }, layoutPage.Draw);
+        AddPage(new NavItem("Interaction", FontAwesomeIcon.HandPaper) { Group = "Structure" }, interactionPage.Draw);
+        AddPage(new NavItem("Progress", FontAwesomeIcon.ChartPie) { Group = "Showing" }, DrawProgress);
+        AddPage(new NavItem("Markers", FontAwesomeIcon.Tags) { Count = 5, Group = "Showing" }, DrawMarkers);
+        AddPage(new NavItem("Data", FontAwesomeIcon.ListUl) { Group = "Showing" }, DrawData);
+        AddPage(new NavItem("Display", FontAwesomeIcon.ChartBar) { Group = "Showing" }, displayPage.Draw);
+        AddPage(new NavItem("Visuals", FontAwesomeIcon.ChartPie) { Group = "Showing" }, visualsPage.Draw);
+        AddPage(new NavItem("Eorzea", FontAwesomeIcon.GlobeEurope) { Group = "Game" }, eorzeaPage.Draw);
+        AddPage(new NavItem("Game HUD", FontAwesomeIcon.Gamepad) { Group = "Game" }, gameHudPage.Draw);
+        AddPage(new NavItem("Content", FontAwesomeIcon.FileAlt) { Group = "Game" }, contentPage.Draw);
+        AddPage(new NavItem("Crafting", FontAwesomeIcon.Hammer) { Group = "Game" }, craftingPage.Draw);
+        AddPage(new NavItem("Tools", FontAwesomeIcon.Toolbox) { Group = "Plugin" }, toolsPage.Draw);
+        AddPage(new NavItem("Workshop", FontAwesomeIcon.Tools) { Group = "Plugin" }, workshopPage.Draw);
+        AddPage(new NavItem("Plugin kit", FontAwesomeIcon.BoxOpen) { Group = "Plugin" }, pluginKitPage.Draw);
+        AddPage(new NavItem("Everyday", FontAwesomeIcon.Briefcase) { Group = "Plugin" }, everydayPage.Draw);
+        AddPage(new NavItem("Feedback", FontAwesomeIcon.CommentDots) { Group = "Plugin" }, DrawFeedback);
+        AddPage(new NavItem("Overlays", FontAwesomeIcon.LayerGroup) { Group = "Plugin" }, overlaysPage.Draw);
+        tablePageIndex = AddPage(new NavItem("Table", FontAwesomeIcon.Table) { Count = 15, Group = "Plugin" }, DrawTablePage);
+        AddPage(new NavItem("Plugin parts", FontAwesomeIcon.PuzzlePiece) { Group = "Plugin" }, partsPage.Draw);
+        themePageIndex = AddPage(new NavItem("Theme", FontAwesomeIcon.Palette) { Group = "Look" }, DrawTheme);
+        AddPage(new NavItem("Diagnostics", FontAwesomeIcon.InfoCircle) { Group = "Look" }, DrawDiagnostics);
 
         // The command palette: Ctrl+K or the search button in the title bar.
         for (var i = 0; i < Navigation.Count; i++)
@@ -142,12 +145,21 @@ internal sealed class GalleryWindow : ArsenalWindow
 
     protected override void DrawToolbar(ArFrame ar)
     {
-        // What belongs to the window on every page: its progress and its main switch.
-        ar.ProgressMeter(0.37f, "668 of 1814 caught");
+        // What belongs to the window on every page, on one line: its progress, its main switch, and
+        // a help link flush right.
+        ImGui.PushItemWidth(ar.Px(260f));
+        ar.ProgressBar(0.37f, "668/1814", "1814/1814");
+        ImGui.PopItemWidth();
+        ar.GroupGap();
         var running = demoRunning;
-        if (ar.Switch("Demo task (the same switch as the title button and the window menu)", ref running))
+        if (ar.Switch("Demo task", ref running))
         {
             ToggleDemoTask();
+        }
+
+        using (ar.AlignEnd("##toolbar-end"))
+        {
+            ar.Link("Help", LinkKind.Help, "The toolbar belongs to the window, on every page.");
         }
     }
 
