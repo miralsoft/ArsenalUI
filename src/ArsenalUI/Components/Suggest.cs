@@ -127,7 +127,7 @@ public sealed partial class ArFrame
             var crossMin = chipMin + new Vector2(pad + textWidth + (pad * 0.5f), (chipHeight - cross) * 0.5f);
             ImGui.SetCursorScreenPos(crossMin);
             ImGui.PushID(i);
-            if (ImGui.InvisibleButton("##remove", new Vector2(cross)))
+            if (Clickable("##remove", new Vector2(cross)))
             {
                 tags.RemoveAt(i);
                 changed = true;
@@ -265,7 +265,7 @@ public sealed partial class ArFrame
                 var rowMin = ImGui.GetCursorScreenPos();
                 var rowSize = new Vector2(width - Px(Style.SpaceUnit * 3f), rowHeight);
                 ImGui.PushID(r);
-                if (ImGui.InvisibleButton("##suggestion", rowSize))
+                if (Clickable("##suggestion", rowSize))
                 {
                     picked = text;
                 }

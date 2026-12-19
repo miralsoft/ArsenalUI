@@ -372,7 +372,7 @@ public sealed partial class ArFrame
         WrapIfNeeded(size.X);
         var min = ImGui.GetCursorScreenPos();
         ImGui.PushID(item.Name);
-        var clicked = ImGui.InvisibleButton("##item", size);
+        var clicked = Clickable("##item", size);
         ImGui.PopID();
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
@@ -678,7 +678,7 @@ public sealed partial class ArFrame
     {
         var at = ImGui.GetCursorScreenPos();
         var size = new Vector2(height * 1.4f, height);
-        var clicked = ImGui.InvisibleButton(id, size);
+        var clicked = Clickable(id, size);
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         if (hovered)

@@ -84,6 +84,11 @@ public sealed class ThemeStyle
         NavItemHeight = N("nav.itemHeight");
         Gap = N("layout.gap");
         ContextWidth = N("context.width");
+        BodySize = N("type.size.body");
+        TypeScale = N("type.scale");
+        SpaceTight = N("space.tight");
+        SpaceItem = N("space.item");
+        SpaceSection = N("space.section");
         SmallSize = N("type.size.small");
         HeadingSize = N("type.size.heading");
         DisplaySize = N("type.size.display");
@@ -276,6 +281,21 @@ public sealed class ThemeStyle
 
     /// <summary>Space between cards and regions.</summary>
     public float Gap { get; }
+
+    /// <summary>The body size the other sizes are drawn in proportion to.</summary>
+    public float BodySize { get; }
+
+    /// <summary>Body text as a multiple of Dalamud's own font size.</summary>
+    public float TypeScale { get; }
+
+    /// <summary>Spacing scale, tight: a heading and its content, a label and its control.</summary>
+    public float SpaceTight { get; }
+
+    /// <summary>Spacing scale, normal: rows, controls, the lines of a block.</summary>
+    public float SpaceItem { get; }
+
+    /// <summary>Spacing scale, section: before a section heading, around a button row, under a bar.</summary>
+    public float SpaceSection { get; }
 
     /// <summary>Size of captions and markers.</summary>
     public float SmallSize { get; }

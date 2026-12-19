@@ -25,6 +25,7 @@ public sealed partial class ArFrame : IDisposable
     private readonly ShapePainter painter = new();
     private readonly CardState[] cards = new CardState[MaxCardDepth];
     private NativeStyle.Pushes pushes;
+    private int metricPushes;
     private FontScope bodyFont;
     private int cardDepth;
     private long startTimestamp;
@@ -112,6 +113,12 @@ public sealed partial class ArFrame : IDisposable
             EndCard();
         }
 
+        if (metricPushes > 0)
+        {
+            ImGui.PopStyleVar(metricPushes);
+            metricPushes = 0;
+        }
+
         bodyFont.Dispose();
         bodyFont = default;
         NativeStyle.Pop(pushes);
@@ -141,7 +148,21 @@ public sealed partial class ArFrame : IDisposable
         // The body face, when the theme names one, for everything drawn in this scope.
         host.Fonts.Update(style);
         bodyFont = new FontScope(host.Fonts.For(FontRole.Body));
+
+        // One row height for every inline control, native ones included: the frame padding makes a
+        // stock field as tall as ArsenalUI's controls, so ImGui.AlignTextToFramePadding centres
+        // plain text on them. The vertical item spacing is the theme's normal step.
+        var padding = MathF.Max(0f, (ControlHeight - ImGui.GetFontSize()) * 0.5f);
+        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(ImGui.GetStyle().FramePadding.X, padding));
+        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(ImGui.GetStyle().ItemSpacing.X, Px(style.SpaceItem)));
+        metricPushes = 2;
     }
+
+    /// <summary>
+    /// The height every inline control of a row shares: buttons, switches, chips, segmented
+    /// controls, combos and fields, so a row has one centre line.
+    /// </summary>
+    public float ControlHeight => MathF.Max(Px(MathF.Max(Style.FieldHeight, Style.ButtonHeight)), ImGui.GetFontSize() + Px(Style.SpaceUnit * 2f));
 
     private void ThrowIfClosed()
     {

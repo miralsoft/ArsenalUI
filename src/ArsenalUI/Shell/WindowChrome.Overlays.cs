@@ -124,7 +124,7 @@ public sealed partial class ArFrame
                 var actionMin = new Vector2(max.X - labelSize.X - Px(Style.SpaceUnit * 6f), min.Y);
                 ImGui.SetCursorScreenPos(actionMin);
                 ImGui.PushID(i);
-                if (ImGui.InvisibleButton("##action", new Vector2(max.X - actionMin.X, height)))
+                if (Clickable("##action", new Vector2(max.X - actionMin.X, height)))
                 {
                     action();
                     toast = default;

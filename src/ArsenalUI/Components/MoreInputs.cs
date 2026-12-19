@@ -52,7 +52,7 @@ public sealed partial class ArFrame
         var (min, max) = FieldRect();
         var size = max - min;
         ImGui.PushID(label);
-        if (ImGui.InvisibleButton("##field", size))
+        if (Clickable("##field", size))
         {
             ImGui.OpenPopup("##picker");
         }
@@ -98,7 +98,7 @@ public sealed partial class ArFrame
                 var at = ImGui.GetCursorScreenPos();
                 var cell = new Vector2(Px(24f));
                 ImGui.PushID(i);
-                if (ImGui.InvisibleButton("##quick", cell))
+                if (Clickable("##quick", cell))
                 {
                     color = ImGui.ColorConvertU32ToFloat4(quick[i]);
                     changed = true;
@@ -173,7 +173,7 @@ public sealed partial class ArFrame
         var id = ImGui.GetID(label);
         var listening = listeningHotkey == id;
         ImGui.PushID(label);
-        if (ImGui.InvisibleButton("##field", max - min))
+        if (Clickable("##field", max - min))
         {
             listeningHotkey = listening ? 0 : id;
             listening = !listening;

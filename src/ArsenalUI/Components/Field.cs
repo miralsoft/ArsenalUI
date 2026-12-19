@@ -72,7 +72,7 @@ public sealed partial class ArFrame
             var clearMin = new Vector2(max.X - clearSize, min.Y);
             ImGui.SetCursorScreenPos(clearMin);
             ImGui.PushID(id);
-            if (ImGui.InvisibleButton("##clear", new Vector2(clearSize)))
+            if (Clickable("##clear", new Vector2(clearSize)))
             {
                 value = string.Empty;
                 changed = true;
@@ -120,9 +120,10 @@ public sealed partial class ArFrame
 
     private (Vector2 Min, Vector2 Max) FieldRect()
     {
+        ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
         var width = MathF.Max(Px(60f), ImGui.CalcItemWidth());
-        return (min, min + new Vector2(width, Px(Style.FieldHeight)));
+        return (min, min + new Vector2(width, ControlHeight));
     }
 
     private void DrawFieldShape(string id, Vector2 min, Vector2 max, bool error = false)

@@ -215,7 +215,7 @@ public sealed partial class ArFrame
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
             var tileId = ImGui.GetID("##tile");
-            if (ImGui.InvisibleButton("##tile", new Vector2(side)))
+            if (Clickable("##tile", new Vector2(side)))
             {
                 selected[i] = !selected[i];
                 changed = true;
@@ -397,7 +397,7 @@ public sealed partial class ArFrame
         var (min, max) = FieldRect();
         var size = max - min;
         ImGui.PushID(label);
-        if (ImGui.InvisibleButton("##field", size))
+        if (Clickable("##field", size))
         {
             ImGui.OpenPopup("##options");
         }
@@ -558,7 +558,7 @@ public sealed partial class ArFrame
             x = WrapChip(i, x, start, right, width);
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
-            if (ImGui.InvisibleButton("##remove", new Vector2(width, height)))
+            if (Clickable("##remove", new Vector2(width, height)))
             {
                 result = i;
             }
@@ -627,12 +627,12 @@ public sealed partial class ArFrame
     {
         var textSize = ImGui.CalcTextSize(option.Label);
         var unit = Px(Style.SpaceUnit);
-        var height = MathF.Max(Px(Style.ChipHeight), textSize.Y + unit);
+        var height = MathF.Max(ControlHeight, textSize.Y + unit);
         var size = new Vector2(OptionChipWidth(option, state), height);
         var min = ImGui.GetCursorScreenPos();
         ImGui.PushID(index);
         var chipId = ImGui.GetID("##chip");
-        var clicked = ImGui.InvisibleButton("##chip", size);
+        var clicked = Clickable("##chip", size);
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
 
@@ -704,7 +704,7 @@ public sealed partial class ArFrame
         using var font = Font(FontRole.Small);
         var size = ImGui.CalcTextSize(text);
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(text, size);
+        var clicked = Clickable(text, size);
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         drawList.AddText(min, hovered ? Style.AccentText : Style.Accent.Fill, text);

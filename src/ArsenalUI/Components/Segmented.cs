@@ -21,7 +21,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
 
         var pad = Px(Style.SpaceUnit * 4f);
-        var height = Px(Style.ChipHeight);
+        var height = ControlHeight;
         var inset = Px(3f);
         var segment = 0f;
         for (var i = 0; i < items.Count; i++)
@@ -29,6 +29,7 @@ public sealed partial class ArFrame
             segment = MathF.Max(segment, ImGui.CalcTextSize(items[i]).X + (pad * 2f));
         }
 
+        ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
         var size = new Vector2((segment * items.Count) + (inset * 2f), height);
         var drawList = ImGui.GetWindowDrawList();
@@ -42,7 +43,7 @@ public sealed partial class ArFrame
             var segMax = segMin + new Vector2(segment, height - (inset * 2f));
             ImGui.SetCursorScreenPos(segMin);
             ImGui.PushID(i);
-            if (ImGui.InvisibleButton("##segment", segMax - segMin) && i != index)
+            if (Clickable("##segment", segMax - segMin) && i != index)
             {
                 index = i;
                 changed = true;
@@ -102,7 +103,7 @@ public sealed partial class ArFrame
             var tabSize = new Vector2(textSize.X + (pad * 2f), height);
             ImGui.SetCursorScreenPos(new Vector2(x, min.Y));
             ImGui.PushID(i);
-            if (ImGui.InvisibleButton("##tab", tabSize) && i != index)
+            if (Clickable("##tab", tabSize) && i != index)
             {
                 index = i;
                 changed = true;

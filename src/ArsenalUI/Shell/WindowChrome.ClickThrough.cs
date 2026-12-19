@@ -32,7 +32,7 @@ public sealed partial class ArFrame
         if (ImGui.Begin(window.HandleName, HandleFlags))
         {
             var min = ImGui.GetWindowPos();
-            var clicked = ImGui.InvisibleButton("##hand", new Vector2(size));
+            var clicked = Clickable("##hand", new Vector2(size));
             var hovered = ImGui.IsItemHovered();
             var drawList = ImGui.GetWindowDrawList();
             painter.Fill(drawList, min, min + new Vector2(size), Style.Shape, CornersFor(Style.ButtonCorner), 0f, hovered ? Style.Accent.Fill : Style.AccentSoft);

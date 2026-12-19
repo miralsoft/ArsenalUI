@@ -26,7 +26,7 @@ public sealed partial class ArFrame
         var current = FontFaces.Find(faceId);
 
         ImGui.PushID(label);
-        if (ImGui.InvisibleButton("##field", size))
+        if (Clickable("##field", size))
         {
             ImGui.OpenPopup("##faces");
         }
@@ -73,7 +73,7 @@ public sealed partial class ArFrame
 
                 var rowHeight = nameHeight + smallHeight + Px(Style.SpaceUnit * 3f);
                 var rowSize = new Vector2(AvailableWidth(), rowHeight);
-                if (ImGui.InvisibleButton("##face", rowSize))
+                if (Clickable("##face", rowSize))
                 {
                     changed = !string.Equals(face.Id, faceId, StringComparison.Ordinal);
                     faceId = face.Id;

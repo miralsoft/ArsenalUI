@@ -40,7 +40,7 @@ public sealed partial class ArFrame
         var key = ImGui.GetID("##icon-picker");
         var side = Px(Style.FieldHeight);
         var min = ImGui.GetCursorScreenPos();
-        if (ImGui.InvisibleButton("##current", new Vector2(side * 4f, side)))
+        if (Clickable("##current", new Vector2(side * 4f, side)))
         {
             ImGui.OpenPopup("##icons");
         }
@@ -87,7 +87,7 @@ public sealed partial class ArFrame
                 var at = gridMin + new Vector2((shown % perRow) * cell, (shown / perRow) * cell);
                 ImGui.SetCursorScreenPos(at);
                 ImGui.PushID(i);
-                if (ImGui.InvisibleButton("##i", new Vector2(cell)))
+                if (Clickable("##i", new Vector2(cell)))
                 {
                     icon = AllIcons[i];
                     changed = true;
@@ -173,7 +173,7 @@ public sealed partial class ArFrame
             var at = min + new Vector2((i % perRow) * (cell + Px(3f)), (i / perRow) * (cell + Px(3f)));
             ImGui.SetCursorScreenPos(at);
             ImGui.PushID((int)i);
-            if (ImGui.InvisibleButton("##g", new Vector2(cell)))
+            if (Clickable("##g", new Vector2(cell)))
             {
                 iconId = start + i;
                 changed = true;
@@ -355,7 +355,7 @@ public sealed partial class ArFrame
             var center = dotsMin + new Vector2((i * dot * 2f) + (dot * 0.5f), dot * 0.5f);
             ImGui.SetCursorScreenPos(center - new Vector2(dot));
             ImGui.PushID(i);
-            if (ImGui.InvisibleButton("##dot", new Vector2(dot * 2f)) && i != index)
+            if (Clickable("##dot", new Vector2(dot * 2f)) && i != index)
             {
                 index = i;
                 changedAt = Now;
@@ -415,7 +415,7 @@ public sealed partial class ArFrame
             WrapIfNeeded(size.X);
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
-            if (ImGui.InvisibleButton("##token", size))
+            if (Clickable("##token", size))
             {
                 remove = i;
             }
@@ -508,7 +508,7 @@ public sealed partial class ArFrame
             var at = min + new Vector2(pad, pad + lineHeight + Px(Style.SpaceUnit) + (i * rowHeight));
             ImGui.SetCursorScreenPos(at);
             ImGui.PushID(i);
-            var clicked = ImGui.InvisibleButton("##error", new Vector2(width - (pad * 2f), rowHeight));
+            var clicked = Clickable("##error", new Vector2(width - (pad * 2f), rowHeight));
             var hovered = ImGui.IsItemHovered();
             ImGui.PopID();
             var known = formAnchors.TryGetValue(errors[i].Anchor, out var y);
@@ -589,7 +589,7 @@ public sealed partial class ArFrame
                 // The cross: its own button on the right of the tab.
                 var closeMin = new Vector2(tabMin.X + tabSize.X - pad - close, tabMin.Y + ((height - close) * 0.5f));
                 ImGui.SetCursorScreenPos(closeMin);
-                if (ImGui.InvisibleButton("##close", new Vector2(close)))
+                if (Clickable("##close", new Vector2(close)))
                 {
                     closeIndex = i;
                 }
@@ -706,7 +706,7 @@ public sealed partial class ArFrame
                 var itemCenter = center - new Vector2(0f, (size * 0.5f) + ((i + 0.5f) * (small + Px(8f)) * reveal) + Px(4f));
                 ImGui.SetCursorScreenPos(itemCenter - new Vector2(small * 0.5f));
                 ImGui.PushID(i);
-                if (ImGui.InvisibleButton("##action", new Vector2(small)) && open)
+                if (Clickable("##action", new Vector2(small)) && open)
                 {
                     chosen = i;
                     open = false;
@@ -727,7 +727,7 @@ public sealed partial class ArFrame
         }
 
         ImGui.SetCursorScreenPos(center - new Vector2(size * 0.5f));
-        if (ImGui.InvisibleButton("##main", new Vector2(size)))
+        if (Clickable("##main", new Vector2(size)))
         {
             open = !open;
         }

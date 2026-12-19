@@ -72,6 +72,7 @@ public sealed partial class ArFrame
             sections[id] = open;
         }
 
+        SpaceBeforeSection();
         var min = ImGui.GetCursorScreenPos();
         var width = AvailableWidth();
         float height;
@@ -80,7 +81,7 @@ public sealed partial class ArFrame
             height = ImGui.GetTextLineHeight() + Px(Style.SpaceUnit * 4f);
         }
 
-        if (ImGui.InvisibleButton(title, new Vector2(width, height)))
+        if (Clickable(title, new Vector2(width, height)))
         {
             open = !open;
             sections[id] = open;
@@ -290,7 +291,7 @@ public sealed partial class ArFrame
             var size = ImGui.CalcTextSize(path[i]);
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
-            if (!last && ImGui.InvisibleButton("##crumb", size))
+            if (!last && Clickable("##crumb", size))
             {
                 clicked = i;
             }
@@ -384,7 +385,7 @@ public sealed partial class ArFrame
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(index);
             var enabled = kind != 3 && target >= 0 && target < pageCount && (kind != 0 || target != page);
-            var pressed = ImGui.InvisibleButton("##page", size) && enabled;
+            var pressed = Clickable("##page", size) && enabled;
             var hovered = enabled && ImGui.IsItemHovered();
             ImGui.PopID();
             var current = kind == 0 && target == page;

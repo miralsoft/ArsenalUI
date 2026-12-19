@@ -173,7 +173,7 @@ public sealed partial class ArFrame
         var coordSize = ImGui.CalcTextSize(coords[..written]);
         var size = new Vector2(lineHeight + Px(Style.SpaceUnit * 1.5f) + zoneSize.X + coordSize.X, lineHeight);
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(zone, size);
+        var clicked = Clickable(zone, size);
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         var ink = hovered ? Style.AccentText : Style.Accent.Fill;
@@ -410,7 +410,7 @@ public sealed partial class ArFrame
         var size = new Vector2(width, icon);
         ImGui.SetCursorScreenPos(min);
         ImGui.PushID((int)slot);
-        var clicked = ImGui.InvisibleButton("##slot", size);
+        var clicked = Clickable("##slot", size);
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         var drawList = ImGui.GetWindowDrawList();

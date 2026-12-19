@@ -78,7 +78,7 @@ public sealed partial class ArFrame
             WrapIfNeeded(size.X);
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
-            if (ImGui.InvisibleButton("##view", size))
+            if (Clickable("##view", size))
             {
                 chosen = view;
             }
@@ -114,7 +114,7 @@ public sealed partial class ArFrame
 
         WrapIfNeeded(saveSize.X);
         var saveMin = ImGui.GetCursorScreenPos();
-        if (ImGui.InvisibleButton("##save", saveSize))
+        if (Clickable("##save", saveSize))
         {
             viewNames[key] = string.Empty;
             ImGui.OpenPopup("##save-view");

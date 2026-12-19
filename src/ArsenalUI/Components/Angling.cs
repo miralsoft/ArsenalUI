@@ -363,7 +363,7 @@ public sealed partial class ArFrame
         var icon = (lineHeight * 2f) + Px(Style.SpaceUnit);
         var height = (pad * 2f) + icon + Px(Style.SpaceUnit * 2f) + lineHeight;
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(id, new Vector2(width, height));
+        var clicked = Clickable(id, new Vector2(width, height));
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         painter.Surface(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner), hovered ? Style.Card : Style.Field, hovered ? Style.HouseText : Style.CardLine, Px(1f));

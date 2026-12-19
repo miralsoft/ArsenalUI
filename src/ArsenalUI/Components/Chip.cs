@@ -21,14 +21,15 @@ public sealed partial class ArFrame
 
         var text = Label.Visible(label);
         var textSize = ImGui.CalcTextSize(text);
-        var height = MathF.Max(Px(Style.ChipHeight), textSize.Y + Px(Style.SpaceUnit));
+        var height = MathF.Max(ControlHeight, textSize.Y + Px(Style.SpaceUnit));
         var padX = Px(Style.SpaceUnit * 3f);
         var mark = textSize.Y * 0.8f;
         var markSpace = selected ? mark + Px(Style.SpaceUnit) : 0f;
         var size = new Vector2((padX * 2f) + markSpace + textSize.X, height);
+        ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
 
-        var changed = ImGui.InvisibleButton(label, size);
+        var changed = Clickable(label, size);
         if (changed)
         {
             selected = !selected;

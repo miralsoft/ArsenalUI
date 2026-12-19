@@ -58,7 +58,7 @@ public sealed partial class ArFrame
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
             var rowId = ImGui.GetID("##tile");
-            if (ImGui.InvisibleButton("##tile", cell) && !string.Equals(id, current, StringComparison.Ordinal))
+            if (Clickable("##tile", cell) && !string.Equals(id, current, StringComparison.Ordinal))
             {
                 host.Select(host.Selection with { ThemeId = id });
                 changed = true;

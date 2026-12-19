@@ -84,7 +84,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var side = Px(size);
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(id, new Vector2(side));
+        var clicked = Clickable(id, new Vector2(side));
         var hovered = ImGui.IsItemHovered();
         var held = ImGui.IsItemActive();
         var max = min + new Vector2(side);
