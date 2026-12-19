@@ -22,13 +22,16 @@ public sealed partial class ArFrame
     /// </summary>
     internal static void CentreOnLine(float height)
     {
+        // The item before, when it stands left of the cursor on this line (it may itself have been
+        // moved down to centre): this item takes the same centre line.
         var cursor = ImGui.GetCursorScreenPos();
         var before = ImGui.GetItemRectMin();
         var beforeMax = ImGui.GetItemRectMax();
-        var tall = beforeMax.Y - before.Y;
-        if (MathF.Abs(before.Y - cursor.Y) < 0.5f && beforeMax.X <= cursor.X + 0.5f && tall > height + 0.5f)
+        var sameLine = beforeMax.X <= cursor.X + 0.5f && before.Y >= cursor.Y - 0.5f && before.Y < cursor.Y + ImGui.GetFrameHeight();
+        var top = ((before.Y + beforeMax.Y) * 0.5f) - (height * 0.5f);
+        if (sameLine && top > cursor.Y + 0.5f)
         {
-            ImGui.SetCursorScreenPos(cursor + new Vector2(0f, (tall - height) * 0.5f));
+            ImGui.SetCursorScreenPos(new Vector2(cursor.X, top));
         }
     }
 
