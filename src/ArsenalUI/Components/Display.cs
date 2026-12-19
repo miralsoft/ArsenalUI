@@ -507,6 +507,14 @@ public sealed partial class ArFrame
     public void Callout(string title, string text, CalloutKind kind = CalloutKind.Info)
     {
         ArgumentNullException.ThrowIfNull(title);
+        CalloutCore(title, text, kind);
+    }
+
+    /// <summary>A callout without a title: the notice in a sentence or two, with the kind's bar and icon.</summary>
+    public void Callout(string text, CalloutKind kind) => CalloutCore(null, text, kind);
+
+    private void CalloutCore(string? title, string text, CalloutKind kind)
+    {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
         if (SuppressedBySearch)
@@ -532,8 +540,9 @@ public sealed partial class ArFrame
         // Measured first and the background drawn before the text: a callout may sit inside a
         // card, whose channels are in use, so it cannot draw behind itself afterwards.
         var textLeft = min.X + pad + Px(3f) + icon + Px(Style.SpaceUnit * 3f);
-        var wrap = MathF.Max(Px(40f), min.X + width - pad - textLeft);
-        var textHeight = ImGui.CalcTextSize(title, false, wrap).Y + ImGui.GetStyle().ItemSpacing.Y + ImGui.CalcTextSize(text, false, wrap).Y;
+        var wrap = MathF.Min(MathF.Max(Px(40f), min.X + width - pad - textLeft), ReadableLine);
+        var titleHeight = title is null ? 0f : ImGui.CalcTextSize(title, false, wrap).Y + ImGui.GetStyle().ItemSpacing.Y;
+        var textHeight = titleHeight + ImGui.CalcTextSize(text, false, wrap).Y;
         var max = new Vector2(min.X + width, min.Y + textHeight + (pad * 2f));
         painter.Fill(drawList, min, max, Style.Shape, CornersFor(Style.ChipCorner), 0f, PackedColor.Fade(edge, 0.14f));
         drawList.AddRectFilled(min, new Vector2(min.X + Px(3f), max.Y), edge);
@@ -557,10 +566,14 @@ public sealed partial class ArFrame
 
         ImGui.SetCursorScreenPos(new Vector2(iconMin.X + icon + Px(Style.SpaceUnit * 3f), min.Y + pad));
         ImGui.BeginGroup();
-        ImGui.PushTextWrapPos(MathF.Min(min.X + width - pad - ImGui.GetWindowPos().X, ReadableWrap()));
-        ImGui.PushStyleColor(ImGuiCol.Text, ink);
-        ImGui.TextUnformatted(title);
-        ImGui.PopStyleColor();
+        ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + wrap);
+        if (title is not null)
+        {
+            ImGui.PushStyleColor(ImGuiCol.Text, ink);
+            ImGui.TextUnformatted(title);
+            ImGui.PopStyleColor();
+        }
+
         ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
         ImGui.TextUnformatted(text);
         ImGui.PopStyleColor();

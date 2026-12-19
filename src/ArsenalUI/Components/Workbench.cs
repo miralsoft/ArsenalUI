@@ -19,7 +19,7 @@ public sealed partial class ArFrame
     private static readonly Dictionary<Type, PropertyInfo[]> PropertyCache = [];
 
     private readonly Dictionary<uint, string> iconSearch = [];
-    private readonly Dictionary<uint, (int Index, double Changed)> carousels = [];
+    private readonly Dictionary<uint, CarouselState> carousels = [];
     private readonly Dictionary<uint, (string Query, ParsedQuery Parsed)> tokenSearches = [];
     private readonly Dictionary<string, float> formAnchors = new(StringComparer.Ordinal);
     private readonly Dictionary<uint, int> tabDrag = [];
@@ -297,10 +297,23 @@ public sealed partial class ArFrame
     /// Pages of content to leaf through, for news or tips: the current page drawn by
     /// <paramref name="drawPage"/> in a frame of fixed height, arrows at the sides, dots below; it
     /// turns on by itself every <paramref name="autoSeconds"/> when above 0, not while the pointer is
-    /// over it.
+    /// over it, and then goes round from the last page to the first.
     /// </summary>
     /// <returns>The page shown.</returns>
-    public int Carousel(string id, int count, Action<int> drawPage, float height = 140f, float autoSeconds = 0f)
+    public int Carousel(string id, int count, Action<int> drawPage, float height = 140f, float autoSeconds = 0f) =>
+        Carousel(id, count, drawPage, new CarouselOptions { Height = height, AutoSeconds = autoSeconds });
+
+    /// <summary>
+    /// Pages of content to leaf through: the current page in a frame as tall as the page, or of a
+    /// fixed height with a scrollbar when the page is taller; arrows at the sides that stop at the
+    /// first and the last page unless the pages go round; dots below, each a way to its page.
+    /// </summary>
+    /// <param name="id">An identifier unique within the window.</param>
+    /// <param name="count">How many pages there are.</param>
+    /// <param name="drawPage">Draws page n.</param>
+    /// <param name="options">Height, turning and going round.</param>
+    /// <returns>The page shown.</returns>
+    public int Carousel(string id, int count, Action<int> drawPage, CarouselOptions options)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(drawPage);
@@ -311,22 +324,35 @@ public sealed partial class ArFrame
         }
 
         var key = ImGui.GetID(id);
-        var (index, changedAt) = carousels.TryGetValue(key, out var state) ? state : (0, Now);
-        index = Math.Clamp(index, 0, count - 1);
+        if (!carousels.TryGetValue(key, out var state))
+        {
+            state = new CarouselState { Changed = Now };
+            carousels[key] = state;
+        }
+
+        var index = Math.Clamp(state.Index, 0, count - 1);
+        var wraps = options.Wrap || options.AutoSeconds > 0f;
         var width = AvailableWidth();
-        var frameHeight = Px(height);
+        var inset = Px(Style.SpaceUnit * 3f);
         var arrow = Px(28f);
+
+        // As tall as the page drawn last frame, or the height given with a scrollbar for more.
+        var fixedHeight = options.Height > 0f;
+        var frameHeight = fixedHeight ? Px(options.Height) : MathF.Max(Px(48f), state.Measured + (inset * 2f));
         var min = ImGui.GetCursorScreenPos();
         var drawList = ImGui.GetWindowDrawList();
         painter.Surface(drawList, min, min + new Vector2(width, frameHeight), Style.Shape, CornersFor(Style.CardCorner), Style.Field, Style.CardLine, Px(1f));
         ImGui.PushID(id);
 
         // The page, faded in after a turn.
-        var fade = ReducedMotion ? 1f : Core.Motion.Easing.Progress(Now, changedAt, 0.25f);
-        ImGui.SetCursorScreenPos(min + new Vector2(arrow + Px(Style.SpaceUnit * 2f), Px(Style.SpaceUnit * 3f)));
+        var fade = ReducedMotion ? 1f : Core.Motion.Easing.Progress(Now, state.Changed, 0.25f);
+        ImGui.SetCursorScreenPos(min + new Vector2(arrow + Px(Style.SpaceUnit * 2f), inset));
         ImGui.PushStyleVar(ImGuiStyleVar.Alpha, MathF.Max(0.05f, fade) * ImGui.GetStyle().Alpha);
-        ImGui.BeginChild("##page", new Vector2(width - ((arrow + Px(Style.SpaceUnit * 2f)) * 2f), frameHeight - Px(Style.SpaceUnit * 6f)), false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoBackground);
+        var pageSize = new Vector2(width - ((arrow + Px(Style.SpaceUnit * 2f)) * 2f), frameHeight - (inset * 2f));
+        ImGui.BeginChild("##page", pageSize, false, ImGuiWindowFlags.NoBackground | (fixedHeight ? ImGuiWindowFlags.None : ImGuiWindowFlags.NoScrollbar));
+        var top = ImGui.GetCursorPosY();
         drawPage(index);
+        state.Measured = ImGui.GetCursorPosY() - top - ImGui.GetStyle().ItemSpacing.Y;
         ImGui.EndChild();
         ImGui.PopStyleVar();
         var hovered = ImGui.IsMouseHoveringRect(min, min + new Vector2(width, frameHeight));
@@ -334,6 +360,12 @@ public sealed partial class ArFrame
         var step = 0;
         for (var side = 0; side < 2; side++)
         {
+            var possible = wraps || (side == 0 ? index > 0 : index < count - 1);
+            if (!possible)
+            {
+                continue;
+            }
+
             ImGui.SetCursorScreenPos(new Vector2(side == 0 ? min.X + Px(4f) : min.X + width - arrow - Px(4f), min.Y + ((frameHeight - arrow) * 0.5f)));
             if (ArrowButton(side == 0 ? "##previous" : "##next", side == 0 ? FontAwesomeIcon.ChevronLeft : FontAwesomeIcon.ChevronRight))
             {
@@ -341,7 +373,7 @@ public sealed partial class ArFrame
             }
         }
 
-        if (autoSeconds > 0f && !hovered && Now - changedAt >= autoSeconds)
+        if (options.AutoSeconds > 0f && !hovered && Now - state.Changed >= options.AutoSeconds)
         {
             step = 1;
         }
@@ -358,7 +390,7 @@ public sealed partial class ArFrame
             if (Clickable("##dot", new Vector2(dot * 2f)) && i != index)
             {
                 index = i;
-                changedAt = Now;
+                state.Changed = Now;
             }
 
             ImGui.PopID();
@@ -367,15 +399,40 @@ public sealed partial class ArFrame
 
         if (step != 0)
         {
-            index = (index + count + step) % count;
-            changedAt = Now;
+            index = wraps ? (index + count + step) % count : Math.Clamp(index + step, 0, count - 1);
+            state.Changed = Now;
         }
 
-        carousels[key] = (index, changedAt);
+        state.Index = index;
         ImGui.PopID();
         ImGui.SetCursorScreenPos(min);
         ImGui.Dummy(new Vector2(width, frameHeight + (dot * 2f) + Px(Style.SpaceUnit * 2f)));
         return index;
+    }
+
+    /// <summary>Shows page <paramref name="index"/> of the carousel <paramref name="id"/>, for example to open it at a chosen page.</summary>
+    public void SetCarouselPage(string id, int index)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        ThrowIfClosed();
+        var key = ImGui.GetID(id);
+        if (!carousels.TryGetValue(key, out var state))
+        {
+            state = new CarouselState();
+            carousels[key] = state;
+        }
+
+        state.Index = Math.Max(0, index);
+        state.Changed = Now;
+    }
+
+    private sealed class CarouselState
+    {
+        public int Index { get; set; }
+
+        public double Changed { get; set; }
+
+        public float Measured { get; set; }
     }
 
     /// <summary>
@@ -774,4 +831,22 @@ public sealed partial class ArFrame
 
         return builder.ToString();
     }
+}
+
+/// <summary>How a <see cref="ArFrame.Carousel(string, int, Action{int}, CarouselOptions)"/> behaves.</summary>
+public readonly struct CarouselOptions
+{
+    /// <summary>The defaults: as tall as the page, no turning by itself, stopping at the ends.</summary>
+    public CarouselOptions()
+    {
+    }
+
+    /// <summary>The frame's height in unscaled pixels, with a scrollbar for a taller page; 0 for as tall as the page.</summary>
+    public float Height { get; init; }
+
+    /// <summary>Seconds after which it turns by itself, not while the pointer is over it; 0 for never.</summary>
+    public float AutoSeconds { get; init; }
+
+    /// <summary>Goes round from the last page to the first and back; always so while it turns by itself.</summary>
+    public bool Wrap { get; init; }
 }
