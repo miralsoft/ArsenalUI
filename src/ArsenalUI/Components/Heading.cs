@@ -15,6 +15,7 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
 
+        SpaceBeforeSection();
         using var font = Font(FontRole.Heading);
         var lineHeight = ImGui.GetTextLineHeight();
         var tang = new Vector2(Px(3f), lineHeight * 0.72f);

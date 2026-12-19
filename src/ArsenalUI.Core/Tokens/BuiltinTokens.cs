@@ -75,6 +75,9 @@ internal static class BuiltinTokens
 
         // Primitives and component sizes, in unscaled pixels
         Size("space.unit", 4f, TokenLayer.Primitive, "The spacing step everything else is a multiple of.", 1f, 16f),
+        Size("space.tight", 4f, TokenLayer.Primitive, "Spacing scale, tight: between a heading and its content, a label and its control.", 0f, 32f),
+        Size("space.item", 8f, TokenLayer.Primitive, "Spacing scale, normal: between rows, controls and the lines of a block.", 0f, 32f),
+        Size("space.section", 24f, TokenLayer.Primitive, "Spacing scale, section: before a section heading, around a button row, under a progress bar.", 0f, 64f),
         Size("line.width", 1f, TokenLayer.Primitive, "Width of outlines and rules.", 1f, 4f),
         Size("card.padding", 20f, TokenLayer.Component, "Inner padding of a card."),
         Flag("card.seam", true, "Draw the accent seam along the top edge of an emphasised card."),
@@ -109,7 +112,8 @@ internal static class BuiltinTokens
         Choice("font.numeric", FontFaces.Default, FontFaces.Ids, TokenLayer.Typography, "Face for figures in tables, meters and counters."),
         Choice("type.display.case", "none", TextCases, TokenLayer.Typography, "Letter case of titles and headings."),
         Number("type.display.tracking", 0f, TokenLayer.Typography, "Extra letter spacing of headings, in pixels.", 0f, 6f),
-        Size("type.size.body", 14f, TokenLayer.Typography, "Body text size.", 8f, 32f),
+        Number("type.scale", 1f, TokenLayer.Typography, "Body text as a multiple of Dalamud's own font size; captions, headings and titles follow it.", 0.8f, 1.5f),
+        Size("type.size.body", 14f, TokenLayer.Typography, "Body text size the other sizes are drawn in proportion to; the body itself follows Dalamud's font size times type.scale.", 8f, 32f),
         Size("type.size.small", 12f, TokenLayer.Typography, "Captions and markers.", 8f, 32f),
         Size("type.size.heading", 16f, TokenLayer.Typography, "Card and section headings.", 8f, 40f),
         Size("type.size.display", 26f, TokenLayer.Typography, "Page headings at the top of a view.", 12f, 72f),

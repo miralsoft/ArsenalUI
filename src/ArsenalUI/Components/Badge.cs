@@ -49,6 +49,7 @@ public sealed partial class ArFrame
             width = MathF.Max(width, Px(Style.BadgeMinWidth));
         }
 
+        CentreOnLine(height);
         var min = ImGui.GetCursorScreenPos();
         var size = new Vector2(width, height);
         ImGui.Dummy(size);

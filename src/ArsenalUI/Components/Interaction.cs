@@ -141,7 +141,7 @@ public sealed partial class ArFrame
         var height = lineHeight + Px(Style.SpaceUnit * 2f);
         var width = AvailableWidth();
         var min = ImGui.GetCursorScreenPos();
-        if (ImGui.InvisibleButton(label, new Vector2(width, height)))
+        if (Clickable(label, new Vector2(width, height)))
         {
             open = !open;
             sections[id] = open;
@@ -202,7 +202,7 @@ public sealed partial class ArFrame
         var height = lineHeight + Px(Style.SpaceUnit * 2f);
         var width = AvailableWidth();
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(label, new Vector2(width, height));
+        var clicked = Clickable(label, new Vector2(width, height));
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         if (hovered || selected)
@@ -280,7 +280,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var size = ImGui.GetTextLineHeight() + Px(Style.SpaceUnit * 2f);
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(id, new Vector2(size));
+        var clicked = Clickable(id, new Vector2(size));
         if (clicked)
         {
             on = !on;

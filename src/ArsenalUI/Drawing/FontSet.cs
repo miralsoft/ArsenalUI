@@ -48,8 +48,9 @@ internal sealed class FontSet : IDisposable
     /// </summary>
     public void Update(ThemeStyle style)
     {
-        var wanted = (style.FontBody, style.FontDisplay, style.FontNumeric, uiBuilder.FontDefaultSizePx,
-            style.SmallSize, style.HeadingSize, style.TitleSize, style.DisplaySize);
+        var sizes = TypeSizes.Derive(uiBuilder.FontDefaultSizePx, style.TypeScale, style.BodySize, style.SmallSize, style.HeadingSize, style.TitleSize, style.DisplaySize);
+        (string FontBody, string FontDisplay, string FontNumeric, float BodySize, float SmallSize, float HeadingSize, float TitleSize, float DisplaySize) wanted =
+            (style.FontBody, style.FontDisplay, style.FontNumeric, sizes.Body, sizes.Small, sizes.Heading, sizes.Title, sizes.Display);
         if (any && wanted == built)
         {
             return;
@@ -63,12 +64,13 @@ internal sealed class FontSet : IDisposable
         var numeric = FontFaces.Find(wanted.FontNumeric);
 
         // Dalamud's own font at the player's size is what ImGui draws anyway: no handle, no push.
-        roles[(int)FontRole.Body] = body.Source == FontSource.Default ? null : Create(body, wanted.FontDefaultSizePx);
+        var hostSize = MathF.Abs(wanted.BodySize - uiBuilder.FontDefaultSizePx) < 0.05f;
+        roles[(int)FontRole.Body] = body.Source == FontSource.Default && hostSize ? null : Create(body, wanted.BodySize);
         roles[(int)FontRole.Small] = Create(body, wanted.SmallSize);
         roles[(int)FontRole.Heading] = Create(display, wanted.HeadingSize);
         roles[(int)FontRole.Title] = Create(display, wanted.TitleSize);
         roles[(int)FontRole.Display] = Create(display, wanted.DisplaySize);
-        roles[(int)FontRole.Numeric] = numeric.Source == FontSource.Default ? null : Create(numeric, wanted.FontDefaultSizePx);
+        roles[(int)FontRole.Numeric] = numeric.Source == FontSource.Default && hostSize ? null : Create(numeric, wanted.BodySize);
     }
 
     /// <summary>The handle for a role, or null where the current font is right.</summary>

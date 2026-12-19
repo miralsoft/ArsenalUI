@@ -57,7 +57,7 @@ public sealed partial class ArFrame
             var bMin = new Vector2(fieldMax.X - (height * (2 - i)), fieldMin.Y);
             ImGui.SetCursorScreenPos(bMin);
             ImGui.PushID(i);
-            if (ImGui.InvisibleButton("##step", new Vector2(height)))
+            if (Clickable("##step", new Vector2(height)))
             {
                 value = i == 0 ? SaturatingAdd(value, -step) : SaturatingAdd(value, step);
             }

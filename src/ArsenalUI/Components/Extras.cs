@@ -294,7 +294,7 @@ public sealed partial class ArFrame
         drawList.PopClipRect();
         var buttonMin = min + new Vector2(width - buttonWidth, 0f);
         ImGui.SetCursorScreenPos(buttonMin);
-        var copied = ImGui.InvisibleButton(id, new Vector2(buttonWidth, height));
+        var copied = Clickable(id, new Vector2(buttonWidth, height));
         var hovered = ImGui.IsItemHovered();
         var inset = new Vector2(Px(2f));
         painter.Fill(drawList, buttonMin + inset, buttonMin + new Vector2(buttonWidth, height) - inset, Style.Shape, CornersFor(Style.FieldCorner), 0f, justCopied ? Style.Ok.Fill : hovered ? Style.AccentHover : Style.Accent.Fill);
@@ -478,7 +478,7 @@ public sealed partial class ArFrame
             var at = min + new Vector2(Px(2f) + (i * side), Px(2f));
             ImGui.SetCursorScreenPos(at);
             ImGui.PushID(i);
-            if (ImGui.InvisibleButton("##tool", new Vector2(side)))
+            if (Clickable("##tool", new Vector2(side)))
             {
                 changed |= selected != i;
                 selected = i;
@@ -532,7 +532,7 @@ public sealed partial class ArFrame
 
             var at = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
-            if (ImGui.InvisibleButton("##thumb", new Vector2(side)))
+            if (Clickable("##thumb", new Vector2(side)))
             {
                 galleryOpen[key] = i;
                 ImGui.OpenPopup("##viewer");
@@ -748,7 +748,7 @@ public sealed partial class ArFrame
     {
         var side = ImGui.GetFrameHeight();
         var at = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(id, new Vector2(side)) && enabled;
+        var clicked = Clickable(id, new Vector2(side)) && enabled;
         var hovered = ImGui.IsItemHovered() && enabled;
         var drawList = ImGui.GetWindowDrawList();
         painter.Surface(drawList, at, at + new Vector2(side), Style.Shape, CornersFor(Style.ButtonCorner), hovered ? Style.Card : Style.Field, Style.Edge, Px(1f));
@@ -765,7 +765,7 @@ public sealed partial class ArFrame
     {
         var side = ImGui.GetFrameHeight();
         var at = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(id, new Vector2(side));
+        var clicked = Clickable(id, new Vector2(side));
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         if (hovered)

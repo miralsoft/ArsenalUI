@@ -223,7 +223,7 @@ public sealed partial class ArFrame
     private bool TitleBarButton(string id, Vector2 min, float size, string? tooltip, out bool hovered)
     {
         ImGui.SetCursorScreenPos(min);
-        var clicked = ImGui.InvisibleButton(id, new Vector2(size));
+        var clicked = Clickable(id, new Vector2(size));
         hovered = ImGui.IsItemHovered();
         if (hovered)
         {
@@ -358,7 +358,7 @@ public sealed partial class ArFrame
             ImGui.SetCursorScreenPos(rowMin);
             ImGui.PushID(i);
             var rowId = ImGui.GetID("##nav");
-            if (ImGui.InvisibleButton("##nav", rowSize))
+            if (Clickable("##nav", rowSize))
             {
                 window.Page = i;
             }

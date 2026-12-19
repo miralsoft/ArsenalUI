@@ -46,10 +46,11 @@ public sealed partial class ArFrame
 
         var text = Label.Visible(label);
         var textSize = ImGui.CalcTextSize(text);
-        var height = MathF.Max(Px(Style.ButtonHeight), textSize.Y + Px(Style.SpaceUnit));
+        var height = MathF.Max(ControlHeight, textSize.Y + Px(Style.SpaceUnit));
         var size = text.IsEmpty
             ? new Vector2(height, height)
             : new Vector2(textSize.X + (Px(Style.ButtonPaddingX) * 2f) + extraRight, height);
+        ImGui.AlignTextToFramePadding();
         min = ImGui.GetCursorScreenPos();
 
         if (!enabled)
@@ -57,7 +58,7 @@ public sealed partial class ArFrame
             ImGui.BeginDisabled();
         }
 
-        var clicked = ImGui.InvisibleButton(label, size) && enabled;
+        var clicked = Clickable(label, size) && enabled;
         var hovered = enabled && ImGui.IsItemHovered();
         var held = enabled && ImGui.IsItemActive();
         var hover = Animate(ImGui.GetID(label), hovered);
@@ -109,7 +110,7 @@ public sealed partial class ArFrame
             ButtonKind.Tonal => (Style.AccentSoft, hovered ? Style.Accent.Fill : Style.AccentLine, Style.AccentText),
             ButtonKind.House => (Style.HouseSoft, hovered ? Style.House.Fill : Style.Edge, Style.HouseText),
             ButtonKind.Danger => (Style.Danger.Fill, hovered ? Style.Danger.Text : 0u, Style.Danger.Text),
-            _ => (0u, 0u, hovered ? Style.AccentText : Style.Accent.Fill),
+            _ => (0u, 0u, LinkInk),
         };
     }
 }

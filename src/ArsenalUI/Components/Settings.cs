@@ -236,7 +236,7 @@ public sealed partial class ArFrame
             min + new Vector2(0f, lineHeight * 0.5f),
             Style.House.Fill);
         ImGui.SetCursorScreenPos(min + new Vector2(dot + Px(Style.SpaceUnit * 2.5f), 0f));
-        ImGui.PushTextWrapPos(0f);
+        ImGui.PushTextWrapPos(ReadableWrap());
         ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
         ImGui.TextUnformatted(item);
         ImGui.PopStyleColor();

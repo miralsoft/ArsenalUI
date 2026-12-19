@@ -268,7 +268,7 @@ public sealed partial class ArFrame
         var min = ImGui.GetCursorScreenPos();
         var changed = false;
         var clearWidth = value is null ? 0f : height;
-        if (ImGui.InvisibleButton("##date", new Vector2(width - clearWidth, height)))
+        if (Clickable("##date", new Vector2(width - clearWidth, height)))
         {
             ImGui.OpenPopup("##calendar");
         }
@@ -293,7 +293,7 @@ public sealed partial class ArFrame
             drawList.AddText(textAt, Style.Text, text[..written]);
 
             ImGui.SetCursorScreenPos(min + new Vector2(width - clearWidth, 0f));
-            if (ImGui.InvisibleButton("##clear", new Vector2(clearWidth, height)))
+            if (Clickable("##clear", new Vector2(clearWidth, height)))
             {
                 value = null;
                 changed = true;
@@ -540,7 +540,7 @@ public sealed partial class ArFrame
         var size = new Vector2(ImGui.CalcTextSize(name).X + lineHeight + Px(Style.SpaceUnit * 3f), ImGui.GetFrameHeight());
         var min = ImGui.GetCursorScreenPos();
         ImGui.PushID(level);
-        var clicked = ImGui.InvisibleButton("##level", size);
+        var clicked = Clickable("##level", size);
         ImGui.PopID();
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();

@@ -282,7 +282,7 @@ public sealed partial class ArFrame
             var cellSize = new Vector2(cell - Px(2f), cellHeight - Px(2f));
             ImGui.SetCursorScreenPos(cellMin);
             ImGui.PushID(index);
-            if (ImGui.InvisibleButton("##day", cellSize))
+            if (Clickable("##day", cellSize))
             {
                 selected = date;
                 changed = true;

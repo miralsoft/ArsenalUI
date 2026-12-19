@@ -210,7 +210,7 @@ public sealed partial class ArFrame
         var width = MathF.Max(Px(180f), ImGui.CalcTextSize(label).X + icon + Px(Style.SpaceUnit * 8f));
         var size = new Vector2(width, icon + Px(4f));
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(label, size);
+        var clicked = Clickable(label, size);
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         if (hovered || selected)
@@ -399,7 +399,7 @@ public sealed partial class ArFrame
         var after = ImGui.GetCursorScreenPos();
         ImGui.SetCursorScreenPos(at);
         ImGui.PushID(++tableCellIds);
-        var clicked = ImGui.InvisibleButton("##cell-icon", new Vector2(side));
+        var clicked = Clickable("##cell-icon", new Vector2(side));
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         var drawList = ImGui.GetWindowDrawList();
@@ -438,7 +438,7 @@ public sealed partial class ArFrame
         var at = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y - size.Y) * 0.5f));
         ImGui.SetCursorScreenPos(at);
         ImGui.PushID(++tableCellIds);
-        var clicked = ImGui.InvisibleButton(label, size);
+        var clicked = Clickable(label, size);
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         var drawList = ImGui.GetWindowDrawList();
@@ -460,7 +460,7 @@ public sealed partial class ArFrame
         var at = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y - side) * 0.5f));
         ImGui.SetCursorScreenPos(at);
         ImGui.PushID(++tableCellIds);
-        var clicked = ImGui.InvisibleButton("##cell-check", new Vector2(side));
+        var clicked = Clickable("##cell-check", new Vector2(side));
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         if (clicked)

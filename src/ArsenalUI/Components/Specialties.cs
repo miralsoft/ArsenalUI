@@ -203,7 +203,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var side = Px(size);
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(id, new Vector2(side));
+        var clicked = Clickable(id, new Vector2(side));
         var hovered = ImGui.IsItemHovered();
         var max = min + new Vector2(side);
         var drawList = ImGui.GetWindowDrawList();
@@ -394,7 +394,7 @@ public sealed partial class ArFrame
 
             ImGui.SetCursorScreenPos(center - new Vector2(side * 0.5f));
             ImGui.PushID(i);
-            if (ImGui.InvisibleButton("##stage", new Vector2(side)))
+            if (Clickable("##stage", new Vector2(side)))
             {
                 clicked = i;
             }
@@ -740,7 +740,7 @@ public sealed partial class ArFrame
                 var linkMin = new Vector2(right - labelSize.X, min.Y + Px(2f));
                 ImGui.SetCursorScreenPos(linkMin);
                 ImGui.PushID(i);
-                if (ImGui.InvisibleButton("##link", labelSize))
+                if (Clickable("##link", labelSize))
                 {
                     clicked = i;
                 }

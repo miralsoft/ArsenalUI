@@ -183,7 +183,7 @@ public sealed partial class ArFrame
         var height = lineHeight + hintHeight + Px(Style.SpaceUnit * 3f);
         var min = ImGui.GetCursorScreenPos();
         ImGui.PushID(row);
-        var clicked = ImGui.InvisibleButton("##command", new Vector2(width, height));
+        var clicked = Clickable("##command", new Vector2(width, height));
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         var drawList = ImGui.GetWindowDrawList();

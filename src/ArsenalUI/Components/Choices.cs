@@ -19,7 +19,7 @@ public sealed partial class ArFrame
         var box = MathF.Max(Px(18f), textSize.Y);
         var gap = text.IsEmpty ? 0f : Px(Style.SpaceUnit * 2f);
         var min = ImGui.GetCursorScreenPos();
-        var changed = ImGui.InvisibleButton(label, new Vector2(box + gap + textSize.X, box));
+        var changed = Clickable(label, new Vector2(box + gap + textSize.X, box));
         if (changed)
         {
             value = !value;
@@ -69,7 +69,7 @@ public sealed partial class ArFrame
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
             var itemId = ImGui.GetID("##radio");
-            if (ImGui.InvisibleButton("##radio", new Vector2(mark + Px(Style.SpaceUnit * 2f) + textSize.X, mark)) && i != index)
+            if (Clickable("##radio", new Vector2(mark + Px(Style.SpaceUnit * 2f) + textSize.X, mark)) && i != index)
             {
                 index = i;
                 changed = true;
