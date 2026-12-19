@@ -85,7 +85,26 @@ public abstract partial class ArsenalWindow : Window
     /// </summary>
     public IList<WindowMenuItem> WindowMenuItems { get; } = new List<WindowMenuItem>();
 
-    internal bool HasWindowOptions => AllowPinning || WindowMenuItems.Count > 0;
+    /// <summary>
+    /// Whether the window offers its menu behind the three dots at all. Off for a small dialog where
+    /// pinning, opacity and click-through have no use; on by default.
+    /// </summary>
+    public bool ShowWindowMenu { get; set; } = true;
+
+    /// <summary>
+    /// The icon before the title, in the open title bar and in the folded and compact bars, for
+    /// example the plugin's icon from <c>ITextureProvider.GetFromFile</c>; asked for every frame. Null
+    /// for the host's <see cref="ArsenalUi.WindowIcon"/>, and the diamond where that is null too.
+    /// </summary>
+    public Dalamud.Interface.Textures.ISharedImmediateTexture? TitleIcon { get; set; }
+
+    /// <summary>
+    /// Keeps the title as written where the theme sets titles in capitals, for a title such as a
+    /// file name whose case matters. Off by default.
+    /// </summary>
+    public bool KeepTitleCase { get; set; }
+
+    internal bool HasWindowOptions => ShowWindowMenu && (AllowPinning || WindowMenuItems.Count > 0);
 
     /// <summary>The entries of the navigation rail; empty for a window without one.</summary>
     public IList<NavItem> Navigation { get; } = new List<NavItem>();

@@ -19,7 +19,7 @@ public sealed partial class ArFrame
         var pad = Px(Style.SpaceUnit * 3.5f);
         var gap = Px(Style.SpaceUnit);
         var button = height * 0.72f;
-        var diamond = Px(10f);
+        var diamond = TitleMarkSize(window, Px(10f));
         var compactButtons = 0;
         for (var i = 0; i < window.Buttons.Count; i++)
         {
@@ -37,7 +37,7 @@ public sealed partial class ArFrame
         Vector2 titleSize;
         using (Font(FontRole.Heading))
         {
-            titleSize = Measure(window.Title, Style.DisplayUpper);
+            titleSize = Measure(window.Title, TitleUpper(window));
         }
 
         var separator = pad;
@@ -59,12 +59,12 @@ public sealed partial class ArFrame
         drawList.AddRectFilledMultiColor(new Vector2(seamStart, max.Y - Px(1.5f) - line), new Vector2(pos.X + (width * 0.6f), max.Y - line), solid, clear, clear, solid);
 
         var x = pos.X + pad;
-        Glyphs.Diamond(drawList, new Vector2(x, pos.Y + ((height - diamond) * 0.5f)), diamond, Style.House.Fill, filled: true, line);
+        TitleMark(window, drawList, new Vector2(x, pos.Y + ((height - diamond) * 0.5f)), diamond, line);
         x += diamond + Px(Style.SpaceUnit * 2.5f);
         using (Font(FontRole.Heading))
         {
             ImGui.SetCursorScreenPos(new Vector2(x, pos.Y + ((height - titleSize.Y) * 0.5f)));
-            Styled(window.Title, Style.Title, Style.DisplayUpper);
+            Styled(window.Title, Style.Title, TitleUpper(window));
         }
 
         x += titleSize.X + (separator * 0.5f);
@@ -110,9 +110,13 @@ public sealed partial class ArFrame
             window.SetCompact(false);
         }
 
+        // A chevron pointing down, the mirror of the fold button's, never a play triangle that reads as "start".
         var c = new Vector2(x, by) + new Vector2(button * 0.5f);
-        var t = button * 0.2f;
-        drawList.AddTriangleFilled(c + new Vector2(-t * 0.6f, -t), c + new Vector2(t, 0f), c + new Vector2(-t * 0.6f, t), hovered ? Style.AccentText : Style.TextSecondary);
+        var w = button * 0.2f;
+        var chevron = hovered ? Style.Text : Style.TextMuted;
+        var stroke = MathF.Max(1f, line * 1.5f);
+        drawList.AddLine(c + new Vector2(-w, -w * 0.5f), c + new Vector2(0f, w * 0.5f), chevron, stroke);
+        drawList.AddLine(c + new Vector2(0f, w * 0.5f), c + new Vector2(w, -w * 0.5f), chevron, stroke);
         x += button + gap;
 
         window.CloseButtonMin = new Vector2(x, by);
