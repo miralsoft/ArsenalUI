@@ -19,12 +19,19 @@ public sealed class LauncherState
 
     /// <summary>Whether the icon follows its anchor, for example the minimap.</summary>
     public bool Anchored { get; set; }
+
+    /// <summary>Whether the player locked the icon in place, so it cannot be dragged.</summary>
+    public bool Locked { get; set; }
 }
 
-/// <summary>An entry the plugin adds to the launcher icon's right-click menu.</summary>
+/// <summary>An entry the plugin adds to the launcher icon's right-click menu, above the standard ones.</summary>
 /// <param name="Label">The text.</param>
 /// <param name="Click">What it does.</param>
-public sealed record LauncherMenuItem(string Label, Action Click);
+public sealed record LauncherMenuItem(string Label, Action Click)
+{
+    /// <summary>An icon before the text, from Dalamud's FontAwesome set, or null.</summary>
+    public Dalamud.Interface.FontAwesomeIcon? Icon { get; init; }
+}
 
 /// <summary>
 /// A screen point the launcher icon can attach to. ArsenalUI.GameUi offers the minimap; anything
@@ -48,7 +55,13 @@ public sealed class LauncherIcon
 {
     private readonly Action onClick;
     private readonly string windowName;
+    private readonly string noticeName;
     private bool dragged;
+
+    // When the icon was hidden from its own menu and where it stood, for the notice that says how
+    // to bring it back; a negative time once the notice is over.
+    private double hiddenAt = -1;
+    private Vector2 hiddenWhere;
 
     internal LauncherIcon(string pluginId, string tooltip, Action onClick, LauncherState state)
     {
@@ -56,6 +69,7 @@ public sealed class LauncherIcon
         Tooltip = tooltip;
         State = state;
         windowName = $"##{pluginId}.launcher";
+        noticeName = $"##{pluginId}.launcher.hidden";
         Initial = tooltip.Length > 0 ? tooltip[..1].ToUpperInvariant() : "?";
     }
 
@@ -138,6 +152,30 @@ public sealed class LauncherIcon
     }
 
     /// <summary>
+    /// Whether the icon is locked in place and cannot be dragged. Raises <see cref="StateChanged"/>
+    /// once when it changes, as the icon's own menu does.
+    /// </summary>
+    public bool Locked
+    {
+        get => State.Locked;
+        set
+        {
+            if (State.Locked != value)
+            {
+                State.Locked = value;
+                Changed();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Says where the player brings the icon back after hiding it, shown for a few seconds when it is
+    /// hidden from its menu, for example "Settings > General > Launcher". Null for the library's
+    /// general sentence.
+    /// </summary>
+    public string? HiddenNotice { get; set; }
+
+    /// <summary>
     /// Puts the icon back where it starts: detached, at its default free place. Raises
     /// <see cref="StateChanged"/> once when anything changed, as the icon's own menu does.
     /// </summary>
@@ -157,6 +195,7 @@ public sealed class LauncherIcon
     {
         if (State.Hidden)
         {
+            HiddenNoticeBubble(ar);
             return;
         }
 
@@ -202,7 +241,12 @@ public sealed class LauncherIcon
         var min = ImGui.GetCursorScreenPos();
         ImGui.InvisibleButton("##icon", new Vector2(size));
         var hovered = ImGui.IsItemHovered();
-        if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left, ar.Px(3f)))
+        if (hovered)
+        {
+            ImGui.SetMouseCursor(dragged ? ImGuiMouseCursor.ResizeAll : ImGuiMouseCursor.Hand);
+        }
+
+        if (!State.Locked && ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left, ar.Px(3f)))
         {
             dragged = true;
             State.Anchored = false;
@@ -262,49 +306,89 @@ public sealed class LauncherIcon
         return source.TryGetWrap(out var wrap, out _) && wrap is not null ? wrap.Handle : null;
     }
 
+    /// <summary>
+    /// The launcher's menu, the same in every plugin: the plugin's name as its header, the plugin's
+    /// own entries, then open, lock in place, attach to the minimap where there is an anchor, reset
+    /// the position, and hide.
+    /// </summary>
     private void DrawMenu(ArFrame ar)
     {
-        if (!ImGui.BeginPopup("##menu"))
+        if (!ar.BeginMenu("##menu"))
         {
             return;
         }
 
         var texts = ar.LibraryTexts;
+        ar.MenuHeader(Tooltip);
         for (var i = 0; i < MenuItems.Count; i++)
         {
             var item = MenuItems[i];
             ImGui.PushID(i);
-            if (ar.Button(item.Label, ButtonKind.Tonal))
+            if (ar.MenuItem(item.Label, item.Icon))
             {
                 item.Click();
-                ImGui.CloseCurrentPopup();
             }
 
             ImGui.PopID();
         }
 
-        if (ar.Button(texts.LauncherHide, ButtonKind.Text))
+        if (MenuItems.Count > 0)
         {
-            Visible = false;
-            ImGui.CloseCurrentPopup();
+            ar.MenuSeparator();
         }
 
-        if (Anchor is not null)
+        if (ar.MenuItem(texts.LauncherOpen, Dalamud.Interface.FontAwesomeIcon.WindowMaximize))
         {
-            if (ar.Button(State.Anchored ? texts.LauncherFree : texts.LauncherAnchor, ButtonKind.Text))
-            {
-                Anchored = !Anchored;
-                ImGui.CloseCurrentPopup();
-            }
+            onClick();
         }
 
-        if (ar.Button(texts.LauncherReset, ButtonKind.Text))
+        if (ar.MenuCheck(texts.LauncherLock, State.Locked, Dalamud.Interface.FontAwesomeIcon.Lock))
+        {
+            Locked = !Locked;
+        }
+
+        if (Anchor is not null && ar.MenuCheck(texts.LauncherAnchor, State.Anchored, Dalamud.Interface.FontAwesomeIcon.MapMarkerAlt))
+        {
+            Anchored = !Anchored;
+        }
+
+        if (ar.MenuItem(texts.LauncherReset, Dalamud.Interface.FontAwesomeIcon.Undo))
         {
             Reset();
-            ImGui.CloseCurrentPopup();
         }
 
-        ImGui.EndPopup();
+        ar.MenuSeparator();
+        if (ar.MenuItem(texts.LauncherHide, Dalamud.Interface.FontAwesomeIcon.EyeSlash))
+        {
+            hiddenAt = ar.Now;
+            hiddenWhere = ImGui.GetWindowPos();
+            Visible = false;
+        }
+
+        ar.EndMenu();
+    }
+
+    /// <summary>For a few seconds after the icon was hidden: a small notice where it stood, saying how to bring it back.</summary>
+    private void HiddenNoticeBubble(ArFrame ar)
+    {
+        if (hiddenAt < 0 || ar.Now - hiddenAt > 6)
+        {
+            hiddenAt = -1;
+            return;
+        }
+
+        ImGui.SetNextWindowPos(hiddenWhere);
+        ImGui.SetNextWindowSizeConstraints(Vector2.Zero, new Vector2(ar.Px(320f), float.MaxValue));
+        const ImGuiWindowFlags flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings
+            | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoInputs;
+        if (ImGui.Begin(noticeName, flags))
+        {
+            ImGui.PushTextWrapPos(ar.Px(300f));
+            ImGui.TextUnformatted(HiddenNotice ?? ar.LibraryTexts.LauncherHiddenNotice);
+            ImGui.PopTextWrapPos();
+        }
+
+        ImGui.End();
     }
 
     private void Changed() => StateChanged?.Invoke(this, EventArgs.Empty);

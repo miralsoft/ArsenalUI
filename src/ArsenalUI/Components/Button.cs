@@ -2,6 +2,7 @@ using System.Numerics;
 using ArsenalUI.Core.Colors;
 using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 
 namespace ArsenalUI;
 
@@ -45,16 +46,48 @@ public sealed partial class ArFrame
         return ButtonCore(label, kind, enabled, 0f, out _, out _);
     }
 
-    /// <summary>The button, with room for a mark on its right (a menu chevron); empty text makes it square.</summary>
-    private bool ButtonCore(string label, ButtonKind kind, bool enabled, float extraRight, out Vector2 min, out Vector2 max)
+    /// <summary>
+    /// A button with an icon before its text and a description shown on hover, for example what a
+    /// tool does. Otherwise as <see cref="Button(string, ButtonKind, bool)"/>.
+    /// </summary>
+    /// <param name="label">The text; anything after "##" is identifier only; empty for an icon button.</param>
+    /// <param name="icon">The icon, from Dalamud's FontAwesome set.</param>
+    /// <param name="kind">How strong the button is.</param>
+    /// <param name="enabled">Whether it can be clicked.</param>
+    /// <param name="description">What it does, shown on hover; null for none.</param>
+    public bool Button(string label, FontAwesomeIcon icon, ButtonKind kind = ButtonKind.Fill, bool enabled = true, string? description = null)
     {
+        ArgumentNullException.ThrowIfNull(label);
+        ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return false;
+        }
 
+        var clicked = ButtonCore(label, kind, enabled, 0f, out _, out _, 0f, icon);
+        if (description is not null && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+        {
+            ShowTooltip(description);
+        }
+
+        return clicked;
+    }
+
+    /// <summary>
+    /// The button, with room for a mark on its right (a menu chevron), at least
+    /// <paramref name="minWidth"/> wide, with an optional icon before the text; empty text makes it square.
+    /// </summary>
+    private bool ButtonCore(string label, ButtonKind kind, bool enabled, float extraRight, out Vector2 min, out Vector2 max, float minWidth = 0f, FontAwesomeIcon? icon = null)
+    {
         var text = Label.Visible(label);
         var textSize = ImGui.CalcTextSize(text);
         var height = MathF.Max(ControlHeight, textSize.Y + Px(Style.SpaceUnit));
-        var size = text.IsEmpty
+        var iconWidth = icon is null ? 0f : ImGui.GetTextLineHeight() + (text.IsEmpty ? 0f : Px(Style.SpaceUnit * 2f));
+        var size = text.IsEmpty && icon is null
             ? new Vector2(height, height)
-            : new Vector2(textSize.X + (Px(Style.ButtonPaddingX) * 2f) + extraRight, height);
+            : text.IsEmpty
+                ? new Vector2(height, height)
+                : new Vector2(MathF.Max(minWidth, iconWidth + textSize.X + (Px(Style.ButtonPaddingX) * 2f) + extraRight), height);
         ImGui.AlignTextToFramePadding();
         min = ImGui.GetCursorScreenPos();
 
@@ -87,7 +120,15 @@ public sealed partial class ArFrame
             painter.Surface(drawList, min + press, max + press, Style.Shape, CornersFor(Style.ButtonCorner), fill, edge, Px(Style.LineWidth));
         }
 
-        var textPos = min + press + ((size - new Vector2(extraRight, 0f) - textSize) * 0.5f);
+        var textPos = min + press + ((size - new Vector2(extraRight - iconWidth, 0f) - textSize) * 0.5f);
+        if (icon is { } glyph)
+        {
+            var iconCentre = text.IsEmpty
+                ? min + press + (size * 0.5f)
+                : new Vector2(textPos.X - iconWidth + (ImGui.GetTextLineHeight() * 0.5f), min.Y + press.Y + (size.Y * 0.5f));
+            DrawIcon(drawList, glyph, iconCentre, ink);
+        }
+
         drawList.AddText(textPos, ink, text);
 
         if (kind == ButtonKind.Text && hover > 0f)

@@ -57,6 +57,7 @@ internal sealed class LibraryText
         LogCopyAll = catalog["log.copyAll"];
         LogCopySelection = catalog["log.copySelection"];
         LogClear = catalog["log.clear"];
+        PickerSearch = catalog["picker.search"];
         LogInfo = catalog["log.info"];
         LogWarning = catalog["log.warning"];
         LogError = catalog["log.error"];
@@ -183,9 +184,13 @@ internal sealed class LibraryText
         WhatsNewEmpty = catalog["whatsNew.empty"];
         LauncherHide = catalog["launcher.hide"];
         LauncherAnchor = catalog["launcher.anchor"];
-        LauncherFree = catalog["launcher.free"];
         LauncherReset = catalog["launcher.reset"];
-        LauncherHidden = catalog["launcher.hidden"];
+        LauncherOpen = catalog["launcher.open"];
+        LauncherLock = catalog["launcher.lock"];
+        LauncherHiddenNotice = catalog["launcher.hiddenNotice"];
+        LauncherSettingShow = catalog["launcher.settingShow"];
+        LauncherSettingShowHelp = catalog["launcher.settingShowHelp"];
+        LauncherSettingPosition = catalog["launcher.settingPosition"];
         PickerKeepAccent = catalog["picker.keepAccent"];
         PickerCurrent = catalog["picker.current"];
         EditorSearch = catalog["editor.search"];
@@ -301,6 +306,8 @@ internal sealed class LibraryText
     public string LogCopySelection { get; }
 
     public string LogClear { get; }
+
+    public string PickerSearch { get; }
 
     public string LogInfo { get; }
 
@@ -565,11 +572,19 @@ internal sealed class LibraryText
 
     public string LauncherAnchor { get; }
 
-    public string LauncherFree { get; }
-
     public string LauncherReset { get; }
 
-    public string LauncherHidden { get; }
+    public string LauncherOpen { get; }
+
+    public string LauncherLock { get; }
+
+    public string LauncherHiddenNotice { get; }
+
+    public string LauncherSettingShow { get; }
+
+    public string LauncherSettingShowHelp { get; }
+
+    public string LauncherSettingPosition { get; }
 
     public string PickerKeepAccent { get; }
 
