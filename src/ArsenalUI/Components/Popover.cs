@@ -5,9 +5,8 @@ namespace ArsenalUI;
 
 public sealed partial class ArFrame
 {
-    // Hover popovers: their window names, made once, and whether the pointer was over the popover
-    // itself last frame, which keeps it open while the pointer moves from the element into it.
-    private readonly Dictionary<uint, string> hoverPopoverNames = [];
+    // Hover popovers: whether the pointer was over the popover itself last frame, which keeps it
+    // open while the pointer moves from the element into it.
     private readonly HashSet<uint> hoverPopoverHovered = [];
 
     private Vector2 popoverItemMin;
@@ -36,8 +35,10 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         if (popoverOnHover)
         {
-            // Still over the popover: it stays open next frame while the pointer is inside it.
-            if (ImGui.IsWindowHovered(ImGuiHoveredFlags.ChildWindows))
+            // Still over the popover: it stays open next frame while the pointer is inside it. A
+            // tooltip takes no input, so the pointer is tested against its rectangle.
+            var min = ImGui.GetWindowPos();
+            if (ImGui.IsMouseHoveringRect(min, min + ImGui.GetWindowSize(), false))
             {
                 hoverPopoverHovered.Add(popoverKey);
             }
@@ -46,7 +47,7 @@ public sealed partial class ArFrame
                 hoverPopoverHovered.Remove(popoverKey);
             }
 
-            ImGui.End();
+            ImGui.EndTooltip();
         }
         else
         {
@@ -79,9 +80,10 @@ public sealed partial class ArFrame
     }
 
     /// <summary>
-    /// A hover popover is a small window of its own rather than an ImGui popup: shown while the
-    /// pointer is over the element or over the popover, gone as soon as it is over neither, and
-    /// there again every time the pointer comes back.
+    /// A hover popover is drawn as a tooltip rather than an ImGui popup: shown while the pointer is
+    /// over the element or over the popover, gone as soon as it is over neither, there again every
+    /// time the pointer comes back, and always on top. It shows; it takes no clicks: an action
+    /// belongs in a click popover.
     /// </summary>
     private bool BeginHoverPopover(string id)
     {
@@ -93,27 +95,16 @@ public sealed partial class ArFrame
             return false;
         }
 
-        if (!hoverPopoverNames.TryGetValue(key, out var name))
-        {
-            name = "##" + host.PluginId + ".popover." + key.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            hoverPopoverNames[key] = name;
-        }
-
         // Placed just under the element, overlapping it by a pixel, so the pointer never crosses a
         // gap where neither is hovered on its way into the popover.
         ImGui.SetNextWindowPos(new Vector2(popoverItemMin.X, popoverItemMax.Y - Px(1f)), ImGuiCond.Always);
         PopoverStyle();
-        const ImGuiWindowFlags flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings
-            | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav;
-        ImGui.PushStyleColor(ImGuiCol.WindowBg, 0u);
+        // A tooltip window, which ImGui always keeps above every other window, so the popover never
+        // ends up behind the window that was clicked last.
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
-        var open = ImGui.Begin(name, flags);
+        ImGui.BeginTooltip();
         ImGui.PopStyleVar();
-        ImGui.PopStyleColor();
-        if (open)
-        {
-            PopoverFrame(null);
-        }
+        PopoverFrame(null);
 
         return true;
     }
