@@ -3,12 +3,12 @@
 Purpose: the current state of the project. The shared handover channel between sessions and
 between different AIs. Update this at the end of every working session (M-08, R-02).
 
-## Unreleased (no version yet, not pushed)
+## Release 1.1.0 (prepared, not released)
 
 Complete Fishbook's findings A-1 to A-9 are built, with gallery demos, plus the gallery no longer
 opening itself. Foundation declaration raised to 6.2.0; windows the player opens from the installer or
-a command show before login as 6.0.0 asks. Built and tested, not seen in game. No version set, no release notes file yet, not
-pushed; the owner agreed two packages (minor), the number is asked for before it is set.
+a command show before login as 6.0.0 asks. Built and tested, not seen in game. Version 1.1.0 set at the owner's go-ahead, release notes
+written, everything released together. Not pushed, not tagged.
 
 ## Release 1.0.1
 

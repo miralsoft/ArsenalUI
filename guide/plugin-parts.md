@@ -66,7 +66,7 @@ and `launcher.Reset()` change the state and raise `StateChanged` once, like the 
 ## The minimap anchor (optional package)
 
 ```xml
-<PackageReference Include="ArsenalUI.GameUi" Version="[1.0.1]" />
+<PackageReference Include="ArsenalUI.GameUi" Version="[1.1.0]" />
 ```
 
 ```csharp

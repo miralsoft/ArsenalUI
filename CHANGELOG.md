@@ -6,9 +6,11 @@ separately for each release.
 
 ## [Unreleased]
 
-Version not yet set. What Complete Fishbook found as the pilot migration (its
-`docs/upstream/arsenalui.md`, A-1 to A-9), agreed by the owner as two packages: A-5, A-4, A-2, A-3,
-A-9 and A-1 first, then A-7, A-6 and A-8. Both are new API and visible changes, so a minor.
+## [1.1.0] - 2026-12-19
+
+What Complete Fishbook found as the pilot migration (its `docs/upstream/arsenalui.md`, A-1 to
+A-9), released together at the owner's decision. A minor: new API and visible changes, nothing
+removed from the public API and no behaviour a plugin has to change for.
 
 ### Added
 
