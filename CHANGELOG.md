@@ -6,9 +6,11 @@ separately for each release.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-20
+
 What Eorzea Arsenal 2.0 found after moving its whole interface onto 1.1.0 (its prompts
 `arsenalui-1-2-0.md` and `arsenalui-gaps-2-0.md`, items A1 to A7, B8 to B17, C18 to C35 and the
-earlier gaps D1 to D18). Built on the branch `release/1.2.0`, one feature branch per group. A minor:
+earlier gaps D1 to D18). Built on the branch `release/1.2.0`, one feature branch per group, then tried in the game by the owner and corrected there. A minor:
 new API and visible changes; where a changed default is the fix, it is listed here.
 
 ### Added
