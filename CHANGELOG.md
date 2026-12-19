@@ -57,6 +57,8 @@ new API and visible changes; where a changed default is the fix, it is listed he
   automatic height follows the page.
 - The arm-to-confirm button keeps its size when armed.
 - A setting row with an action keeps room for it: the control before it ends short of the action.
+- `AlignEnd` starts the next line, still flush right, when the line has no room left for its group.
+- The log selects single lines with Ctrl and a click, as well as ranges with Shift and a drag.
 - A cursor on a launcher icon is the hand, the four arrows while it is dragged; a locked icon
   cannot be dragged.
 
