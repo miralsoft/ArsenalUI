@@ -50,10 +50,13 @@ public sealed partial class ArFrame
         var textSize = ImGui.CalcTextSize(text);
         var iconSize = textSize.Y * 0.8f;
         var gap = Px(Style.SpaceUnit * 1.5f);
-        var size = new Vector2(iconSize + gap + textSize.X, textSize.Y);
-        CentreOnLine(size.Y);
+        // As tall as the row's controls, the icon and text on its centre line, so a link before or
+        // after a button or a switch sits on the same line as they do.
+        var size = new Vector2(iconSize + gap + textSize.X, MathF.Max(ControlHeight, textSize.Y));
+        ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
         var clicked = Clickable(label, size);
+        min.Y += (size.Y - textSize.Y) * 0.5f;
         var hovered = ImGui.IsItemHovered();
         var hover = Animate(ImGui.GetID(label), hovered);
         var drawList = ImGui.GetWindowDrawList();

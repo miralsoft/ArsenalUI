@@ -681,7 +681,8 @@ public sealed partial class ArFrame
             {
                 var linkWidth = (lineHeight * 0.8f) + Px(Style.SpaceUnit * 1.5f) + ImGui.CalcTextSize(label).X;
                 var after = ImGui.GetCursorScreenPos();
-                ImGui.SetCursorScreenPos(new Vector2(right - linkWidth, min.Y + Px(2f)));
+                // The link is as tall as a control with its text centred; lifted so its text stands on the step's line.
+                ImGui.SetCursorScreenPos(new Vector2(right - linkWidth, min.Y + Px(2f) - ((ControlHeight - lineHeight) * 0.5f)));
                 ImGui.PushID(i);
                 if (Link(label, LinkKind.Internal))
                 {
