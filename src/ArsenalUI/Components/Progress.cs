@@ -109,7 +109,11 @@ public sealed partial class ArFrame
             reserve = full[..fullWritten];
         }
 
-        var lineHeight = ImGui.GetTextLineHeight();
+        // As tall as the row's controls, bar and value on its centre line, so a bar in a toolbar or
+        // next to a switch sits on the same line as they do.
+        ImGui.AlignTextToFramePadding();
+        var lineHeight = MathF.Max(ControlHeight, ImGui.GetTextLineHeight());
+        var textHeight = ImGui.GetTextLineHeight();
         var column = MathF.Max(ImGui.CalcTextSize(reserve).X, ImGui.CalcTextSize(shown).X);
         var gap = Px(Style.SpaceUnit * 3f);
         var min = ImGui.GetCursorScreenPos();
@@ -120,7 +124,7 @@ public sealed partial class ArFrame
         drawList.AddRectFilled(barMin, barMax, Style.Field);
         drawList.AddRectFilled(barMin, new Vector2(barMin.X + (barWidth * fraction), barMax.Y), Style.Accent.Fill);
         var textWidth = ImGui.CalcTextSize(shown).X;
-        drawList.AddText(new Vector2(min.X + width - textWidth, min.Y), Style.AccentText, shown);
+        drawList.AddText(new Vector2(min.X + width - textWidth, min.Y + ((lineHeight - textHeight) * 0.5f)), Style.AccentText, shown);
         ImGui.Dummy(new Vector2(width, lineHeight));
     }
 

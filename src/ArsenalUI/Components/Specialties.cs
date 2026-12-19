@@ -675,16 +675,35 @@ public sealed partial class ArFrame
                 x += lineHeight + Px(Style.SpaceUnit * 2f);
             }
 
-            // From the right: the link, then the counts.
+            // The right side, the counts and the link, measured first: where it would leave the
+            // text too narrow, it goes to a line of its own under the text, flush right.
+            var linkWidth = step.ActionLabel is { } actionLabel && !gone
+                ? (lineHeight * 0.8f) + Px(Style.SpaceUnit * 1.5f) + ImGui.CalcTextSize(actionLabel).X
+                : 0f;
+            var countsWidth = SourceCountsWidth(step, text);
+            var rightWidth = (linkWidth > 0f ? linkWidth + Px(Style.Gap) : 0f) + countsWidth;
             var right = min.X + width;
-            if (step.ActionLabel is { } label && !gone)
+            var stacked = rightWidth > 0f && right - rightWidth - x < Px(180f);
+            var textWidth = MathF.Max(Px(60f), stacked ? right - x : right - rightWidth - x);
+            var textSize = ImGui.CalcTextSize(step.Text, false, textWidth);
+            var textAt = new Vector2(x, min.Y + Px(2f));
+            drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), textAt, done || gone ? Style.TextMuted : Style.Text, step.Text, textWidth);
+            if (gone)
             {
-                var linkWidth = (lineHeight * 0.8f) + Px(Style.SpaceUnit * 1.5f) + ImGui.CalcTextSize(label).X;
+                // Struck through as well as greyed and crossed: no longer possible, by shape too.
+                var firstLine = MathF.Min(textWidth, ImGui.CalcTextSize(step.Text).X);
+                drawList.AddLine(textAt + new Vector2(0f, lineHeight * 0.55f), textAt + new Vector2(firstLine, lineHeight * 0.55f), Style.TextMuted, Px(1f));
+            }
+
+            var sideTop = stacked ? textAt.Y + textSize.Y + Px(Style.SpaceUnit) : min.Y + Px(2f);
+            if (linkWidth > 0f)
+            {
                 var after = ImGui.GetCursorScreenPos();
-                // The link is as tall as a control with its text centred; lifted so its text stands on the step's line.
-                ImGui.SetCursorScreenPos(new Vector2(right - linkWidth, min.Y + Px(2f) - ((ControlHeight - lineHeight) * 0.5f)));
+
+                // The link is as tall as a control with its text centred; lifted so its text stands on the line.
+                ImGui.SetCursorScreenPos(new Vector2(right - linkWidth, sideTop - ((ControlHeight - lineHeight) * 0.5f)));
                 ImGui.PushID(i);
-                if (Link(label, LinkKind.Internal))
+                if (Link(step.ActionLabel!, LinkKind.Internal))
                 {
                     clicked = i;
                 }
@@ -696,38 +715,57 @@ public sealed partial class ArFrame
 
             using (Font(FontRole.Numeric))
             {
-                var countTop = min.Y + Px(2f);
                 if (step.Need > 0)
                 {
-                    right = SourceCount(drawList, step.Have, step.Need, null, right, countTop, text);
+                    right = SourceCount(drawList, step.Have, step.Need, null, right, sideTop, text);
                 }
 
                 if (step.Counts is { } counts)
                 {
                     for (var c = counts.Count - 1; c >= 0; c--)
                     {
-                        right = SourceCount(drawList, counts[c].Have, counts[c].Need, counts[c].IconId, right, countTop, text);
+                        right = SourceCount(drawList, counts[c].Have, counts[c].Need, counts[c].IconId, right, sideTop, text);
                     }
                 }
             }
 
-            var textWidth = MathF.Max(Px(60f), right - x);
-            var textSize = ImGui.CalcTextSize(step.Text, false, textWidth);
-            var textAt = new Vector2(x, min.Y + Px(2f));
-            drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), textAt, done || gone ? Style.TextMuted : Style.Text, step.Text, textWidth);
-            if (gone)
-            {
-                // Struck through as well as greyed and crossed: no longer possible, by shape too.
-                var firstLine = MathF.Min(textWidth, ImGui.CalcTextSize(step.Text).X);
-                drawList.AddLine(textAt + new Vector2(0f, lineHeight * 0.55f), textAt + new Vector2(firstLine, lineHeight * 0.55f), Style.TextMuted, Px(1f));
-            }
-
+            var used = stacked ? (sideTop - min.Y) + lineHeight + Px(2f) : textSize.Y + Px(4f);
             ImGui.SetCursorScreenPos(min);
-            ImGui.Dummy(new Vector2(width, MathF.Max(circle, textSize.Y + Px(4f)) + Px(Style.SpaceUnit * 3f)));
+            ImGui.Dummy(new Vector2(width, MathF.Max(circle, used) + Px(Style.SpaceUnit * 3f)));
         }
 
         ImGui.PopID();
         return clicked;
+    }
+
+    /// <summary>The width the counts of a step take on their line, gaps included.</summary>
+    private float SourceCountsWidth(SourceStep step, Span<char> text)
+    {
+        using var figures = Font(FontRole.Numeric);
+        var width = 0f;
+        if (step.Need > 0)
+        {
+            width += CountWidth(step.Have, step.Need, false, text);
+        }
+
+        if (step.Counts is { } counts)
+        {
+            for (var c = 0; c < counts.Count; c++)
+            {
+                width += CountWidth(counts[c].Have, counts[c].Need, counts[c].IconId is not null, text);
+            }
+        }
+
+        return width;
+    }
+
+    private float CountWidth(int have, int need, bool icon, Span<char> text)
+    {
+        have.TryFormat(text, out var w, "N0", CultureInfo.CurrentCulture);
+        text[w++] = '/';
+        need.TryFormat(text[w..], out var w2, "N0", CultureInfo.CurrentCulture);
+        var size = ImGui.CalcTextSize(text[..(w + w2)]);
+        return size.X + (icon ? size.Y + Px(Style.SpaceUnit) : 0f) + Px(Style.Gap);
     }
 
     /// <summary>One "have/need" count right-aligned at <paramref name="right"/>, with an optional icon; returns the new right edge.</summary>

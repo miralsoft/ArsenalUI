@@ -110,12 +110,17 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(id);
         ThrowIfClosed();
-        ImGui.OpenPopup(id);
+        openDialogs.Add(ImGui.GetID(id));
     }
+
+    // The dialogs that are open, by the id they were opened with in their window.
+    private readonly HashSet<uint> openDialogs = [];
+    private readonly Dictionary<uint, string> dialogNames = [];
 
     /// <summary>
     /// A modal question with a cancel and a confirm button. Call it every frame; it shows only after
-    /// <see cref="OpenConfirm"/>. Escape cancels.
+    /// <see cref="OpenConfirm"/>. Its window is darkened underneath and takes no clicks; only cancel,
+    /// confirm or Escape close it.
     /// </summary>
     /// <param name="id">The dialog's identifier, as passed to <see cref="OpenConfirm"/>.</param>
     /// <param name="title">The question, short.</param>
@@ -139,23 +144,38 @@ public sealed partial class ArFrame
         var result = ConfirmResult.None;
 
         // Not an ImGui modal: ImGui dims a modal's background at the end of the frame with the
-        // style of the whole game, a pale veil over everything and over the dialog. Instead a
-        // window of its own lies over the plugin's window while the dialog is open: it darkens only
-        // that window and takes the clicks, and a click on it cancels.
-        var areaMin = currentWindow is not null ? windowMin : ImGui.GetWindowPos();
-        var areaMax = currentWindow is not null ? windowMax : areaMin + ImGui.GetWindowSize();
-        if (ImGui.IsPopupOpen(id) && DialogVeil(areaMin, areaMax))
+        // style of the whole game, a pale veil over everything and over the dialog. Nor an ImGui
+        // popup, which closes on a click beside it. A window of its own lies over the plugin's
+        // window and darkens it, taking every click, and the dialog is a window above it; both come
+        // to the front every frame while it is open, so it stays until it is answered.
+        var key = ImGui.GetID(id);
+        if (!openDialogs.Contains(key))
         {
-            result = ConfirmResult.Cancelled;
+            return result;
         }
 
-        ImGui.SetNextWindowPos((areaMin + areaMax) * 0.5f, ImGuiCond.Appearing, new Vector2(0.5f));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 6f)));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, Px(Style.LineWidth));
-        ImGui.PushStyleColor(ImGuiCol.Border, destructive ? Style.Danger.Fill : Style.AccentLine);
-        ImGui.PushStyleColor(ImGuiCol.PopupBg, Style.Popup);
-        if (ImGui.BeginPopup(id, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoMove))
+        if (!dialogNames.TryGetValue(key, out var name))
         {
+            name = "##" + host.PluginId + ".dialog." + key.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            dialogNames[key] = name;
+        }
+
+        var areaMin = currentWindow is not null ? windowMin : ImGui.GetWindowPos();
+        var areaMax = currentWindow is not null ? windowMax : areaMin + ImGui.GetWindowSize();
+        DialogVeil(areaMin, areaMax);
+
+        ImGui.SetNextWindowPos((areaMin + areaMax) * 0.5f, ImGuiCond.Appearing, new Vector2(0.5f));
+        ImGui.SetNextWindowFocus();
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 6f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
+        ImGui.PushStyleColor(ImGuiCol.WindowBg, 0u);
+        const ImGuiWindowFlags flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoMove;
+        if (ImGui.Begin(name, flags))
+        {
+            // Its frame in the theme's shape, edged in the danger colour for a destructive question.
+            var pos = ImGui.GetWindowPos();
+            var size = ImGui.GetWindowSize();
+            painter.Surface(ImGui.GetWindowDrawList(), pos, pos + size, Style.Shape, CornersFor(Style.CardCorner), Style.Popup, destructive ? Style.Danger.Fill : Style.AccentLine, Px(Style.LineWidth));
             Heading(title);
             ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 2f)));
             ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + Px(360f));
@@ -169,45 +189,47 @@ public sealed partial class ArFrame
             if (choice == DialogChoice.Secondary || ImGui.IsKeyPressed(ImGuiKey.Escape))
             {
                 result = ConfirmResult.Cancelled;
-                ImGui.CloseCurrentPopup();
             }
             else if (choice == DialogChoice.Primary)
             {
                 result = ConfirmResult.Confirmed;
-                ImGui.CloseCurrentPopup();
             }
-
-            ImGui.EndPopup();
         }
 
-        ImGui.PopStyleColor(2);
+        ImGui.End();
+        ImGui.PopStyleColor();
         ImGui.PopStyleVar(2);
+        if (result != ConfirmResult.None)
+        {
+            openDialogs.Remove(key);
+        }
+
         return result;
     }
 
     /// <summary>
     /// The veil under an open dialog: a window over <paramref name="min"/> to <paramref name="max"/>
-    /// that darkens it in the window's shape and takes every click; true when it was clicked.
+    /// that darkens it in the window's shape and takes every click.
     /// </summary>
-    private bool DialogVeil(Vector2 min, Vector2 max)
+    private void DialogVeil(Vector2 min, Vector2 max)
     {
         veilName ??= "##" + host.PluginId + ".dialog-veil";
         ImGui.SetNextWindowPos(min);
         ImGui.SetNextWindowSize(max - min);
+        ImGui.SetNextWindowFocus();
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
         const ImGuiWindowFlags flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoMove
-            | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoScrollbar;
-        var clicked = false;
+            | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoScrollbar;
         if (ImGui.Begin(veilName, flags))
         {
             painter.Fill(ImGui.GetWindowDrawList(), min, max, Style.Shape, WindowCorners(), 0f, 0x8C000000u);
-            clicked = ImGui.InvisibleButton("##veil", Vector2.Max(max - min, Vector2.One));
+            // Takes the clicks meant for the window under it; a click here does nothing.
+            ImGui.InvisibleButton("##veil", Vector2.Max(max - min, Vector2.One));
         }
 
         ImGui.End();
         ImGui.PopStyleVar(2);
-        return clicked;
     }
 
     private string? veilName;
