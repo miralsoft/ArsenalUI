@@ -94,14 +94,24 @@ public sealed partial class ArFrame
         var line = Px(Style.LineWidth);
         drawList.AddLine(new Vector2(min.X, min.Y + height - line * 0.5f), new Vector2(min.X + width, min.Y + height - line * 0.5f), Style.Rule, line);
 
+        // Tabs that do not fit on one line, more of them or longer in another language, wrap to
+        // another row of tabs with its own rule rather than running out of the window.
         var changed = false;
         var x = min.X;
+        var rowTop = min.Y;
         ImGui.PushID(id);
         for (var i = 0; i < items.Count; i++)
         {
             var textSize = ImGui.CalcTextSize(items[i]);
             var tabSize = new Vector2(textSize.X + (pad * 2f), height);
-            ImGui.SetCursorScreenPos(new Vector2(x, min.Y));
+            if (x > min.X && x + tabSize.X > min.X + width)
+            {
+                x = min.X;
+                rowTop += height;
+                drawList.AddLine(new Vector2(min.X, rowTop + height - (line * 0.5f)), new Vector2(min.X + width, rowTop + height - (line * 0.5f)), Style.Rule, line);
+            }
+
+            ImGui.SetCursorScreenPos(new Vector2(x, rowTop));
             ImGui.PushID(i);
             if (Clickable("##tab", tabSize) && i != index)
             {
@@ -113,14 +123,14 @@ public sealed partial class ArFrame
             ImGui.PopID();
             var chosen = i == index;
             var ink = chosen ? Style.AccentText : (hovered ? Style.Text : Style.TextMuted);
-            drawList.AddText(new Vector2(x + pad, min.Y + ((height - lineHeight) * 0.5f) - Px(1f)), ink, items[i]);
+            drawList.AddText(new Vector2(x + pad, rowTop + ((height - lineHeight) * 0.5f) - Px(1f)), ink, items[i]);
             if (chosen)
             {
-                drawList.AddRectFilled(new Vector2(x + pad * 0.5f, min.Y + height - Px(2.5f)), new Vector2(x + tabSize.X - pad * 0.5f, min.Y + height), Style.Accent.Fill);
+                drawList.AddRectFilled(new Vector2(x + (pad * 0.5f), rowTop + height - Px(2.5f)), new Vector2(x + tabSize.X - (pad * 0.5f), rowTop + height), Style.Accent.Fill);
             }
             else if (hovered)
             {
-                drawList.AddRectFilled(new Vector2(x + pad * 0.5f, min.Y + height - Px(1.5f)), new Vector2(x + tabSize.X - pad * 0.5f, min.Y + height), Style.AccentLine);
+                drawList.AddRectFilled(new Vector2(x + (pad * 0.5f), rowTop + height - Px(1.5f)), new Vector2(x + tabSize.X - (pad * 0.5f), rowTop + height), Style.AccentLine);
             }
 
             x += tabSize.X;
@@ -128,7 +138,7 @@ public sealed partial class ArFrame
 
         ImGui.PopID();
         ImGui.SetCursorScreenPos(min);
-        ImGui.Dummy(new Vector2(width, height + Px(Style.SpaceUnit * 2f)));
+        ImGui.Dummy(new Vector2(width, (rowTop - min.Y) + height + Px(Style.SpaceUnit * 2f)));
         return changed;
     }
 
