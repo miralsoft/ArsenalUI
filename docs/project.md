@@ -22,7 +22,7 @@ Purpose: the identity card of the project. Who it is, what it is, which rules ap
 - The HTML files under `art/mockups/` are design sketches rendered to pictures, not shipped
   product code; see decisions.md.
 
-Blueprint: `blueprints/dalamud-shared-library.md` (from foundation 6.0.0), which names the sections
+Blueprint: `blueprints/dalamud-shared-library.md` (from foundation 6.2.0), which names the sections
 of `blueprints/dalamud-plugin.md` that apply to a library. Deviations are in decisions.md.
 
 Nothing generated is committed except the guide's token reference, which is produced by
@@ -30,7 +30,7 @@ Nothing generated is committed except the guide's token reference, which is prod
 
 ## Targeted foundation version
 
-6.0.0
+6.2.0
 
 ## Code repositories
 

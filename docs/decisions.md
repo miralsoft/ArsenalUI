@@ -580,3 +580,19 @@ Each entry: date, decision, short rationale.
   - Development builds checked before copying into a running game, and the fixed build in place
     before a restart: taken as practice for the gallery plugin; nothing in the repository to change.
   - C# profile, raising the SDK pin after a machine update: noted; the pin has not moved.
+- (2026-12-19) Foundation declaration raised from 6.0.0 to 6.2.0 (M-17), both minor:
+  - 6.1.0, M-20 (a public code repository that does not name the foundation): a recommendation for
+    a hosted project. ArsenalUI is external (M-12), its documentation lives in this repository and
+    names the foundation by design, so M-20 does not apply; nothing changed.
+  - 6.2.0, R-24 (a defect is fixed where it lives): every `catch` in the library was read. None
+    tolerates a known fault of a dependency: the ones in `GameIcons`, `GameWindows`, `MinimapAnchor`
+    and `PluginMessenger` are the Dalamud profile's crash safety around reads of the game's own
+    interface and Dalamud's texture lookups, and the JSON ones turn bad input into diagnostics.
+    R-24 worked the other way round already: Complete Fishbook's findings A-1 to A-9 were fixed
+    here instead of being worked around there, and its stopgaps (suppressing its own save when it
+    hid the launcher, the progress in `Title` while folded, renting the launcher texture) go in the
+    change that raises it to the release carrying the fixes.
+  Noted, not changed: `GameWindows.IsCovered` and the chat sound in `PluginMessenger` give up
+  without saying so, where `MinimapAnchor` logs and sets `Problem`. Both are cosmetic (a launcher
+  not hidden behind a window, a sound not played), and the crash-safety section asks for the
+  feature to stop and say why; a log line on the first failure would close that.

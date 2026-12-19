@@ -37,7 +37,7 @@ A-9 and A-1 first, then A-7, A-6 and A-8. Both are new API and visible changes, 
 
 ### Changed
 
-- Foundation declaration raised to 6.0.0 (M-17).
+- Foundation declaration raised to 6.2.0 (M-17).
 - Table headers and text cells too long for their column end in "..." and show in full as a tooltip,
   instead of running into the next header or being cut off (A-7).
 - Title buttons show their tooltip on hover.
