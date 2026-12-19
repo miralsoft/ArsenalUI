@@ -637,3 +637,11 @@ Each entry: date, decision, short rationale.
     found `launcher.free` and `launcher.hidden`, removed, and `gear.empty`, now used by the gear
     slots' tooltips.
   Not seen in game; the gallery's page "New in 1.2" shows every piece.
+- (2026-12-19) The confirm dialog as a window of its own, found in game by the owner: the first
+  build set the focus on the veil and the dialog every frame, which in ImGui clears the item being
+  pressed, so neither the dialog's buttons nor any other ImGui window, other plugins' included,
+  took a click; only the game's chat still worked (`/arsenalgallery` closed the window and ended
+  it). Now the focus is set only on the frame the dialog opens, the veil does not come to the front
+  when clicked after that, and a dialog whose window was not drawn in the frame before (closed by
+  the launcher or a command) counts as cancelled. Rule kept from this: nothing in the library
+  sets the focus every frame.

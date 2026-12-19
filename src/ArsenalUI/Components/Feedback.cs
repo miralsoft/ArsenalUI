@@ -110,8 +110,14 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(id);
         ThrowIfClosed();
-        openDialogs.Add(ImGui.GetID(id));
+        var key = ImGui.GetID(id);
+        openDialogs.Add(key);
+        dialogSeen[key] = -1;
     }
+
+    // The frame each open dialog was drawn last; -1 until its first frame. A dialog whose window
+    // was not drawn in the frame before, closed by the launcher or a command, counts as cancelled.
+    private readonly Dictionary<uint, int> dialogSeen = [];
 
     // The dialogs that are open, by the id they were opened with in their window.
     private readonly HashSet<uint> openDialogs = [];
@@ -154,6 +160,19 @@ public sealed partial class ArFrame
             return result;
         }
 
+        var frame = ImGui.GetFrameCount();
+        var seen = dialogSeen.GetValueOrDefault(key, -1);
+        if (seen >= 0 && frame - seen > 1)
+        {
+            openDialogs.Remove(key);
+            return ConfirmResult.Cancelled;
+        }
+
+        // Brought to the front only on the frame it opens: focusing a window every frame would
+        // drop every press in every other window, and in its own buttons too.
+        var opening = seen < 0;
+        dialogSeen[key] = frame;
+
         if (!dialogNames.TryGetValue(key, out var name))
         {
             name = "##" + host.PluginId + ".dialog." + key.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -162,10 +181,13 @@ public sealed partial class ArFrame
 
         var areaMin = currentWindow is not null ? windowMin : ImGui.GetWindowPos();
         var areaMax = currentWindow is not null ? windowMax : areaMin + ImGui.GetWindowSize();
-        DialogVeil(areaMin, areaMax);
+        DialogVeil(areaMin, areaMax, opening);
 
         ImGui.SetNextWindowPos((areaMin + areaMax) * 0.5f, ImGuiCond.Appearing, new Vector2(0.5f));
-        ImGui.SetNextWindowFocus();
+        if (opening)
+        {
+            ImGui.SetNextWindowFocus();
+        }
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 6f)));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
         ImGui.PushStyleColor(ImGuiCol.WindowBg, 0u);
@@ -202,6 +224,7 @@ public sealed partial class ArFrame
         if (result != ConfirmResult.None)
         {
             openDialogs.Remove(key);
+            dialogSeen.Remove(key);
         }
 
         return result;
@@ -211,16 +234,21 @@ public sealed partial class ArFrame
     /// The veil under an open dialog: a window over <paramref name="min"/> to <paramref name="max"/>
     /// that darkens it in the window's shape and takes every click.
     /// </summary>
-    private void DialogVeil(Vector2 min, Vector2 max)
+    private void DialogVeil(Vector2 min, Vector2 max, bool opening)
     {
         veilName ??= "##" + host.PluginId + ".dialog-veil";
         ImGui.SetNextWindowPos(min);
         ImGui.SetNextWindowSize(max - min);
-        ImGui.SetNextWindowFocus();
+        if (opening)
+        {
+            ImGui.SetNextWindowFocus();
+        }
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
-        const ImGuiWindowFlags flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoMove
-            | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoScrollbar;
+        // In front on the frame it opens; after that a click on it no longer brings it over the dialog.
+        var flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoMove
+            | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoScrollbar
+            | (opening ? ImGuiWindowFlags.None : ImGuiWindowFlags.NoBringToFrontOnFocus);
         if (ImGui.Begin(veilName, flags))
         {
             painter.Fill(ImGui.GetWindowDrawList(), min, max, Style.Shape, WindowCorners(), 0f, 0x8C000000u);
