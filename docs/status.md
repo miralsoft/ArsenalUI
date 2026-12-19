@@ -3,12 +3,18 @@
 Purpose: the current state of the project. The shared handover channel between sessions and
 between different AIs. Update this at the end of every working session (M-08, R-02).
 
-## Release 1.1.0 (prepared, not released)
+## Release 1.1.0
+
+Published on 2026-12-19: tag `v1.1.0`, release workflow green in about three minutes, both
+packages served by nuget.org four minutes after it ended, seven minutes from the tag; downloaded
+from there and inspected with `Test-Package.ps1`, GameUi depending only on ArsenalUI 1.1.0. The
+GitHub release carries both. Still not seen in game. Complete Fishbook can now raise to 1.1.0 and
+drop its three stopgaps in the same change (R-24).
 
 Complete Fishbook's findings A-1 to A-9 are built, with gallery demos, plus the gallery no longer
 opening itself. Foundation declaration raised to 6.2.0; windows the player opens from the installer or
 a command show before login as 6.0.0 asks. Built and tested, not seen in game. Version 1.1.0 set at the owner's go-ahead, release notes
-written, everything released together. Not pushed, not tagged.
+written, everything released together.
 
 ## Release 1.0.1
 

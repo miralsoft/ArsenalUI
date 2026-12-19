@@ -6,7 +6,7 @@ separately for each release.
 
 ## [Unreleased]
 
-## [1.1.0] - 2026-12-19
+## [1.1.0] - 2026-12-19 (published to nuget.org)
 
 What Complete Fishbook found as the pilot migration (its `docs/upstream/arsenalui.md`, A-1 to
 A-9), released together at the owner's decision. A minor: new API and visible changes, nothing
