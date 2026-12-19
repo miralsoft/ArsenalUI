@@ -59,7 +59,7 @@ new API and visible changes; where a changed default is the fix, it is listed he
 - A setting row with an action keeps room for it: the control before it ends short of the action.
 - `AlignEnd` starts the next line, still flush right, when the line has no room left for its group.
 - The log selects single lines with Ctrl and a click, as well as ranges with Shift and a drag.
-- The confirm dialog darkens only its plugin window, not the whole game, and stays clear itself; a click beside it cancels.
+- The confirm dialog darkens only its plugin window, not the whole game, and stays clear itself. It is a window of its own: a click beside it does nothing, only cancel, confirm or Escape close it, and the darkening is there every time it opens.
 - The vertical mitigation timeline keeps its time column free: no line crosses the times, and the phase names stand there under their start.
 - Sourcing steps put their counts and link on a line under the text where the text would be too narrow beside them.
 - A progress bar with its value is as tall as the row's controls, on their centre line.
