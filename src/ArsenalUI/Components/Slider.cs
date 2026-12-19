@@ -22,6 +22,11 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(label);
         ArgumentNullException.ThrowIfNull(format);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return false;
+        }
+
         if (!(max > min))
         {
             throw new ArgumentException("The upper end must be above the lower end.", nameof(max));
@@ -47,7 +52,31 @@ public sealed partial class ArFrame
         }
 
         var height = Px(Style.FieldHeight) * 0.7f;
+
+        // Without a visible label, in a setting row for one, the value stands right of the track
+        // on the same line, in a column as wide as the largest value, so the track never jumps.
+        var valueColumn = 0f;
+        if (Label.Visible(label).IsEmpty)
+        {
+            using var font = Font(FontRole.Numeric);
+            Span<char> largest = stackalloc char[32];
+            var largestWidth = max.TryFormat(largest, out var largestWritten, format, System.Globalization.CultureInfo.CurrentCulture)
+                ? ImGui.CalcTextSize(largest[..largestWritten]).X
+                : 0f;
+            valueColumn = MathF.Max(largestWidth, ImGui.CalcTextSize(text[..written]).X) + Px(Style.SpaceUnit * 3f);
+            height = ControlHeight;
+            width = MathF.Max(Px(40f), width - valueColumn);
+            ImGui.AlignTextToFramePadding();
+        }
+
         var start = ImGui.GetCursorScreenPos();
+        if (valueColumn > 0f)
+        {
+            using var font = Font(FontRole.Numeric);
+            var valueText = text[..written];
+            var valueSize = ImGui.CalcTextSize(valueText);
+            ImGui.GetWindowDrawList().AddText(new Vector2(start.X + width + valueColumn - valueSize.X, start.Y + ((height - valueSize.Y) * 0.5f)), Style.AccentText, valueText);
+        }
         ImGui.InvisibleButton(label, new Vector2(width, height));
         var hovered = ImGui.IsItemHovered();
         var active = ImGui.IsItemActive();

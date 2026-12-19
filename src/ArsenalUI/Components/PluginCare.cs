@@ -77,11 +77,13 @@ public enum DependencyState
 /// <summary>Ends a <see cref="ArFrame.DependsOn(bool, string?)"/> block.</summary>
 public readonly struct DependentScope : IDisposable
 {
+    private readonly ArFrame? frame;
     private readonly bool disabled;
     private readonly float indent;
 
-    internal DependentScope(bool disabled, float indent)
+    internal DependentScope(ArFrame frame, bool disabled, float indent)
     {
+        this.frame = frame;
         this.disabled = disabled;
         this.indent = indent;
     }
@@ -97,6 +99,7 @@ public readonly struct DependentScope : IDisposable
         if (indent > 0f)
         {
             ImGui.Unindent(indent);
+            frame?.LeaveDependent(indent);
         }
     }
 }
@@ -365,6 +368,7 @@ public sealed partial class ArFrame
         {
             // ImGui reads an indent of 0 as its default spacing, so no indent means no call.
             ImGui.Indent(width);
+            dependentIndent += width;
         }
 
         if (!enabled && reason is not null)
@@ -378,7 +382,7 @@ public sealed partial class ArFrame
             ImGui.BeginDisabled();
         }
 
-        return new DependentScope(!enabled, width);
+        return new DependentScope(this, !enabled, width);
     }
 
     /// <summary>

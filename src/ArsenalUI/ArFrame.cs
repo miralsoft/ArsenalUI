@@ -28,6 +28,10 @@ public sealed partial class ArFrame : IDisposable
     private int metricPushes;
     private FontScope bodyFont;
     private int cardDepth;
+
+    // Cards below this depth belong to the window under an open tooltip: their width limits do not
+    // reach into the tooltip, and a card drawn there starts its own channel split.
+    private int cardFloor;
     private long startTimestamp;
     private bool open;
 
@@ -66,7 +70,7 @@ public sealed partial class ArFrame : IDisposable
     internal float RightEdge()
     {
         var right = ImGui.GetCursorScreenPos().X + ImGui.GetContentRegionAvail().X;
-        if (cardDepth > 0)
+        if (cardDepth > cardFloor)
         {
             var card = cards[cardDepth - 1];
             right = MathF.Min(right, card.Min.X + card.Width - Px(Style.CardPadding));
@@ -85,7 +89,7 @@ public sealed partial class ArFrame : IDisposable
     {
         var x = ImGui.GetCursorScreenPos().X;
         var lineStart = ImGui.GetWindowPos().X + ImGui.GetCursorStartPos().X - ImGui.GetScrollX();
-        if (cardDepth > 0)
+        if (cardDepth > cardFloor)
         {
             lineStart = cards[cardDepth - 1].Min.X + Px(Style.CardPadding);
         }
@@ -143,6 +147,11 @@ public sealed partial class ArFrame : IDisposable
         DeltaSeconds = ImGui.GetIO().DeltaTime;
         ReducedMotion = reducedMotion;
         cardDepth = 0;
+        cardFloor = 0;
+        cardOrdinal = 0;
+        settingsBlockDepth = 0;
+        dependentIndent = 0f;
+        tooltipDepth = 0;
         pushes = NativeStyle.Push(style, Scale);
 
         // The body face, when the theme names one, for everything drawn in this scope.
@@ -183,5 +192,8 @@ public sealed partial class ArFrame : IDisposable
         public float Width;
         public bool Emphasis;
         public bool Split;
+        public bool Hidden;
+        public int Key;
+        public int ShownAtStart;
     }
 }

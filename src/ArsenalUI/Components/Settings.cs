@@ -31,7 +31,17 @@ public sealed partial class ArFrame
     /// <param name="label">The setting's name.</param>
     /// <param name="description">One sentence on what it changes, or null.</param>
     /// <example><code>using (ar.SettingRow("Show caught fish", "Lists fish already in your log.")) { ar.Switch("##caught", ref showCaught); }</code></example>
-    public SettingRowScope SettingRow(string label, string? description = null)
+    public SettingRowScope SettingRow(string label, string? description = null) => SettingRow(label, description, null);
+
+    /// <summary>
+    /// A setting row with a help marker directly after its name, so the control column stays clean
+    /// at the right edge. Inside <see cref="DependsOn(bool, string?)"/> the name is indented under
+    /// its parent while the control and the rule stay in the parent'"'"'s column.
+    /// </summary>
+    /// <param name="label">The setting's name.</param>
+    /// <param name="description">One sentence on what it changes, or null.</param>
+    /// <param name="help">A longer explanation behind a "?" after the name, or null.</param>
+    public SettingRowScope SettingRow(string label, string? description, string? help)
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
@@ -41,7 +51,10 @@ public sealed partial class ArFrame
         }
 
         settingOpen = true;
-        settingMin = ImGui.GetCursorScreenPos();
+
+        // A child row starts in its parent's column; only its name is indented.
+        var indent = dependentIndent;
+        settingMin = ImGui.GetCursorScreenPos() - new Vector2(indent, 0f);
         settingHidden = !SettingMatches(label, description);
         if (settingHidden)
         {
@@ -59,9 +72,17 @@ public sealed partial class ArFrame
         var textWidth = settingWidth * 0.58f;
         var controlLeft = settingMin.X + textWidth + Px(Style.Gap);
 
-        ImGui.SetCursorScreenPos(settingMin + new Vector2(0f, pad));
-        ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + textWidth);
-        ImGui.TextUnformatted(label);
+        // A name alone sits on the control's centre line; with a description the two stand as a block.
+        var centre = description is null ? MathF.Max(0f, (ControlHeight - ImGui.GetTextLineHeight()) * 0.5f) : 0f;
+        ImGui.SetCursorScreenPos(settingMin + new Vector2(indent, pad + centre));
+        ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + textWidth - indent);
+        ImGui.TextUnformatted(Drawing.Label.Visible(label));
+        if (help is not null)
+        {
+            ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));
+            HelpMarker(help);
+        }
+
         if (description is not null)
         {
             using (Font(FontRole.Small))
@@ -80,6 +101,44 @@ public sealed partial class ArFrame
         ImGui.PushItemWidth(settingMin.X + settingWidth - controlLeft);
         return new SettingRowScope(this);
     }
+
+    /// <summary>
+    /// An action that belongs to the setting of the open row, for example "Test" next to a sound
+    /// choice, drawn on the row beside its control rather than below the rule.
+    /// </summary>
+    /// <returns>True on the frame it is clicked.</returns>
+    public bool SettingAction(string label, ButtonKind kind = ButtonKind.Tonal)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        ThrowIfClosed();
+        if (settingOpen)
+        {
+            ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));
+        }
+
+        return Button(label, kind);
+    }
+
+    /// <summary>
+    /// A text setting: a setting row whose control is a text field, the name on the left like every
+    /// other row, an optional hint in the empty field.
+    /// </summary>
+    /// <returns>True on the frame the text changed.</returns>
+    public bool SettingTextField(string label, string? description, ref string value, string? hint = null, int maxLength = 256)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        using (SettingRow(label, description))
+        {
+            ImGui.PushID(label);
+            var changed = TextField("##value", ref value, maxLength, hint);
+            ImGui.PopID();
+            return changed;
+        }
+    }
+
+    internal void LeaveDependent(float indent) => dependentIndent = MathF.Max(0f, dependentIndent - indent);
+
+    private float dependentIndent;
 
     internal void EndSettingRow()
     {

@@ -14,6 +14,27 @@ public sealed partial class ArFrame
     private string settingsQuery = string.Empty;
     private int settingsShown;
 
+    // How many setting rows each card of the page showed during the search, by its place in the
+    // frame, so a card with none is left out the next frame.
+    private readonly Dictionary<int, int> cardMatches = [];
+    private int cardOrdinal;
+
+    /// <summary>
+    /// Whether the settings are being searched: between <see cref="SettingsSearch"/> and
+    /// <see cref="SettingsSearchEnd"/> with a query. Only matching setting rows and
+    /// <see cref="SettingsBlock"/>s show then; ArsenalUI's own text, buttons, fields and notices
+    /// outside them stay away. Guard a plugin's own ImGui drawing with it as well.
+    /// </summary>
+    public bool IsSearchingSettings => settingsQuery.Length > 0;
+
+    // Whether a component outside a setting row or block is left out by the settings search.
+    // Only in the window the search runs in: a dialog, menu or tooltip opened from it is never cut.
+    private bool SuppressedBySearch => settingsQuery.Length > 0 && !settingOpen && settingsBlockDepth == 0 && ImGui.GetWindowPos() == settingsSearchWindow;
+
+    private System.Numerics.Vector2 settingsSearchWindow;
+
+    private int settingsBlockDepth;
+
     /// <summary>
     /// A radar chart: one spoke per axis with its name outside, rings at quarters, one filled shape
     /// per series, for example two gear sets' stats over each other. Values are shares of
@@ -221,7 +242,7 @@ public sealed partial class ArFrame
 
         if (hoveredGroup >= 0 && hoveredGroup < categories.Count)
         {
-            ImGui.BeginTooltip();
+            BeginThemedTooltip(360f);
             ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), categories[hoveredGroup]);
             for (var s = 0; s < series.Count; s++)
             {
@@ -233,7 +254,7 @@ public sealed partial class ArFrame
                 }
             }
 
-            ImGui.EndTooltip();
+            EndThemedTooltip();
         }
     }
 
@@ -365,6 +386,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var changed = SearchField(id, ref query, hint);
         settingsQuery = query.Trim();
+        settingsSearchWindow = ImGui.GetWindowPos();
         settingsShown = 0;
         return changed;
     }
@@ -376,12 +398,12 @@ public sealed partial class ArFrame
     public void SettingsSearchEnd()
     {
         ThrowIfClosed();
-        if (settingsQuery.Length > 0 && settingsShown == 0)
-        {
-            EmptyState(host.Texts.SettingsNone, settingsQuery, Dalamud.Interface.FontAwesomeIcon.Search);
-        }
-
+        var query = settingsQuery;
         settingsQuery = string.Empty;
+        if (query.Length > 0 && settingsShown == 0)
+        {
+            EmptyState(host.Texts.SettingsNone, query, Dalamud.Interface.FontAwesomeIcon.Search);
+        }
     }
 
     /// <summary>Whether a setting row matches the current settings search: every word in the name or description.</summary>

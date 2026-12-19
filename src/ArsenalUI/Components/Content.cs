@@ -165,7 +165,7 @@ public sealed partial class ArFrame
             }
 
             drawList.PopClipRect();
-            ImGui.BeginTooltip();
+            BeginThemedTooltip(360f);
             if (labels is not null && index < labels.Count)
             {
                 ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), labels[index]);
@@ -181,7 +181,7 @@ public sealed partial class ArFrame
                 }
             }
 
-            ImGui.EndTooltip();
+            EndThemedTooltip();
             return;
         }
 

@@ -15,6 +15,11 @@ public sealed partial class ArFrame
     public void ProgressMeter(float fraction, string? label = null, int segments = 0)
     {
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
         fraction = Math.Clamp(float.IsNaN(fraction) ? 0f : fraction, 0f, 1f);
         var min = ImGui.GetCursorScreenPos();
         var width = MathF.Max(Px(40f), ImGui.CalcItemWidth());
@@ -81,6 +86,11 @@ public sealed partial class ArFrame
     public void ProgressBar(float fraction, string? value = null, string? widest = null)
     {
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
         fraction = Math.Clamp(float.IsNaN(fraction) ? 0f : fraction, 0f, 1f);
         var drawList = ImGui.GetWindowDrawList();
         var width = MathF.Max(Px(60f), ImGui.CalcItemWidth());
@@ -125,6 +135,11 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
         using var figures = Font(FontRole.Numeric);
         CentreOnLine(ImGui.GetTextLineHeight());
         ImGui.PushStyleColor(ImGuiCol.Text, color ?? Style.Text);
