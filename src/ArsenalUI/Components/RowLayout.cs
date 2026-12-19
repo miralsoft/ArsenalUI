@@ -26,7 +26,7 @@ public sealed partial class ArFrame
 
     /// <summary>
     /// Continues the current line with a group set flush against the right edge, or starts the next
-    /// line with it where the line has no room left, for example the
+    /// line with it from the left where the line has no room left, for example the
     /// last items of a toolbar. The group takes the width it had last frame, so it stays right
     /// whatever the language or the font size; on its first frame it may stand a frame too far left.
     /// </summary>
@@ -41,14 +41,13 @@ public sealed partial class ArFrame
         var width = alignEndWidths.GetValueOrDefault(key);
         var x = RightEdge() - width;
 
-        // No room left on this line: the group goes to the next one, still flush right.
+        // No room left on this line: the group starts the next one from the left, under what came
+        // before, rather than hanging at the right edge on a line of its own.
         if (width > 0f && x < ImGui.GetCursorScreenPos().X)
         {
             ImGui.NewLine();
-            x = RightEdge() - width;
         }
-
-        if (x > ImGui.GetCursorScreenPos().X)
+        else if (x > ImGui.GetCursorScreenPos().X)
         {
             ImGui.SetCursorScreenPos(new Vector2(x, ImGui.GetCursorScreenPos().Y));
         }
