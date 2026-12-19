@@ -40,7 +40,7 @@ public sealed partial class ArFrame
     /// <summary>
     /// A log with a toggle per level that shows its state by a tick, a search with a hint, lines that
     /// wrap, warnings and errors set apart by a tinted row, and lines that can be selected (click,
-    /// Shift and click, drag) and copied with Ctrl+C or the copy buttons; optionally newest first and
+    /// Ctrl and click, Shift and click, drag) and copied with Ctrl+C or the copy buttons; optionally newest first and
     /// with a clear button that asks a second click.
     /// </summary>
     /// <param name="id">An identifier unique within the window.</param>
@@ -59,9 +59,15 @@ public sealed partial class ArFrame
         }
 
         // A full log moves every line one place on each new one, so a selection by place is gone.
+        if (state.Selected.Length < log.Capacity)
+        {
+            state.Selected = new bool[log.Capacity];
+        }
+
         if (state.SelectionVersion != log.Version && log.Count == log.Capacity)
         {
-            state.Anchor = state.End = -1;
+            ClearLogSelection(state);
+            state.Anchor = -1;
         }
 
         state.SelectionVersion = log.Version;
@@ -82,7 +88,7 @@ public sealed partial class ArFrame
 
         using (AlignEnd("##log-actions"))
         {
-            var hasSelection = state.Anchor >= 0;
+            var hasSelection = AnyLogSelected(log, state);
             if (Button(host.Texts.LogCopySelection, ButtonKind.Tonal, hasSelection))
             {
                 CopyLog(log, state, selectionOnly: true);
@@ -100,7 +106,8 @@ public sealed partial class ArFrame
                 if (ArmButton(host.Texts.LogClear, 4f, ButtonKind.Danger))
                 {
                     log.Clear();
-                    state.Anchor = state.End = -1;
+                    ClearLogSelection(state);
+                    state.Anchor = -1;
                 }
             }
         }
@@ -149,8 +156,6 @@ public sealed partial class ArFrame
             var hoveredChild = ImGui.IsWindowHovered();
             var hoveredRow = -1;
             var query = state.Search.Trim();
-            var selFrom = Math.Min(state.Anchor, state.End);
-            var selTo = Math.Max(state.Anchor, state.End);
             Span<char> time = stackalloc char[8];
             var y = 0f;
             var widest = 0f;
@@ -184,7 +189,7 @@ public sealed partial class ArFrame
                     childList.AddRectFilled(at, rowMax, PackedColor.Fade(entry.Level == LogLevel.Warning ? Style.Wait.Fill : Style.Danger.Fill, 0.35f));
                 }
 
-                if (state.Anchor >= 0 && i >= selFrom && i <= selTo)
+                if (state.Selected[i])
                 {
                     childList.AddRectFilled(at, rowMax, Style.AccentSoft);
                     childList.AddRectFilled(at, new Vector2(at.X + Px(2f), rowMax.Y), Style.Accent.Fill);
@@ -260,24 +265,40 @@ public sealed partial class ArFrame
 
     private void SelectLogLines(LogBuffer log, LogViewState state, int hoveredRow, bool hoveredChild)
     {
+        // As in a file list: a click selects one line, Ctrl and a click adds or removes one, Shift
+        // and a click selects from the last clicked line, a drag selects the lines it passes.
         var io = ImGui.GetIO();
         if (hoveredChild && hoveredRow >= 0 && ImGui.IsMouseClicked(ImGuiMouseButton.Left))
         {
             if (io.KeyShift && state.Anchor >= 0)
             {
-                state.End = hoveredRow;
+                if (!io.KeyCtrl)
+                {
+                    ClearLogSelection(state);
+                }
+
+                SelectLogRange(state, state.Anchor, hoveredRow);
+                state.Dragging = false;
+            }
+            else if (io.KeyCtrl)
+            {
+                state.Selected[hoveredRow] = !state.Selected[hoveredRow];
+                state.Anchor = hoveredRow;
+                state.Dragging = false;
             }
             else
             {
-                state.Anchor = state.End = hoveredRow;
+                ClearLogSelection(state);
+                state.Selected[hoveredRow] = true;
+                state.Anchor = hoveredRow;
+                state.Dragging = true;
             }
-
-            state.Dragging = true;
         }
 
         if (state.Dragging && ImGui.IsMouseDown(ImGuiMouseButton.Left) && hoveredRow >= 0)
         {
-            state.End = hoveredRow;
+            ClearLogSelection(state);
+            SelectLogRange(state, state.Anchor, hoveredRow);
         }
 
         if (!ImGui.IsMouseDown(ImGuiMouseButton.Left))
@@ -285,21 +306,47 @@ public sealed partial class ArFrame
             state.Dragging = false;
         }
 
-        if (state.Anchor >= 0 && ImGui.IsWindowFocused() && io.KeyCtrl && ImGui.IsKeyPressed(ImGuiKey.C, false))
+        if (AnyLogSelected(log, state) && ImGui.IsWindowFocused() && io.KeyCtrl && ImGui.IsKeyPressed(ImGuiKey.C, false))
         {
             CopyLog(log, state, selectionOnly: true);
         }
     }
 
+    private static void ClearLogSelection(LogViewState state) => Array.Clear(state.Selected);
+
+    private static void SelectLogRange(LogViewState state, int from, int to)
+    {
+        for (var i = Math.Min(from, to); i <= Math.Max(from, to); i++)
+        {
+            state.Selected[i] = true;
+        }
+    }
+
+    private static bool AnyLogSelected(LogBuffer log, LogViewState state)
+    {
+        for (var i = 0; i < log.Count && i < state.Selected.Length; i++)
+        {
+            if (state.Selected[i])
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Copies the lines shown, or the selected ones among them, as "time level text" lines.</summary>
     private void CopyLog(LogBuffer log, LogViewState state, bool selectionOnly)
     {
-        var from = selectionOnly ? Math.Min(state.Anchor, state.End) : 0;
-        var to = selectionOnly ? Math.Max(state.Anchor, state.End) : log.Count - 1;
         var query = state.Search.Trim();
         var text = new StringBuilder();
-        for (var i = Math.Max(0, from); i <= to && i < log.Count; i++)
+        for (var i = 0; i < log.Count; i++)
         {
+            if (selectionOnly && !state.Selected[i])
+            {
+                continue;
+            }
+
             var entry = log[i];
             if (!state.Levels[(int)entry.Level] || (query.Length > 0 && !entry.Text.Contains(query, StringComparison.CurrentCultureIgnoreCase)))
             {
@@ -370,7 +417,7 @@ public sealed partial class ArFrame
 
         public int Anchor { get; set; } = -1;
 
-        public int End { get; set; } = -1;
+        public bool[] Selected { get; set; } = [];
 
         public bool Dragging { get; set; }
 

@@ -25,7 +25,8 @@ public sealed partial class ArFrame
     private readonly Dictionary<uint, float> alignEndWidths = [];
 
     /// <summary>
-    /// Continues the current line with a group set flush against the right edge, for example the
+    /// Continues the current line with a group set flush against the right edge, or starts the next
+    /// line with it where the line has no room left, for example the
     /// last items of a toolbar. The group takes the width it had last frame, so it stays right
     /// whatever the language or the font size; on its first frame it may stand a frame too far left.
     /// </summary>
@@ -39,6 +40,14 @@ public sealed partial class ArFrame
         ImGui.SameLine();
         var width = alignEndWidths.GetValueOrDefault(key);
         var x = RightEdge() - width;
+
+        // No room left on this line: the group goes to the next one, still flush right.
+        if (width > 0f && x < ImGui.GetCursorScreenPos().X)
+        {
+            ImGui.NewLine();
+            x = RightEdge() - width;
+        }
+
         if (x > ImGui.GetCursorScreenPos().X)
         {
             ImGui.SetCursorScreenPos(new Vector2(x, ImGui.GetCursorScreenPos().Y));
