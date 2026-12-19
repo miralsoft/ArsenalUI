@@ -275,7 +275,11 @@ public sealed partial class ArFrame
         ImGui.BeginChild("##tour", windowMax - windowMin, false, OverlayFlags);
         ImGui.PopStyleVar();
         ImGui.PopStyleColor();
-        ImGui.InvisibleButton("##tour-block", windowMax - windowMin);
+        // A click on the darkened window, anywhere but the card, ends the tour.
+        if (ImGui.InvisibleButton("##tour-block", windowMax - windowMin))
+        {
+            window.Tour = null;
+        }
 
         var drawList = ImGui.GetWindowDrawList();
         var dim = PackedColor.Fade(0xFF000000u, 0.55f);
@@ -289,7 +293,8 @@ public sealed partial class ArFrame
         var cardWidth = MathF.Min(Px(340f), windowMax.X - windowMin.X - Px(32f));
         var cardX = Math.Clamp(a.X, windowMin.X + Px(16f), windowMax.X - cardWidth - Px(16f));
         var below = b.Y + Px(12f);
-        var cardHeight = Px(150f);
+        // As tall as its content was last frame: the step's text and buttons always fit.
+        var cardHeight = window.TourCardHeight > 0f ? window.TourCardHeight : Px(150f);
         var cardY = below + cardHeight < windowMax.Y ? below : MathF.Max(windowMin.Y + Px(8f), a.Y - cardHeight - Px(12f));
         ImGui.SetCursorScreenPos(new Vector2(cardX, cardY));
         ImGui.PushStyleColor(ImGuiCol.ChildBg, Style.Popup);
@@ -328,6 +333,8 @@ public sealed partial class ArFrame
                 window.Tour = null;
             }
         }
+
+        window.TourCardHeight = ImGui.GetCursorPosY() + Px(Style.SpaceUnit * 4f) - ImGui.GetStyle().ItemSpacing.Y;
 
         ImGui.EndChild();
         ImGui.EndChild();

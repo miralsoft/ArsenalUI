@@ -63,6 +63,8 @@ new API and visible changes; where a changed default is the fix, it is listed he
 - The vertical mitigation timeline keeps its time column free: no line crosses the times, and the phase names stand there under their start.
 - Sourcing steps put their counts and link on a line under the text where the text would be too narrow beside them.
 - The line between sourcing steps runs from one circle to the next, however tall a step is.
+- A hover popover opens again every time the pointer comes back to its element.
+- The guided tour's card grows to its content, so its buttons are always there; a click on the darkened window or closing the window ends the tour.
 - A progress bar with its value is as tall as the row's controls, on their centre line.
 - A cursor on a launcher icon is the hand, the four arrows while it is dragged; a locked icon
   cannot be dragged.
