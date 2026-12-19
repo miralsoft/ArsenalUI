@@ -98,6 +98,9 @@ internal sealed class Release12Page
     private DateOnly? date = DateOnly.FromDateTime(DateTime.Now);
     private readonly float share = 0.55f;
     private bool menuCheck = true;
+    private string settingsQuery = string.Empty;
+    private int narrowCombo;
+    private int listChoice;
     private readonly uint[] fiveMarks = new uint[5];
     private readonly uint[] oneMark = new uint[1];
 
@@ -185,6 +188,31 @@ internal sealed class Release12Page
         }
 
         ar.Gap();
+        using (ar.Card("List rows and sections"))
+        {
+            if (ar.ListItem(new ListEntry("Fisher##row1") { Subtitle = "Job, level 100. A long second line that wraps beneath the title rather than running out of the row.", GameIcon = 62118, Trailing = "x3", Count = 4, Opens = true, Selected = listChoice == 0 }))
+            {
+                listChoice = 0;
+            }
+
+            if (ar.ListItem(new ListEntry("Versatile Lure##row2") { Subtitle = "Opens nothing: no chevron.", GameIcon = 27023, Selected = listChoice == 1 }))
+            {
+                listChoice = 1;
+            }
+
+            ar.ListItem(new ListEntry("Shown only##row3") { Subtitle = "Not clickable: no hover, no hand.", Icon = FontAwesomeIcon.InfoCircle, Clickable = false });
+            if (ar.Section("Still needed for this set##needs10"))
+            {
+                ar.Paragraph("The section shows its title without the part after ##.");
+            }
+
+            ar.Caption("A combo keeps the width set with ImGui.SetNextItemWidth:");
+            ImGui.SetNextItemWidth(ar.Px(180f));
+            ar.Combo("Narrow##combo", ref narrowCombo, ["One", "Two", "Three"]);
+        }
+
+        ar.Gap();
+        ar.SettingsSearch("##search12", ref settingsQuery, "Search these settings, for example: sound");
         using (ar.Card("Settings rows"))
         {
             using (ar.SettingRow("Notifications", null, "A longer explanation behind the question mark, right after the name, so the control column stays clean."))
@@ -212,6 +240,23 @@ internal sealed class Release12Page
             ar.SettingTextField("Server", "The data centre to ask first.", ref server, "for example Light");
             ar.LauncherSettings(plugin.Launcher);
         }
+
+        using (ar.Card("A card with nothing to find"))
+        {
+            ar.Paragraph("While searching, this card stays away: none of its rows match.");
+            using (ar.SettingRow("Colour blind mode"))
+            {
+                var off = false;
+                ar.Switch("##colour", ref off);
+            }
+        }
+
+        using (ar.SettingsBlock("connection account discord link"))
+        {
+            ar.Callout("A block found by its keywords: search for connection.", CalloutKind.Info);
+        }
+
+        ar.SettingsSearchEnd();
 
         ar.Gap();
         using (ar.Card("Log"))
