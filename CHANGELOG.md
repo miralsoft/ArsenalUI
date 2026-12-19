@@ -56,6 +56,7 @@ new API and visible changes; where a changed default is the fix, it is listed he
 - The carousel stops at the first and the last page unless it turns by itself or wraps, and an
   automatic height follows the page.
 - The arm-to-confirm button keeps its size when armed.
+- A setting row with an action keeps room for it: the control before it ends short of the action.
 - A cursor on a launcher icon is the hand, the four arrows while it is dragged; a locked icon
   cannot be dragged.
 
