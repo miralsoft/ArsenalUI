@@ -645,3 +645,12 @@ Each entry: date, decision, short rationale.
   when clicked after that, and a dialog whose window was not drawn in the frame before (closed by
   the launcher or a command) counts as cancelled. Rule kept from this: nothing in the library
   sets the focus every frame.
+- (2026-12-20) One frame for everything that floats over a window, owner's choice of three
+  ("Klammer-Karte"): a soft shadow, the surface in the theme's shape, the two cut corners traced in
+  the accent (brackets at the same corners for round and square themes), and a small pointer to the
+  element where the panel belongs to one (click popovers, the notification list, the tour's card).
+  Tooltips, popovers, menus, the confirm dialog, the palette, the notification list and the tour's
+  card use it. Rejected: a translucent "glass" panel, which reads poorly over a busy game scene, and
+  a speech bubble with a pointer everywhere, which does not fit tooltips that follow the pointer.
+  A hover popover has no pointer: it overlaps its element by a pixel so the pointer never crosses
+  a gap on its way in.

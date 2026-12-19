@@ -147,9 +147,7 @@ public sealed partial class ArFrame
     {
         var pos = ImGui.GetWindowPos();
         var size = ImGui.GetWindowSize();
-        var drawList = ImGui.GetWindowDrawList();
-        painter.Surface(drawList, pos, pos + size, Style.Shape, CornersFor(Style.CardCorner * 0.6f), Style.Popup, Style.Edge, Px(Style.LineWidth));
-        drawList.AddLine(pos + new Vector2(Px(Style.CardCorner * 0.6f), Px(1f)), new Vector2(pos.X + (size.X * 0.4f), pos.Y + Px(1f)), Style.House.Fill, Px(1.5f));
+        FloatingFrame(ImGui.GetWindowDrawList(), pos, pos + size);
     }
 
     private int menuDepth;
