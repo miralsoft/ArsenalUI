@@ -16,121 +16,6 @@ public sealed partial class ArFrame
     private readonly Dictionary<uint, double> cooldownUntil = [];
 
     /// <summary>
-    /// A log: a toggle per level, a search, and the lines with time and level in a scrolling area
-    /// that follows new lines while it is at the bottom. Only the visible lines are drawn.
-    /// </summary>
-    public void LogView(string id, LogBuffer log, float height = 220f)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-        ArgumentNullException.ThrowIfNull(log);
-        ThrowIfClosed();
-        var key = ImGui.GetID(id);
-        if (!logViews.TryGetValue(key, out var state))
-        {
-            state = new LogViewState();
-            logViews[key] = state;
-        }
-
-        ImGui.PushID(id);
-        for (var level = 0; level < 4; level++)
-        {
-            if (level > 0)
-            {
-                ImGui.SameLine(0f, Px(Style.SpaceUnit));
-            }
-
-            var on = state.Levels[level];
-            if (LevelToggle(level, on))
-            {
-                state.Levels[level] = !on;
-            }
-        }
-
-        ImGui.SameLine(0f, Px(Style.Gap));
-        var search = state.Search;
-        ImGui.PushItemWidth(MathF.Max(Px(120f), AvailableWidth()));
-        if (SearchField("##search", ref search))
-        {
-            state.Search = search;
-        }
-
-        ImGui.PopItemWidth();
-        var width = AvailableWidth();
-        var lineHeight = ImGui.GetTextLineHeight();
-        var rowHeight = lineHeight + Px(2f);
-        var drawList = ImGui.GetWindowDrawList();
-        var boxMin = ImGui.GetCursorScreenPos();
-        painter.Surface(drawList, boxMin, boxMin + new Vector2(width, Px(height)), Style.Shape, CornersFor(Style.FieldCorner), Style.Field, Style.Edge, Px(1f));
-        ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 2f)));
-        if (ImGui.BeginChild("##lines", new Vector2(width, Px(height)), false, ImGuiWindowFlags.AlwaysUseWindowPadding))
-        {
-            var atBottom = ImGui.GetScrollY() >= ImGui.GetScrollMaxY() - 2f;
-            var scrollTop = ImGui.GetScrollY();
-            var viewHeight = ImGui.GetWindowHeight();
-            var origin = ImGui.GetCursorScreenPos();
-            var childList = ImGui.GetWindowDrawList();
-            var shown = 0;
-            Span<char> time = stackalloc char[8];
-            var query = state.Search.Trim();
-            float timeWidth;
-            using (Font(FontRole.Numeric))
-            {
-                timeWidth = ImGui.CalcTextSize("00:00:00").X + Px(Style.SpaceUnit * 3f);
-            }
-
-            for (var i = 0; i < log.Count; i++)
-            {
-                var entry = log[i];
-                if (!state.Levels[(int)entry.Level] || (query.Length > 0 && !entry.Text.Contains(query, StringComparison.CurrentCultureIgnoreCase)))
-                {
-                    continue;
-                }
-
-                // Only the lines in view are drawn; the rest only take their place.
-                var y = shown * rowHeight;
-                shown++;
-                if (y + rowHeight < scrollTop || y > scrollTop + viewHeight)
-                {
-                    continue;
-                }
-
-                var at = origin + new Vector2(0f, y);
-                var local = entry.At.ToLocalTime();
-                Two(time, 0, local.Hour);
-                time[2] = ':';
-                Two(time, 3, local.Minute);
-                time[5] = ':';
-                Two(time, 6, local.Second);
-                var ink = LevelColor(entry.Level);
-                using (Font(FontRole.Numeric))
-                {
-                    childList.AddText(at, Style.TextFaint, time);
-                }
-
-                childList.AddRectFilled(at + new Vector2(timeWidth - Px(8f), lineHeight * 0.3f), at + new Vector2(timeWidth - Px(5f), lineHeight * 0.75f), ink);
-                childList.AddText(at + new Vector2(timeWidth, 0f), entry.Level == LogLevel.Debug ? Style.TextMuted : entry.Level == LogLevel.Info ? Style.Text : ink, entry.Text);
-            }
-
-            ImGui.Dummy(new Vector2(1f, MathF.Max(1f, shown * rowHeight)));
-            if (state.Version != log.Version)
-            {
-                if (atBottom || state.Version < 0)
-                {
-                    ImGui.SetScrollHereY(1f);
-                }
-
-                state.Version = log.Version;
-            }
-        }
-
-        ImGui.EndChild();
-        ImGui.PopStyleVar();
-        ImGui.PopStyleColor();
-        ImGui.PopID();
-    }
-
-    /// <summary>
     /// Structured data from JSON as a tree: objects and arrays open and close, keys in the house
     /// colour, strings, numbers and other values each in their own colour. Parsed once per text;
     /// text that is not JSON shows the reason.
@@ -280,16 +165,8 @@ public sealed partial class ArFrame
         var textAt = min + new Vector2(Px(Style.SpaceUnit * 5f) + lineHeight, (height - lineHeight) * 0.5f);
         if (value is { } date)
         {
-            Span<char> text = stackalloc char[40];
-            date.Day.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
-            text[written++] = ' ';
-            var month = host.Texts.Months[date.Month - 1];
-            var length = Math.Min(month.Length, 24);
-            month.AsSpan(0, length).CopyTo(text[written..]);
-            written += length;
-            text[written++] = ' ';
-            date.Year.TryFormat(text[written..], out var y, provider: CultureInfo.InvariantCulture);
-            written += y;
+            Span<char> text = stackalloc char[48];
+            var written = FormatLongDate(date, text);
             drawList.AddText(textAt, Style.Text, text[..written]);
 
             ImGui.SetCursorScreenPos(min + new Vector2(width - clearWidth, 0f));
@@ -503,6 +380,46 @@ public sealed partial class ArFrame
         }
     }
 
+    /// <summary>
+    /// A date in the language's long form, "30 December 2026" or "30. Dezember 2026", written into
+    /// <paramref name="into"/> from the catalogue's pattern without allocating; returns the length.
+    /// </summary>
+    internal int FormatLongDate(DateOnly date, Span<char> into)
+    {
+        var pattern = host.Texts.DateLong.AsSpan();
+        var written = 0;
+        for (var i = 0; i < pattern.Length && written < into.Length; i++)
+        {
+            if (pattern[i] == '{' && i + 2 < pattern.Length && pattern[i + 2] == '}')
+            {
+                var rest = into[written..];
+                var used = 0;
+                switch (pattern[i + 1])
+                {
+                    case 'd':
+                        date.Day.TryFormat(rest, out used, provider: CultureInfo.InvariantCulture);
+                        break;
+                    case 'm':
+                        var month = host.Texts.Months[date.Month - 1].AsSpan();
+                        used = Math.Min(month.Length, rest.Length);
+                        month[..used].CopyTo(rest);
+                        break;
+                    case 'y':
+                        date.Year.TryFormat(rest, out used, provider: CultureInfo.InvariantCulture);
+                        break;
+                }
+
+                written += used;
+                i += 2;
+                continue;
+            }
+
+            into[written++] = pattern[i];
+        }
+
+        return written;
+    }
+
     private static void Two(Span<char> into, int at, int value)
     {
         into[at] = (char)('0' + (value / 10 % 10));
@@ -526,40 +443,6 @@ public sealed partial class ArFrame
         LogLevel.Warning => Style.Wait.Text,
         _ => Style.Danger.Text,
     };
-
-    private bool LevelToggle(int level, bool on)
-    {
-        var name = level switch
-        {
-            0 => host.Texts.LogDebug,
-            1 => host.Texts.LogInfo,
-            2 => host.Texts.LogWarning,
-            _ => host.Texts.LogError,
-        };
-        var lineHeight = ImGui.GetTextLineHeight();
-        var size = new Vector2(ImGui.CalcTextSize(name).X + lineHeight + Px(Style.SpaceUnit * 3f), ImGui.GetFrameHeight());
-        var min = ImGui.GetCursorScreenPos();
-        ImGui.PushID(level);
-        var clicked = Clickable("##level", size);
-        ImGui.PopID();
-        var hovered = ImGui.IsItemHovered();
-        var drawList = ImGui.GetWindowDrawList();
-        var ink = LevelColor((LogLevel)level);
-        painter.Surface(drawList, min, min + size, Style.Shape, CornersFor(Style.ChipCorner), on ? Style.Card : Style.Field, on ? ink : (hovered ? Style.Edge : Style.Rule), Px(1f));
-        var dot = lineHeight * 0.35f;
-        var dotCenter = min + new Vector2(Px(Style.SpaceUnit * 2f) + (dot * 0.5f), size.Y * 0.5f);
-        if (on)
-        {
-            drawList.AddCircleFilled(dotCenter, dot * 0.5f, ink);
-        }
-        else
-        {
-            drawList.AddCircle(dotCenter, dot * 0.5f, Style.TextFaint, 12, Px(1f));
-        }
-
-        drawList.AddText(min + new Vector2(Px(Style.SpaceUnit * 2f) + lineHeight, (size.Y - lineHeight) * 0.5f), on ? Style.Text : Style.TextMuted, name);
-        return clicked;
-    }
 
     private void JsonNodeRow(JsonTree.Node node, bool root)
     {
@@ -595,15 +478,6 @@ public sealed partial class ArFrame
         };
         ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(ink), node.Summary);
         ImGui.Unindent(ImGui.GetTreeNodeToLabelSpacing());
-    }
-
-    private sealed class LogViewState
-    {
-        public bool[] Levels { get; } = [true, true, true, true];
-
-        public string Search { get; set; } = string.Empty;
-
-        public long Version { get; set; } = -1;
     }
 
     /// <summary>A JSON text read once into rows with their labels ready, so drawing allocates nothing.</summary>
