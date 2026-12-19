@@ -66,7 +66,7 @@ public sealed partial class ArFrame
             var size = ImGui.CalcTextSize(label);
             var actionMin = new Vector2(textRight - size.X - Px(Style.SpaceUnit * 4f), min.Y);
             ImGui.SetCursorScreenPos(actionMin);
-            if (ImGui.InvisibleButton("##banner-action", new Vector2(textRight - actionMin.X, height)))
+            if (Clickable("##banner-action", new Vector2(textRight - actionMin.X, height)))
             {
                 action();
             }

@@ -571,7 +571,7 @@ public sealed partial class ArFrame
 
         var height = pad + MathF.Max(icon, (lineHeight * 2f) + descriptionHeight + Px(4f)) + Px(Style.SpaceUnit * 2f) + lineHeight + pad;
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(id, new Vector2(width, height));
+        var clicked = Clickable(id, new Vector2(width, height));
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         painter.Surface(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner), hovered ? Style.Card : Style.Field, hovered ? Style.HouseText : Style.CardLine, Px(1f));
@@ -650,7 +650,7 @@ public sealed partial class ArFrame
         }
 
         ImGui.SetCursorScreenPos(min + new Vector2(star, 0f));
-        var clicked = ImGui.InvisibleButton("##row", new Vector2(width - star, rowHeight));
+        var clicked = Clickable("##row", new Vector2(width - star, rowHeight));
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         var drawList = ImGui.GetWindowDrawList();

@@ -41,7 +41,17 @@ public sealed partial class ArFrame
 
         var min = ImGui.GetCursorScreenPos();
         var width = AvailableWidth();
-        var split = cardDepth == 0;
+
+        // While the settings are searched, a card none of whose rows matched last frame is left out:
+        // drawn under an empty clip and given back its space, as a row is.
+        var key = cardOrdinal++;
+        var hidden = settingsQuery.Length > 0 && !settingOpen && cardMatches.TryGetValue(key, out var matched) && matched == 0;
+        if (hidden)
+        {
+            ImGui.PushClipRect(min, min, false);
+        }
+
+        var split = cardDepth == cardFloor && !hidden;
         if (split)
         {
             var drawList = ImGui.GetWindowDrawList();
@@ -49,7 +59,7 @@ public sealed partial class ArFrame
             drawList.ChannelsSetCurrent(1);
         }
 
-        cards[cardDepth++] = new CardState { Min = min, Width = width, Emphasis = emphasis, Split = split };
+        cards[cardDepth++] = new CardState { Min = min, Width = width, Emphasis = emphasis, Split = split, Hidden = hidden, Key = key, ShownAtStart = settingsShown };
 
         var padding = Px(Style.CardPadding);
         ImGui.SetCursorScreenPos(min + new Vector2(padding));
@@ -57,7 +67,10 @@ public sealed partial class ArFrame
         ImGui.PushItemWidth(width - (padding * 2f));
         if (title is not null)
         {
+            // A card shown during a settings search keeps its title.
+            settingsBlockDepth++;
             Heading(title);
+            settingsBlockDepth--;
             ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
         }
 
@@ -74,6 +87,18 @@ public sealed partial class ArFrame
         var card = cards[--cardDepth];
         ImGui.PopItemWidth();
         ImGui.EndGroup();
+        if (settingsQuery.Length > 0)
+        {
+            cardMatches[card.Key] = settingsShown - card.ShownAtStart;
+        }
+
+        if (card.Hidden)
+        {
+            ImGui.PopClipRect();
+            ImGui.SetCursorScreenPos(card.Min);
+            return;
+        }
+
 
         var padding = Px(Style.CardPadding);
         var contentMax = ImGui.GetItemRectMax();

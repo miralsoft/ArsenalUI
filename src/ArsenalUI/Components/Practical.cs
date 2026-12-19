@@ -119,7 +119,7 @@ public sealed partial class ArFrame
         ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), text[..written]);
         if (ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip(moment.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
+            ShowTooltip(moment.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
         }
     }
 
@@ -179,13 +179,7 @@ public sealed partial class ArFrame
             return false;
         }
 
-        ImGui.PushStyleColor(ImGuiCol.PopupBg, Style.Popup);
-        ImGui.PushStyleColor(ImGuiCol.Border, Style.House.Fill);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, Px(1f));
-        ImGui.BeginTooltip();
-        ImGui.PushTextWrapPos(Px(maxWidth));
-        ImGui.PushItemWidth(Px(maxWidth));
+        BeginThemedTooltip(maxWidth);
         return true;
     }
 
@@ -193,11 +187,7 @@ public sealed partial class ArFrame
     public void EndRichTooltip()
     {
         ThrowIfClosed();
-        ImGui.PopItemWidth();
-        ImGui.PopTextWrapPos();
-        ImGui.EndTooltip();
-        ImGui.PopStyleVar(2);
-        ImGui.PopStyleColor(2);
+        EndThemedTooltip();
     }
 
     /// <summary>A menu entry with a game icon, for example a role or category; true when chosen.</summary>
@@ -210,7 +200,7 @@ public sealed partial class ArFrame
         var width = MathF.Max(Px(180f), ImGui.CalcTextSize(label).X + icon + Px(Style.SpaceUnit * 8f));
         var size = new Vector2(width, icon + Px(4f));
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(label, size);
+        var clicked = Clickable(label, size);
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         if (hovered || selected)
@@ -399,7 +389,7 @@ public sealed partial class ArFrame
         var after = ImGui.GetCursorScreenPos();
         ImGui.SetCursorScreenPos(at);
         ImGui.PushID(++tableCellIds);
-        var clicked = ImGui.InvisibleButton("##cell-icon", new Vector2(side));
+        var clicked = Clickable("##cell-icon", new Vector2(side));
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         var drawList = ImGui.GetWindowDrawList();
@@ -438,7 +428,7 @@ public sealed partial class ArFrame
         var at = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y - size.Y) * 0.5f));
         ImGui.SetCursorScreenPos(at);
         ImGui.PushID(++tableCellIds);
-        var clicked = ImGui.InvisibleButton(label, size);
+        var clicked = Clickable(label, size);
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         var drawList = ImGui.GetWindowDrawList();
@@ -460,7 +450,7 @@ public sealed partial class ArFrame
         var at = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y - side) * 0.5f));
         ImGui.SetCursorScreenPos(at);
         ImGui.PushID(++tableCellIds);
-        var clicked = ImGui.InvisibleButton("##cell-check", new Vector2(side));
+        var clicked = Clickable("##cell-check", new Vector2(side));
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         if (clicked)

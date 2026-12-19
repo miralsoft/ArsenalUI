@@ -3,6 +3,12 @@
 Purpose: the current state of the project. The shared handover channel between sessions and
 between different AIs. Update this at the end of every working session (M-08, R-02).
 
+## Release 1.2.0 (prepared, not released)
+
+Every item of Eorzea Arsenal 2.0's findings is built, tried in the game by the owner and corrected
+there; version 1.2.0 set, release notes written, the release branch merged into `main`. The report
+for the plugin is `docs/reports/eorzea-arsenal-1.2.0.md`.
+
 ## Release 1.1.0
 
 Published on 2026-12-19: tag `v1.1.0`, release workflow green in about three minutes, both

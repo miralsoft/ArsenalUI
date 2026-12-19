@@ -56,13 +56,41 @@ public enum StageState
     Held,
 }
 
-/// <summary>A mechanic on a <see cref="ArFrame.MitigationTimeline"/>.</summary>
+/// <summary>A mechanic on a <see cref="ArFrame.MitigationTimeline(string, IReadOnlyList{MitMechanic}, IReadOnlyList{MitLane}, float, MitTimelineOptions)"/>.</summary>
 /// <param name="Time">Seconds from the pull.</param>
 /// <param name="Name">The mechanic.</param>
 /// <param name="Heavy">A raid-wide or tank buster that needs mitigation, drawn stronger.</param>
-public sealed record MitMechanic(float Time, string Name, bool Heavy = false);
+public sealed record MitMechanic(float Time, string Name, bool Heavy = false)
+{
+    /// <summary>What kind of mechanic it is, which gives its colour; a heavy one without a kind is a raid-wide.</summary>
+    public MechanicKind Kind { get; init; }
+}
 
-/// <summary>A use of an action on a <see cref="ArFrame.MitigationTimeline"/>.</summary>
+/// <summary>The kind of a mechanic on a <see cref="ArFrame.MitigationTimeline(string, IReadOnlyList{MitMechanic}, IReadOnlyList{MitLane}, float, MitTimelineOptions)"/>, each in its own colour.</summary>
+public enum MechanicKind
+{
+    /// <summary>Anything else.</summary>
+    Other,
+
+    /// <summary>Damage to the whole party.</summary>
+    Raidwide,
+
+    /// <summary>A heavy hit on a tank.</summary>
+    TankBuster,
+
+    /// <summary>Players spread out.</summary>
+    Spread,
+
+    /// <summary>Players stack together.</summary>
+    Stack,
+}
+
+/// <summary>A phase of a fight, from its start until the next phase, for a mitigation timeline.</summary>
+/// <param name="Start">Seconds from the pull.</param>
+/// <param name="Name">The phase, for example "P2 Adds".</param>
+public sealed record MitPhase(float Start, string Name);
+
+/// <summary>A use of an action on a <see cref="ArFrame.MitigationTimeline(string, IReadOnlyList{MitMechanic}, IReadOnlyList{MitLane}, float, MitTimelineOptions)"/>.</summary>
 /// <param name="Time">Seconds from the pull.</param>
 /// <param name="IconId">The action icon.</param>
 /// <param name="Name">The action.</param>
@@ -70,13 +98,13 @@ public sealed record MitMechanic(float Time, string Name, bool Heavy = false);
 /// <param name="Cooldown">How long until it can be used again, in seconds.</param>
 public sealed record MitAction(float Time, uint IconId, string Name, float Duration, float Cooldown);
 
-/// <summary>A row of a <see cref="ArFrame.MitigationTimeline"/>, usually one player or job.</summary>
+/// <summary>A row of a <see cref="ArFrame.MitigationTimeline(string, IReadOnlyList{MitMechanic}, IReadOnlyList{MitLane}, float, MitTimelineOptions)"/>, usually one player or job.</summary>
 /// <param name="Label">The row's name.</param>
 /// <param name="IconId">A job icon, or null.</param>
 /// <param name="Actions">The planned uses.</param>
 public sealed record MitLane(string Label, uint? IconId, IReadOnlyList<MitAction> Actions);
 
-/// <summary>A step of how to get an item, for <see cref="ArFrame.SourcingSteps"/>.</summary>
+/// <summary>A step of how to get an item, for <see cref="ArFrame.SourcingSteps(IReadOnlyList{SourceStep}, float)"/>.</summary>
 /// <param name="Text">What to do.</param>
 /// <param name="IconId">An icon, for example a currency or the item needed, or null.</param>
 public sealed record SourceStep(string Text, uint? IconId = null)
@@ -89,7 +117,22 @@ public sealed record SourceStep(string Text, uint? IconId = null)
 
     /// <summary>A link on the right, for example "Show on map", or null.</summary>
     public string? ActionLabel { get; init; }
+
+    /// <summary>Done, without a count: a tick in place of the number.</summary>
+    public bool Done { get; init; }
+
+    /// <summary>No longer possible, for example a vendor that is gone: a cross and the text struck through.</summary>
+    public bool Unavailable { get; init; }
+
+    /// <summary>Further counts beside the first, each with an optional icon, for a step that needs several things; null for none.</summary>
+    public IReadOnlyList<SourceCount>? Counts { get; init; }
 }
+
+/// <summary>A further "have/need" count of a <see cref="SourceStep"/>.</summary>
+/// <param name="Have">How many the player has.</param>
+/// <param name="Need">How many are needed.</param>
+/// <param name="IconId">The thing counted, for example a currency, or null.</param>
+public readonly record struct SourceCount(int Have, int Need, uint? IconId = null);
 
 /// <summary>Where an account connection stands, for <see cref="ArFrame.AccountConnect"/>.</summary>
 public enum AccountStatus
@@ -203,7 +246,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var side = Px(size);
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(id, new Vector2(side));
+        var clicked = Clickable(id, new Vector2(side));
         var hovered = ImGui.IsItemHovered();
         var max = min + new Vector2(side);
         var drawList = ImGui.GetWindowDrawList();
@@ -394,7 +437,7 @@ public sealed partial class ArFrame
 
             ImGui.SetCursorScreenPos(center - new Vector2(side * 0.5f));
             ImGui.PushID(i);
-            if (ImGui.InvisibleButton("##stage", new Vector2(side)))
+            if (Clickable("##stage", new Vector2(side)))
             {
                 clicked = i;
             }
@@ -451,7 +494,15 @@ public sealed partial class ArFrame
     /// <paramref name="others"/> the counts of everyone else show as a heat behind the cells.
     /// </summary>
     /// <returns>True on the frame a cell changed.</returns>
-    public bool AvailabilityGrid(string id, bool[,] slots, IReadOnlyList<string> days, int firstHalfHour = 36, int[,]? others = null)
+    public bool AvailabilityGrid(string id, bool[,] slots, IReadOnlyList<string> days, int firstHalfHour = 36, int[,]? others = null) =>
+        AvailabilityGrid(id, slots, days, firstHalfHour, others, readOnly: false);
+
+    /// <summary>
+    /// The availability grid, read only when <paramref name="readOnly"/> is set: it shows the cells
+    /// and the counts on hover, and a drag changes nothing, for a plan that is shown, not edited.
+    /// </summary>
+    /// <returns>True on the frame a cell changed; never while read only.</returns>
+    public bool AvailabilityGrid(string id, bool[,] slots, IReadOnlyList<string> days, int firstHalfHour, int[,]? others, bool readOnly)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(slots);
@@ -511,12 +562,17 @@ public sealed partial class ArFrame
         var hoverDay = (int)MathF.Floor((mouse.X - gridMin.X) / cellWidth);
         var hoverRow = (int)MathF.Floor((mouse.Y - gridMin.Y) / cellHeight);
         var inside = hoverDay >= 0 && hoverDay < dayCount && hoverRow >= 0 && hoverRow < rows;
-        if (ImGui.IsItemActivated() && inside)
+        if (!readOnly && inside && ImGui.IsItemHovered())
+        {
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+        }
+
+        if (!readOnly && ImGui.IsItemActivated() && inside)
         {
             paintValue[key] = !slots[hoverDay, hoverRow];
         }
 
-        if (active && inside && paintValue.TryGetValue(key, out var paint) && slots[hoverDay, hoverRow] != paint)
+        if (!readOnly && active && inside && paintValue.TryGetValue(key, out var paint) && slots[hoverDay, hoverRow] != paint)
         {
             slots[hoverDay, hoverRow] = paint;
             changed = true;
@@ -547,7 +603,7 @@ public sealed partial class ArFrame
             var count = others[Math.Min(hoverDay, others.GetLength(0) - 1), Math.Min(hoverRow, others.GetLength(1) - 1)];
             Span<char> text = stackalloc char[8];
             count.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
-            ImGui.SetTooltip(text[..written]);
+            ShowTooltip(text[..written]);
         }
 
         ImGui.SetCursorScreenPos(min);
@@ -556,166 +612,48 @@ public sealed partial class ArFrame
     }
 
     /// <summary>
-    /// A mitigation plan over time: the row names fixed on the left, and a horizontally scrolling
-    /// timeline with a time scale, the mechanics as lines (heavy ones stronger), and per row the
-    /// actions as icons with their effect as a bar and their cooldown as a faint bar; a use before
-    /// the cooldown has run shows in the danger colour.
-    /// </summary>
-    public void MitigationTimeline(string id, IReadOnlyList<MitMechanic> mechanics, IReadOnlyList<MitLane> lanes, float duration, float pixelsPerSecond = 5f)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-        ArgumentNullException.ThrowIfNull(mechanics);
-        ArgumentNullException.ThrowIfNull(lanes);
-        ThrowIfClosed();
-        var width = AvailableWidth();
-        var lineHeight = ImGui.GetTextLineHeight();
-        var laneHeight = lineHeight + Px(14f);
-        var header = (lineHeight * 2f) + Px(Style.SpaceUnit * 3f);
-        var labelWidth = MathF.Min(Px(150f), width * 0.3f);
-        var height = header + (lanes.Count * laneHeight) + Px(16f);
-        var min = ImGui.GetCursorScreenPos();
-        var drawList = ImGui.GetWindowDrawList();
-
-        // The fixed column of row names.
-        for (var l = 0; l < lanes.Count; l++)
-        {
-            var top = min.Y + header + (l * laneHeight);
-            var x = min.X;
-            if (lanes[l].IconId is { } icon)
-            {
-                DrawGameIcon(drawList, icon, new Vector2(x, top + ((laneHeight - lineHeight) * 0.5f)), lineHeight, null);
-                x += lineHeight + Px(Style.SpaceUnit * 2f);
-            }
-
-            drawList.PushClipRect(new Vector2(min.X, top), new Vector2(min.X + labelWidth - Px(4f), top + laneHeight), true);
-            drawList.AddText(new Vector2(x, top + ((laneHeight - lineHeight) * 0.5f)), Style.Text, lanes[l].Label);
-            drawList.PopClipRect();
-        }
-
-        ImGui.SetCursorScreenPos(new Vector2(min.X + labelWidth, min.Y));
-        ImGui.PushID(id);
-        ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
-        if (ImGui.BeginChild("##timeline", new Vector2(width - labelWidth, height), false, ImGuiWindowFlags.HorizontalScrollbar))
-        {
-            var scale = Px(pixelsPerSecond);
-            var origin = ImGui.GetCursorScreenPos();
-            var span = MathF.Max(1f, duration) * scale;
-            ImGui.Dummy(new Vector2(span + Px(20f), height - Px(16f)));
-            var list = ImGui.GetWindowDrawList();
-            var mouse = ImGui.GetIO().MousePos;
-            var hovered = ImGui.IsWindowHovered();
-            float X(float seconds) => origin.X + Px(6f) + (seconds * scale);
-
-            // The time scale, every ten seconds, labelled every thirty.
-            Span<char> time = stackalloc char[8];
-            using (Font(FontRole.Small))
-            {
-                for (var s = 0; s <= duration; s += 10)
-                {
-                    var x = X(s);
-                    var major = s % 30 == 0;
-                    list.AddLine(new Vector2(x, origin.Y + header - Px(4f)), new Vector2(x, origin.Y + height - Px(16f)), major ? Style.Rule : (Style.Rule & 0x00FFFFFFu) | 0x50000000u, 1f);
-                    if (major)
-                    {
-                        var minutes = s / 60;
-                        minutes.TryFormat(time, out var w, provider: CultureInfo.InvariantCulture);
-                        time[w++] = ':';
-                        Two(time, w, s % 60);
-                        list.AddText(new Vector2(x + Px(2f), origin.Y + header - ImGui.GetTextLineHeight() - Px(4f)), Style.TextFaint, time[..(w + 2)]);
-                    }
-                }
-
-                // Mechanics: a line through all rows and the name in the header, on two levels so close ones do not collide.
-                for (var m = 0; m < mechanics.Count; m++)
-                {
-                    var mechanic = mechanics[m];
-                    var x = X(mechanic.Time);
-                    list.AddLine(new Vector2(x, origin.Y + (m % 2 == 0 ? 0f : lineHeight)), new Vector2(x, origin.Y + height - Px(16f)), mechanic.Heavy ? Style.Danger.Text : Style.TextMuted, Px(mechanic.Heavy ? 1.5f : 1f));
-                    list.AddText(new Vector2(x + Px(3f), origin.Y + (m % 2 == 0 ? 0f : lineHeight)), mechanic.Heavy ? Style.Danger.Text : Style.TextSecondary, mechanic.Name);
-                }
-            }
-
-            for (var l = 0; l < lanes.Count; l++)
-            {
-                var top = origin.Y + header + (l * laneHeight);
-                list.AddLine(new Vector2(origin.X, top + laneHeight), new Vector2(origin.X + span + Px(12f), top + laneHeight), Style.Rule, 1f);
-                var actions = lanes[l].Actions;
-                for (var a = 0; a < actions.Count; a++)
-                {
-                    var action = actions[a];
-                    var tooEarly = false;
-                    for (var b = 0; b < actions.Count; b++)
-                    {
-                        tooEarly |= b != a && actions[b].IconId == action.IconId && actions[b].Time < action.Time && action.Time < actions[b].Time + actions[b].Cooldown;
-                    }
-
-                    var x = X(action.Time);
-                    var barY = top + laneHeight - Px(7f);
-                    list.AddRectFilled(new Vector2(x, barY), new Vector2(X(action.Time + action.Cooldown), barY + Px(3f)), (Style.TextFaint & 0x00FFFFFFu) | 0x50000000u, Px(1.5f));
-                    list.AddRectFilled(new Vector2(x, barY), new Vector2(X(action.Time + action.Duration), barY + Px(3f)), tooEarly ? Style.Danger.Fill : Style.House.Fill, Px(1.5f));
-                    var iconSide = lineHeight + Px(2f);
-                    var iconMin = new Vector2(x - (iconSide * 0.5f), top + Px(2f));
-                    DrawGameIcon(list, action.IconId, iconMin, iconSide, null);
-                    if (tooEarly)
-                    {
-                        list.AddRect(iconMin, iconMin + new Vector2(iconSide), Style.Danger.Text, 0f, ImDrawFlags.None, Px(2f));
-                    }
-
-                    if (hovered && mouse.X >= iconMin.X && mouse.X < iconMin.X + iconSide && mouse.Y >= iconMin.Y && mouse.Y < iconMin.Y + iconSide)
-                    {
-                        ImGui.BeginTooltip();
-                        ImGui.TextUnformatted(action.Name);
-                        var w = FormatSeconds(action.Time, time);
-                        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), time[..w]);
-                        if (tooEarly)
-                        {
-                            ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.Danger.Text), host.Texts.MitTooEarly);
-                        }
-
-                        ImGui.EndTooltip();
-                    }
-                }
-            }
-        }
-
-        ImGui.EndChild();
-        ImGui.PopStyleColor();
-        ImGui.PopID();
-        ImGui.SetCursorScreenPos(min);
-        ImGui.Dummy(new Vector2(width, height));
-    }
-
-    /// <summary>
     /// How to get an item, step by step: a number that becomes a tick when the step is done, an
     /// icon, what to do, "have/need" and a link such as "Show on map".
     /// </summary>
     /// <returns>The index of the step whose link was clicked this frame, or -1.</returns>
-    public int SourcingSteps(IReadOnlyList<SourceStep> steps)
+    public int SourcingSteps(IReadOnlyList<SourceStep> steps) => SourcingSteps(steps, 0f);
+
+    /// <summary>
+    /// How to get an item, step by step: a number that becomes a tick when the step is done, with or
+    /// without a count; a cross and struck-through text for a step that is no longer possible; an
+    /// icon, what to do, one or more "have/need" counts and a link such as "Show on map". At least
+    /// <paramref name="minWidth"/> wide, so it keeps its shape inside a tooltip that sizes itself.
+    /// </summary>
+    /// <param name="steps">The steps.</param>
+    /// <param name="minWidth">The least width in unscaled pixels; 0 for the available width, or 300 inside a tooltip.</param>
+    /// <returns>The index of the step whose link was clicked this frame, or -1.</returns>
+    public int SourcingSteps(IReadOnlyList<SourceStep> steps, float minWidth)
     {
         ArgumentNullException.ThrowIfNull(steps);
         ThrowIfClosed();
         var clicked = -1;
         var lineHeight = ImGui.GetTextLineHeight();
         var drawList = ImGui.GetWindowDrawList();
-        Span<char> text = stackalloc char[24];
+        var floor = minWidth > 0f ? Px(minWidth) : tooltipDepth > 0 ? Px(300f) : 0f;
+        Span<char> text = stackalloc char[32];
         ImGui.PushID("##sourcing");
         for (var i = 0; i < steps.Count; i++)
         {
             var step = steps[i];
-            var done = step.Need > 0 && step.Have >= step.Need;
+            var done = step.Done || (step.Need > 0 && step.Have >= step.Need);
+            var gone = step.Unavailable && !done;
             var min = ImGui.GetCursorScreenPos();
-            var width = AvailableWidth();
+            var width = MathF.Max(AvailableWidth(), floor);
             var circle = lineHeight + Px(4f);
             var center = min + new Vector2(circle * 0.5f, circle * 0.5f);
-            if (i < steps.Count - 1)
-            {
-                drawList.AddLine(center + new Vector2(0f, circle * 0.5f), center + new Vector2(0f, circle * 1.6f), Style.Edge, Px(1f));
-            }
-
-            drawList.AddCircleFilled(center, circle * 0.5f, done ? Style.Ok.Fill : Style.Field, 20);
+            drawList.AddCircleFilled(center, circle * 0.5f, done ? Style.Ok.Fill : gone ? Style.Miss.Fill : Style.Field, 20);
             if (done)
             {
                 Glyphs.Check(drawList, center - new Vector2(circle * 0.3f), circle * 0.6f, Style.Ok.Text, Px(1.6f));
+            }
+            else if (gone)
+            {
+                Glyphs.Cross(drawList, center - new Vector2(circle * 0.3f), circle * 0.6f, Style.Miss.Text, Px(1.6f));
             }
             else
             {
@@ -732,52 +670,127 @@ public sealed partial class ArFrame
                 x += lineHeight + Px(Style.SpaceUnit * 2f);
             }
 
-            // From the right: the link, then have/need.
+            // The right side, the counts and the link, measured first: where it would leave the
+            // text too narrow, it goes to a line of its own under the text, flush right.
+            var linkWidth = step.ActionLabel is { } actionLabel && !gone
+                ? (lineHeight * 0.8f) + Px(Style.SpaceUnit * 1.5f) + ImGui.CalcTextSize(actionLabel).X
+                : 0f;
+            var countsWidth = SourceCountsWidth(step, text);
+            var rightWidth = (linkWidth > 0f ? linkWidth + Px(Style.Gap) : 0f) + countsWidth;
             var right = min.X + width;
-            if (step.ActionLabel is { } label)
+            var stacked = rightWidth > 0f && right - rightWidth - x < Px(180f);
+            var textWidth = MathF.Max(Px(60f), stacked ? right - x : right - rightWidth - x);
+            var textSize = ImGui.CalcTextSize(step.Text, false, textWidth);
+            var textAt = new Vector2(x, min.Y + Px(2f));
+            drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), textAt, done || gone ? Style.TextMuted : Style.Text, step.Text, textWidth);
+            if (gone)
             {
-                var labelSize = ImGui.CalcTextSize(label);
-                var linkMin = new Vector2(right - labelSize.X, min.Y + Px(2f));
-                ImGui.SetCursorScreenPos(linkMin);
+                // Struck through as well as greyed and crossed: no longer possible, by shape too.
+                var firstLine = MathF.Min(textWidth, ImGui.CalcTextSize(step.Text).X);
+                drawList.AddLine(textAt + new Vector2(0f, lineHeight * 0.55f), textAt + new Vector2(firstLine, lineHeight * 0.55f), Style.TextMuted, Px(1f));
+            }
+
+            var sideTop = stacked ? textAt.Y + textSize.Y + Px(Style.SpaceUnit) : min.Y + Px(2f);
+            if (linkWidth > 0f)
+            {
+                var after = ImGui.GetCursorScreenPos();
+
+                // The link is as tall as a control with its text centred; lifted so its text stands on the line.
+                ImGui.SetCursorScreenPos(new Vector2(right - linkWidth, sideTop - ((ControlHeight - lineHeight) * 0.5f)));
                 ImGui.PushID(i);
-                if (ImGui.InvisibleButton("##link", labelSize))
+                if (Link(step.ActionLabel!, LinkKind.Internal))
                 {
                     clicked = i;
                 }
 
-                var hovered = ImGui.IsItemHovered();
                 ImGui.PopID();
-                drawList.AddText(linkMin, hovered ? Style.AccentHover : Style.AccentText, label);
-                if (hovered)
+                ImGui.SetCursorScreenPos(after);
+                right -= linkWidth + Px(Style.Gap);
+            }
+
+            using (Font(FontRole.Numeric))
+            {
+                if (step.Need > 0)
                 {
-                    drawList.AddLine(linkMin + new Vector2(0f, labelSize.Y), linkMin + labelSize, Style.AccentHover, Px(1f));
-                    ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                    right = SourceCount(drawList, step.Have, step.Need, null, right, sideTop, text);
                 }
 
-                right = linkMin.X - Px(Style.Gap);
+                if (step.Counts is { } counts)
+                {
+                    for (var c = counts.Count - 1; c >= 0; c--)
+                    {
+                        right = SourceCount(drawList, counts[c].Have, counts[c].Need, counts[c].IconId, right, sideTop, text);
+                    }
+                }
             }
 
-            if (step.Need > 0)
+            var used = stacked ? (sideTop - min.Y) + lineHeight + Px(2f) : textSize.Y + Px(4f);
+            var rowHeight = MathF.Max(circle, used) + Px(Style.SpaceUnit * 3f);
+
+            // The line joins this step's circle to the next one's, however tall the step grew.
+            if (i < steps.Count - 1)
             {
-                step.Have.TryFormat(text, out var w, "N0", CultureInfo.CurrentCulture);
-                text[w++] = '/';
-                step.Need.TryFormat(text[w..], out var w2, "N0", CultureInfo.CurrentCulture);
-                w += w2;
-                using var font = Font(FontRole.Numeric);
-                var size = ImGui.CalcTextSize(text[..w]);
-                drawList.AddText(new Vector2(right - size.X, min.Y + Px(2f)), done ? Style.Ok.Text : Style.Wait.Text, text[..w]);
-                right -= size.X + Px(Style.Gap);
+                var nextTop = min.Y + rowHeight + ImGui.GetStyle().ItemSpacing.Y;
+                drawList.AddLine(center + new Vector2(0f, circle * 0.5f), new Vector2(center.X, nextTop), Style.Edge, Px(1f));
             }
 
-            var textWidth = MathF.Max(Px(60f), right - x);
-            var textSize = ImGui.CalcTextSize(step.Text, false, textWidth);
-            drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(x, min.Y + Px(2f)), done ? Style.TextMuted : Style.Text, step.Text, textWidth);
             ImGui.SetCursorScreenPos(min);
-            ImGui.Dummy(new Vector2(width, MathF.Max(circle, textSize.Y + Px(4f)) + Px(Style.SpaceUnit * 3f)));
+            ImGui.Dummy(new Vector2(width, rowHeight));
         }
 
         ImGui.PopID();
         return clicked;
+    }
+
+    /// <summary>The width the counts of a step take on their line, gaps included.</summary>
+    private float SourceCountsWidth(SourceStep step, Span<char> text)
+    {
+        using var figures = Font(FontRole.Numeric);
+        var width = 0f;
+        if (step.Need > 0)
+        {
+            width += CountWidth(step.Have, step.Need, false, text);
+        }
+
+        if (step.Counts is { } counts)
+        {
+            for (var c = 0; c < counts.Count; c++)
+            {
+                width += CountWidth(counts[c].Have, counts[c].Need, counts[c].IconId is not null, text);
+            }
+        }
+
+        return width;
+    }
+
+    private float CountWidth(int have, int need, bool icon, Span<char> text)
+    {
+        have.TryFormat(text, out var w, "N0", CultureInfo.CurrentCulture);
+        text[w++] = '/';
+        need.TryFormat(text[w..], out var w2, "N0", CultureInfo.CurrentCulture);
+        var size = ImGui.CalcTextSize(text[..(w + w2)]);
+        return size.X + (icon ? size.Y + Px(Style.SpaceUnit) : 0f) + Px(Style.Gap);
+    }
+
+    /// <summary>One "have/need" count right-aligned at <paramref name="right"/>, with an optional icon; returns the new right edge.</summary>
+    private float SourceCount(ImDrawListPtr drawList, int have, int need, uint? iconId, float right, float top, Span<char> text)
+    {
+        have.TryFormat(text, out var w, "N0", CultureInfo.CurrentCulture);
+        text[w++] = '/';
+        need.TryFormat(text[w..], out var w2, "N0", CultureInfo.CurrentCulture);
+        w += w2;
+        var size = ImGui.CalcTextSize(text[..w]);
+        var enough = have >= need;
+        drawList.AddText(new Vector2(right - size.X, top), enough ? Style.Ok.Text : Style.Wait.Text, text[..w]);
+        right -= size.X;
+        if (iconId is { } icon)
+        {
+            var side = size.Y;
+            right -= side + Px(Style.SpaceUnit);
+            DrawGameIcon(drawList, icon, new Vector2(right, top), side, null);
+        }
+
+        return right - Px(Style.Gap);
     }
 
     /// <summary>
@@ -913,12 +926,20 @@ public sealed partial class ArFrame
     /// <summary>
     /// A button that asks twice: the first click arms it, it then says "Click again to confirm"
     /// with a bar running down for <paramref name="seconds"/>, and only a second click in that time
-    /// acts. For a destructive action where a dialog would be too much.
+    /// acts. For a destructive action where a dialog would be too much. The button keeps its size
+    /// and place in both states, as wide as the longer text, so nothing beside it moves.
     /// </summary>
-    public bool ArmButton(string label, float seconds = 4f, ButtonKind kind = ButtonKind.Fill)
+    public bool ArmButton(string label, float seconds = 4f, ButtonKind kind = ButtonKind.Fill) => ArmButton(label, true, seconds, kind);
+
+    /// <summary>The arm-to-confirm button, greyed and never armed while <paramref name="enabled"/> is false.</summary>
+    public bool ArmButton(string label, bool enabled, float seconds = 4f, ButtonKind kind = ButtonKind.Fill)
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return false;
+        }
         var key = ImGui.GetID(label);
         var armed = armedUntil.TryGetValue(key, out var until) && Now < until;
         if (!armedLabels.TryGetValue(key, out var armedLabel))
@@ -927,7 +948,15 @@ public sealed partial class ArFrame
             armedLabels[key] = armedLabel;
         }
 
-        var clicked = ButtonCore(armed ? armedLabel : label, armed ? ButtonKind.House : kind, true, 0f, out var min, out var max);
+        if (!enabled)
+        {
+            armedUntil.Remove(key);
+            armed = false;
+        }
+
+        // One width for both texts, so arming changes what the button says, not its size.
+        var width = MathF.Max(ImGui.CalcTextSize(Label.Visible(label)).X, ImGui.CalcTextSize(host.Texts.ArmConfirm).X) + (Px(Style.ButtonPaddingX) * 2f);
+        var clicked = ButtonCore(armed ? armedLabel : label, kind, enabled, 0f, out var min, out var max, width);
         if (armed)
         {
             var share = (float)Math.Clamp((until - Now) / seconds, 0.0, 1.0);

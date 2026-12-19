@@ -30,6 +30,7 @@ public sealed partial class ArFrame
     private const int MaxSlices = 12;
 
     private readonly Dictionary<uint, DateOnly> calendarMonths = [];
+    private readonly Dictionary<uint, (DateOnly? First, DateOnly? Last)> calendarRanges = [];
 
     /// <summary>
     /// A ring chart, or a pie chart with <paramref name="pie"/>, with a legend beside it: one slice
@@ -215,8 +216,15 @@ public sealed partial class ArFrame
             calendarMonths[key] = shown;
         }
 
+        // Kept inside the range the plugin set: months outside it are not shown.
+        var range = calendarRanges.GetValueOrDefault(key);
+        shown = ClampMonth(shown, range);
+        calendarMonths[key] = shown;
+
         var grid = CalendarMath.Month(shown);
-        var width = MathF.Min(AvailableWidth(), Px(360f));
+
+        // As wide as the page allows, up to a size where a month still reads as one.
+        var width = MathF.Min(AvailableWidth(), Px(840f));
         var cell = width / 7f;
         var lineHeight = ImGui.GetTextLineHeight();
         var min = ImGui.GetCursorScreenPos();
@@ -242,9 +250,16 @@ public sealed partial class ArFrame
         for (var side = 0; side < 2; side++)
         {
             var at = new Vector2(side == 0 ? min.X : min.X + width - arrow, min.Y);
+            var target = shown.AddMonths(side == 0 ? -1 : 1);
+            var open = ClampMonth(target, range) == target;
+            if (!open)
+            {
+                continue;
+            }
+
             if (TitleBarButton(side == 0 ? "##previous" : "##next", at, arrow, null, out var arrowHovered))
             {
-                shown = shown.AddMonths(side == 0 ? -1 : 1);
+                shown = target;
                 calendarMonths[key] = shown;
             }
 
@@ -270,7 +285,9 @@ public sealed partial class ArFrame
         }
 
         Span<char> digits = stackalloc char[4];
-        var cellHeight = cell * 0.8f;
+        var cellHeight = MathF.Min(cell * 0.8f, Px(96f));
+        var dotRadius = MathF.Max(Px(2.2f), MathF.Min(Px(3.5f), cell * 0.045f));
+        var dotStep = dotRadius * 2.8f;
         for (var index = 0; index < grid.Weeks * 7; index++)
         {
             if (grid.DateAt(index) is not { } date)
@@ -282,7 +299,7 @@ public sealed partial class ArFrame
             var cellSize = new Vector2(cell - Px(2f), cellHeight - Px(2f));
             ImGui.SetCursorScreenPos(cellMin);
             ImGui.PushID(index);
-            if (ImGui.InvisibleButton("##day", cellSize))
+            if (Clickable("##day", cellSize))
             {
                 selected = date;
                 changed = true;
@@ -311,20 +328,22 @@ public sealed partial class ArFrame
 
             var colors = coloredMarks?.Invoke(date);
             var total = colors?.Count ?? marks?.Invoke(date) ?? 0;
-            var count = Math.Min(3, total);
+            // A wide day holds more marks; what does not fit is counted as "+N".
+            var fit = Math.Clamp((int)((cellSize.X - Px(8f)) / dotStep), 3, 8);
+            var count = Math.Min(fit, total);
             for (var m = 0; m < count; m++)
             {
-                var dot = new Vector2(cellMin.X + (cellSize.X * 0.5f) + ((m - ((count - 1) * 0.5f)) * Px(6f)), cellMin.Y + cellSize.Y - Px(5f));
+                var dot = new Vector2(cellMin.X + (cellSize.X * 0.5f) + ((m - ((count - 1) * 0.5f)) * dotStep), cellMin.Y + cellSize.Y - dotRadius - Px(3f));
                 var dotColor = colors is not null ? colors[m] : isSelected ? Style.Accent.Text : Style.House.Fill;
-                drawList.AddCircleFilled(dot, Px(2.2f), dotColor);
+                drawList.AddCircleFilled(dot, dotRadius, dotColor);
             }
 
-            if (total > 3)
+            if (total > fit)
             {
                 // More than fit: "+N" in the top right corner of the day.
                 var more = digits;
                 more[0] = '+';
-                (total - 3).TryFormat(more[1..], out var w, provider: CultureInfo.InvariantCulture);
+                (total - fit).TryFormat(more[1..], out var w, provider: CultureInfo.InvariantCulture);
                 using var small = Font(FontRole.Small);
                 var moreSize = ImGui.CalcTextSize(more[..(w + 1)]);
                 drawList.AddText(new Vector2(cellMin.X + cellSize.X - moreSize.X - Px(2f), cellMin.Y + Px(1f)), isSelected ? Style.Accent.Text : Style.TextMuted, more[..(w + 1)]);
@@ -540,6 +559,49 @@ public sealed partial class ArFrame
         }
 
         drawList.PopClipRect();
+    }
+
+    /// <summary>
+    /// The theme's colour sequence for series, slices and calendar marks: eight colours from the
+    /// theme's semantic colours, repeating. Use it for one colour per team or category, so marks and
+    /// the legend that explains them agree.
+    /// </summary>
+    /// <param name="index">The place in the sequence, from 0.</param>
+    public uint SeriesColor(int index) => SliceColor(Math.Abs(index));
+
+    /// <summary>Shows month <paramref name="month"/> in the calendar <paramref name="id"/>, for example "back to today".</summary>
+    public void SetCalendarMonth(string id, DateOnly month)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        ThrowIfClosed();
+        calendarMonths[ImGui.GetID(id)] = month;
+    }
+
+    /// <summary>
+    /// Limits the calendar <paramref name="id"/> to the months from <paramref name="first"/> to
+    /// <paramref name="last"/>; the arrows stop there. Null for no limit on that side.
+    /// </summary>
+    public void SetCalendarRange(string id, DateOnly? first, DateOnly? last)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        ThrowIfClosed();
+        calendarRanges[ImGui.GetID(id)] = (first, last);
+    }
+
+    private static DateOnly ClampMonth(DateOnly month, (DateOnly? First, DateOnly? Last) range)
+    {
+        var start = new DateOnly(month.Year, month.Month, 1);
+        if (range.First is { } first && start < new DateOnly(first.Year, first.Month, 1))
+        {
+            return new DateOnly(first.Year, first.Month, 1);
+        }
+
+        if (range.Last is { } last && start > new DateOnly(last.Year, last.Month, 1))
+        {
+            return new DateOnly(last.Year, last.Month, 1);
+        }
+
+        return month;
     }
 
     private uint SliceColor(int index) => (index % 8) switch

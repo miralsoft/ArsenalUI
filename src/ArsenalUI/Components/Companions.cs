@@ -256,7 +256,7 @@ public sealed partial class ArFrame
         var pad = Px(Style.SpaceUnit * 2f);
         var height = ring + (pad * 2f);
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(id, new Vector2(width, height));
+        var clicked = Clickable(id, new Vector2(width, height));
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         painter.Surface(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner), hovered ? Style.Card : Style.Field, fate.Bonus ? Style.House.Fill : Style.CardLine, Px(fate.Bonus ? 1.5f : 1f));
@@ -361,20 +361,20 @@ public sealed partial class ArFrame
         DrawGameIcon(drawList, toIcon, new Vector2(min.X + Px(6f) + icon + arrow, y), icon, null);
         if (hovered)
         {
-            ImGui.BeginTooltip();
+            BeginThemedTooltip(360f);
             ImGui.TextUnformatted(fromName);
             ImGui.SameLine();
             ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), "->");
             ImGui.SameLine();
             ImGui.TextUnformatted(toName);
-            ImGui.EndTooltip();
+            EndThemedTooltip();
         }
     }
 
     private bool RowIcon(string id, FontAwesomeIcon icon, float side, uint ink)
     {
         var at = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(id, new Vector2(side));
+        var clicked = Clickable(id, new Vector2(side));
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         if (hovered)

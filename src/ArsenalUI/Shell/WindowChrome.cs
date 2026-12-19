@@ -31,6 +31,8 @@ public sealed partial class ArFrame
         window.TrackExpandedSize();
         var pos = ImGui.GetWindowPos();
         var max = pos + ImGui.GetWindowSize();
+        windowMin = pos;
+        windowMax = max;
         var drawList = ImGui.GetWindowDrawList();
         var alpha = Math.Clamp(window.BgAlpha ?? 1f, 0f, 1f);
         var line = Px(Style.LineWidth);
@@ -97,15 +99,15 @@ public sealed partial class ArFrame
 
         // Title: a filled diamond in the house colour, then the title in the title size.
         var pad = Px(Style.SpaceUnit * 4f);
-        var diamond = Px(11f);
+        var diamond = TitleMarkSize(window, Px(11f));
         var x = pos.X + MathF.Max(pad, corners.TopLeft * 0.6f + pad * 0.5f);
-        Glyphs.Diamond(drawList, new Vector2(x, pos.Y + ((height - diamond) * 0.5f)), diamond, Style.House.Fill, filled: true, line);
+        TitleMark(window, drawList, new Vector2(x, pos.Y + ((height - diamond) * 0.5f)), diamond, line);
         x += diamond + Px(Style.SpaceUnit * 2.5f);
 
         using (Font(FontRole.Title))
         {
             ImGui.SetCursorScreenPos(new Vector2(x, pos.Y + ((height - ImGui.GetTextLineHeight()) * 0.5f)));
-            x += Styled(window.Title, Style.Title, Style.DisplayUpper).X;
+            x += Styled(window.Title, Style.Title, TitleUpper(window)).X;
         }
 
         if (window.Subtitle is { } subtitle)
@@ -223,14 +225,14 @@ public sealed partial class ArFrame
     private bool TitleBarButton(string id, Vector2 min, float size, string? tooltip, out bool hovered)
     {
         ImGui.SetCursorScreenPos(min);
-        var clicked = ImGui.InvisibleButton(id, new Vector2(size));
+        var clicked = Clickable(id, new Vector2(size));
         hovered = ImGui.IsItemHovered();
         if (hovered)
         {
             painter.Fill(ImGui.GetWindowDrawList(), min, min + new Vector2(size), Style.Shape, CornersFor(Style.ButtonCorner), 0f, Style.Card);
             if (tooltip is not null)
             {
-                ImGui.SetTooltip(tooltip);
+                ShowTooltip(tooltip);
             }
         }
 
@@ -239,19 +241,21 @@ public sealed partial class ArFrame
 
     private void DrawWindowOptions(ArsenalWindow window)
     {
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 4f)));
-        if (ImGui.BeginPopup("##window-options"))
+        // The same themed menu as every other: its frame, rows with the accent bar, the hand cursor.
+        if (!BeginMenu("##window-options"))
         {
-            ImGui.PushItemWidth(Px(220f));
-            DrawWindowMenuItems(window);
-            if (!window.AllowPinning)
-            {
-                ImGui.PopItemWidth();
-                ImGui.EndPopup();
-                ImGui.PopStyleVar();
-                return;
-            }
+            return;
+        }
 
+        DrawWindowMenuItems(window);
+        if (window.AllowPinning)
+        {
+            // The window's own settings below the plugin's entries, with the room switches need.
+            var indent = Px(Style.SpaceUnit * 3f);
+            ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(Px(Style.SpaceUnit * 2f), Px(Style.SpaceItem)));
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+            ImGui.Indent(indent);
+            ImGui.PushItemWidth(Px(220f));
             var pinned = window.IsPinned;
             if (Switch(host.Texts.Pin, ref pinned))
             {
@@ -279,10 +283,12 @@ public sealed partial class ArFrame
             }
 
             ImGui.PopItemWidth();
-            ImGui.EndPopup();
+            ImGui.Unindent(indent);
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+            ImGui.PopStyleVar();
         }
 
-        ImGui.PopStyleVar();
+        EndMenu();
     }
 
     private void DrawWindowMenuItems(ArsenalWindow window)
@@ -294,8 +300,7 @@ public sealed partial class ArFrame
             ImGui.PushID(i);
             if (item.IsChecked is { } isChecked)
             {
-                var on = isChecked();
-                if (Switch(item.Label, ref on))
+                if (MenuCheck(item.Label, isChecked(), item.Icon))
                 {
                     item.Click();
                 }
@@ -311,7 +316,7 @@ public sealed partial class ArFrame
 
         if (items.Count > 0 && window.AllowPinning)
         {
-            Divider();
+            MenuSeparator();
         }
     }
 
@@ -341,12 +346,38 @@ public sealed partial class ArFrame
         var listTop = top + Px(Style.Gap);
         var listBottom = bottom - buttonSize - Px(Style.SpaceUnit * 4f);
         var step = rowHeight + Px(Style.SpaceUnit);
-        var scroll = NavRailScroll(window, new Vector2(left, listTop), new Vector2(right, listBottom), window.Navigation.Count * step, step, out var scrollWidth);
+        // Group headings take room between the rows: a small label, or a thin rule while folded.
+        float groupHeight;
+        using (Font(FontRole.Small))
+        {
+            groupHeight = Lerp(ImGui.GetTextLineHeight() + Px(Style.SpaceUnit * 4f), Px(Style.SpaceUnit * 3f), fold);
+        }
+
+        var contentHeight = 0f;
+        var pageTop = 0f;
+        for (var i = 0; i < window.Navigation.Count; i++)
+        {
+            contentHeight += NavGroupStarts(window, i) ? groupHeight : 0f;
+            if (i == window.Page)
+            {
+                pageTop = contentHeight;
+            }
+
+            contentHeight += step;
+        }
+
+        var scroll = NavRailScroll(window, new Vector2(left, listTop), new Vector2(right, listBottom), contentHeight, pageTop, step, out var scrollWidth);
         var y = listTop - scroll;
         ImGui.PushClipRect(new Vector2(left, listTop), new Vector2(right, listBottom), true);
         for (var i = 0; i < window.Navigation.Count; i++)
         {
             var item = window.Navigation[i];
+            if (NavGroupStarts(window, i))
+            {
+                NavGroupHeading(drawList, item.Group!, i, new Vector2(left + inset, y), width - (inset * 2f), groupHeight, showLabels, fold);
+                y += groupHeight;
+            }
+
             var rowMin = new Vector2(left + inset, y);
             if (y + rowHeight < listTop || y > listBottom)
             {
@@ -358,7 +389,7 @@ public sealed partial class ArFrame
             ImGui.SetCursorScreenPos(rowMin);
             ImGui.PushID(i);
             var rowId = ImGui.GetID("##nav");
-            if (ImGui.InvisibleButton("##nav", rowSize))
+            if (Clickable("##nav", rowSize))
             {
                 window.Page = i;
             }
@@ -413,7 +444,7 @@ public sealed partial class ArFrame
             y += step;
         }
 
-        NavRailFades(window, new Vector2(left + line, listTop), new Vector2(right, listBottom), window.Navigation.Count * step, scrollWidth);
+        NavRailFades(window, new Vector2(left + line, listTop), new Vector2(right, listBottom), contentHeight, scrollWidth);
         ImGui.PopClipRect();
 
         // The fold button at the foot of the rail.
@@ -459,13 +490,27 @@ public sealed partial class ArFrame
             min.Y = DrawBanner(window, min, contentMax.X);
         }
 
+        // The scrollbars stay inside the frame: clear of the outline on the right, and above the
+        // bevel and the resize grip in the bottom corner, which a scrollbar would cover.
+        if (context <= 0.5f)
+        {
+            contentMax.X -= Px(Style.LineWidth) + Px(1f);
+        }
+
+        if (bottomRightCorner > 0f)
+        {
+            contentMax.Y -= MathF.Max(bottomRightCorner * 0.75f, ImGui.GetFontSize() * 0.9f);
+        }
+
         var outerHeight = ImGui.GetWindowSize().Y;
         var childHeight = MathF.Max(1f, contentMax.Y - min.Y);
         window.LastWidth = ImGui.GetWindowSize().X;
         ImGui.SetCursorScreenPos(min);
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.Gap * 1.5f), Px(Style.Gap * 1.25f)));
-        var open = ImGui.BeginChild("##content", Vector2.Max(contentMax - min, Vector2.One), false, ImGuiWindowFlags.AlwaysUseWindowPadding);
+        // Content wider than the view, a row of stage circles or a long table, gets a horizontal
+        // scrollbar like the vertical one rather than scrolling sideways unseen.
+        var open = ImGui.BeginChild("##content", Vector2.Max(contentMax - min, Vector2.One), false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.HorizontalScrollbar);
         ImGui.PopStyleVar();
         ImGui.PopStyleColor();
         if (open)

@@ -249,7 +249,7 @@ public sealed partial class ArFrame
         var width = side + (pad * 4f);
         var tile = new Vector2(width, side + (pad * 3f) + captionHeight);
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(caption, tile);
+        var clicked = Clickable(caption, tile);
         var hovered = ImGui.IsItemHovered();
         var lit = Animate(ImGui.GetID(caption), hovered || selected);
         var drawList = ImGui.GetWindowDrawList();

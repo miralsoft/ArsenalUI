@@ -57,13 +57,20 @@ public sealed partial class ArFrame
     /// A collapsible section: a heading row with a chevron that turns as it opens. Returns whether
     /// it is open; draw its content only then. Its state is kept with the host.
     /// </summary>
-    /// <param name="title">The heading.</param>
+    /// <param name="title">The heading; anything after "##" is identifier only, as in ImGui, and the whole string keeps the open state.</param>
     /// <param name="defaultOpen">Whether it starts open.</param>
     /// <param name="badge">A short text at the right end of the row, for example a count; null for none.</param>
     public bool Section(string title, bool defaultOpen = true, string? badge = null)
     {
         ArgumentNullException.ThrowIfNull(title);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            // While the settings are searched every section is open, so its rows can match, and
+            // its heading stays away: the matching rows stand without empty headings between them.
+            return true;
+        }
+
 
         var id = ImGui.GetID(title);
         if (!sections.TryGetValue(id, out var open))
@@ -72,6 +79,7 @@ public sealed partial class ArFrame
             sections[id] = open;
         }
 
+        SpaceBeforeSection();
         var min = ImGui.GetCursorScreenPos();
         var width = AvailableWidth();
         float height;
@@ -80,7 +88,7 @@ public sealed partial class ArFrame
             height = ImGui.GetTextLineHeight() + Px(Style.SpaceUnit * 4f);
         }
 
-        if (ImGui.InvisibleButton(title, new Vector2(width, height)))
+        if (Clickable(title, new Vector2(width, height)))
         {
             open = !open;
             sections[id] = open;
@@ -108,7 +116,7 @@ public sealed partial class ArFrame
         {
             var lineHeight = ImGui.GetTextLineHeight();
             ImGui.SetCursorScreenPos(new Vector2(c.X + size + Px(Style.SpaceUnit * 3f), min.Y + ((height - lineHeight) * 0.5f)));
-            Styled(title, open ? Style.Title : Style.TextSecondary, Style.DisplayUpper);
+            Styled(Label.Visible(title), open ? Style.Title : Style.TextSecondary, Style.DisplayUpper);
         }
 
         if (badge is not null)
@@ -233,6 +241,11 @@ public sealed partial class ArFrame
     public void Divider(string? label = null)
     {
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
         var min = ImGui.GetCursorScreenPos();
         var width = AvailableWidth();
         var drawList = ImGui.GetWindowDrawList();
@@ -290,7 +303,7 @@ public sealed partial class ArFrame
             var size = ImGui.CalcTextSize(path[i]);
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
-            if (!last && ImGui.InvisibleButton("##crumb", size))
+            if (!last && Clickable("##crumb", size))
             {
                 clicked = i;
             }
@@ -384,7 +397,7 @@ public sealed partial class ArFrame
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(index);
             var enabled = kind != 3 && target >= 0 && target < pageCount && (kind != 0 || target != page);
-            var pressed = ImGui.InvisibleButton("##page", size) && enabled;
+            var pressed = Clickable("##page", size) && enabled;
             var hovered = enabled && ImGui.IsItemHovered();
             ImGui.PopID();
             var current = kind == 0 && target == page;

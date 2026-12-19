@@ -173,7 +173,7 @@ public sealed partial class ArFrame
         var coordSize = ImGui.CalcTextSize(coords[..written]);
         var size = new Vector2(lineHeight + Px(Style.SpaceUnit * 1.5f) + zoneSize.X + coordSize.X, lineHeight);
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(zone, size);
+        var clicked = Clickable(zone, size);
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         var ink = hovered ? Style.AccentText : Style.Accent.Fill;
@@ -248,11 +248,22 @@ public sealed partial class ArFrame
     /// <param name="id">The identifier; not shown.</param>
     /// <param name="pieces">One entry per <see cref="GearSlot"/>, null for empty.</param>
     /// <returns>The slot clicked this frame, or null.</returns>
-    public GearSlot? GearSlots(string id, IReadOnlyList<GearPiece?> pieces)
+    public GearSlot? GearSlots(string id, IReadOnlyList<GearPiece?> pieces) => GearSlots(id, pieces, default);
+
+    /// <summary>
+    /// The equipment, with a state per slot shown as a mark on its icon, a tooltip with the item or
+    /// "empty" on hover, and the plugin's own menu on a right-click of a slot.
+    /// </summary>
+    /// <param name="id">The identifier; not shown.</param>
+    /// <param name="pieces">One entry per <see cref="GearSlot"/>, null for empty.</param>
+    /// <param name="options">States and the slot menu.</param>
+    /// <returns>The slot clicked this frame, or null.</returns>
+    public GearSlot? GearSlots(string id, IReadOnlyList<GearPiece?> pieces, GearSlotsOptions options)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(pieces);
         ThrowIfClosed();
+        gearOptions = options;
         var width = AvailableWidth();
         var column = (width - Px(Style.Gap)) * 0.5f;
         var lineHeight = ImGui.GetTextLineHeight();
@@ -280,6 +291,13 @@ public sealed partial class ArFrame
             clicked = GearSlot.SoulCrystal;
         }
 
+        if (options.ContextMenu is { } menu && BeginMenu("##gear-menu"))
+        {
+            menu(gearMenuSlot);
+            EndMenu();
+        }
+
+        gearOptions = default;
         ImGui.PopID();
         ImGui.SetCursorScreenPos(min);
         ImGui.Dummy(new Vector2(width, 7 * row));
@@ -410,9 +428,15 @@ public sealed partial class ArFrame
         var size = new Vector2(width, icon);
         ImGui.SetCursorScreenPos(min);
         ImGui.PushID((int)slot);
-        var clicked = ImGui.InvisibleButton("##slot", size);
+        var clicked = Clickable("##slot", size);
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
+        if (gearOptions.ContextMenu is not null && hovered && ImGui.IsMouseReleased(ImGuiMouseButton.Right))
+        {
+            gearMenuSlot = slot;
+            ImGui.OpenPopup("##gear-menu");
+        }
+
         var drawList = ImGui.GetWindowDrawList();
         if (hovered)
         {
@@ -426,6 +450,12 @@ public sealed partial class ArFrame
             painter.Surface(drawList, min, min + new Vector2(icon), Style.Shape, CornersFor(Style.BadgeCorner), Style.Field, Style.Rule, Px(Style.LineWidth));
             Glyphs.Diamond(drawList, min + new Vector2(icon * 0.3f), icon * 0.4f, Style.TextFaint, filled: false, Px(1f));
             drawList.AddText(new Vector2(min.X + icon + Px(Style.SpaceUnit * 2.5f), min.Y + ((icon - lineHeight) * 0.5f)), Style.TextFaint, slotName);
+            GearStateMark(drawList, slot, min, icon);
+            if (hovered)
+            {
+                GearTooltip(slotName, host.Texts.GearEmpty);
+            }
+
             return clicked;
         }
 
@@ -449,11 +479,81 @@ public sealed partial class ArFrame
         }
 
         drawList.PopClipRect();
+        GearStateMark(drawList, slot, min, icon);
         if (hovered)
         {
-            ShowTooltip($"{slotName}: {piece.Name}");
+            GearTooltip(slotName, piece.Name);
         }
 
         return clicked;
     }
+
+    private GearSlotsOptions gearOptions;
+    private GearSlot gearMenuSlot;
+
+    /// <summary>The slot's state as a small mark in the corner of its icon: the state's fill and its glyph.</summary>
+    private void GearStateMark(ImDrawListPtr drawList, GearSlot slot, Vector2 min, float icon)
+    {
+        if (gearOptions.States?.Invoke(slot) is not { } state)
+        {
+            return;
+        }
+
+        var colors = state switch
+        {
+            BadgeState.Ok => Style.Ok,
+            BadgeState.Wait or BadgeState.Partly => Style.Wait,
+            BadgeState.Miss => Style.Miss,
+            BadgeState.Danger => Style.Danger,
+            _ => Style.Neutral,
+        };
+        var side = icon * 0.45f;
+        var at = min + new Vector2(icon - (side * 0.8f), icon - (side * 0.8f));
+        drawList.AddCircleFilled(at + new Vector2(side * 0.5f), side * 0.55f, colors.Fill);
+        drawList.AddCircle(at + new Vector2(side * 0.5f), side * 0.55f, Style.Window, 0, Px(1.5f));
+        var glyph = at + new Vector2(side * 0.15f);
+        var mark = side * 0.7f;
+        var thickness = MathF.Max(1f, Px(1.5f));
+        switch (state)
+        {
+            case BadgeState.Ok:
+                Glyphs.Check(drawList, glyph, mark, colors.Text, thickness);
+                break;
+            case BadgeState.Wait:
+                Glyphs.Clock(drawList, glyph, mark, colors.Text, thickness);
+                break;
+            case BadgeState.Partly:
+                Glyphs.HalfDiamond(drawList, glyph, mark, colors.Text, thickness);
+                break;
+            case BadgeState.Miss:
+                Glyphs.Cross(drawList, glyph, mark, colors.Text, thickness);
+                break;
+            case BadgeState.Danger:
+                Glyphs.Exclamation(drawList, glyph, mark, colors.Text, thickness);
+                break;
+            default:
+                Glyphs.Diamond(drawList, glyph, mark, colors.Text, filled: false, thickness);
+                break;
+        }
+    }
+
+    private void GearTooltip(string slotName, string what)
+    {
+        BeginThemedTooltip(320f);
+        ImGui.PushStyleColor(ImGuiCol.Text, Style.TextMuted);
+        ImGui.TextUnformatted(slotName);
+        ImGui.PopStyleColor();
+        ImGui.TextUnformatted(what);
+        EndThemedTooltip();
+    }
+}
+
+/// <summary>What <see cref="ArFrame.GearSlots(string, IReadOnlyList{GearPiece}, GearSlotsOptions)"/> shows beyond the items.</summary>
+public readonly struct GearSlotsOptions
+{
+    /// <summary>The state of a slot, drawn as a mark on its icon, for example whether it matches the target; null for none.</summary>
+    public Func<GearSlot, BadgeState?>? States { get; init; }
+
+    /// <summary>Draws the entries of a slot's menu, opened by a right-click on the slot, with the menu components; null for no menu.</summary>
+    public Action<GearSlot>? ContextMenu { get; init; }
 }

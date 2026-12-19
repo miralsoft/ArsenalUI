@@ -194,7 +194,7 @@ public sealed partial class ArFrame
                 {
                     ImGui.SetCursorScreenPos(cellMin);
                     ImGui.PushID(i);
-                    if (ImGui.InvisibleButton("##header", cellSize))
+                    if (Clickable("##header", cellSize))
                     {
                         ascending = sortColumn != i || !ascending;
                         sortColumn = i;

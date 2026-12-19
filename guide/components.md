@@ -307,6 +307,35 @@ abbreviation.
 | `ar.Picture(texture, size, maxHeight)` | A loaded image. |
 | `ar.ConsentPanel("id", items)` | What may be shared, with examples. |
 
+## New in 1.2
+
+| Call | Notes |
+|---|---|
+| `ar.RowText(text)`, `ar.Value("6/11")` | Text and values on a row of controls, on the controls' centre line; values in the figure face. Every inline control shares `ar.ControlHeight`. |
+| `ar.Space(Spacing.Tight / Item / Section)` | A step of the theme's spacing scale; headings, sections and progress bars keep it themselves. |
+| `ar.Link("Help", LinkKind.Help)`, `LinkKind.External`, `LinkKind.Internal`, or with any icon | A link always has an icon; one link colour everywhere. |
+| `ar.Button(label, FontAwesomeIcon.Sync, kind, enabled, description)` | A button with an icon and a description on hover. |
+| `ar.ProgressBar(share, "6/11", "11/11")` | The value at the right of the bar, its column as wide as the widest value. |
+| `ar.Legend(entries)` | Symbols and what they mean, in a quiet frame; never reacts to the pointer. |
+| `ar.StateLine(BadgeState.Partly, text)` | A sentence led by a state's icon, wrapping beneath itself. `BadgeState.Partly` is new. |
+| `ar.Callout(text, CalloutKind.Info)` | A notice without a title. |
+| `ar.ListItem(new ListEntry(title) { Opens = true, Count = 3, GameIcon = id })` | A row that wraps, centres on a large icon, shows a chevron when it opens something, and is one item for hover and context menus. |
+| `ar.SettingRow(label, description, help)`, `ar.SettingAction("Test")`, `ar.SettingTextField(...)`, `ar.LauncherSettings(launcher)` | Help after the name; child rows keep the parent's control column; an action on the row; a text setting; the launcher's settings ready-made. |
+| `ar.IsSearchingSettings`, `using (ar.SettingsBlock("keywords")) { ... }` | While the settings are searched only matching rows and blocks show; cards without a match and empty sections stay away. |
+| `ar.LogView(id, log, new LogViewOptions { NewestFirst = true, AllowClear = true })` | Selectable lines (click, Shift, drag, Ctrl+C), wrapping, tinted warnings and errors, level toggles with a tick, a search hint, copy and a clear that asks twice. |
+| `ar.Picker("Item##id", ref index, items, hint, categories)` | A choice out of a long list: search, category chips, icons and second lines, keyboard. |
+| `using (ar.Flow()) { using (ar.FlowBlock("Set")) { ... } }` | Labelled blocks side by side that wrap on a narrow window. |
+| `ar.DialogButtons("Save", "Cancel", enabled)` | The pair that ends a dialog; `ConfirmDialog(..., confirmEnabled)` greys its confirm. |
+| `ar.ArmButton(label, enabled, seconds, kind)` | Keeps its size when armed. |
+| `ar.BeginMenu`, `ar.MenuHeader`, `ar.MenuCheck`, `ar.BeginSubmenu` | Menus in the window frame's look, with a header, check entries and submenus. |
+| `ar.MitigationTimeline(id, mechanics, lanes, seconds, new MitTimelineOptions { Vertical = true, Phases = phases })` | Both directions, phases, names that never overlap, times before the pull, a colour per `MechanicKind`. |
+| `ar.GearSlots(id, pieces, new GearSlotsOptions { States = ..., ContextMenu = ... })`, `ar.GearCompare(id, current, target, match)` | States, tooltips and a menu per slot; two sets compared slot by slot. |
+| `ar.SourcingSteps(steps, minWidth)` with `Done`, `Unavailable`, `Counts` | Done without a count, no longer possible, several counts; a width floor in tooltips. |
+| `ar.SetCalendarMonth`, `ar.SetCalendarRange`, `ar.SeriesColor(i)` | The calendar fills the width; its month set and limited from outside; the colour sequence of marks. |
+| `ar.Carousel(id, count, draw, new CarouselOptions())`, `ar.SetCarouselPage` | As tall as the page or scrolling, stops at the ends unless it wraps, the page set from outside. |
+| `ar.AvailabilityGrid(..., readOnly: true)` | Shown, not edited. |
+| `using (ar.AlignEnd("id")) { ... }`, `ar.GroupGap()` | The rest of a line flush right; a wider gap between groups, for toolbars. |
+
 ## Visuals
 
 | Call | Notes |

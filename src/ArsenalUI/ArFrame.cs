@@ -25,8 +25,13 @@ public sealed partial class ArFrame : IDisposable
     private readonly ShapePainter painter = new();
     private readonly CardState[] cards = new CardState[MaxCardDepth];
     private NativeStyle.Pushes pushes;
+    private int metricPushes;
     private FontScope bodyFont;
     private int cardDepth;
+
+    // Cards below this depth belong to the window under an open tooltip: their width limits do not
+    // reach into the tooltip, and a card drawn there starts its own channel split.
+    private int cardFloor;
     private long startTimestamp;
     private bool open;
 
@@ -65,7 +70,7 @@ public sealed partial class ArFrame : IDisposable
     internal float RightEdge()
     {
         var right = ImGui.GetCursorScreenPos().X + ImGui.GetContentRegionAvail().X;
-        if (cardDepth > 0)
+        if (cardDepth > cardFloor)
         {
             var card = cards[cardDepth - 1];
             right = MathF.Min(right, card.Min.X + card.Width - Px(Style.CardPadding));
@@ -84,7 +89,7 @@ public sealed partial class ArFrame : IDisposable
     {
         var x = ImGui.GetCursorScreenPos().X;
         var lineStart = ImGui.GetWindowPos().X + ImGui.GetCursorStartPos().X - ImGui.GetScrollX();
-        if (cardDepth > 0)
+        if (cardDepth > cardFloor)
         {
             lineStart = cards[cardDepth - 1].Min.X + Px(Style.CardPadding);
         }
@@ -112,6 +117,12 @@ public sealed partial class ArFrame : IDisposable
             EndCard();
         }
 
+        if (metricPushes > 0)
+        {
+            ImGui.PopStyleVar(metricPushes);
+            metricPushes = 0;
+        }
+
         bodyFont.Dispose();
         bodyFont = default;
         NativeStyle.Pop(pushes);
@@ -136,12 +147,31 @@ public sealed partial class ArFrame : IDisposable
         DeltaSeconds = ImGui.GetIO().DeltaTime;
         ReducedMotion = reducedMotion;
         cardDepth = 0;
+        cardFloor = 0;
+        cardOrdinal = 0;
+        settingsBlockDepth = 0;
+        dependentIndent = 0f;
+        tooltipDepth = 0;
         pushes = NativeStyle.Push(style, Scale);
 
         // The body face, when the theme names one, for everything drawn in this scope.
         host.Fonts.Update(style);
         bodyFont = new FontScope(host.Fonts.For(FontRole.Body));
+
+        // One row height for every inline control, native ones included: the frame padding makes a
+        // stock field as tall as ArsenalUI's controls, so ImGui.AlignTextToFramePadding centres
+        // plain text on them. The vertical item spacing is the theme's normal step.
+        var padding = MathF.Max(0f, (ControlHeight - ImGui.GetFontSize()) * 0.5f);
+        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(ImGui.GetStyle().FramePadding.X, padding));
+        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(ImGui.GetStyle().ItemSpacing.X, Px(style.SpaceItem)));
+        metricPushes = 2;
     }
+
+    /// <summary>
+    /// The height every inline control of a row shares: buttons, switches, chips, segmented
+    /// controls, combos and fields, so a row has one centre line.
+    /// </summary>
+    public float ControlHeight => MathF.Max(Px(MathF.Max(Style.FieldHeight, Style.ButtonHeight)), ImGui.GetFontSize() + Px(Style.SpaceUnit * 2f));
 
     private void ThrowIfClosed()
     {
@@ -162,5 +192,8 @@ public sealed partial class ArFrame : IDisposable
         public float Width;
         public bool Emphasis;
         public bool Split;
+        public bool Hidden;
+        public int Key;
+        public int ShownAtStart;
     }
 }

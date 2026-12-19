@@ -132,6 +132,17 @@ public abstract partial class ArsenalWindow
 
     internal int TourIndex { get; set; }
 
+    /// <summary>The height the tour's card needed when drawn last; its card grows to its content.</summary>
+    internal float TourCardHeight { get; set; }
+
+    /// <summary>Ends a running tour when the window closes, so it does not wait there on reopening.</summary>
+    /// <remarks>Call the base when overriding.</remarks>
+    public override void OnClose()
+    {
+        Tour = null;
+        base.OnClose();
+    }
+
     internal Dictionary<string, (System.Numerics.Vector2 Min, System.Numerics.Vector2 Max)> TourTargets { get; } = new(StringComparer.Ordinal);
 
     internal void ForgetDrawer()

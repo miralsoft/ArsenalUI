@@ -12,6 +12,7 @@
     "font.display": "oxanium",
     "font.body": "inter",
     "font.numeric": "jetbrains-mono",
+    "type.scale": 1.08,
 
     "surface.desk": "#08090B",
     "surface.window": "#111317",

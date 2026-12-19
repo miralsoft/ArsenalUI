@@ -1,4 +1,5 @@
 using System.Numerics;
+using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
 
 namespace ArsenalUI;
@@ -14,7 +15,13 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
 
+
+        SpaceBeforeSection();
         using var font = Font(FontRole.Heading);
         var lineHeight = ImGui.GetTextLineHeight();
         var tang = new Vector2(Px(3f), lineHeight * 0.72f);
@@ -27,6 +34,6 @@ public sealed partial class ArFrame
             Style.House.Fill);
 
         ImGui.SetCursorScreenPos(min + new Vector2(tang.X + gap, 0f));
-        Styled(text, Style.Title, Style.DisplayUpper);
+        Styled(Label.Visible(text), Style.Title, Style.DisplayUpper);
     }
 }

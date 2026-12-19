@@ -24,7 +24,7 @@ public sealed partial class ArFrame
 
         using (Font(FontRole.Display))
         {
-            Styled(text, Style.Title, Style.DisplayUpper);
+            Styled(Label.Visible(text), Style.Title, Style.DisplayUpper);
         }
 
         if (subtitle is not null)
@@ -36,6 +36,51 @@ public sealed partial class ArFrame
         ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 3f)));
     }
 
+    /// <summary>
+    /// Vertical space from the theme's spacing scale. Components already keep this spacing
+    /// themselves; use it where a plugin's own layout needs a step of the same scale.
+    /// </summary>
+    /// <param name="size">The step: tight, normal or section.</param>
+    public void Space(Spacing size = Spacing.Item)
+    {
+        ThrowIfClosed();
+        var step = size switch
+        {
+            Spacing.Tight => Style.SpaceTight,
+            Spacing.Section => Style.SpaceSection,
+            _ => Style.SpaceItem,
+        };
+
+        // ImGui adds the item spacing before and after the space, so only the rest is drawn.
+        var rest = Px(step) - (ImGui.GetStyle().ItemSpacing.Y * 2f);
+        if (rest > 0f)
+        {
+            ImGui.Dummy(new Vector2(0f, rest));
+        }
+    }
+
+    /// <summary>
+    /// The longest line running text should have, about eighty characters: a paragraph across a
+    /// wide window is hard to follow from the end of one line to the start of the next.
+    /// </summary>
+    internal static float ReadableLine => ImGui.GetFontSize() * 40f;
+
+    /// <summary>The wrap position for running text from the cursor: the available width, at most a readable line.</summary>
+    internal float ReadableWrap() => ImGui.GetCursorPosX() + MathF.Min(AvailableWidth(), ReadableLine);
+
+    /// <summary>The section step before a heading, unless the heading opens its window or card.</summary>
+    private void SpaceBeforeSection()
+    {
+        var y = ImGui.GetCursorScreenPos().Y;
+        var top = cardDepth > cardFloor
+            ? cards[cardDepth - 1].Min.Y + Px(Style.CardPadding)
+            : ImGui.GetWindowPos().Y + ImGui.GetCursorStartPos().Y - ImGui.GetScrollY();
+        if (y > top + Px(2f))
+        {
+            Space(Spacing.Section);
+        }
+    }
+
     /// <summary>Vertical space of the theme's gap, between cards and sections.</summary>
     public void Gap()
     {
@@ -43,11 +88,54 @@ public sealed partial class ArFrame
         ImGui.Dummy(new Vector2(0f, Px(Style.Gap)));
     }
 
+    /// <summary>
+    /// Plain text on a row with controls: centred on the row's controls whether it comes before or
+    /// after them, where <c>ImGui.TextUnformatted</c> would sit at the top of the row.
+    /// </summary>
+    /// <param name="text">The text; anything after "##" is not shown.</param>
+    /// <param name="color">Its colour, or null for the body text colour.</param>
+    public void RowText(string text, uint? color = null)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
+        // As tall as the row's controls with the text on their centre line, before or after them.
+        var shown = Label.Visible(text);
+        var size = ImGui.CalcTextSize(shown);
+        ImGui.AlignTextToFramePadding();
+        var min = ImGui.GetCursorScreenPos();
+        var height = MathF.Max(ControlHeight, size.Y);
+        ImGui.Dummy(new Vector2(size.X, height));
+        ImGui.GetWindowDrawList().AddText(min + new Vector2(0f, (height - size.Y) * 0.5f), color ?? Style.Text, shown);
+    }
+
+    /// <summary>
+    /// One line of text drawn into the draw list and held by a dummy, centred on the item before it
+    /// on the line: ImGui's text item would add the row's frame padding on top of that centring.
+    /// </summary>
+    private static void InlineText(ReadOnlySpan<char> text, uint color)
+    {
+        var size = ImGui.CalcTextSize(text);
+        CentreOnLine(size.Y);
+        var min = ImGui.GetCursorScreenPos();
+        ImGui.Dummy(size);
+        ImGui.GetWindowDrawList().AddText(min, color, text);
+    }
+
     /// <summary>A small muted line, for captions and the labels above fields.</summary>
     public void Caption(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
         using (Font(FontRole.Small))
         {
             Styled(Label.Visible(text), Style.TextMuted, upper: false);
@@ -59,8 +147,13 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
         ImGui.PushStyleColor(ImGuiCol.Text, color ?? Style.TextSecondary);
-        ImGui.PushTextWrapPos(0f);
+        ImGui.PushTextWrapPos(ReadableWrap());
         ImGui.TextUnformatted(text);
         ImGui.PopTextWrapPos();
         ImGui.PopStyleColor();
@@ -86,4 +179,17 @@ public sealed partial class ArFrame
         ImGui.GetWindowDrawList().AddText(min, color, shown);
         return size;
     }
+}
+
+/// <summary>The steps of the theme's spacing scale.</summary>
+public enum Spacing
+{
+    /// <summary>A heading and its content, a label and its control.</summary>
+    Tight,
+
+    /// <summary>Rows, controls and the lines of a block.</summary>
+    Item,
+
+    /// <summary>Before a section heading, around a button row, under a progress bar.</summary>
+    Section,
 }

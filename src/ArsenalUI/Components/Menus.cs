@@ -23,28 +23,164 @@ public sealed partial class ArFrame
         return BeginMenu(id);
     }
 
-    /// <summary>Draws the menu <paramref name="id"/> while it is open; close it with <see cref="EndMenu"/>.</summary>
+    /// <summary>
+    /// Draws the menu <paramref name="id"/> while it is open, in the theme's frame like a window's;
+    /// close it with <see cref="EndMenu"/>. The same menu serves context menus, the launcher's and the
+    /// window menu, with <see cref="MenuHeader"/>, <see cref="MenuItem(string, FontAwesomeIcon?, string?, bool, bool)"/>,
+    /// <see cref="MenuSeparator"/> and <see cref="BeginSubmenu"/>.
+    /// </summary>
     public bool BeginMenu(string id)
     {
         ArgumentNullException.ThrowIfNull(id);
         ThrowIfClosed();
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 1.5f)));
         ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(0f, Px(1f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0f);
+        ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
         if (ImGui.BeginPopup(id))
         {
+            MenuFrame();
+            menuDepth++;
             return true;
         }
 
-        ImGui.PopStyleVar(2);
+        ImGui.PopStyleColor();
+        ImGui.PopStyleVar(3);
         return false;
     }
 
-    /// <summary>Ends a menu that <see cref="BeginMenu"/> or <see cref="BeginContextMenu"/> opened.</summary>
+    /// <summary>Ends a menu that <see cref="BeginMenu"/>, <see cref="BeginContextMenu"/> or <see cref="BeginSubmenu"/> opened.</summary>
     public void EndMenu()
     {
         ThrowIfClosed();
+
+        // An entry chosen in a submenu closes the whole chain, as a menu does.
+        if (closeMenus)
+        {
+            ImGui.CloseCurrentPopup();
+        }
+
         ImGui.EndPopup();
-        ImGui.PopStyleVar(2);
+        ImGui.PopStyleColor();
+        ImGui.PopStyleVar(3);
+        menuDepth = Math.Max(0, menuDepth - 1);
+        if (menuDepth == 0)
+        {
+            closeMenus = false;
+        }
+    }
+
+    /// <summary>
+    /// A submenu: an entry with a chevron that opens the menu beside it while hovered. Draw its
+    /// entries and close it with <see cref="EndMenu"/> while it returns true. Choosing an entry in it
+    /// closes every menu of the chain.
+    /// </summary>
+    /// <param name="label">The text; anything after "##" is identifier only.</param>
+    /// <param name="icon">An icon, or null.</param>
+    /// <param name="enabled">Whether it can be opened.</param>
+    public bool BeginSubmenu(string label, FontAwesomeIcon? icon = null, bool enabled = true)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        ThrowIfClosed();
+        var (min, max, hovered) = MenuRow(label, icon, null, false, enabled, out _);
+        var c = new Vector2(max.X - Px(Style.SpaceUnit * 4f), (min.Y + max.Y) * 0.5f);
+        var w = Px(3.5f);
+        var ink = !enabled ? Style.TextFaint : hovered ? Style.AccentText : Style.TextMuted;
+        var stroke = MathF.Max(1f, Px(Style.LineWidth) * 1.5f);
+        ImGui.GetWindowDrawList().AddLine(c + new Vector2(-w * 0.5f, -w), c + new Vector2(w * 0.5f, 0f), ink, stroke);
+        ImGui.GetWindowDrawList().AddLine(c + new Vector2(w * 0.5f, 0f), c + new Vector2(-w * 0.5f, w), ink, stroke);
+
+        // The row and its popup share the label as id, as ImGui's own menus do.
+        if (enabled && hovered && !ImGui.IsPopupOpen(label))
+        {
+            ImGui.SetNextWindowPos(new Vector2(max.X + Px(Style.SpaceUnit), min.Y - Px(Style.SpaceUnit * 1.5f)));
+            ImGui.OpenPopup(label);
+        }
+
+        // Another entry of this menu hovered: the submenu closes from inside, the only way ImGui allows.
+        var elsewhere = ImGui.IsWindowHovered() && !hovered;
+        if (elsewhere && ImGui.BeginPopup(label))
+        {
+            ImGui.CloseCurrentPopup();
+            ImGui.EndPopup();
+            return false;
+        }
+
+        return BeginMenu(label);
+    }
+
+    /// <summary>
+    /// A small header at the top of a menu: an icon and a name in muted small capitals, for example
+    /// the plugin a launcher menu belongs to; a separator follows it.
+    /// </summary>
+    /// <param name="title">The name.</param>
+    /// <param name="icon">An icon, or null.</param>
+    public void MenuHeader(string title, FontAwesomeIcon? icon = null)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+        ThrowIfClosed();
+        using (Font(FontRole.Small))
+        {
+            var lineHeight = ImGui.GetTextLineHeight();
+            var width = MathF.Max(Px(220f), AvailableWidth());
+            var height = lineHeight + Px(Style.SpaceUnit * 3f);
+            var min = ImGui.GetCursorScreenPos();
+            ImGui.Dummy(new Vector2(width, height));
+            var drawList = ImGui.GetWindowDrawList();
+            var x = min.X + Px(Style.SpaceUnit * 3f);
+            if (icon is { } i)
+            {
+                DrawIconSized(drawList, i, new Vector2(x + (lineHeight * 0.5f), min.Y + (height * 0.5f)), Style.HouseText, lineHeight);
+                x += lineHeight + Px(Style.SpaceUnit * 2f);
+            }
+
+            Span<char> upper = stackalloc char[Math.Min(title.Length, MaxStackText)];
+            title.AsSpan(0, upper.Length).ToUpperInvariant(upper);
+            drawList.AddText(new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), Style.TextMuted, upper);
+        }
+
+        MenuSeparator();
+    }
+
+    /// <summary>The menu's frame: the theme's shape and popup colour with the house line, at last frame's size.</summary>
+    private void MenuFrame()
+    {
+        var pos = ImGui.GetWindowPos();
+        var size = ImGui.GetWindowSize();
+        FloatingFrame(ImGui.GetWindowDrawList(), pos, pos + size);
+    }
+
+    private int menuDepth;
+    private bool closeMenus;
+
+    /// <summary>
+    /// An on/off entry of a menu: a row with a box on the right, a tick in it when on and empty when
+    /// off, so the state reads by shape. A click flips it and leaves the menu open.
+    /// </summary>
+    /// <param name="label">The text; anything after "##" is identifier only.</param>
+    /// <param name="on">The current state.</param>
+    /// <param name="icon">An icon, or null.</param>
+    /// <param name="enabled">Whether it can be changed.</param>
+    /// <returns>True on the frame it is clicked; flip the state then.</returns>
+    public bool MenuCheck(string label, bool on, FontAwesomeIcon? icon = null, bool enabled = true)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        ThrowIfClosed();
+        var (min, max, hovered) = MenuRow(label, icon, null, false, enabled, out var clicked);
+        var box = ImGui.GetTextLineHeight() * 0.8f;
+        var boxMin = new Vector2(max.X - Px(Style.SpaceUnit * 3f) - box, ((min.Y + max.Y) * 0.5f) - (box * 0.5f));
+        var drawList = ImGui.GetWindowDrawList();
+        if (on)
+        {
+            painter.Fill(drawList, boxMin, boxMin + new Vector2(box), Style.Shape, CornersFor(Style.BadgeCorner * 0.5f), 0f, enabled ? Style.Accent.Fill : Style.Edge);
+            Glyphs.Check(drawList, boxMin + new Vector2(box * 0.15f), box * 0.7f, Style.Accent.Text, Px(1.8f));
+        }
+        else
+        {
+            painter.Stroke(drawList, boxMin, boxMin + new Vector2(box), Style.Shape, CornersFor(Style.BadgeCorner * 0.5f), Px(0.5f), hovered ? Style.AccentLine : Style.Edge, Px(1.5f));
+        }
+
+        return clicked;
     }
 
     /// <summary>
@@ -60,20 +196,48 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
+        MenuRow(label, icon, shortcut, danger, enabled, out var clicked);
+        if (clicked)
+        {
+            ImGui.CloseCurrentPopup();
+            closeMenus = menuDepth > 1;
+        }
+
+        return clicked;
+    }
+
+    /// <summary>
+    /// One row of a menu: hover fill with the accent bar on the left like the navigation rail, the
+    /// icon, the text and an optional shortcut on the right; the hand cursor where it can be chosen.
+    /// </summary>
+    private (Vector2 Min, Vector2 Max, bool Hovered) MenuRow(string label, FontAwesomeIcon? icon, string? shortcut, bool danger, bool enabled, out bool clicked)
+    {
         var text = Label.Visible(label);
         var lineHeight = ImGui.GetTextLineHeight();
         var height = lineHeight + Px(Style.SpaceUnit * 3f);
         var width = MathF.Max(Px(220f), AvailableWidth());
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(label, new Vector2(width, height)) && enabled;
+        var max = min + new Vector2(width, height);
+        if (!enabled)
+        {
+            ImGui.BeginDisabled();
+        }
+
+        clicked = Clickable(label, new Vector2(width, height)) && enabled;
         var hovered = enabled && ImGui.IsItemHovered();
+        if (!enabled)
+        {
+            ImGui.EndDisabled();
+        }
+
         var drawList = ImGui.GetWindowDrawList();
         if (hovered)
         {
-            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, danger ? Style.Danger.Fill : Style.AccentSoft);
+            painter.Fill(drawList, min, max, Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, danger ? Style.Danger.Fill : Style.AccentSoft);
+            drawList.AddRectFilled(min + new Vector2(0f, height * 0.2f), new Vector2(min.X + Px(3f), max.Y - (height * 0.2f)), danger ? Style.Danger.Text : Style.Accent.Fill);
         }
 
-        var ink = !enabled ? Style.TextFaint : danger ? (hovered ? Style.Danger.Text : Style.Danger.Text) : hovered ? Style.AccentText : Style.Text;
+        var ink = !enabled ? Style.TextFaint : danger ? Style.Danger.Text : hovered ? Style.AccentText : Style.Text;
         var x = min.X + Px(Style.SpaceUnit * 3f);
         if (icon is { } i)
         {
@@ -86,15 +250,10 @@ public sealed partial class ArFrame
         {
             using var font = Font(FontRole.Small);
             var size = ImGui.CalcTextSize(shortcut);
-            drawList.AddText(new Vector2(min.X + width - size.X - Px(Style.SpaceUnit * 3f), min.Y + ((height - size.Y) * 0.5f)), Style.TextMuted, shortcut);
+            drawList.AddText(new Vector2(max.X - size.X - Px(Style.SpaceUnit * 3f), min.Y + ((height - size.Y) * 0.5f)), Style.TextMuted, shortcut);
         }
 
-        if (clicked)
-        {
-            ImGui.CloseCurrentPopup();
-        }
-
-        return clicked;
+        return (min, max, hovered);
     }
 
     /// <summary>A thin line between groups of menu entries.</summary>

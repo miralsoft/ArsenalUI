@@ -19,7 +19,7 @@
     Package ids the package may depend on; none by default.
 
 .EXAMPLE
-    .\tools\Test-Package.ps1 -Path .\out\ArsenalUI.1.1.0.nupkg -Assembly ArsenalUI.dll, ArsenalUI.Core.dll
+    .\tools\Test-Package.ps1 -Path .\out\ArsenalUI.1.2.0.nupkg -Assembly ArsenalUI.dll, ArsenalUI.Core.dll
 #>
 [CmdletBinding()]
 param (

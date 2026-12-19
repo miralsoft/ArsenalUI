@@ -72,63 +72,7 @@ public sealed partial class ArFrame
     public bool ListItem(string title, string? subtitle = null, FontAwesomeIcon? icon = null, uint? gameIcon = null, string? trailing = null, bool selected = false)
     {
         ArgumentNullException.ThrowIfNull(title);
-        ThrowIfClosed();
-        var lineHeight = ImGui.GetTextLineHeight();
-        float smallHeight;
-        using (Font(FontRole.Small))
-        {
-            smallHeight = ImGui.GetTextLineHeight();
-        }
-
-        var height = lineHeight + (subtitle is null ? 0f : smallHeight) + Px(Style.SpaceUnit * 4f);
-        var width = AvailableWidth();
-        var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton(title, new Vector2(width, height));
-        var hovered = ImGui.IsItemHovered();
-        var lit = Animate(ImGui.GetID(title), hovered || selected);
-        var drawList = ImGui.GetWindowDrawList();
-        if (lit > 0f)
-        {
-            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner), 0f, PackedColor.Fade(selected ? Style.AccentSoft : Style.Card, lit));
-        }
-
-        if (selected)
-        {
-            drawList.AddRectFilled(min + new Vector2(0f, height * 0.2f), min + new Vector2(Px(3f), height * 0.8f), Style.Accent.Fill);
-        }
-
-        var x = min.X + Px(Style.SpaceUnit * 3f);
-        var lead = height - Px(Style.SpaceUnit * 3f);
-        if (gameIcon is { } id)
-        {
-            var after = ImGui.GetCursorScreenPos();
-            ImGui.SetCursorScreenPos(new Vector2(x, min.Y + ((height - lead) * 0.5f)));
-            GameIcon(id, lead / Scale);
-            ImGui.SetCursorScreenPos(after);
-            x += lead + Px(Style.SpaceUnit * 3f);
-        }
-        else if (icon is { } fa)
-        {
-            DrawIcon(drawList, fa, new Vector2(x + (lineHeight * 0.5f), min.Y + (height * 0.5f)), selected ? Style.AccentText : Style.TextMuted);
-            x += lineHeight + Px(Style.SpaceUnit * 3f);
-        }
-
-        var top = min.Y + Px(Style.SpaceUnit * 2f);
-        drawList.AddText(new Vector2(x, top), selected ? Style.AccentText : Style.Text, title);
-        if (subtitle is not null)
-        {
-            using var font = Font(FontRole.Small);
-            drawList.AddText(new Vector2(x, top + lineHeight), Style.TextMuted, subtitle);
-        }
-
-        if (trailing is not null)
-        {
-            using var font = Font(FontRole.Numeric);
-            var size = ImGui.CalcTextSize(trailing);
-            drawList.AddText(new Vector2(min.X + width - size.X - Px(Style.SpaceUnit * 3f), min.Y + ((height - size.Y) * 0.5f)), Style.TextSecondary, trailing);
-        }
-
-        return clicked;
+        return ListItem(new ListEntry(title) { Subtitle = subtitle, Icon = icon, GameIcon = gameIcon, Trailing = trailing, Selected = selected });
     }
 
     /// <summary>
@@ -563,8 +507,21 @@ public sealed partial class ArFrame
     public void Callout(string title, string text, CalloutKind kind = CalloutKind.Info)
     {
         ArgumentNullException.ThrowIfNull(title);
+        CalloutCore(title, text, kind);
+    }
+
+    /// <summary>A callout without a title: the notice in a sentence or two, with the kind's bar and icon.</summary>
+    public void Callout(string text, CalloutKind kind) => CalloutCore(null, text, kind);
+
+    private void CalloutCore(string? title, string text, CalloutKind kind)
+    {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
         var (edge, ink) = kind switch
         {
             CalloutKind.Success => (Style.Ok.Fill, Style.Ok.Text),
@@ -583,8 +540,9 @@ public sealed partial class ArFrame
         // Measured first and the background drawn before the text: a callout may sit inside a
         // card, whose channels are in use, so it cannot draw behind itself afterwards.
         var textLeft = min.X + pad + Px(3f) + icon + Px(Style.SpaceUnit * 3f);
-        var wrap = MathF.Max(Px(40f), min.X + width - pad - textLeft);
-        var textHeight = ImGui.CalcTextSize(title, false, wrap).Y + ImGui.GetStyle().ItemSpacing.Y + ImGui.CalcTextSize(text, false, wrap).Y;
+        var wrap = MathF.Min(MathF.Max(Px(40f), min.X + width - pad - textLeft), ReadableLine);
+        var titleHeight = title is null ? 0f : ImGui.CalcTextSize(title, false, wrap).Y + ImGui.GetStyle().ItemSpacing.Y;
+        var textHeight = titleHeight + ImGui.CalcTextSize(text, false, wrap).Y;
         var max = new Vector2(min.X + width, min.Y + textHeight + (pad * 2f));
         painter.Fill(drawList, min, max, Style.Shape, CornersFor(Style.ChipCorner), 0f, PackedColor.Fade(edge, 0.14f));
         drawList.AddRectFilled(min, new Vector2(min.X + Px(3f), max.Y), edge);
@@ -608,10 +566,14 @@ public sealed partial class ArFrame
 
         ImGui.SetCursorScreenPos(new Vector2(iconMin.X + icon + Px(Style.SpaceUnit * 3f), min.Y + pad));
         ImGui.BeginGroup();
-        ImGui.PushTextWrapPos(min.X + width - pad - ImGui.GetWindowPos().X);
-        ImGui.PushStyleColor(ImGuiCol.Text, ink);
-        ImGui.TextUnformatted(title);
-        ImGui.PopStyleColor();
+        ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + wrap);
+        if (title is not null)
+        {
+            ImGui.PushStyleColor(ImGuiCol.Text, ink);
+            ImGui.TextUnformatted(title);
+            ImGui.PopStyleColor();
+        }
+
         ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
         ImGui.TextUnformatted(text);
         ImGui.PopStyleColor();

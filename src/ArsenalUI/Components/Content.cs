@@ -165,7 +165,7 @@ public sealed partial class ArFrame
             }
 
             drawList.PopClipRect();
-            ImGui.BeginTooltip();
+            BeginThemedTooltip(360f);
             if (labels is not null && index < labels.Count)
             {
                 ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), labels[index]);
@@ -181,7 +181,7 @@ public sealed partial class ArFrame
                 }
             }
 
-            ImGui.EndTooltip();
+            EndThemedTooltip();
             return;
         }
 
@@ -218,7 +218,7 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(blocks);
         ThrowIfClosed();
         var min = ImGui.GetCursorScreenPos();
-        var right = min.X + AvailableWidth();
+        var right = min.X + MathF.Min(AvailableWidth(), ReadableLine);
         var drawList = ImGui.GetWindowDrawList();
         var y = min.Y;
         var gap = Px(Style.SpaceUnit * 2f);
@@ -343,7 +343,7 @@ public sealed partial class ArFrame
         {
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
-            if (ImGui.InvisibleButton("##item", new Vector2(width, rowHeight)))
+            if (Clickable("##item", new Vector2(width, rowHeight)))
             {
                 done[i] = !done[i];
                 changed = true;

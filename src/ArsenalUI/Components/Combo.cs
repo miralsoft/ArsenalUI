@@ -19,6 +19,11 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(label);
         ArgumentNullException.ThrowIfNull(items);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return false;
+        }
+
 
         FieldLabel(label);
         var (min, max) = FieldRect();
@@ -26,7 +31,7 @@ public sealed partial class ArFrame
         var current = index >= 0 && index < items.Count ? items[index] : string.Empty;
 
         ImGui.PushID(label);
-        var clicked = ImGui.InvisibleButton("##field", size);
+        var clicked = Clickable("##field", size);
         var hovered = ImGui.IsItemHovered();
         if (clicked)
         {
@@ -56,7 +61,7 @@ public sealed partial class ArFrame
                 ImGui.PushID(i);
                 var rowMin = ImGui.GetCursorScreenPos();
                 var rowSize = new Vector2(AvailableWidth(), rowHeight);
-                if (ImGui.InvisibleButton("##row", rowSize))
+                if (Clickable("##row", rowSize))
                 {
                     changed = i != index;
                     index = i;

@@ -20,15 +20,21 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return false;
+        }
+
 
         var text = Label.Visible(label);
         var textSize = ImGui.CalcTextSize(text);
         var track = new Vector2(Px(Style.SwitchWidth), Px(Style.SwitchHeight));
         var gap = text.IsEmpty ? 0f : Px(Style.SpaceUnit * 2f);
-        var height = MathF.Max(track.Y, textSize.Y);
+        var height = MathF.Max(ControlHeight, textSize.Y);
+        ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
 
-        var changed = ImGui.InvisibleButton(label, new Vector2(track.X + gap + textSize.X, height));
+        var changed = Clickable(label, new Vector2(track.X + gap + textSize.X, height));
         if (changed)
         {
             value = !value;

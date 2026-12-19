@@ -1,7 +1,6 @@
 using System.Numerics;
 using ArsenalUI.Core.Geometry;
 using ArsenalUI.Core.Motion;
-using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
 
 namespace ArsenalUI;
@@ -43,14 +42,14 @@ public sealed partial class ArFrame
         painter.Fill(drawList, pos, barMax, Style.Shape, new Corners(corners.TopLeft, corners.TopRight, 0f, 0f), line, Faded(Style.TitleBar, alpha));
 
         var pad = Px(Style.SpaceUnit * 3.5f);
-        var diamond = Px(10f);
-        Glyphs.Diamond(drawList, new Vector2(pos.X + pad, pos.Y + ((barHeight - diamond) * 0.5f)), diamond, Style.House.Fill, filled: true, line);
+        var diamond = TitleMarkSize(window, Px(10f));
+        TitleMark(window, drawList, new Vector2(pos.X + pad, pos.Y + ((barHeight - diamond) * 0.5f)), diamond, line);
         using (Font(FontRole.Heading))
         {
-            var size = Measure(window.Title, Style.DisplayUpper);
+            var size = Measure(window.Title, TitleUpper(window));
             ImGui.SetCursorScreenPos(new Vector2(pos.X + pad + diamond + Px(Style.SpaceUnit * 2.5f), pos.Y + ((barHeight - size.Y) * 0.5f)));
             ImGui.PushClipRect(pos, max, true);
-            Styled(window.Title, Style.Title, Style.DisplayUpper);
+            Styled(window.Title, Style.Title, TitleUpper(window));
             ImGui.PopClipRect();
         }
 
@@ -66,14 +65,24 @@ public sealed partial class ArFrame
         var height = Px(Style.TitleBarHeight) * 0.8f;
         var pad = Px(Style.SpaceUnit * 3.5f);
         var button = height * 0.72f;
-        var buttons = (window.AllowPinning ? 3 : 2) * (button + Px(Style.SpaceUnit));
+        var compactButtons = 0;
+        for (var i = 0; i < window.Buttons.Count; i++)
+        {
+            if (window.Buttons[i].ShowWhenCompact)
+            {
+                compactButtons++;
+            }
+        }
+
+        var buttons = ((window.HasWindowOptions ? 3 : 2) + compactButtons) * (button + Px(Style.SpaceUnit));
+        var status = window.CompactStatusWidth > 0f ? window.CompactStatusWidth + pad : 0f;
         Vector2 titleSize;
         using (Font(FontRole.Heading))
         {
-            titleSize = Measure(window.Title, Style.DisplayUpper);
+            titleSize = Measure(window.Title, TitleUpper(window));
         }
 
-        return new Vector2(pad + Px(10f) + Px(Style.SpaceUnit * 2.5f) + titleSize.X + pad + buttons + (pad * 0.5f), height);
+        return new Vector2(pad + TitleMarkSize(window, Px(10f)) + Px(Style.SpaceUnit * 2.5f) + titleSize.X + pad + status + buttons + (pad * 0.5f), height);
     }
 
     private static float Lerp(float a, float b, float t) => a + ((b - a) * t);

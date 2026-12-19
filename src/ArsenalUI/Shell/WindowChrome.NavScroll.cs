@@ -10,7 +10,7 @@ public sealed partial class ArFrame
     /// bar on its right edge whose thumb can be dragged, and the current page brought into view when
     /// it changes. Returns the scroll offset and the width the bar takes from the rows.
     /// </summary>
-    private float NavRailScroll(ArsenalWindow window, Vector2 min, Vector2 max, float contentHeight, float step, out float barWidth)
+    private float NavRailScroll(ArsenalWindow window, Vector2 min, Vector2 max, float contentHeight, float pageTop, float step, out float barWidth)
     {
         var view = MathF.Max(1f, max.Y - min.Y);
         var maxScroll = MathF.Max(0f, contentHeight - view);
@@ -27,7 +27,7 @@ public sealed partial class ArFrame
         if (window.NavScrolledTo != window.Page)
         {
             window.NavScrolledTo = window.Page;
-            var rowTop = window.Page * step;
+            var rowTop = pageTop;
             if (rowTop < scroll)
             {
                 scroll = rowTop;
@@ -83,6 +83,34 @@ public sealed partial class ArFrame
     }
 
     /// <summary>A fade at each edge of the rail's list with more pages beyond it; drawn over the rows.</summary>
+    /// <summary>Whether entry <paramref name="index"/> opens a group: it has one, and the entry before it does not share it.</summary>
+    private static bool NavGroupStarts(ArsenalWindow window, int index)
+    {
+        var group = window.Navigation[index].Group;
+        return group is not null && (index == 0 || !string.Equals(window.Navigation[index - 1].Group, group, StringComparison.Ordinal));
+    }
+
+    /// <summary>A group heading: small capitals in the muted colour, or a thin rule while the rail is folded.</summary>
+    private void NavGroupHeading(ImDrawListPtr drawList, string group, int index, Vector2 min, float width, float height, bool showLabels, float fold)
+    {
+        if (showLabels)
+        {
+            using var font = Font(FontRole.Small);
+            Span<char> upper = stackalloc char[Math.Min(group.Length, MaxStackText)];
+            group.AsSpan(0, upper.Length).ToUpperInvariant(upper);
+            var lineHeight = ImGui.GetTextLineHeight();
+            var ink = Core.Colors.PackedColor.Fade(Style.TextMuted, 1f - (fold * 2f));
+            drawList.AddText(new Vector2(min.X + Px(Style.SpaceUnit * 3.5f), min.Y + height - lineHeight - Px(Style.SpaceUnit * 1.5f)), ink, upper);
+            return;
+        }
+
+        if (index > 0)
+        {
+            var y = min.Y + (height * 0.5f);
+            drawList.AddLine(new Vector2(min.X + Px(Style.SpaceUnit * 2f), y), new Vector2(min.X + width - Px(Style.SpaceUnit * 2f), y), Style.Rule, Px(Style.LineWidth));
+        }
+    }
+
     private void NavRailFades(ArsenalWindow window, Vector2 min, Vector2 max, float contentHeight, float barWidth)
     {
         var maxScroll = MathF.Max(0f, contentHeight - (max.Y - min.Y));

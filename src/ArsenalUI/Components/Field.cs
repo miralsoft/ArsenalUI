@@ -26,6 +26,11 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(label);
         ArgumentNullException.ThrowIfNull(value);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return false;
+        }
+
 
         FieldLabel(label);
         var (min, max) = FieldRect();
@@ -72,7 +77,7 @@ public sealed partial class ArFrame
             var clearMin = new Vector2(max.X - clearSize, min.Y);
             ImGui.SetCursorScreenPos(clearMin);
             ImGui.PushID(id);
-            if (ImGui.InvisibleButton("##clear", new Vector2(clearSize)))
+            if (Clickable("##clear", new Vector2(clearSize)))
             {
                 value = string.Empty;
                 changed = true;
@@ -109,8 +114,13 @@ public sealed partial class ArFrame
         ImGui.PopStyleColor();
     }
 
+    // The width a plugin set for the field with ImGui.SetNextItemWidth, read before the label above
+    // the field takes it as its own; -1 when no label came first.
+    private float pendingFieldWidth = -1f;
+
     private void FieldLabel(string label)
     {
+        pendingFieldWidth = ImGui.CalcItemWidth();
         if (!Label.Visible(label).IsEmpty)
         {
             Caption(label);
@@ -120,9 +130,11 @@ public sealed partial class ArFrame
 
     private (Vector2 Min, Vector2 Max) FieldRect()
     {
+        ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
-        var width = MathF.Max(Px(60f), ImGui.CalcItemWidth());
-        return (min, min + new Vector2(width, Px(Style.FieldHeight)));
+        var width = MathF.Max(Px(60f), pendingFieldWidth >= 0f ? pendingFieldWidth : ImGui.CalcItemWidth());
+        pendingFieldWidth = -1f;
+        return (min, min + new Vector2(width, ControlHeight));
     }
 
     private void DrawFieldShape(string id, Vector2 min, Vector2 max, bool error = false)

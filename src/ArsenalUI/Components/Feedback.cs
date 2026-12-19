@@ -1,7 +1,21 @@
 using System.Numerics;
+using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
 
 namespace ArsenalUI;
+
+/// <summary>Which button of a <see cref="ArFrame.DialogButtons"/> pair was clicked this frame.</summary>
+public enum DialogChoice
+{
+    /// <summary>Neither.</summary>
+    None,
+
+    /// <summary>The primary action.</summary>
+    Primary,
+
+    /// <summary>The secondary action, usually cancel.</summary>
+    Secondary,
+}
 
 /// <summary>What the player did with a confirm dialog this frame.</summary>
 public enum ConfirmResult
@@ -18,6 +32,40 @@ public enum ConfirmResult
 
 public sealed partial class ArFrame
 {
+
+    /// <summary>
+    /// The buttons that end a dialog: the secondary action as a quiet button, then the primary one
+    /// filled, flush right, with the same order and spacing in every dialog.
+    /// </summary>
+    /// <param name="primary">The primary action, a verb: "Save", "Delete".</param>
+    /// <param name="secondary">The secondary action, usually "Cancel".</param>
+    /// <param name="primaryEnabled">Whether the primary action can be clicked now.</param>
+    /// <param name="destructive">Draws the primary action as a danger button.</param>
+    public DialogChoice DialogButtons(string primary, string secondary, bool primaryEnabled = true, bool destructive = false)
+    {
+        ArgumentNullException.ThrowIfNull(primary);
+        ArgumentNullException.ThrowIfNull(secondary);
+        ThrowIfClosed();
+        var gap = Px(Style.SpaceUnit * 2f);
+        var pad = Px(Style.ButtonPaddingX) * 2f;
+        var total = ImGui.CalcTextSize(Label.Visible(primary)).X + ImGui.CalcTextSize(Label.Visible(secondary)).X + (pad * 2f) + gap;
+        var start = ImGui.GetCursorScreenPos();
+        var left = MathF.Max(start.X, RightEdge() - total);
+        ImGui.SetCursorScreenPos(new Vector2(left, start.Y));
+        var choice = DialogChoice.None;
+        if (Button(secondary, ButtonKind.Tonal))
+        {
+            choice = DialogChoice.Secondary;
+        }
+
+        ImGui.SameLine(0f, gap);
+        if (Button(primary, destructive ? ButtonKind.Danger : ButtonKind.Fill, primaryEnabled))
+        {
+            choice = DialogChoice.Primary;
+        }
+
+        return choice;
+    }
 
     /// <summary>Shows <paramref name="text"/> in a themed tooltip while the previous item is hovered.</summary>
     public void Tooltip(string text)
@@ -57,24 +105,41 @@ public sealed partial class ArFrame
         }
     }
 
-    /// <summary>Opens the confirm dialog <paramref name="id"/>; draw it every frame with <see cref="ConfirmDialog"/>.</summary>
+    /// <summary>Opens the confirm dialog <paramref name="id"/>; draw it every frame with <see cref="ConfirmDialog(string, string, string, string, bool)"/>.</summary>
     public void OpenConfirm(string id)
     {
         ArgumentNullException.ThrowIfNull(id);
         ThrowIfClosed();
-        ImGui.OpenPopup(id);
+        var key = ImGui.GetID(id);
+        openDialogs.Add(key);
+        dialogSeen[key] = -1;
     }
+
+    // The frame each open dialog was drawn last; -1 until its first frame. A dialog whose window
+    // was not drawn in the frame before, closed by the launcher or a command, counts as cancelled.
+    private readonly Dictionary<uint, int> dialogSeen = [];
+
+    // The dialogs that are open, by the id they were opened with in their window.
+    private readonly HashSet<uint> openDialogs = [];
+    private readonly Dictionary<uint, string> dialogNames = [];
 
     /// <summary>
     /// A modal question with a cancel and a confirm button. Call it every frame; it shows only after
-    /// <see cref="OpenConfirm"/>. Escape cancels.
+    /// <see cref="OpenConfirm"/>. Its window is darkened underneath and takes no clicks; only cancel,
+    /// confirm or Escape close it.
     /// </summary>
     /// <param name="id">The dialog's identifier, as passed to <see cref="OpenConfirm"/>.</param>
     /// <param name="title">The question, short.</param>
     /// <param name="text">What happens on confirm, in a sentence or two.</param>
     /// <param name="confirm">The confirm button's text, a verb: "Delete", "Reset".</param>
     /// <param name="destructive">Draws the confirm button as a danger button.</param>
-    public ConfirmResult ConfirmDialog(string id, string title, string text, string confirm, bool destructive = false)
+    public ConfirmResult ConfirmDialog(string id, string title, string text, string confirm, bool destructive = false) => ConfirmDialog(id, title, text, confirm, destructive, true);
+
+    /// <summary>
+    /// The confirm dialog, its confirm button greyed while <paramref name="confirmEnabled"/> is false,
+    /// for example while the call a previous confirm started is still running.
+    /// </summary>
+    public ConfirmResult ConfirmDialog(string id, string title, string text, string confirm, bool destructive, bool confirmEnabled)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(title);
@@ -83,14 +148,56 @@ public sealed partial class ArFrame
         ThrowIfClosed();
 
         var result = ConfirmResult.None;
-        var viewport = ImGui.GetMainViewport();
-        ImGui.SetNextWindowPos(viewport.GetCenter(), ImGuiCond.Appearing, new Vector2(0.5f));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 6f)));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, Px(Style.LineWidth));
-        ImGui.PushStyleColor(ImGuiCol.Border, destructive ? Style.Danger.Fill : Style.AccentLine);
-        ImGui.PushStyleColor(ImGuiCol.ModalWindowDimBg, 0x66000000u);
-        if (ImGui.BeginPopupModal(id, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings))
+
+        // Not an ImGui modal: ImGui dims a modal's background at the end of the frame with the
+        // style of the whole game, a pale veil over everything and over the dialog. Nor an ImGui
+        // popup, which closes on a click beside it. A window of its own lies over the plugin's
+        // window and darkens it, taking every click, and the dialog is a window above it; both come
+        // to the front every frame while it is open, so it stays until it is answered.
+        var key = ImGui.GetID(id);
+        if (!openDialogs.Contains(key))
         {
+            return result;
+        }
+
+        var frame = ImGui.GetFrameCount();
+        var seen = dialogSeen.GetValueOrDefault(key, -1);
+        if (seen >= 0 && frame - seen > 1)
+        {
+            openDialogs.Remove(key);
+            return ConfirmResult.Cancelled;
+        }
+
+        // Brought to the front only on the frame it opens: focusing a window every frame would
+        // drop every press in every other window, and in its own buttons too.
+        var opening = seen < 0;
+        dialogSeen[key] = frame;
+
+        if (!dialogNames.TryGetValue(key, out var name))
+        {
+            name = "##" + host.PluginId + ".dialog." + key.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            dialogNames[key] = name;
+        }
+
+        var areaMin = currentWindow is not null ? windowMin : ImGui.GetWindowPos();
+        var areaMax = currentWindow is not null ? windowMax : areaMin + ImGui.GetWindowSize();
+        DialogVeil(areaMin, areaMax, opening);
+
+        ImGui.SetNextWindowPos((areaMin + areaMax) * 0.5f, ImGuiCond.Appearing, new Vector2(0.5f));
+        if (opening)
+        {
+            ImGui.SetNextWindowFocus();
+        }
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 6f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
+        ImGui.PushStyleColor(ImGuiCol.WindowBg, 0u);
+        const ImGuiWindowFlags flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoMove;
+        if (ImGui.Begin(name, flags))
+        {
+            // Its frame in the theme's shape, edged in the danger colour for a destructive question.
+            var pos = ImGui.GetWindowPos();
+            var size = ImGui.GetWindowSize();
+            FloatingFrame(ImGui.GetWindowDrawList(), pos, pos + size, null, destructive ? Style.Danger.Fill : null);
             Heading(title);
             ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 2f)));
             ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + Px(360f));
@@ -100,37 +207,115 @@ public sealed partial class ArFrame
             ImGui.PopTextWrapPos();
             ImGui.Dummy(new Vector2(Px(360f), Px(Style.SpaceUnit * 5f)));
 
-            if (Button(host.Texts.Cancel, ButtonKind.Tonal) || ImGui.IsKeyPressed(ImGuiKey.Escape))
+            var choice = DialogButtons(confirm, host.Texts.Cancel, confirmEnabled, destructive);
+            if (choice == DialogChoice.Secondary || ImGui.IsKeyPressed(ImGuiKey.Escape))
             {
                 result = ConfirmResult.Cancelled;
-                ImGui.CloseCurrentPopup();
             }
-
-            ImGui.SameLine();
-            if (Button(confirm, destructive ? ButtonKind.Danger : ButtonKind.Fill))
+            else if (choice == DialogChoice.Primary)
             {
                 result = ConfirmResult.Confirmed;
-                ImGui.CloseCurrentPopup();
             }
-
-            ImGui.EndPopup();
         }
 
-        ImGui.PopStyleColor(2);
+        ImGui.End();
+        ImGui.PopStyleColor();
         ImGui.PopStyleVar(2);
+        if (result != ConfirmResult.None)
+        {
+            openDialogs.Remove(key);
+            dialogSeen.Remove(key);
+        }
+
         return result;
+    }
+
+    /// <summary>
+    /// The veil under an open dialog: a window over <paramref name="min"/> to <paramref name="max"/>
+    /// that darkens it in the window's shape and takes every click.
+    /// </summary>
+    private void DialogVeil(Vector2 min, Vector2 max, bool opening)
+    {
+        veilName ??= "##" + host.PluginId + ".dialog-veil";
+        ImGui.SetNextWindowPos(min);
+        ImGui.SetNextWindowSize(max - min);
+        if (opening)
+        {
+            ImGui.SetNextWindowFocus();
+        }
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
+        // In front on the frame it opens; after that a click on it no longer brings it over the dialog.
+        var flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoMove
+            | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoScrollbar
+            | (opening ? ImGuiWindowFlags.None : ImGuiWindowFlags.NoBringToFrontOnFocus);
+        if (ImGui.Begin(veilName, flags))
+        {
+            painter.Fill(ImGui.GetWindowDrawList(), min, max, Style.Shape, WindowCorners(), 0f, 0x8C000000u);
+            // Takes the clicks meant for the window under it; a click here does nothing.
+            ImGui.InvisibleButton("##veil", Vector2.Max(max - min, Vector2.One));
+        }
+
+        ImGui.End();
+        ImGui.PopStyleVar(2);
+    }
+
+    private string? veilName;
+
+    private void ShowTooltip(ReadOnlySpan<char> text)
+    {
+        BeginThemedTooltip(360f);
+        ImGui.PushStyleColor(ImGuiCol.Text, Style.Text);
+        ImGui.TextUnformatted(text);
+        ImGui.PopStyleColor();
+        EndThemedTooltip();
     }
 
     private void ShowTooltip(string text)
     {
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit * 2f)));
-        ImGui.PushStyleColor(ImGuiCol.Border, Style.AccentLine);
-        ImGui.BeginTooltip();
-        ImGui.PushTextWrapPos(Px(320f));
+        BeginThemedTooltip(360f);
+        ImGui.PushStyleColor(ImGuiCol.Text, Style.Text);
         ImGui.TextUnformatted(text);
-        ImGui.PopTextWrapPos();
-        ImGui.EndTooltip();
         ImGui.PopStyleColor();
-        ImGui.PopStyleVar();
+        EndThemedTooltip();
     }
+
+    /// <summary>
+    /// Opens a tooltip in the theme's look: its own frame in the theme's shape and popup colour, the
+    /// theme's padding, text wrapped at <paramref name="maxWidth"/>. Cards open under it do not limit
+    /// its width. Close with <see cref="EndThemedTooltip"/>.
+    /// </summary>
+    private void BeginThemedTooltip(float maxWidth)
+    {
+        ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
+        ImGui.PushStyleColor(ImGuiCol.Border, 0u);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3.5f), Px(Style.SpaceUnit * 2.5f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
+        ImGui.BeginTooltip();
+
+        // The frame is drawn first, at the size ImGui fitted last frame; a tooltip is hidden on its
+        // first frame while ImGui measures it, so the frame never shows at a wrong size.
+        var pos = ImGui.GetWindowPos();
+        var size = ImGui.GetWindowSize();
+        FloatingFrame(ImGui.GetWindowDrawList(), pos, pos + size);
+
+        tooltipFloors[tooltipDepth++ & 7] = cardFloor;
+        cardFloor = cardDepth;
+        ImGui.PushTextWrapPos(Px(maxWidth));
+        ImGui.PushItemWidth(Px(maxWidth));
+    }
+
+    /// <summary>Closes a tooltip opened by <see cref="BeginThemedTooltip"/>.</summary>
+    private void EndThemedTooltip()
+    {
+        ImGui.PopItemWidth();
+        ImGui.PopTextWrapPos();
+        cardFloor = tooltipFloors[--tooltipDepth & 7];
+        ImGui.EndTooltip();
+        ImGui.PopStyleVar(2);
+        ImGui.PopStyleColor(2);
+    }
+
+    private readonly int[] tooltipFloors = new int[8];
+    private int tooltipDepth;
 }

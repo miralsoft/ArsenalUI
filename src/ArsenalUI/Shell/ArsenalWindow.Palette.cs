@@ -11,6 +11,9 @@ public sealed record PaletteCommand(string Title, Action Run, FontAwesomeIcon? I
 {
     /// <summary>A shortcut that runs the command while the window has focus, shown in the palette; null for none.</summary>
     public Hotkey? Shortcut { get; init; }
+
+    /// <summary>The width of the shortcut as drawn last time, so it can be set flush right.</summary>
+    internal float ShortcutWidth { get; set; }
 }
 
 public abstract partial class ArsenalWindow

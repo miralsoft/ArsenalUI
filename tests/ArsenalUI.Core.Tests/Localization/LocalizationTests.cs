@@ -65,6 +65,32 @@ public class LocalizationTests
     }
 
     [Fact]
+    public void Every_library_text_is_drawn_somewhere()
+    {
+        // The test above sees a key as used once LibraryText reads it; this one asks whether the
+        // property LibraryText reads it into is used by anything outside LibraryText itself.
+        var root = AppContext.BaseDirectory;
+        while (root is not null && !File.Exists(Path.Combine(root, "ArsenalUI.slnx")))
+        {
+            root = Path.GetDirectoryName(root);
+        }
+
+        Assert.NotNull(root);
+        var texts = Path.Combine(root, "src", "ArsenalUI", "Drawing", "LibraryText.cs");
+        var obj = $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}";
+        var others = string.Concat(LibraryProjects
+            .SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, "src", project), "*.cs", SearchOption.AllDirectories))
+            .Where(path => !path.Contains(obj, StringComparison.Ordinal) && !string.Equals(path, texts, StringComparison.OrdinalIgnoreCase))
+            .Select(File.ReadAllText));
+
+        var unused = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(texts), @"public (?:string|string\[\]|IReadOnlyList<string>) (\w+) \{ get; \}")
+            .Select(match => match.Groups[1].Value)
+            .Where(name => !System.Text.RegularExpressions.Regex.IsMatch(others, @"\." + name + @"\b"))
+            .ToList();
+        Assert.True(unused.Count == 0, "Read but never drawn: " + string.Join(", ", unused));
+    }
+
+    [Fact]
     public void A_missing_language_falls_back_to_English_and_a_missing_key_shows_itself()
     {
         var catalog = TextCatalog.Load("xx");
