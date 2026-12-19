@@ -103,13 +103,27 @@ public sealed partial class ArFrame
             return;
         }
 
-        ImGui.AlignTextToFramePadding();
+        // As tall as the row's controls with the text on their centre line, before or after them.
         var shown = Label.Visible(text);
-        var height = ImGui.GetFrameHeight();
-        CentreOnLine(height);
-        ImGui.PushStyleColor(ImGuiCol.Text, color ?? Style.Text);
-        ImGui.TextUnformatted(shown);
-        ImGui.PopStyleColor();
+        var size = ImGui.CalcTextSize(shown);
+        ImGui.AlignTextToFramePadding();
+        var min = ImGui.GetCursorScreenPos();
+        var height = MathF.Max(ControlHeight, size.Y);
+        ImGui.Dummy(new Vector2(size.X, height));
+        ImGui.GetWindowDrawList().AddText(min + new Vector2(0f, (height - size.Y) * 0.5f), color ?? Style.Text, shown);
+    }
+
+    /// <summary>
+    /// One line of text drawn into the draw list and held by a dummy, centred on the item before it
+    /// on the line: ImGui's text item would add the row's frame padding on top of that centring.
+    /// </summary>
+    private static void InlineText(ReadOnlySpan<char> text, uint color)
+    {
+        var size = ImGui.CalcTextSize(text);
+        CentreOnLine(size.Y);
+        var min = ImGui.GetCursorScreenPos();
+        ImGui.Dummy(size);
+        ImGui.GetWindowDrawList().AddText(min, color, text);
     }
 
     /// <summary>A small muted line, for captions and the labels above fields.</summary>
