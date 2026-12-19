@@ -285,10 +285,20 @@ public sealed partial class ArFrame
             columns = Math.Max(columns, column + 1);
         }
 
+        // The time column holds the times and, under them, the phases' names; nothing crosses it.
         float timeColumn;
         using (Font(FontRole.Small))
         {
-            timeColumn = ImGui.CalcTextSize("-00:00").X + Px(Style.SpaceUnit * 3f);
+            timeColumn = ImGui.CalcTextSize("-00:00").X;
+            if (options.Phases is { } named)
+            {
+                for (var p = 0; p < named.Count; p++)
+                {
+                    timeColumn = MathF.Max(timeColumn, MathF.Min(ImGui.CalcTextSize(named[p].Name).X, Px(110f)));
+                }
+            }
+
+            timeColumn += Px(Style.SpaceUnit * 3f);
         }
 
         var labelColumn = MathF.Min(Px(130f), width * 0.22f);
@@ -334,7 +344,12 @@ public sealed partial class ArFrame
                 {
                     var from = Y(MathF.Max(start, phases[p].Start));
                     var to = p + 1 < phases.Count ? Y(phases[p + 1].Start) : bottom;
-                    PhaseBand(list, phases[p].Name, p, new Vector2(origin.X, from), new Vector2(right, to), vertical: true);
+                    // The band and its line start right of the time column; the name stands in that
+                    // column under the phase's start, never across the lanes.
+                    PhaseBand(list, phases[p].Name, p, new Vector2(origin.X + timeColumn, from), new Vector2(right, to), vertical: true);
+                    using var small = Font(FontRole.Small);
+                    Ellipsize(phases[p].Name, timeColumn - Px(Style.SpaceUnit * 2f), label, out var phaseName);
+                    list.AddText(new Vector2(origin.X, from + (smallHeight * 0.6f)), Style.HouseText, phaseName);
                 }
             }
 
@@ -345,7 +360,7 @@ public sealed partial class ArFrame
                 {
                     var y = Y(s);
                     var major = ((int)s % 30) == 0;
-                    list.AddLine(new Vector2(origin.X + timeColumn - Px(4f), y), new Vector2(right, y), major ? Style.Rule : PackedColor.Fade(Style.Rule, 0.4f), 1f);
+                    list.AddLine(new Vector2(origin.X + timeColumn, y), new Vector2(right, y), major ? Style.Rule : PackedColor.Fade(Style.Rule, 0.4f), 1f);
                     if (major)
                     {
                         var w = FormatSignedTime(s, time);
@@ -432,11 +447,17 @@ public sealed partial class ArFrame
             list.AddLine(min, new Vector2(min.X, max.Y), Style.House.Fill, Px(2f));
         }
 
+        if (vertical)
+        {
+            // Lying down, the name is drawn by the caller in the time column.
+            return;
+        }
+
         using var font = Font(FontRole.Small);
         Span<char> label = stackalloc char[MaxStackText];
         var room = max.X - min.X - Px(8f);
         Ellipsize(name, MathF.Max(Px(12f), room), label, out var shown);
-        var at = vertical ? min + new Vector2(MathF.Max(0f, max.X - min.X - ImGui.CalcTextSize(shown).X - Px(4f)), Px(2f)) : min + new Vector2(Px(4f), Px(2f));
+        var at = min + new Vector2(Px(4f), Px(2f));
         list.AddText(at, Style.HouseText, shown);
     }
 
