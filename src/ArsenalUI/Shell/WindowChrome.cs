@@ -31,6 +31,8 @@ public sealed partial class ArFrame
         window.TrackExpandedSize();
         var pos = ImGui.GetWindowPos();
         var max = pos + ImGui.GetWindowSize();
+        windowMin = pos;
+        windowMax = max;
         var drawList = ImGui.GetWindowDrawList();
         var alpha = Math.Clamp(window.BgAlpha ?? 1f, 0f, 1f);
         var line = Px(Style.LineWidth);

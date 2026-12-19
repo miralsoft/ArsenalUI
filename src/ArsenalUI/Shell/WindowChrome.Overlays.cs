@@ -26,6 +26,10 @@ public sealed partial class ArFrame
     // The ArsenalWindow being drawn, for tour targets; null outside a window's draw.
     private ArsenalWindow? currentWindow;
 
+    // The rectangle of the window drawn last in this frame, for a dialog's veil.
+    private System.Numerics.Vector2 windowMin;
+    private System.Numerics.Vector2 windowMax;
+
     /// <summary>
     /// The toasts at the bottom right of the content, in a layer of their own above it, so their
     /// action is clickable and a toast waits while the pointer is over it.
