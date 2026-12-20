@@ -691,3 +691,8 @@ Each entry: date, decision, short rationale.
   they fit, otherwise above if there is more room there, and never larger than that room, so
   ImGui scrolls them. Rejected: the fixed limit of 420 by 480 pixels, which cut a two-bag inventory
   off and left nothing to scroll.
+- (2026-12-20) Single-line text wraps at the content edge, owner: a caption ran past its card.
+  Done once in the shared line drawing, so every caption, label and heading does it rather than
+  each call site measuring. The popover's scrollbar is drawn again over its frame, because ImGui
+  draws it when the window begins and the frame painted afterwards hides it; rejected: a child
+  window inside the popover, which would need a fixed height and lose the popover's own sizing.

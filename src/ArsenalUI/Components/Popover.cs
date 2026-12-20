@@ -34,6 +34,11 @@ public sealed partial class ArFrame
     {
         ThrowIfClosed();
         popoverSizes[popoverKey] = ImGui.GetWindowSize();
+        if (ImGui.GetScrollMaxY() > 0f)
+        {
+            PopoverScrollbar();
+        }
+
         if (popoverOnHover)
         {
             // Still over the popover: it stays open next frame while the pointer is inside it. A
@@ -148,6 +153,31 @@ public sealed partial class ArFrame
     }
 
     /// <summary>The floating frame of every panel over a window, with a pointer to the element when given.</summary>
+    /// <summary>
+    /// The popover's scrollbar, drawn again over its frame: ImGui draws it as the window begins,
+    /// and the frame painted after that covers it. Drawn where ImGui's own lies, which still takes
+    /// the drag and the wheel, so the player sees that there is more and can grab it.
+    /// </summary>
+    private void PopoverScrollbar()
+    {
+        var pos = ImGui.GetWindowPos();
+        var size = ImGui.GetWindowSize();
+        var width = ImGui.GetStyle().ScrollbarSize;
+        var inset = Px(Style.SpaceUnit * 2f);
+        var trackMin = new Vector2(pos.X + size.X - width, pos.Y + inset);
+        var trackMax = new Vector2(pos.X + size.X - Px(2f), pos.Y + size.Y - inset);
+        var track = trackMax.Y - trackMin.Y;
+        var scrollMax = ImGui.GetScrollMaxY();
+        var grab = MathF.Max(ImGui.GetStyle().GrabMinSize, track * size.Y / (size.Y + scrollMax));
+        var top = trackMin.Y + ((track - grab) * (ImGui.GetScrollY() / scrollMax));
+        var over = ImGui.IsMouseHoveringRect(trackMin, trackMax, false);
+        var drawList = ImGui.GetWindowDrawList();
+        var middle = (trackMin.X + trackMax.X) * 0.5f;
+        var thickness = trackMax.X - trackMin.X;
+        drawList.AddRectFilled(trackMin, trackMax, Style.Field, thickness * 0.5f);
+        drawList.AddRectFilled(new Vector2(middle - (thickness * 0.3f), top), new Vector2(middle + (thickness * 0.3f), top + grab), over ? Style.AccentLine : Style.Edge, thickness * 0.3f);
+    }
+
     private void PopoverFrame(Vector2? pointTo)
     {
         var min = ImGui.GetWindowPos();

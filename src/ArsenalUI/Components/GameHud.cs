@@ -382,6 +382,18 @@ public sealed partial class ArFrame
     }
 
     /// <summary>Text with a dark edge, readable over any icon.</summary>
+    /// <summary>Light text with a dark edge at a size of its own, for counts on small icons.</summary>
+    private static void OutlinedText(ImDrawListPtr drawList, float size, Vector2 at, uint color, ReadOnlySpan<char> text)
+    {
+        const uint Edge = 0xE0000000u;
+        var font = ImGui.GetFont();
+        drawList.AddText(font, size, at + new Vector2(-1f, 0f), Edge, text);
+        drawList.AddText(font, size, at + new Vector2(1f, 0f), Edge, text);
+        drawList.AddText(font, size, at + new Vector2(0f, -1f), Edge, text);
+        drawList.AddText(font, size, at + new Vector2(0f, 1f), Edge, text);
+        drawList.AddText(font, size, at, color, text);
+    }
+
     private static void OutlinedText(ImDrawListPtr drawList, Vector2 at, uint color, ReadOnlySpan<char> text)
     {
         const uint Edge = 0xE0000000u;

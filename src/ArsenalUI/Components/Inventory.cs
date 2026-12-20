@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using ArsenalUI.Core.Colors;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 
@@ -335,52 +336,53 @@ public sealed partial class ArFrame
     }
 
     /// <summary>
-    /// The crystals as the game's table: the shard, crystal and cluster above their columns, each
-    /// element's shard at the start of its row, and the counts in boxes.
+    /// The crystals as the game's table, in the sizes of the inventory's slots beside it: the
+    /// shard, crystal and cluster above their columns, each element's shard at the start of its
+    /// row, and the counts in tiles as high as a slot.
     /// </summary>
     private void CrystalTable(IReadOnlyList<InventorySlot?> crystals, float cell)
     {
-        var icon = Px(cell * 0.72f);
-        var box = new Vector2(Px(cell * 1.5f), Px(cell * 0.62f));
-        var gap = Px(Style.SpaceUnit * 1.5f);
-        var min = ImGui.GetCursorScreenPos();
+        var side = Px(cell);
+        var gap = Px(3f);
+        var box = new Vector2(MathF.Round(side * 1.7f), side);
+        var rounding = side * 0.14f;
         var rows = Math.Min(6, crystals.Count / 3);
-        var size = new Vector2(icon + gap + (3 * (box.X + gap)), icon + gap + (rows * (box.Y + gap)));
-        ImGui.Dummy(size);
+        var min = ImGui.GetCursorScreenPos();
+        ImGui.Dummy(new Vector2(side + gap + (3 * (box.X + gap)) - gap, ((rows + 1) * (side + gap)) - gap));
         var drawList = ImGui.GetWindowDrawList();
+        var fontSize = MathF.Min(ImGui.GetFontSize(), side * 0.42f);
+        var scale = fontSize / ImGui.GetFontSize();
         Span<char> text = stackalloc char[12];
 
         // The column heads: the shard, the crystal and the cluster of the first element.
         for (var c = 0; c < 3 && c < crystals.Count; c++)
         {
-            var head = new Vector2(min.X + icon + gap + (c * (box.X + gap)) + ((box.X - icon) * 0.5f), min.Y);
+            var head = new Vector2(min.X + side + gap + (c * (box.X + gap)) + ((box.X - side) * 0.5f), min.Y);
             if (crystals[c] is { } first && TryGameIcon(first.IconId, true, out var handle))
             {
-                drawList.AddImage(handle, head, head + new Vector2(icon));
+                drawList.AddImageRounded(handle, head, head + new Vector2(side), Vector2.Zero, Vector2.One, 0xFFFFFFFFu, rounding);
             }
         }
 
-        var top = min.Y + icon + gap;
         for (var r = 0; r < rows; r++)
         {
-            var y = top + (r * (box.Y + gap));
+            var y = min.Y + ((r + 1) * (side + gap));
             if (crystals[r * 3] is { } shard && TryGameIcon(shard.IconId, true, out var rowIcon))
             {
-                var side = MathF.Min(icon, box.Y);
-                drawList.AddImage(rowIcon, new Vector2(min.X, y + ((box.Y - side) * 0.5f)), new Vector2(min.X + side, y + ((box.Y + side) * 0.5f)));
+                drawList.AddImageRounded(rowIcon, new Vector2(min.X, y), new Vector2(min.X + side, y + side), Vector2.Zero, Vector2.One, 0xFFFFFFFFu, rounding);
             }
 
             for (var c = 0; c < 3; c++)
             {
-                var at = new Vector2(min.X + icon + gap + (c * (box.X + gap)), y);
-                drawList.AddRectFilled(at, at + box, Style.Field, box.Y * 0.25f);
-                drawList.AddRect(at, at + box, Style.Edge, box.Y * 0.25f, ImDrawFlags.None, Px(1f));
+                var at = new Vector2(min.X + side + gap + (c * (box.X + gap)), y);
+                var hovered = ImGui.IsMouseHoveringRect(at, at + box);
+                drawList.AddRectFilled(at, at + box, Style.Field, rounding);
+                drawList.AddRect(at, at + box, hovered ? Style.Edge : PackedColor.Fade(Style.Rule, 0.8f), rounding, ImDrawFlags.None, Px(1f));
                 var quantity = crystals[(r * 3) + c]?.Quantity ?? 0;
                 quantity.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
-                using var figures = Font(FontRole.Numeric);
-                var textSize = ImGui.CalcTextSize(text[..written]);
-                drawList.AddText(new Vector2(at.X + box.X - textSize.X - Px(Style.SpaceUnit * 2f), at.Y + ((box.Y - textSize.Y) * 0.5f)), quantity > 0 ? Style.Text : Style.TextMuted, text[..written]);
-                if (ImGui.IsMouseHoveringRect(at, at + box) && crystals[(r * 3) + c] is { } crystal && tooltipDepth == 0)
+                var size = ImGui.CalcTextSize(text[..written]) * scale;
+                drawList.AddText(ImGui.GetFont(), fontSize, new Vector2(at.X + box.X - size.X - Px(Style.SpaceUnit * 2f), at.Y + ((box.Y - size.Y) * 0.5f)), quantity > 0 ? Style.Text : Style.TextFaint, text[..written]);
+                if (hovered && crystals[(r * 3) + c] is { } crystal && tooltipDepth == 0)
                 {
                     ShowTooltip(crystal.Name);
                 }
