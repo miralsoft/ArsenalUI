@@ -361,3 +361,12 @@ abbreviation.
 
 Inside a frame scope, ImGui's own widgets are coloured by the theme as well. They are the fallback
 for anything ArsenalUI has no component for, and they will not match the components exactly.
+
+## New in 1.3
+
+| Call | Notes |
+|---|---|
+| `ar.WhatsNew(notes, lastSeen, openNewest: 1)` | Older versions folded into rows with version and date. |
+| `ar.ItemLocation(id, "Inventory 2", bag, slot)` | Where an item lies: bag, slot, row and column, and the bag with the slot marked; works in a tooltip. |
+| `ar.InventoryGrid(id, slots, columns, markedSlot)` | One slot marked, the others dimmed. |
+| `ar.AccountConnect(id, state)` | Disconnecting is a danger button that asks a second click. |

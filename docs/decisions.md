@@ -654,3 +654,22 @@ Each entry: date, decision, short rationale.
   a speech bubble with a pointer everywhere, which does not fit tooltips that follow the pointer.
   A hover popover has no pointer: it overlaps its element by a pixel so the pointer never crosses
   a gap on its way in.
+- (2026-12-20) 1.3.0, owner: the addendum of Eorzea Arsenal and Complete Fishbook's A-10 together,
+  as a minor because three of the four bring new API (`guide/upgrading.md`); a 1.2.1 could have held
+  only the disconnect button and `Page = -1`.
+  - WhatsNew: an overload that folds the older notes rather than a changed default, so a plugin
+    showing all cards keeps that until it asks for folding. An unseen version always stands open.
+  - Rail: `Page = -1` was already drawable; what it needed was the scroll not to jump, and the
+    documentation that it is supported. An action entry is a `NavItem` with `Action`, so the rail's
+    order, groups and counts stay one list.
+  - Disconnect: the arm-to-confirm button in the danger kind; it already asked a second click, it
+    looked like a link.
+  - Where an item lies (A-10): `ItemLocation` with the bag, the slot as the game counts it, row and
+    column, and the bag at 44 pixels a slot. The 1.1.0 grid was tiny in a tooltip because it shrank
+    to the tooltip's own width; it now keeps its size there. Counts are clipped to their slot, the
+    marked slot has a thick accent frame and a glow. Missing icons in the owner's screenshot are not
+    a fault of the grid: without `ui.Textures` the library has no texture service and draws the
+    empty frame; the report asks the plugin to check that. Rejected for now: marking the slot in the
+    game's own inventory window, because it means reading the node trees of the normal, large and
+    expanded inventory layouts, each with its own addon; it would belong in `ArsenalUI.GameUi` and
+    waits for a plugin that needs more than the tooltip.

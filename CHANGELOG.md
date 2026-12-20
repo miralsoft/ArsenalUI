@@ -6,6 +6,30 @@ separately for each release.
 
 ## [Unreleased]
 
+The addendum of Eorzea Arsenal (`arsenalui-1-2-0-addendum.md`, items 1 to 3) and Complete
+Fishbook's A-10, on the branch `release/1.3.0`. A minor: new API.
+
+### Added
+
+- `WhatsNew(notes, lastSeen, openNewest)`: the newest versions and every unseen one stand open,
+  each older one is a row with version and date that opens to its notes without repeating them.
+- `NavItem.Action`: an entry of the rail that acts, for example opening a report window, and leaves
+  the chosen page as it is.
+- `ArsenalWindow.Page = -1` is a supported state: a page without a rail entry, nothing lit, the
+  rail not scrolled.
+- `ItemLocation(id, bagName, bag, slot, columns)`: where an item lies, the bag and the slot as the
+  game counts it with row and column, and the bag at the game's slot size with the slot marked;
+  for a tooltip or a small dialog. `InventoryGrid(id, slots, columns, markedSlot, cell)` marks one
+  slot.
+
+### Changed
+
+- `AccountConnect`: disconnecting is a real button in the danger colour that asks a second click,
+  not a text link.
+- `InventoryGrid` keeps the game's slot size in a tooltip instead of shrinking to it, never goes
+  below 32 pixels, clips each count to its slot, and marks the matching slot with a thick accent
+  frame and a glow while the others are dimmed further.
+
 ## [1.2.0] - 2026-12-20 (published to nuget.org)
 
 What Eorzea Arsenal 2.0 found after moving its whole interface onto 1.1.0 (its prompts

@@ -114,3 +114,7 @@ launcher by default.
   command's shortcut at its right.
 - The content keeps its scrollbars inside the frame, clear of the bevel and the resize corner, and
   shows a horizontal one when it is wider than the window.
+- `window.Page = -1` shows a page without a rail entry, for example a log reached from the title
+  bar: no entry is lit and the rail stays where it is scrolled; `DrawContent` draws that page.
+- `new NavItem("Report a problem", icon) { Action = OpenReport }` is an entry that acts instead of
+  choosing a page; the page stays as it is.
