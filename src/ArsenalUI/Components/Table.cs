@@ -194,7 +194,8 @@ public sealed partial class ArFrame
         }
 
         var min = ImGui.GetCursorScreenPos();
-        var width = ImGui.CalcItemWidth();
+        // Never past the room it has: an indent or a column narrows it.
+        var width = MathF.Min(ImGui.CalcItemWidth(), AvailableWidth());
         var tableId = ImGui.GetID(id);
         tableWeights = resizedColumns.TryGetValue(tableId, out var stored) && stored.Length == columns.Count ? stored : null;
         tableKey = tableId;

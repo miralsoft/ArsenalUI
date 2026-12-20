@@ -62,7 +62,7 @@ public sealed partial class ArFrame
         if (sameLine && height > 0f)
         {
             var top = MathF.Max(before.Y, ((before.Y + beforeMax.Y) * 0.5f) - (height * 0.5f));
-            shift = MathF.Max(0f, top - cursor.Y);
+            shift = MathF.Round(MathF.Max(0f, top - cursor.Y));
         }
 
         // The group starts at the line's top and its content is moved down inside it, so the group
@@ -79,6 +79,12 @@ public sealed partial class ArFrame
     internal void EndBeside(uint key, float shift)
     {
         ImGui.EndGroup();
-        besideHeights[key] = MathF.Max(0f, ImGui.GetItemRectSize().Y - shift);
+        // Kept on whole pixels and only changed by a real change, so a block never moves by a
+        // fraction of a pixel from one frame to the next.
+        var height = MathF.Round(MathF.Max(0f, ImGui.GetItemRectSize().Y - shift));
+        if (MathF.Abs(height - besideHeights.GetValueOrDefault(key)) >= 1f)
+        {
+            besideHeights[key] = height;
+        }
     }
 }

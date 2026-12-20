@@ -517,7 +517,18 @@ public sealed partial class ArFrame
         // scrollbar like the vertical one rather than scrolling sideways unseen.
         // Only where the content was clearly wider last frame: a few pixels over, as when the
         // vertical scrollbar takes its width, are clipped rather than scrolled sideways.
-        var sideways = window.ContentOverflowX > ImGui.GetStyle().ScrollbarSize + Px(2f);
+        // With a margin each way, so the scrollbar does not switch on and off from frame to frame:
+        // its own height changes the view, and the page would jump by a few pixels each time.
+        if (window.ContentOverflowX > ImGui.GetStyle().ScrollbarSize + Px(2f))
+        {
+            window.SidewaysScroll = true;
+        }
+        else if (window.ContentOverflowX < 0.5f)
+        {
+            window.SidewaysScroll = false;
+        }
+
+        var sideways = window.SidewaysScroll;
         var open = ImGui.BeginChild("##content", Vector2.Max(contentMax - min, Vector2.One), false, ImGuiWindowFlags.AlwaysUseWindowPadding | (sideways ? ImGuiWindowFlags.HorizontalScrollbar : ImGuiWindowFlags.None));
         ImGui.PopStyleVar();
         ImGui.PopStyleColor();

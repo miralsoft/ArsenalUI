@@ -27,26 +27,47 @@ internal sealed partial class Release13Polish
         LegendEntry.FromDrawing(static (list, min, size, color) => list.AddTriangleFilled(min + new System.Numerics.Vector2(size * 0.5f, size * 0.1f), min + new System.Numerics.Vector2(size * 0.9f, size * 0.9f), min + new System.Numerics.Vector2(size * 0.1f, size * 0.9f), color), "Own symbol"),
     ];
 
+    private static readonly TableColumn[] NarrowColumns =
+    [
+        new("Narrow column") { Width = 160f, Sortable = false },
+        new("What it shows", 1f) { Sortable = false },
+    ];
+
+    private int narrowSort;
+    private bool narrowAscending = true;
+
     private int monthA;
     private int monthB = 2;
     private int drop = 1;
     private int bossSort;
     private bool bossAscending = true;
 
+    /// <summary>A row of a narrow-column demo: the component in the narrow cell, what it shows beside it.</summary>
+    private static void NarrowRow(ArFrame ar, TableScope table, string what, Action draw)
+    {
+        table.Row();
+        using (table.CellContent())
+        {
+            draw();
+        }
+
+        table.CellWrapped(what);
+    }
+
     private void Preview(ArFrame ar)
     {
         ar.Gap();
         using (ar.Card("From testing preview 1"))
         {
-            ar.Caption("Words break at spaces and after hyphens; a word that still does not fit is cut, in full on hover; no line ends in a separator.");
-            var room = ar.Px(150f);
-            var indent = MathF.Max(0f, ImGui.GetContentRegionAvail().X - room);
-            ImGui.Indent(indent);
-            ar.StateLine(BadgeState.Miss, "Großmeister-Kopfstück");
-            ar.StateLine(BadgeState.Owned, "Königreichsmessing-Beinschienen");
-            ar.Paragraph("Handgelenke · i785 · Waffe · i790");
-            ar.Paragraph("Überschwänglichkeitsprüfung");
-            ImGui.Unindent(indent);
+            using (var table = ar.Table("narrow-wrap13", NarrowColumns, ref narrowSort, ref narrowAscending))
+            {
+                NarrowRow(ar, table, "Breaks after the hyphen, never inside the word.", () => ar.StateLine(BadgeState.Miss, "Großmeister-Kopfstück"));
+                NarrowRow(ar, table, "A word longer than the column is cut with \"...\"; hover it for the full name.", () => ar.StateLine(BadgeState.Owned, "Königreichsmessing-Beinschienen"));
+                NarrowRow(ar, table, "A separator \" · \" at a break is dropped: no line ends in it.", () => ar.Paragraph("Handgelenke · i785 · Waffe · i790"));
+                NarrowRow(ar, table, "One long word alone: cut, in full on hover.", () => ar.Paragraph("Überschwänglichkeitsprüfung"));
+            }
+
+            ar.Caption("Wrapping in a narrow column: at spaces and after hyphens, a word that still does not fit cut, no line ending in a separator.");
 
             ar.Space(Spacing.Section);
             using (ar.Flow())
