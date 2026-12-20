@@ -105,27 +105,21 @@ public sealed partial class ArFrame
         // The chevron points right when closed and down when open, turning in between.
         var size = height * 0.28f;
         var c = min + new Vector2(Px(Style.SpaceUnit * 3f) + (size * 0.5f), height * 0.5f);
-        var angle = turn * MathF.PI * 0.5f;
-        Vector2 Rotate(Vector2 v) => new((v.X * MathF.Cos(angle)) - (v.Y * MathF.Sin(angle)), (v.X * MathF.Sin(angle)) + (v.Y * MathF.Cos(angle)));
-        var ink = hovered ? Style.Text : Style.TextSecondary;
-        var thickness = MathF.Max(1f, Px(Style.LineWidth) * 1.6f);
-        drawList.AddLine(c + Rotate(new Vector2(-size * 0.3f, -size * 0.6f)), c + Rotate(new Vector2(size * 0.4f, 0f)), ink, thickness);
-        drawList.AddLine(c + Rotate(new Vector2(size * 0.4f, 0f)), c + Rotate(new Vector2(-size * 0.3f, size * 0.6f)), ink, thickness);
+        FoldChevron(drawList, c, size, turn, hovered ? Style.Text : Style.TextSecondary);
 
+        Vector2 titleSize;
+        var titleLeft = c.X + size + Px(Style.SpaceUnit * 3f);
         using (Font(FontRole.Heading))
         {
             var lineHeight = ImGui.GetTextLineHeight();
-            ImGui.SetCursorScreenPos(new Vector2(c.X + size + Px(Style.SpaceUnit * 3f), min.Y + ((height - lineHeight) * 0.5f)));
-            Styled(Label.Visible(title), open ? Style.Title : Style.TextSecondary, Style.DisplayUpper);
+            ImGui.SetCursorScreenPos(new Vector2(titleLeft, min.Y + ((height - lineHeight) * 0.5f)));
+            titleSize = Styled(Label.Visible(title), open ? Style.Title : Style.TextSecondary, Style.DisplayUpper);
         }
 
         if (badge is not null)
         {
-            using (Font(FontRole.Small))
-            {
-                var badgeSize = ImGui.CalcTextSize(badge);
-                drawList.AddText(new Vector2(min.X + width - badgeSize.X - Px(Style.SpaceUnit * 3f), min.Y + ((height - badgeSize.Y) * 0.5f)), Style.TextMuted, badge);
-            }
+            // Right after the title, where it is read with it, not lost at the far right.
+            FoldBadge(drawList, new Vector2(titleLeft + titleSize.X + Px(Style.SpaceUnit * 3f), min.Y + (height * 0.5f)), badge);
         }
 
         drawList.AddLine(new Vector2(min.X, min.Y + height), new Vector2(min.X + width, min.Y + height), open ? Style.Rule : Core.Colors.PackedColor.Fade(Style.Rule, 0.5f), Px(Style.LineWidth));
@@ -433,5 +427,32 @@ public sealed partial class ArFrame
 
             return pressed;
         }
+    }
+}
+
+public sealed partial class ArFrame
+{
+    /// <summary>The fold chevron of sections and tree nodes: right when closed, down when open, turning by <paramref name="turn"/>.</summary>
+    private void FoldChevron(ImDrawListPtr drawList, Vector2 centre, float size, float turn, uint ink)
+    {
+        var angle = turn * MathF.PI * 0.5f;
+        var cos = MathF.Cos(angle);
+        var sin = MathF.Sin(angle);
+        Vector2 Rotate(Vector2 v) => new((v.X * cos) - (v.Y * sin), (v.X * sin) + (v.Y * cos));
+        var thickness = MathF.Max(1f, Px(Style.LineWidth) * 1.6f);
+        drawList.AddLine(centre + Rotate(new Vector2(-size * 0.3f, -size * 0.6f)), centre + Rotate(new Vector2(size * 0.4f, 0f)), ink, thickness);
+        drawList.AddLine(centre + Rotate(new Vector2(size * 0.4f, 0f)), centre + Rotate(new Vector2(-size * 0.3f, size * 0.6f)), ink, thickness);
+    }
+
+    /// <summary>A count or short summary of a fold header, as a small badge whose left edge and vertical middle are <paramref name="leftMiddle"/>.</summary>
+    private void FoldBadge(ImDrawListPtr drawList, Vector2 leftMiddle, ReadOnlySpan<char> text)
+    {
+        using var font = Font(FontRole.Small);
+        var textSize = ImGui.CalcTextSize(text);
+        var pad = new Vector2(Px(Style.SpaceUnit * 2f), Px(Style.SpaceUnit * 0.5f));
+        var min = new Vector2(leftMiddle.X, leftMiddle.Y - (textSize.Y * 0.5f) - pad.Y);
+        var max = min + textSize + (pad * 2f);
+        painter.Fill(drawList, min, max, Style.Shape, CornersFor(Style.BadgeCorner), 0f, Style.Field);
+        drawList.AddText(min + pad, Style.TextSecondary, text);
     }
 }

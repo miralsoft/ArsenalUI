@@ -1,6 +1,6 @@
 namespace ArsenalUI.Gallery;
 
-/// <summary>A small window whose height follows its content, like Fate Compass's compact view.</summary>
+/// <summary>A small window that fits its content, within a minimum height and a share of the screen, like a small dialog.</summary>
 internal sealed class FittedWindow : ArsenalWindow
 {
     private int rows = 3;
@@ -8,7 +8,7 @@ internal sealed class FittedWindow : ArsenalWindow
     public FittedWindow(ArsenalUi ui)
         : base(ui, "Fitted window", "fitted")
     {
-        FitHeightToContent = true;
+        FitToContent = new ContentFit { MinHeight = 120f, MaxScreenShare = 0.6f };
         Size = new System.Numerics.Vector2(320f, 200f);
         SizeCondition = Dalamud.Bindings.ImGui.ImGuiCond.FirstUseEver;
     }
@@ -31,6 +31,6 @@ internal sealed class FittedWindow : ArsenalWindow
             rows--;
         }
 
-        ar.Caption("Change the width; the height follows the rows.");
+        ar.Caption("Change the width; the height follows the rows, up to 60 % of the screen, then it scrolls.");
     }
 }

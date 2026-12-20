@@ -4,7 +4,7 @@ using Dalamud.Interface;
 namespace ArsenalUI.Gallery;
 
 /// <summary>The polish of 1.3 that Eorzea Arsenal asked for, on the page "New in 1.3", group by group.</summary>
-internal sealed class Release13Polish
+internal sealed partial class Release13Polish
 {
     private static readonly TableColumn[] LineUp =
     [
@@ -14,15 +14,25 @@ internal sealed class Release13Polish
     private static readonly StageState[] Stages = [StageState.Held, StageState.Held, StageState.Ticked, StageState.Missing];
 
     private readonly ArsenalWindow window;
+    private readonly Plugin plugin;
     private int lineUpSort;
     private bool lineUpAscending = true;
     private int view;
 
-    public Release13Polish(ArsenalWindow window) => this.window = window;
+    public Release13Polish(ArsenalWindow window, Plugin plugin)
+    {
+        this.window = window;
+        this.plugin = plugin;
+    }
 
     public void Draw(ArFrame ar)
     {
         CentreLine(ar);
+        SettingsRows(ar);
+        Counts(ar);
+        Layout(ar);
+        States(ar);
+        Components(ar);
     }
 
     private void CentreLine(ArFrame ar)

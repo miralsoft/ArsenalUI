@@ -110,6 +110,7 @@
   "secret.hide": "Verbergen",
   "secret.paste": "Aus der Zwischenablage einfügen",
   "arm.confirm": "Zum Bestätigen erneut klicken",
+  "arm.short": "Sicher?",
   "block.notLoggedIn": "Nicht eingeloggt.",
   "block.combat": "Nicht während eines Kampfes.",
   "block.cutscene": "Nicht während einer Zwischensequenz.",

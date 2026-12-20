@@ -110,6 +110,7 @@
   "secret.hide": "Hide",
   "secret.paste": "Paste from the clipboard",
   "arm.confirm": "Click again to confirm",
+  "arm.short": "Sure?",
   "block.notLoggedIn": "Not logged in.",
   "block.combat": "Not during combat.",
   "block.cutscene": "Not during a cutscene.",

@@ -78,10 +78,13 @@ public sealed partial class ArFrame
             countSize = ImGui.CalcTextSize(digits[..countLength]) + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit));
         }
 
-        var chevron = entry.Opens ? lineHeight * 0.6f : 0f;
+        var chevron = entry.Opens ? lineHeight * 0.8f : 0f;
         var right = (trailingSize.X > 0f ? trailingSize.X + gap : 0f) + (countSize.X > 0f ? countSize.X + gap : 0f) + (chevron > 0f ? chevron + gap : 0f);
         var textX = pad + (lead > 0f ? lead + gap : 0f);
-        var wrap = MathF.Max(Px(40f), width - textX - right - pad);
+        // The right side stays within reach of the text: on a wide page it stands a readable line
+        // after the text's start instead of at the far edge, where a chevron gets lost.
+        var reach = MathF.Min(width, textX + ReadableLine + right + pad);
+        var wrap = MathF.Max(Px(40f), reach - textX - right - pad);
 
         var titleSize = ImGui.CalcTextSize(title, false, wrap);
         Vector2 subtitleSize = default;
@@ -151,13 +154,14 @@ public sealed partial class ArFrame
             drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(min.X + textX, top + titleSize.Y), Style.TextMuted, entry.Subtitle, wrap);
         }
 
-        var edge = max.X - pad;
+        var edge = min.X + reach - pad;
         if (chevron > 0f)
         {
-            var c = new Vector2(edge - (chevron * 0.5f), middle);
-            var w = chevron * 0.3f;
-            var ink = hovered ? Style.AccentText : Style.TextMuted;
-            var stroke = MathF.Max(1f, Px(Style.LineWidth) * 1.5f);
+            // Larger than a text mark and stronger on hover, moving a little towards where it leads.
+            var c = new Vector2(edge - (chevron * 0.5f) + (lit * Px(2f)), middle);
+            var w = chevron * 0.4f;
+            var ink = hovered ? Style.AccentText : Style.TextSecondary;
+            var stroke = MathF.Max(1f, Px(Style.LineWidth) * (hovered ? 2.2f : 1.7f));
             drawList.AddLine(c + new Vector2(-w * 0.5f, -w), c + new Vector2(w * 0.5f, 0f), ink, stroke);
             drawList.AddLine(c + new Vector2(w * 0.5f, 0f), c + new Vector2(-w * 0.5f, w), ink, stroke);
             edge -= chevron + gap;

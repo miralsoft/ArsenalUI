@@ -141,26 +141,36 @@ public sealed partial class ArFrame
     /// it, and choosing a day closes it. A cross clears it.
     /// </summary>
     /// <returns>True on the frame the date changed.</returns>
-    public bool DateField(string label, ref DateOnly? value)
+    public bool DateField(string label, ref DateOnly? value) => DateField(label, ref value, 0f);
+
+    /// <summary>
+    /// <see cref="DateField(string, ref DateOnly?)"/> at a width of its own, so two dates and a note
+    /// can stand side by side, for example in a <see cref="Flow"/>.
+    /// </summary>
+    /// <param name="label">The label above the field; anything after "##" is not shown.</param>
+    /// <param name="value">The date, or null for none.</param>
+    /// <param name="width">The width in unscaled pixels; 0 for the available width, or inside a flow block the block's.</param>
+    /// <returns>True on the frame the date changed.</returns>
+    public bool DateField(string label, ref DateOnly? value, float width)
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
         FieldLabel(label);
         ImGui.PushID(label);
-        var width = AvailableWidth();
+        var fieldWidth = width > 0f ? MathF.Min(Px(width), AvailableWidth()) : flowOpen ? MathF.Min(ImGui.CalcItemWidth(), AvailableWidth()) : AvailableWidth();
         var height = Px(Style.FieldHeight);
         var lineHeight = ImGui.GetTextLineHeight();
         var min = ImGui.GetCursorScreenPos();
         var changed = false;
         var clearWidth = value is null ? 0f : height;
-        if (Clickable("##date", new Vector2(width - clearWidth, height)))
+        if (Clickable("##date", new Vector2(fieldWidth - clearWidth, height)))
         {
             ImGui.OpenPopup("##calendar");
         }
 
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
-        painter.Surface(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.FieldCorner), Style.Field, hovered ? Style.HouseText : Style.Edge, Px(1f));
+        painter.Surface(drawList, min, min + new Vector2(fieldWidth, height), Style.Shape, CornersFor(Style.FieldCorner), Style.Field, hovered ? Style.HouseText : Style.Edge, Px(1f));
         DrawIcon(drawList, FontAwesomeIcon.CalendarAlt, min + new Vector2(Px(Style.SpaceUnit * 3f) + (lineHeight * 0.5f), height * 0.5f), Style.TextMuted);
         var textAt = min + new Vector2(Px(Style.SpaceUnit * 5f) + lineHeight, (height - lineHeight) * 0.5f);
         if (value is { } date)
@@ -169,7 +179,7 @@ public sealed partial class ArFrame
             var written = FormatLongDate(date, text);
             drawList.AddText(textAt, Style.Text, text[..written]);
 
-            ImGui.SetCursorScreenPos(min + new Vector2(width - clearWidth, 0f));
+            ImGui.SetCursorScreenPos(min + new Vector2(fieldWidth - clearWidth, 0f));
             if (Clickable("##clear", new Vector2(clearWidth, height)))
             {
                 value = null;
@@ -177,7 +187,7 @@ public sealed partial class ArFrame
             }
 
             var clearHovered = ImGui.IsItemHovered();
-            var c = min + new Vector2(width - (clearWidth * 0.5f), height * 0.5f);
+            var c = min + new Vector2(fieldWidth - (clearWidth * 0.5f), height * 0.5f);
             var s = height * 0.14f;
             var ink = clearHovered ? Style.Text : Style.TextMuted;
             drawList.AddLine(c - new Vector2(s), c + new Vector2(s), ink, Px(1.5f));
@@ -194,7 +204,10 @@ public sealed partial class ArFrame
         if (ImGui.BeginPopup("##calendar"))
         {
             ImGui.Dummy(new Vector2(Px(300f), 0f));
-            if (Calendar("##days", ref value))
+            calendarPlain = true;
+            var picked = Calendar("##days", ref value);
+            calendarPlain = false;
+            if (picked)
             {
                 changed = true;
                 ImGui.CloseCurrentPopup();
@@ -206,7 +219,7 @@ public sealed partial class ArFrame
         ImGui.PopStyleVar();
         ImGui.PopStyleColor();
         ImGui.SetCursorScreenPos(min);
-        ImGui.Dummy(new Vector2(width, height));
+        ImGui.Dummy(new Vector2(fieldWidth, height));
         ImGui.PopID();
         return changed;
     }
