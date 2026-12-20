@@ -27,6 +27,21 @@ public enum LegendSymbol
 
     /// <summary>A small square in the entry's colour, as bars and areas of a chart are.</summary>
     Swatch,
+
+    /// <summary>A box: owned, not in use, as <see cref="BadgeState.Owned"/>.</summary>
+    Owned,
+
+    /// <summary>A dash: already the best, as <see cref="BadgeState.Best"/>.</summary>
+    Best,
+
+    /// <summary>A filled circle, as a held stage of a stage track.</summary>
+    StageHeld,
+
+    /// <summary>A ring with a tick, as a ticked stage of a stage track.</summary>
+    StageTicked,
+
+    /// <summary>A grey ring, as a missing stage of a stage track.</summary>
+    StageMissing,
 }
 
 /// <summary>One entry of a <see cref="ArFrame.Legend"/>.</summary>
@@ -122,6 +137,24 @@ public sealed partial class ArFrame
                 break;
             case LegendSymbol.Outlined:
                 Glyphs.Diamond(drawList, min, size, entry.Color ?? Style.TextMuted, filled: false, thickness);
+                break;
+            case LegendSymbol.Owned:
+                Glyphs.Box(drawList, min, size, entry.Color ?? Style.Ok.Text, thickness);
+                break;
+            case LegendSymbol.Best:
+                Glyphs.Dash(drawList, min, size, entry.Color ?? Style.TextMuted, thickness);
+                break;
+            case LegendSymbol.StageHeld:
+                drawList.AddCircleFilled(min + new Vector2(size * 0.5f), size * 0.45f, entry.Color ?? Style.House.Fill, 20);
+                break;
+            case LegendSymbol.StageTicked:
+                drawList.AddCircleFilled(min + new Vector2(size * 0.5f), size * 0.45f, Style.Window, 20);
+                drawList.AddCircle(min + new Vector2(size * 0.5f), size * 0.45f, entry.Color ?? Style.House.Fill, 20, MathF.Max(1f, Px(1.5f)));
+                Glyphs.Check(drawList, min + new Vector2(size * 0.25f), size * 0.5f, Style.HouseText, MathF.Max(1f, Px(1.3f)));
+                break;
+            case LegendSymbol.StageMissing:
+                drawList.AddCircleFilled(min + new Vector2(size * 0.5f), size * 0.45f, Style.Field, 20);
+                drawList.AddCircle(min + new Vector2(size * 0.5f), size * 0.45f, entry.Color ?? Style.Edge, 20, MathF.Max(1f, Px(1.2f)));
                 break;
             case LegendSymbol.Swatch:
                 drawList.AddRectFilled(min + new Vector2(size * 0.15f), min + new Vector2(size * 0.85f), entry.Color ?? Style.Accent.Fill, Px(1.5f));

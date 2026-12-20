@@ -643,7 +643,7 @@ public sealed partial class ArFrame
         for (var i = 0; i < steps.Count; i++)
         {
             var step = steps[i];
-            var done = step.Done || (step.Need > 0 && step.Have >= step.Need);
+            var done = step.Done || StepCovered(step);
             var gone = step.Unavailable && !done;
             var min = ImGui.GetCursorScreenPos();
             var width = MathF.Max(AvailableWidth(), floor);
@@ -1014,5 +1014,35 @@ public sealed partial class ArFrame
 
         ImGui.EndChild();
         ImGui.PopID();
+    }
+}
+
+public sealed partial class ArFrame
+{
+    /// <summary>Whether every count of a sourcing step is covered: its own and each further one.</summary>
+    private static bool StepCovered(SourceStep step)
+    {
+        if (step.Need <= 0 && (step.Counts is null || step.Counts.Count == 0))
+        {
+            return false;
+        }
+
+        if (step.Need > 0 && step.Have < step.Need)
+        {
+            return false;
+        }
+
+        if (step.Counts is { } counts)
+        {
+            for (var i = 0; i < counts.Count; i++)
+            {
+                if (counts[i].Need > 0 && counts[i].Have < counts[i].Need)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 }
