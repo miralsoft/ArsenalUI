@@ -151,7 +151,7 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (hovered)
         {
-            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, Style.Card);
+            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, RowHover);
         }
 
         // The same chevron as a section, in the size of its line.
@@ -205,7 +205,7 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (hovered || selected)
         {
-            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, selected ? Style.AccentSoft : Style.Card);
+            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, selected ? Style.AccentSoft : RowHover);
         }
 
         if (selected)

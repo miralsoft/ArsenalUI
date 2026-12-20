@@ -698,9 +698,9 @@ public sealed partial class ArFrame
             var right = min.X + width;
             var stacked = rightWidth > 0f && right - rightWidth - x < Px(180f);
             var textWidth = MathF.Max(Px(60f), stacked ? right - x : right - rightWidth - x);
-            var textSize = ImGui.CalcTextSize(step.Text, false, textWidth);
+            var textSize = WrappedSize(step.Text, textWidth);
             var textAt = new Vector2(x, min.Y + Px(2f));
-            drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), textAt, done || gone ? Style.TextMuted : Style.Text, step.Text, textWidth);
+            DrawWrapped(drawList, textAt, done || gone ? Style.TextMuted : Style.Text, step.Text, textWidth);
             if (gone)
             {
                 // Struck through as well as greyed and crossed: no longer possible, by shape too.

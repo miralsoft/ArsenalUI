@@ -225,7 +225,7 @@ public sealed partial class ArFrame
         var descriptionHeight = 0f;
         if (item.Description is not null)
         {
-            descriptionHeight = ImGui.CalcTextSize(item.Description, false, w - (pad * 2f)).Y + Px(Style.SpaceUnit * 2f);
+            descriptionHeight = WrappedSize(item.Description, w - (pad * 2f)).Y + Px(Style.SpaceUnit * 2f);
         }
 
         var statsHeight = item.Stats.Count * lineHeight;
@@ -285,7 +285,7 @@ public sealed partial class ArFrame
         if (item.Description is not null)
         {
             y += Px(Style.SpaceUnit * 2f);
-            drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(min.X + pad, y), Style.TextSecondary, item.Description, w - (pad * 2f));
+            DrawWrapped(drawList, new Vector2(min.X + pad, y), Style.TextSecondary, item.Description, w - (pad * 2f));
         }
 
         ImGui.Dummy(new Vector2(w, height));

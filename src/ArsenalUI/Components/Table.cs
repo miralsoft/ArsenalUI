@@ -13,6 +13,18 @@ public sealed record TableColumn(string Header, float Weight = 1f)
 
     /// <summary>Right-aligns header and cells, for figures.</summary>
     public bool AlignRight { get; init; }
+
+    /// <summary>
+    /// Whether the column is as wide as its widest cell or its header, measured as drawn; the room
+    /// left goes to the columns sized by weight, or stays free at the end when there are none.
+    /// </summary>
+    public bool Fit { get; init; }
+
+    /// <summary>A fixed width in unscaled pixels, or 0 to size the column by <see cref="Fit"/> or its weight.</summary>
+    public float Width { get; init; }
+
+    /// <summary>Whether the column shares the room by its weight, neither fitted nor fixed.</summary>
+    internal bool Stretches => Width <= 0f && !Fit;
 }
 
 /// <summary>
@@ -124,6 +136,14 @@ public sealed partial class ArFrame
     private bool tableInChild;
     private float[]? tableWeights;
 
+    // The table drawn now, the widest cell of each of its columns so far, and by table the widths
+    // measured last frame for fitted columns; the room the stretching columns share, the full width.
+    private uint tableKey;
+    private readonly float[] tableFit = new float[MaxColumns];
+    private readonly Dictionary<uint, float[]> tableFitWidths = [];
+    private float tableFlexWidth;
+    private float tableWidth;
+
     // Column widths the player dragged, per table id; created on the first drag, kept with the host.
     private readonly Dictionary<uint, float[]> resizedColumns = [];
 
@@ -170,6 +190,8 @@ public sealed partial class ArFrame
         var width = ImGui.CalcItemWidth();
         var tableId = ImGui.GetID(id);
         tableWeights = resizedColumns.TryGetValue(tableId, out var stored) && stored.Length == columns.Count ? stored : null;
+        tableKey = tableId;
+        Array.Clear(tableFit);
         LayoutColumns(columns, min.X, width);
 
         tableCellPad = Px(Style.SpaceUnit * 3f);
@@ -280,7 +302,7 @@ public sealed partial class ArFrame
         }
 
         var min = ImGui.GetCursorScreenPos();
-        var width = columnLeft[tableColumns.Count] - columnLeft[0];
+        var width = tableWidth;
         var size = new Vector2(width, tableRowHeight);
         ImGui.PushID(tableRows++);
 
@@ -294,7 +316,7 @@ public sealed partial class ArFrame
         var max = min + size;
         if (selected || hovered)
         {
-            drawList.AddRectFilled(min, max, selected ? Style.AccentSoft : Style.Card);
+            drawList.AddRectFilled(min, max, selected ? Style.AccentSoft : RowHover);
         }
 
         if (selected)
@@ -336,6 +358,11 @@ public sealed partial class ArFrame
         var room = cellMax.X - cellMin.X - (tableCellPad * 2f);
         var cut = Ellipsize(text, room, buffer, out var shown);
         var textSize = ImGui.CalcTextSize(shown);
+        if (column.Fit)
+        {
+            TableNatural(cut ? ImGui.CalcTextSize(text).X : textSize.X);
+        }
+
         var x = column.AlignRight ? cellMax.X - tableCellPad - textSize.X : cellMin.X + tableCellPad;
         drawList.PushClipRect(cellMin, cellMax - new Vector2(tableCellPad * 0.5f, 0f), true);
         drawList.AddText(new Vector2(x, cellMin.Y + ((tableRowHeight - textSize.Y) * 0.5f)), tableRowDimmed ? Style.TextFaint : color ?? Style.Text, shown);
@@ -394,8 +421,12 @@ public sealed partial class ArFrame
         }
 
         var fit = FitLength(text, room);
-        var space = text[..Math.Min(text.Length, fit + 1)].LastIndexOf(' ');
-        return space > 0 ? space + 1 : Math.Max(1, fit);
+        // At a space, or after a hyphen, within what fits.
+        var head = text[..Math.Min(text.Length, fit + 1)];
+        var space = head.LastIndexOf(' ');
+        var hyphen = head[..Math.Max(0, head.Length - 1)].LastIndexOf('-');
+        var at = Math.Max(space, hyphen);
+        return at > 0 ? at + 1 : Math.Max(1, fit);
     }
 
     private static int CountLines(ReadOnlySpan<char> text, float room, int max)
@@ -463,6 +494,7 @@ public sealed partial class ArFrame
         var badgeHeight = ImGui.GetTextLineHeight() + Px(Style.SpaceUnit * 1.5f);
         ImGui.SetCursorScreenPos(new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((tableRowHeight - badgeHeight) * 0.5f)));
         Badge(text, state, compact: true);
+        TableNatural(ImGui.GetItemRectSize().X);
         ImGui.SetCursorScreenPos(after);
     }
 
@@ -478,8 +510,30 @@ public sealed partial class ArFrame
             ImGui.EndChild();
         }
 
+        // The widest cell of each column, for fitted columns next frame.
+        if (!tableFitWidths.TryGetValue(tableKey, out var widths) || widths.Length != tableColumns.Count)
+        {
+            widths = new float[tableColumns.Count];
+            tableFitWidths[tableKey] = widths;
+        }
+
+        for (var i = 0; i < widths.Length; i++)
+        {
+            widths[i] = tableFit[i];
+        }
+
         tableColumns = null;
         tableInChild = false;
+    }
+
+    /// <summary>Notes the width the cell just drawn needs, its padding included, for a fitted column.</summary>
+    private void TableNatural(float content)
+    {
+        var i = tableCell - 1;
+        if (i >= 0 && i < MaxColumns)
+        {
+            tableFit[i] = MathF.Max(tableFit[i], content + (tableCellPad * 2f));
+        }
     }
 
     private bool NextCell(out Vector2 cellMin, out Vector2 cellMax, out TableColumn column)
@@ -502,17 +556,56 @@ public sealed partial class ArFrame
 
     private void LayoutColumns(IReadOnlyList<TableColumn> columns, float left, float width)
     {
+        // Fixed and fitted columns first, at their width (all shrunk alike where they do not fit
+        // together), then the room left shared by weight among the others.
+        Span<float> sized = stackalloc float[MaxColumns];
+        tableFitWidths.TryGetValue(tableKey, out var measured);
+        var pad = Px(Style.SpaceUnit * 3f);
+        var fixedTotal = 0f;
         var total = 0f;
         for (var i = 0; i < columns.Count; i++)
         {
-            total += Weight(columns, i);
+            var column = columns[i];
+            if (column.Width > 0f)
+            {
+                sized[i] = Px(column.Width);
+            }
+            else if (column.Fit)
+            {
+                var cells = measured is not null && i < measured.Length ? measured[i] : 0f;
+                sized[i] = MathF.Max(HeaderWidth(column.Header, pad), cells);
+            }
+            else
+            {
+                sized[i] = -1f;
+                total += Weight(columns, i);
+                continue;
+            }
+
+            fixedTotal += sized[i];
         }
 
+        var shrink = fixedTotal > width ? width / fixedTotal : 1f;
+        tableFlexWidth = MathF.Max(0f, width - (fixedTotal * shrink));
         columnLeft[0] = left;
         for (var i = 0; i < columns.Count; i++)
         {
-            columnLeft[i + 1] = columnLeft[i] + (width * Weight(columns, i) / total);
+            var columnWidth = sized[i] >= 0f ? sized[i] * shrink : tableFlexWidth * Weight(columns, i) / MathF.Max(0.01f, total);
+            columnLeft[i + 1] = columnLeft[i] + columnWidth;
         }
+
+        tableWidth = width;
+    }
+
+    /// <summary>The width a column's header needs: its text as drawn, upper case, the sort arrow and the padding.</summary>
+    private float HeaderWidth(string header, float pad)
+    {
+        using var small = Font(FontRole.Small);
+        Span<char> upper = stackalloc char[MaxStackText];
+        var length = Math.Min(header.Length, MaxStackText);
+        header.AsSpan(0, length).ToUpperInvariant(upper);
+        var lineHeight = ImGui.GetTextLineHeight();
+        return ImGui.CalcTextSize(upper[..length]).X + (lineHeight * 0.32f) + Px(Style.SpaceUnit * 1.5f) + (pad * 2f);
     }
 
     /// <summary>
@@ -525,6 +618,12 @@ public sealed partial class ArFrame
         var grip = Px(6f);
         for (var i = 0; i < columns.Count - 1; i++)
         {
+            // Only between two columns that share the room by weight: a fitted or fixed one keeps its width.
+            if (!columns[i].Stretches || !columns[i + 1].Stretches)
+            {
+                continue;
+            }
+
             var x = columnLeft[i + 1];
             ImGui.SetCursorScreenPos(new Vector2(x - (grip * 0.5f), top));
             ImGui.PushID(1000 + i);
@@ -550,13 +649,13 @@ public sealed partial class ArFrame
                 }
 
                 var total = 0f;
-                foreach (var w in tableWeights)
+                for (var c = 0; c < columns.Count; c++)
                 {
-                    total += w;
+                    total += columns[c].Stretches ? tableWeights[c] : 0f;
                 }
 
-                var shift = total * ImGui.GetIO().MouseDelta.X / MathF.Max(1f, width);
-                var floor = total * Px(40f) / MathF.Max(1f, width);
+                var shift = total * ImGui.GetIO().MouseDelta.X / MathF.Max(1f, tableFlexWidth);
+                var floor = total * Px(40f) / MathF.Max(1f, tableFlexWidth);
                 shift = Math.Clamp(shift, floor - tableWeights[i], tableWeights[i + 1] - floor);
                 tableWeights[i] += shift;
                 tableWeights[i + 1] -= shift;

@@ -62,7 +62,7 @@ public sealed partial class ArFrame
         }
 
         FieldLabel(id);
-        var (min, max) = FieldRect();
+        var (min, max) = FieldRect(PickerContent(id, items));
         var size = max - min;
         ImGui.PushID(id);
         var clicked = Clickable("##field", size);
@@ -253,7 +253,7 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (cursor || hovered || chosen)
         {
-            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, chosen ? Style.AccentSoft : Style.Card);
+            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, chosen ? Style.AccentSoft : RowHover);
         }
 
         if (cursor)

@@ -161,11 +161,11 @@ public sealed partial class ArFrame
         // Drawn into the draw list and held by a dummy, so the block can be centred on a taller item
         // before it on the line, such as a game icon.
         var wrap = MathF.Max(Px(40f), MathF.Min(AvailableWidth(), ReadableLine));
-        var size = ImGui.CalcTextSize(text, false, wrap);
+        var size = WrappedSize(text, wrap);
         CentreOnLine(size.Y);
         var min = ImGui.GetCursorScreenPos();
         ImGui.Dummy(size);
-        ImGui.GetWindowDrawList().AddText(ImGui.GetFont(), ImGui.GetFontSize(), min, color ?? Style.TextSecondary, text, wrap);
+        DrawWrapped(ImGui.GetWindowDrawList(), min, color ?? Style.TextSecondary, text, wrap, text);
     }
 
     /// <summary>
@@ -188,10 +188,10 @@ public sealed partial class ArFrame
         if (size.X > room && room > Px(40f))
         {
             // Wider than the window, card or row it stands in: wrapped at that edge, never past it.
-            var wrapped = ImGui.CalcTextSize(shown, false, room);
+            var wrapped = WrappedSize(shown, room);
             var at = ImGui.GetCursorScreenPos();
             ImGui.Dummy(wrapped);
-            ImGui.GetWindowDrawList().AddText(ImGui.GetFont(), ImGui.GetFontSize(), at, color, shown, room);
+            DrawWrapped(ImGui.GetWindowDrawList(), at, color, shown, room);
             return wrapped;
         }
 

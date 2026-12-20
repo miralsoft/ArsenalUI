@@ -83,6 +83,24 @@ differs from what was asked, the row says how.
 | 33 SourcingSteps count form | Done: every count, `Have`/`Need` and each `SourceCount`, reads "2 von 4" in the interface language, numbers in the figure face and the word in the body face, as `Value(have, need)` does. | automatic |
 | 34 SegmentedControl that can be cleared | Done: an overload with a nullable index; null while none is chosen, and a click on the chosen segment clears it and returns true. The int overload is unchanged. The plugin's "take back" button can go. | `ar.SegmentedControl("##answer", ref int? answer, items)` |
 
+## From testing 1.3.0-preview.1 (items 35 to 43)
+
+Answered on `release/1.3.0` and packed as `1.3.0-preview.2`.
+
+| Item | Answer | Public API |
+| --- | --- | --- |
+| 35 Timeline tooltip grows an empty area | Done. Cause: a mechanic's name and an action icon both under the pointer began two tooltips in one frame; ImGui puts both into one window, and the second frame was drawn over the first text. The timeline now shows one tooltip per frame, the action before the mechanic, and any second ArsenalUI tooltip in a frame no longer draws its frame again. | automatic |
+| 36 ListItem hover inside a card | Done: a row under the pointer inside a card is filled a step lighter than the card; on the page it stays the card colour. The same for every row that hovered in the card colour: tables, tree and selectable rows, pickers, gear compare, listings. | automatic |
+| 37 Wrapping inside words, separators at a line end | Done for paragraphs, captions, state lines, sourcing steps, list rows, item and listing descriptions and wrapping table cells: breaks at spaces and after hyphens; one word wider than the line is cut with "..." and shown in full on hover; a " · " at a break is dropped. Tooltips and callouts still use ImGui's own wrapping (prose at 360 pixels and more). | automatic |
+| 38 FlowBlock with the same or no label | Done: a block keeps its width by its place in its flow, so blocks never share one; an id can be given; a label that is only "##id" draws no caption line. The plugin's id scopes can go. | `ar.FlowBlock("##month")`, `ar.FlowBlock(label, 0f, "from-month")` |
+| 39 Combo or picker with width 0 in a flow block | Done: as wide as its widest entry with its icon and the arrow, within the room; measured again only when the list or the text size changes. The plugin's numbers (220, 320) can go. | `using (ar.FlowBlock("Set")) { ar.Combo(...); }` |
+| 40 Table columns sized by content | Done: `Fit` makes a column as wide as its widest cell or its header, measured as drawn; `Width` fixes it; the room left goes to the weighted columns, or stays free at the end. Columns can still be dragged between two weighted ones. The plugin's measuring can go. | `new TableColumn("Boss") { Fit = true }`, `{ Width = 70f }` |
+| 41 Timeline height and phase axis | Done: `Height = 0` fills the room left in the window or card, at least 200 pixels, so the plugin no longer copies the header formula; with `PhaseTimes` the ticks and labels restart at each phase's start (0:00, 0:30 from there). | `new MitTimelineOptions { Vertical = true, Height = 0f, PhaseTimes = true }` |
+| 42 Companion window | Done: the ImGui window carries the plugin's internal name, so two plugins never share one; the whole window is kept on the screen at last frame's size; `outerWidth` makes the width the whole window's. | `ar.BeginCompanion(id, pos, pivot, width, title, outerWidth: true)` |
+| 43 Several lines beside a taller icon | Done as a block: `Beside()` after `SameLine` centres the whole group on the item before it, or puts it level with its top when the group is taller. A group without it keeps today's behaviour (only its first line centres), because the library cannot tell where a group the plugin opens ends. | `using (ar.Beside()) { ar.StateLine(...); ar.StateLine(...); }` |
+
+With preview 2 the plugin can also drop: its id scopes around flow blocks, the widths it passes to combos and pickers in flow blocks, its measuring of the bosses table, its timeline height formula, and its measuring of the game tooltip's padding.
+
 When the plugin raises to 1.3.0 it can drop, in the same change (R-24): its guessed `FlowBlock`
 widths, its own tick decision for sourcing steps, its one-timeline-per-phase workaround, its own
 frame around the BiS window, the "take back" button after a yes / maybe / no control, and any padding it added to line badges up with buttons.

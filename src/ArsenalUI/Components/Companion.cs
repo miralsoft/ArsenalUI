@@ -12,6 +12,7 @@ public sealed partial class ArFrame
 
     // The names of the companion windows by id, made once; the card floor to restore at the end.
     private readonly Dictionary<string, string> companionNames = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, float> companionHeights = new(StringComparer.Ordinal);
     private int companionFloor;
 
     /// <summary>
@@ -24,29 +25,35 @@ public sealed partial class ArFrame
     /// <param name="id">An identifier unique within the plugin.</param>
     /// <param name="position">Where it stands on the screen, for example the corner of the game's tooltip.</param>
     /// <param name="pivot">Which point of the window <paramref name="position"/> is: (0, 0) its top left, (0, 1) its bottom left, so it grows upwards.</param>
-    /// <param name="width">The width of its content, where text wraps, in unscaled pixels.</param>
+    /// <param name="width">The width of its content, where text wraps, in unscaled pixels; the whole window's with <paramref name="outerWidth"/>.</param>
     /// <param name="title">A title above the content, or null.</param>
     /// <param name="interactive">Whether it takes the pointer; off by default, so the game's tooltip under the pointer stays.</param>
+    /// <param name="outerWidth">Whether <paramref name="width"/> is the whole window's, frame and padding included, to match another frame such as the game's tooltip.</param>
     /// <returns>True when its content is to be drawn.</returns>
-    public bool BeginCompanion(string id, Vector2 position, Vector2 pivot, float width = 320f, string? title = null, bool interactive = false)
+    public bool BeginCompanion(string id, Vector2 position, Vector2 pivot, float width = 320f, string? title = null, bool interactive = false, bool outerWidth = false)
     {
         ArgumentNullException.ThrowIfNull(id);
         ThrowIfClosed();
         if (!companionNames.TryGetValue(id, out var name))
         {
-            name = $"##companion.{id}";
+            // All plugins share one ImGui context: the plugin's own name keeps two from sharing a window.
+            name = $"##companion.{host.PluginId}.{id}";
             companionNames[id] = name;
         }
-
-        // Kept on the screen whatever the plugin computes from the game's interface.
-        var screen = ImGui.GetMainViewport();
-        var clamped = Vector2.Clamp(position, screen.WorkPos, screen.WorkPos + screen.WorkSize);
-        ImGui.SetNextWindowPos(clamped, ImGuiCond.Always, pivot);
 
         // A fixed width and a height that fits: an auto-sized width would follow its own wrapped
         // text, which wraps at the window's width, and stay as narrow as it first appeared.
         var padding = new Vector2(Px(Style.SpaceUnit * 3.5f), Px(Style.SpaceUnit * 2.5f));
-        ImGui.SetNextWindowSize(new Vector2(Px(width) + (padding.X * 2f), 0f), ImGuiCond.Always);
+        var windowWidth = outerWidth ? Px(width) : Px(width) + (padding.X * 2f);
+        ImGui.SetNextWindowSize(new Vector2(windowWidth, 0f), ImGuiCond.Always);
+
+        // The whole window kept on the screen, whatever the plugin computes from the game's
+        // interface: placed by its pivot at the size it had last frame.
+        var screen = ImGui.GetMainViewport();
+        var size = new Vector2(windowWidth, companionHeights.GetValueOrDefault(name));
+        var topLeft = position - (pivot * size);
+        var limit = Vector2.Max(screen.WorkPos, screen.WorkPos + screen.WorkSize - size);
+        ImGui.SetNextWindowPos(Vector2.Clamp(topLeft, screen.WorkPos, limit), ImGuiCond.Always);
         ImGui.PushStyleColor(ImGuiCol.WindowBg, 0u);
         ImGui.PushStyleColor(ImGuiCol.Border, 0u);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, padding);
@@ -65,11 +72,12 @@ public sealed partial class ArFrame
         ImGuiP.BringWindowToDisplayFront(ImGuiP.GetCurrentWindow());
         ScaleText();
         var pos = ImGui.GetWindowPos();
+        companionHeights[name] = ImGui.GetWindowSize().Y;
         FloatingFrame(ImGui.GetWindowDrawList(), pos, pos + ImGui.GetWindowSize());
         companionFloor = cardFloor;
         cardFloor = cardDepth;
         ImGui.PushTextWrapPos(0f);
-        ImGui.PushItemWidth(Px(width));
+        ImGui.PushItemWidth(windowWidth - (padding.X * 2f));
         if (title is not null)
         {
             using (Font(FontRole.Heading))

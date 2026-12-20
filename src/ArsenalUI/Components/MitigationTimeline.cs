@@ -22,7 +22,10 @@ public readonly struct MitTimelineOptions
     /// <summary>The phases of the fight, in time order, each drawn as a band with its name; null for none.</summary>
     public IReadOnlyList<MitPhase>? Phases { get; init; }
 
-    /// <summary>The height of a vertical timeline's scrolling area in unscaled pixels.</summary>
+    /// <summary>
+    /// The height of a vertical timeline's scrolling area in unscaled pixels; 0 to fill the room
+    /// left in the window or card down to its bottom, never below 200 pixels.
+    /// </summary>
     public float Height { get; init; } = 420f;
 
     /// <summary>
@@ -40,6 +43,11 @@ public sealed partial class ArFrame
 
     // The label row of each mechanic, grown to the longest list drawn, never shrunk (UI-05).
     private int[] mitRows = new int[32];
+
+    // What the pointer is over in the timeline drawn now, shown as one tooltip at its end.
+    private MitMechanic? mitTipMechanic;
+    private MitAction? mitTipAction;
+    private bool mitTipEarly;
 
     /// <summary>
     /// A mitigation plan over time, horizontal, five pixels per second; see the overload with
@@ -208,10 +216,14 @@ public sealed partial class ArFrame
             using (Font(FontRole.Small))
             {
                 // The time scale, every ten seconds, labelled every thirty, in its own row under the names.
-                for (var s = start; s <= end; s += 10f)
+                Span<float> ticks = stackalloc float[MitMaxTicks];
+                Span<bool> majors = stackalloc bool[MitMaxTicks];
+                var tickCount = MitTicks(start, end, ticks, majors);
+                for (var t = 0; t < tickCount; t++)
                 {
+                    var s = ticks[t];
                     var x = X(s);
-                    var major = ((int)s % 30) == 0;
+                    var major = majors[t];
                     list.AddLine(new Vector2(x, origin.Y + header - Px(4f)), new Vector2(x, bottom), major ? Style.Rule : PackedColor.Fade(Style.Rule, 0.4f), 1f);
                     if (major)
                     {
@@ -246,7 +258,7 @@ public sealed partial class ArFrame
                     var size = ImGui.CalcTextSize(shown);
                     if (hovered && (cut || mechanic.Name.Length > 0) && mouse.X >= at.X - Px(3f) && mouse.X < at.X + size.X && mouse.Y >= at.Y && mouse.Y < at.Y + size.Y)
                     {
-                        MechanicTooltip(mechanic, time);
+                        mitTipMechanic = mechanic;
                     }
                 }
             }
@@ -268,6 +280,8 @@ public sealed partial class ArFrame
                     ActionIcon(list, action, tooEarly, new Vector2(x - (iconSide * 0.5f), top + Px(2f)), iconSide, hovered, mouse, time);
                 }
             }
+
+            MitTooltip(time);
         }
 
         ImGui.EndChild();
@@ -345,7 +359,8 @@ public sealed partial class ArFrame
         drawList.AddLine(new Vector2(min.X, min.Y + headerHeight - Px(1f)), new Vector2(min.X + width, min.Y + headerHeight - Px(1f)), Style.Rule, 1f);
         ImGui.SetCursorScreenPos(min + new Vector2(0f, headerHeight));
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
-        if (ImGui.BeginChild("##timeline-down", new Vector2(width, Px(options.Height)), false, ImGuiWindowFlags.None))
+        var downHeight = options.Height > 0f ? Px(options.Height) : MathF.Max(Px(200f), ImGui.GetContentRegionAvail().Y);
+        if (ImGui.BeginChild("##timeline-down", new Vector2(width, downHeight), false, ImGuiWindowFlags.None))
         {
             var origin = ImGui.GetCursorScreenPos();
             var span = (end - start) * scale;
@@ -375,10 +390,14 @@ public sealed partial class ArFrame
             Span<char> time = stackalloc char[10];
             using (Font(FontRole.Small))
             {
-                for (var s = start; s <= end; s += 10f)
+                Span<float> ticks = stackalloc float[MitMaxTicks];
+                Span<bool> majors = stackalloc bool[MitMaxTicks];
+                var tickCount = MitTicks(start, end, ticks, majors);
+                for (var t = 0; t < tickCount; t++)
                 {
+                    var s = ticks[t];
                     var y = Y(s);
-                    var major = ((int)s % 30) == 0;
+                    var major = majors[t];
                     list.AddLine(new Vector2(origin.X + timeColumn, y), new Vector2(right, y), major ? Style.Rule : PackedColor.Fade(Style.Rule, 0.4f), 1f);
                     if (major)
                     {
@@ -401,7 +420,7 @@ public sealed partial class ArFrame
                     list.AddText(at, ink, shown);
                     if (hovered && (cut || mechanic.Name.Length > 0) && mouse.X >= at.X && mouse.X < at.X + size.X && mouse.Y >= at.Y && mouse.Y < at.Y + size.Y)
                     {
-                        MechanicTooltip(mechanic, time);
+                        mitTipMechanic = mechanic;
                     }
                 }
             }
@@ -423,6 +442,8 @@ public sealed partial class ArFrame
                     ActionIcon(list, action, tooEarly, new Vector2(left + Px(4f), y - (iconSide * 0.5f)), iconSide, hovered, mouse, time);
                 }
             }
+
+            MitTooltip(time);
         }
 
         ImGui.EndChild();
@@ -529,6 +550,32 @@ public sealed partial class ArFrame
         }
 
         if (hovered && mouse.X >= iconMin.X && mouse.X < iconMin.X + iconSide && mouse.Y >= iconMin.Y && mouse.Y < iconMin.Y + iconSide)
+        {
+            mitTipAction = action;
+            mitTipEarly = tooEarly;
+        }
+    }
+
+    // The one tooltip of the timeline this frame: the action under the pointer before a mechanic's
+    // name, so two never begin in one frame (ImGui puts both into one window).
+    private void MitTooltip(Span<char> time)
+    {
+        var mechanic = mitTipMechanic;
+        var action = mitTipAction;
+        var tooEarly = mitTipEarly;
+        mitTipMechanic = null;
+        mitTipAction = null;
+        mitTipEarly = false;
+        if (action is null)
+        {
+            if (mechanic is not null)
+            {
+                MechanicTooltip(mechanic, time);
+            }
+
+            return;
+        }
+
         {
             BeginThemedTooltip(360f);
             ImGui.TextUnformatted(action.Name);

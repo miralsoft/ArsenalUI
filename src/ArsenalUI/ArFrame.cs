@@ -84,6 +84,12 @@ public sealed partial class ArFrame : IDisposable
         return right;
     }
 
+    /// <summary>
+    /// The fill of a row under the pointer: the card colour on the page, and inside a card, whose
+    /// own colour that is, a step lighter towards the text, so the hover shows in both places.
+    /// </summary>
+    internal uint RowHover => cardDepth > cardFloor ? Core.Colors.PackedColor.Lerp(Style.Card, Style.Text, 0.08f) : Style.Card;
+
     /// <summary>Starts a new line when an element of <paramref name="width"/> placed after <c>SameLine</c> would not fit.</summary>
     internal void WrapIfNeeded(float width)
     {

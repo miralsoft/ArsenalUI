@@ -489,8 +489,8 @@ public sealed partial class ArFrame
         // The message wraps under itself, indented to where it starts on the first line.
         var indent = MathF.Min(x - min.X, width * 0.5f);
         var wrapWidth = MathF.Max(Px(40f), width - indent);
-        var size = ImGui.CalcTextSize(message, false, wrapWidth);
-        drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(min.X + indent, min.Y), color, message, wrapWidth);
+        var size = WrappedSize(message, wrapWidth);
+        DrawWrapped(drawList, new Vector2(min.X + indent, min.Y), color, message, wrapWidth);
         ImGui.Dummy(new Vector2(width, MathF.Max(ImGui.GetTextLineHeight(), size.Y)));
     }
 
@@ -566,7 +566,7 @@ public sealed partial class ArFrame
         float descriptionHeight;
         using (Font(FontRole.Small))
         {
-            descriptionHeight = ImGui.CalcTextSize(listing.Description, false, textWidth).Y;
+            descriptionHeight = WrappedSize(listing.Description, textWidth).Y;
         }
 
         var height = pad + MathF.Max(icon, (lineHeight * 2f) + descriptionHeight + Px(4f)) + Px(Style.SpaceUnit * 2f) + lineHeight + pad;
@@ -585,7 +585,7 @@ public sealed partial class ArFrame
             drawList.AddText(new Vector2(textX, iconMin.Y + lineHeight), Style.HouseText, listing.Leader);
             var leaderWidth = ImGui.CalcTextSize(listing.Leader).X;
             drawList.AddText(new Vector2(textX + leaderWidth + Px(Style.SpaceUnit * 2f), iconMin.Y + lineHeight), Style.TextMuted, listing.World);
-            drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(textX, iconMin.Y + (lineHeight * 2f) + Px(4f)), Style.TextSecondary, listing.Description, textWidth);
+            DrawWrapped(drawList, new Vector2(textX, iconMin.Y + (lineHeight * 2f) + Px(4f)), Style.TextSecondary, listing.Description, textWidth);
             if (listing.Remaining is { } left)
             {
                 var written = Durations.Format(left, text);
@@ -656,7 +656,7 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (hovered)
         {
-            painter.Fill(drawList, min + new Vector2(star, 0f), min + new Vector2(width, rowHeight), Style.Shape, CornersFor(Style.BadgeCorner), 0f, Style.Card);
+            painter.Fill(drawList, min + new Vector2(star, 0f), min + new Vector2(width, rowHeight), Style.Shape, CornersFor(Style.BadgeCorner), 0f, RowHover);
         }
 
         var textY = min.Y + ((rowHeight - lineHeight) * 0.5f);

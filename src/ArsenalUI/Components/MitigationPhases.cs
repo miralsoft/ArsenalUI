@@ -26,6 +26,38 @@ public sealed partial class ArFrame
         return pullTime;
     }
 
+    // The most ticks a timeline draws: every ten seconds over more than two hours.
+    private const int MitMaxTicks = 1024;
+
+    /// <summary>
+    /// The ticks of the time axis, every ten seconds, every third one labelled. With phase times
+    /// they restart at each phase's start, so its labels read 0:00, 0:30 from there; before the
+    /// first phase, and without phase times, they run from the pull. Returns how many there are.
+    /// </summary>
+    private int MitTicks(float start, float end, Span<float> times, Span<bool> majors)
+    {
+        var n = 0;
+        var firstPhase = mitPhaseCount > 0 ? mitPhaseStarts[0] : float.MaxValue;
+        for (var s = start; s <= end && s < firstPhase - 0.01f && n < times.Length; s += 10f)
+        {
+            times[n] = s;
+            majors[n++] = ((int)MathF.Round(s) % 30) == 0;
+        }
+
+        for (var p = 0; p < mitPhaseCount; p++)
+        {
+            var from = mitPhaseStarts[p];
+            var to = p + 1 < mitPhaseCount ? mitPhaseStarts[p + 1] - 0.01f : end + 0.01f;
+            for (var k = 0; from + (k * 10f) < to && n < times.Length; k++)
+            {
+                times[n] = from + (k * 10f);
+                majors[n++] = k % 3 == 0;
+            }
+        }
+
+        return n;
+    }
+
     /// <summary>
     /// The plan with every time counted from the pull: each phase starts where it says, or after the
     /// one before by that phase's length, or after its last entry and ten seconds.

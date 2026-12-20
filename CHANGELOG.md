@@ -51,9 +51,28 @@ under Changed).
   the plugin places itself beside the game's interface, in the frame of tooltips and popovers.
 - `SegmentedControl(id, ref int? index, items)`: an answer that can be taken back, null while none
   is chosen; a click on the chosen segment clears it.
+- `Beside()`: a block of several lines beside a taller item, such as state lines next to a game
+  icon, centred on it as one block, or level with its top when the block is taller.
+- `TableColumn.Fit` (as wide as the widest cell or the header) and `TableColumn.Width` (fixed);
+  the room left goes to the columns sized by weight, or stays free at the end.
+- `FlowBlock(label, width, id)`: the id a block's width is kept under.
+- `BeginCompanion(..., outerWidth)`: the width given is the whole window's, to match another frame.
+- `MitTimelineOptions.Height = 0`: a vertical timeline fills the room left, at least 200 pixels.
 
 ### Changed
 
+- Wrapped text breaks at spaces and after hyphens, never inside a word while one of those allows
+  a break; a single word wider than its line is cut with "..." and shown in full on hover; a
+  separator " · " at a break is dropped. In paragraphs, captions, state lines, sourcing steps,
+  list rows, item and listing descriptions, table cells that wrap.
+- Mitigation timeline with `PhaseTimes`: the ticks and their labels restart at each phase's start.
+- A row under the pointer inside a card is filled a step lighter than the card, so the hover
+  shows there as it does on the page (list rows, tables, tree and selectable rows, pickers).
+- `FlowBlock` without a width: a combo or picker in it is as wide as its widest entry; a block
+  keeps its width by its place in its flow, so blocks with the same label or none no longer share
+  one; a label that is only "##id" draws no caption line.
+- `BeginCompanion`: the whole window is kept on the screen, not only its anchor; its ImGui window
+  carries the plugin's name, so two plugins with the same id do not share a window.
 - `SourcingSteps`: each count reads "2 of 4" in the interface language, numbers in the figure face
   and the word in the body face, for `Have`/`Need` and every `SourceCount`; it wrote "2/4".
 - `AccountConnect`: disconnecting is a real button in the danger colour that asks a second click,
@@ -94,6 +113,9 @@ under Changed).
 
 ### Fixed
 
+- Mitigation timeline: one tooltip per frame, the action under the pointer before a mechanic's
+  name; two in one frame went into one ImGui window, the second frame drawn over the first text.
+  A second ArsenalUI tooltip in the same frame no longer draws its frame over the first.
 - `SourcingSteps`: a step with several counts ticks only when every count is covered.
 - `Ingredient`: beside a taller item on the same line, on its centre line.
 - `FlowBlock`: every block starts at the top of the line; a label no longer moves down to the centre of the block before it.

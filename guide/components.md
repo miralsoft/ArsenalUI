@@ -384,3 +384,8 @@ for anything ArsenalUI has no component for, and they will not match the compone
 | `new MitTimelineOptions { Phases = phases, PhaseTimes = true }` | Times counted from each phase's start (`MitMechanic.Phase`, `MitAction.Phase`, `MitPhase.Length`): all phases on one timeline. |
 | `if (ar.BeginCompanion(id, pos, new Vector2(0, 1), 280f, "Best in slot")) { ...; ar.EndCompanion(); }` | A window the plugin places beside the game's interface every frame, in the frame of tooltips and popovers. |
 | `ar.SegmentedControl("##answer", ref answer, items)` with `int? answer` | An answer that can be taken back: none chosen while null, a click on the chosen segment clears it. |
+| `using (ar.Beside()) { ... }` after `ImGui.SameLine()` | Several lines beside a taller item, centred on it as one block. |
+| `new TableColumn("Boss") { Fit = true }`, `{ Width = 70f }` | A column as wide as its widest cell, or fixed; the rest goes to the weighted columns. |
+| `ar.FlowBlock("##month", 0f, "from-month")` | A block without a caption line, its width kept under its own id. |
+| `ar.BeginCompanion(id, pos, pivot, 300f, title, outerWidth: true)` | The width given is the whole window's, to match the game's tooltip. |
+| `new MitTimelineOptions { Vertical = true, Height = 0f }` | A vertical timeline down to the bottom of the room left. |
