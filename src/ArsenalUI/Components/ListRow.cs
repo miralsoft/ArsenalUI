@@ -86,12 +86,12 @@ public sealed partial class ArFrame
         var reach = MathF.Min(width, textX + ReadableLine + right + pad);
         var wrap = MathF.Max(Px(40f), reach - textX - right - pad);
 
-        var titleSize = ImGui.CalcTextSize(title, false, wrap);
+        var titleSize = WrappedSize(title, wrap);
         Vector2 subtitleSize = default;
         if (entry.Subtitle is not null)
         {
             using var small = Font(FontRole.Small);
-            subtitleSize = ImGui.CalcTextSize(entry.Subtitle, false, wrap);
+            subtitleSize = WrappedSize(entry.Subtitle, wrap);
         }
 
         var block = titleSize.Y + subtitleSize.Y;
@@ -117,7 +117,7 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (lit > 0f)
         {
-            painter.Fill(drawList, min, max, Style.Shape, CornersFor(Style.ChipCorner), 0f, PackedColor.Fade(entry.Selected ? Style.AccentSoft : Style.Card, lit));
+            painter.Fill(drawList, min, max, Style.Shape, CornersFor(Style.ChipCorner), 0f, PackedColor.Fade(entry.Selected ? Style.AccentSoft : RowHover, lit));
         }
 
         if (entry.Selected)
@@ -147,11 +147,11 @@ public sealed partial class ArFrame
 
         // The text block centred on the row, and so on a large icon.
         var top = middle - (block * 0.5f);
-        drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(min.X + textX, top), entry.Selected ? Style.AccentText : Style.Text, title, wrap);
+        DrawWrapped(drawList, new Vector2(min.X + textX, top), entry.Selected ? Style.AccentText : Style.Text, title, wrap);
         if (entry.Subtitle is not null)
         {
             using var small = Font(FontRole.Small);
-            drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(min.X + textX, top + titleSize.Y), Style.TextMuted, entry.Subtitle, wrap);
+            DrawWrapped(drawList, new Vector2(min.X + textX, top + titleSize.Y), Style.TextMuted, entry.Subtitle, wrap);
         }
 
         var edge = min.X + reach - pad;

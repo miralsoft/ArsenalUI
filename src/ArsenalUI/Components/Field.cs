@@ -128,11 +128,75 @@ public sealed partial class ArFrame
         }
     }
 
-    private (Vector2 Min, Vector2 Max) FieldRect()
+    // The widest entry of a combo's or picker's list, by the control's id, measured again only when
+    // the list or the font size changes (UI-05).
+    private readonly Dictionary<uint, (object Items, float Font, float Width)> entryWidths = [];
+
+    /// <summary>The width a combo needs for its widest entry and the arrow; 0 outside an auto-sized flow block.</summary>
+    private float ComboContent(string id, IReadOnlyList<string> items)
+    {
+        if (!flowAutoWidth)
+        {
+            return 0f;
+        }
+
+        var key = ImGui.GetID(id);
+        var font = ImGui.GetFontSize();
+        if (!entryWidths.TryGetValue(key, out var known) || !ReferenceEquals(known.Items, items) || known.Font != font)
+        {
+            var widest = 0f;
+            for (var i = 0; i < items.Count; i++)
+            {
+                widest = MathF.Max(widest, ImGui.CalcTextSize(items[i]).X);
+            }
+
+            known = (items, font, widest);
+            entryWidths[key] = known;
+        }
+
+        return known.Width + FieldChrome();
+    }
+
+    /// <summary>The width a picker needs for its widest entry with its icon and the arrow; 0 outside an auto-sized flow block.</summary>
+    private float PickerContent(string id, IReadOnlyList<PickerItem> items)
+    {
+        if (!flowAutoWidth)
+        {
+            return 0f;
+        }
+
+        var key = ImGui.GetID(id);
+        var font = ImGui.GetFontSize();
+        if (!entryWidths.TryGetValue(key, out var known) || !ReferenceEquals(known.Items, items) || known.Font != font)
+        {
+            var widest = 0f;
+            for (var i = 0; i < items.Count; i++)
+            {
+                widest = MathF.Max(widest, ImGui.CalcTextSize(items[i].Label).X);
+            }
+
+            known = (items, font, widest + ImGui.GetTextLineHeight() + Px(Style.SpaceUnit * 2.5f));
+            entryWidths[key] = known;
+        }
+
+        return known.Width + FieldChrome();
+    }
+
+    // The padding on both sides of a field's text, the arrow and the gap before it.
+    private float FieldChrome() => (Px(Style.SpaceUnit * 3f) * 2f) + (ControlHeight * 0.36f) + Px(Style.SpaceUnit * 2f);
+
+    private (Vector2 Min, Vector2 Max) FieldRect(float content = 0f)
     {
         ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
         var width = MathF.Max(Px(60f), pendingFieldWidth >= 0f ? pendingFieldWidth : ImGui.CalcItemWidth());
+
+        // In a flow block without a width, a combo or picker is as wide as its widest entry.
+        if (flowAutoWidth && content > 0f)
+        {
+            width = MathF.Max(Px(60f), MathF.Min(content, AvailableWidth()));
+        }
+
         pendingFieldWidth = -1f;
         return (min, min + new Vector2(width, ControlHeight));
     }

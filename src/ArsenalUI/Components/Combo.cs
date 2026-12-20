@@ -26,7 +26,7 @@ public sealed partial class ArFrame
 
 
         FieldLabel(label);
-        var (min, max) = FieldRect();
+        var (min, max) = FieldRect(ComboContent(label, items));
         var size = max - min;
         var current = index >= 0 && index < items.Count ? items[index] : string.Empty;
 

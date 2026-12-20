@@ -104,7 +104,7 @@ internal sealed partial class Release13Polish
             if (ImGui.IsItemHovered())
             {
                 var at = ImGui.GetItemRectMin();
-                if (ar.BeginCompanion("bis13", at - new System.Numerics.Vector2(0f, ar.Px(8f)), new System.Numerics.Vector2(0f, 1f), 280f, "Best in slot"))
+                if (ar.BeginCompanion("bis13", at - new System.Numerics.Vector2(0f, ar.Px(8f)), new System.Numerics.Vector2(0f, 1f), 300f, "Best in slot", outerWidth: true))
                 {
                     ar.StateLine(BadgeState.Owned, "Owned, in the armoury chest");
                     ar.StateLine(BadgeState.Miss, "Ring: Augmented Credendum");

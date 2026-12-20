@@ -259,7 +259,7 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (selected || hovered)
         {
-            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, selected ? Style.AccentSoft : Style.Card);
+            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, selected ? Style.AccentSoft : RowHover);
         }
 
         if (selected)

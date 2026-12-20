@@ -29,7 +29,7 @@ public sealed partial class ArFrame
         // Wrapped at a readable width, and the whole block centred on a taller item before it on
         // the line, such as a game icon.
         var wrap = MathF.Max(Px(40f), MathF.Min(AvailableWidth(), ReadableLine) - mark - gap);
-        var textSize = ImGui.CalcTextSize(text, false, wrap);
+        var textSize = WrappedSize(text, wrap);
         CentreOnLine(MathF.Max(lineHeight, textSize.Y));
         var min = ImGui.GetCursorScreenPos();
         var drawList = ImGui.GetWindowDrawList();
@@ -42,6 +42,6 @@ public sealed partial class ArFrame
         Glyphs.State(drawList, state, markMin, mark, ink, thickness);
 
         ImGui.Dummy(new Vector2(mark + gap + textSize.X, MathF.Max(lineHeight, textSize.Y)));
-        drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), min + new Vector2(mark + gap, 0f), Style.Text, text, wrap);
+        DrawWrapped(drawList, min + new Vector2(mark + gap, 0f), Style.Text, text, wrap, text);
     }
 }

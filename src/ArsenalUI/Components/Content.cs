@@ -353,7 +353,7 @@ public sealed partial class ArFrame
             ImGui.PopID();
             if (hovered)
             {
-                painter.Fill(drawList, min, min + new Vector2(width, rowHeight), Style.Shape, CornersFor(Style.BadgeCorner), 0f, Style.Card);
+                painter.Fill(drawList, min, min + new Vector2(width, rowHeight), Style.Shape, CornersFor(Style.BadgeCorner), 0f, RowHover);
             }
 
             var box = lineHeight * 0.8f;

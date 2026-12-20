@@ -299,9 +299,21 @@ public sealed partial class ArFrame
 
         // The frame is drawn first, at the size ImGui fitted last frame; a tooltip is hidden on its
         // first frame while ImGui measures it, so the frame never shows at a wrong size.
-        var pos = ImGui.GetWindowPos();
-        var size = ImGui.GetWindowSize();
-        FloatingFrame(ImGui.GetWindowDrawList(), pos, pos + size);
+        // A second tooltip begun in the same frame goes into the same ImGui window, under the first
+        // one's text: the frame is drawn once, so it never covers that text, and a gap parts the two.
+        var frame = ImGui.GetFrameCount();
+        if (themedTooltipFrame == frame && tooltipDepth == 0)
+        {
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 2f)));
+        }
+        else
+        {
+            var pos = ImGui.GetWindowPos();
+            var size = ImGui.GetWindowSize();
+            FloatingFrame(ImGui.GetWindowDrawList(), pos, pos + size);
+        }
+
+        themedTooltipFrame = frame;
 
         tooltipFloors[tooltipDepth++ & 7] = cardFloor;
         cardFloor = cardDepth;
@@ -322,4 +334,5 @@ public sealed partial class ArFrame
 
     private readonly int[] tooltipFloors = new int[8];
     private int tooltipDepth;
+    private int themedTooltipFrame = -1;
 }

@@ -123,7 +123,7 @@ public sealed partial class ArFrame
             var open = wait[order[r]] <= 0f;
             if (hoveredRows && mouse.Y >= rowTop && mouse.Y < rowTop + rowHeight)
             {
-                drawList.AddRectFilled(new Vector2(min.X, rowTop), new Vector2(min.X + width, rowTop + rowHeight), Style.Card);
+                drawList.AddRectFilled(new Vector2(min.X, rowTop), new Vector2(min.X + width, rowTop + rowHeight), RowHover);
             }
 
             var iconSide = lineHeight;

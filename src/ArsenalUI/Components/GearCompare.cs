@@ -123,7 +123,7 @@ public sealed partial class ArFrame
             var drawList = ImGui.GetWindowDrawList();
             if (hovered)
             {
-                painter.Fill(drawList, min, min + new Vector2(width, rowHeight), Style.Shape, CornersFor(Style.ChipCorner), 0f, Style.Card);
+                painter.Fill(drawList, min, min + new Vector2(width, rowHeight), Style.Shape, CornersFor(Style.ChipCorner), 0f, RowHover);
             }
 
             using (Font(FontRole.Small))

@@ -749,3 +749,24 @@ Each entry: date, decision, short rationale.
   Rejected: publishing previews to nuget.org (public, permanent, and noise for other users);
   referencing ArsenalUI by project path from the plugins (changes the plugins' build and does not
   test the package as shipped: its contents, licence files and dependencies).
+- (2026-12-20) Eorzea Arsenal's findings from 1.3.0-preview.1 (items 35 to 43), answered on
+  `release/1.3.0`:
+  - Tooltips: the timeline shows one tooltip per frame, and a second themed tooltip in a frame
+    does not draw its frame again. Cause found: ImGui appends a second `BeginTooltip` of a frame to
+    the same window. Rejected: `BeginTooltipEx` with override, internal API for a case the
+    library can avoid.
+  - Wrapping: the library wraps text itself (spaces, after hyphens, one long word cut with "...",
+    separators dropped at a break) for every component that wraps in the draw list. Tooltips and
+    callouts keep ImGui's wrapping for now: prose in a wide frame, where the fault does not show.
+  - Row hover inside a card: a step lighter than the card (lerp towards the text colour), so it
+    works in light and dark themes without a new token. Rejected: a new token, which would need a
+    derived default in every theme (UI-07) for a colour derivable from two existing ones.
+  - Flow blocks keep their width by their place in the flow (window, line, index), with an
+    optional id; a combo or picker in a block without a width measures its widest entry, cached by
+    list and text size. Rejected: keying by label (the fault) and by an id scope the plugin opens.
+  - Table: `Fit` and `Width` per column, fitted widths measured from last frame's cells; drag
+    handles only between weighted columns.
+  - Several lines beside an icon: an explicit `Beside()` block. Rejected: guessing the end of a
+    group the plugin opens, which ImGui does not expose.
+  - Companion: the window name carries the plugin's internal name; the whole window clamped at
+    last frame's size; `outerWidth`.

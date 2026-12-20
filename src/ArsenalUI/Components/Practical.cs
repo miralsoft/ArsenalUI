@@ -202,11 +202,12 @@ public sealed partial class ArFrame
         var size = new Vector2(width, icon + Px(4f));
         var min = ImGui.GetCursorScreenPos();
         var clicked = Clickable(label, size);
+        TableNatural(size.X);
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         if (hovered || selected)
         {
-            painter.Fill(drawList, min, min + size, Style.Shape, CornersFor(Style.BadgeCorner), 0f, selected ? Style.AccentSoft : Style.Card);
+            painter.Fill(drawList, min, min + size, Style.Shape, CornersFor(Style.BadgeCorner), 0f, selected ? Style.AccentSoft : RowHover);
         }
 
         if (selected)
@@ -382,10 +383,10 @@ public sealed partial class ArFrame
                 using var font = Font(FontRole.Numeric);
                 var min = ImGui.GetCursorScreenPos();
                 var width = AvailableWidth();
-                var size = ImGui.CalcTextSize(preview, false, width - Px(Style.SpaceUnit * 6f));
+                var size = WrappedSize(preview, width - Px(Style.SpaceUnit * 6f));
                 var box = new Vector2(width, size.Y + Px(Style.SpaceUnit * 4f));
                 painter.Surface(ImGui.GetWindowDrawList(), min, min + box, Style.Shape, CornersFor(Style.FieldCorner), Style.Field, Style.Edge, Px(1f));
-                ImGui.GetWindowDrawList().AddText(ImGui.GetFont(), ImGui.GetFontSize(), min + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit * 2f)), Style.TextSecondary, preview, width - Px(Style.SpaceUnit * 6f));
+                DrawWrapped(ImGui.GetWindowDrawList(), min + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit * 2f)), Style.TextSecondary, preview, width - Px(Style.SpaceUnit * 6f));
                 ImGui.Dummy(box);
             }
 
@@ -409,6 +410,7 @@ public sealed partial class ArFrame
         ImGui.SetCursorScreenPos(at);
         ImGui.PushID(++tableCellIds);
         var clicked = Clickable("##cell-icon", new Vector2(side));
+        TableNatural(side);
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         var drawList = ImGui.GetWindowDrawList();
@@ -552,6 +554,7 @@ public sealed partial class ArFrame
     {
         ImGui.EndGroup();
         cellContentHeights[key] = ImGui.GetItemRectSize().Y;
+        TableNatural(ImGui.GetItemRectSize().X);
         ImGui.PopItemWidth();
         ImGui.PopID();
         ImGui.SetCursorScreenPos(after);
