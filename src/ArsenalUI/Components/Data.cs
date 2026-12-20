@@ -134,6 +134,13 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
 
+        // Always from the start of a line, centred in the whole content area, whatever stood on the
+        // line before (after hidden setting rows the cursor can be left at the right).
+        if (ImGui.GetCursorScreenPos().X > LineStart() + 1f)
+        {
+            ImGui.NewLine();
+        }
+
         var min = ImGui.GetCursorScreenPos();
         var width = AvailableWidth();
         var ring = Px(64f);
@@ -144,14 +151,15 @@ public sealed partial class ArFrame
         DrawIcon(drawList, icon, center, Style.HouseText);
 
         var y = center.Y + (ring * 0.5f) + Px(Style.SpaceUnit * 4f);
+        var wrap = MathF.Min(width, Px(420f));
         using (Font(FontRole.Heading))
         {
-            var size = SafeText.Size(title);
-            SafeText.Draw(drawList, new Vector2(center.X - (size.X * 0.5f), y), Style.Title, title);
+            // The title in full, wrapped where the room is short, never cut by the window.
+            var size = WrappedSize(title, wrap);
+            DrawWrapped(drawList, new Vector2(center.X - (size.X * 0.5f), y), Style.Title, title, wrap);
             y += size.Y + Px(Style.SpaceUnit * 2f);
         }
 
-        var wrap = MathF.Min(width, Px(420f));
         var textSize = SafeText.Size(text, false, wrap);
         ImGui.SetCursorScreenPos(new Vector2(center.X - (MathF.Min(textSize.X, wrap) * 0.5f), y));
         ImGui.PushStyleColor(ImGuiCol.Text, Style.TextMuted);

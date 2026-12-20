@@ -108,8 +108,14 @@ public sealed partial class ArFrame
         // A name alone sits on the control's centre line; with a description the two stand as a block.
         var centre = description is null ? MathF.Max(0f, (ControlHeight - ImGui.GetTextLineHeight()) * 0.5f) : 0f;
         ImGui.SetCursorScreenPos(settingMin + new Vector2(indent, pad + centre));
-        ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + textWidth - indent);
+        // The name wraps short of its "?", so the marker after its last line stays in the name
+        // column and the control never covers it.
+        var columnEnd = ImGui.GetCursorPosX() + textWidth - indent;
+        var marker = help is null ? 0f : Px(Style.SpaceUnit * 2f) + ImGui.GetTextLineHeight();
+        ImGui.PushTextWrapPos(MathF.Max(ImGui.GetCursorPosX() + Px(40f), columnEnd - marker));
         SafeText.Unformatted(Drawing.Label.Visible(label));
+        ImGui.PopTextWrapPos();
+        ImGui.PushTextWrapPos(columnEnd);
         if (help is not null)
         {
             ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));

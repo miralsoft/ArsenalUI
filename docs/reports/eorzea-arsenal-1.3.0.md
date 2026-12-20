@@ -177,3 +177,12 @@ Packed as `1.3.0-preview.9`.
 Note to item 38 (preview 13, owner): a block whose label is only "##id" takes no caption line only
 when no block on the same line of its flow has a label. Beside a labelled block it holds the label's
 line free, so the controls of one line stand level.
+
+## After preview 13 (items 64 and 65)
+
+Packed as `1.3.0-preview.14`.
+
+| Item | Answer | Public API |
+| --- | --- | --- |
+| 64 "Nothing found" off to the right | Done: `EmptyState`, which `SettingsSearchEnd` draws, starts on a line of its own (after hidden rows the cursor could be left at the right of the last one), centred in the content area under the search field; its title wraps where the room is short. | automatic |
+| 65 The "?" under the control | Done: the name wraps short of its help marker, so the "?" after its last line stays in the name column and the control never covers it, at any width. | automatic |
