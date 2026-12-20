@@ -6,8 +6,10 @@ separately for each release.
 
 ## [Unreleased]
 
-The addendum of Eorzea Arsenal (`arsenalui-1-2-0-addendum.md`, items 1 to 3) and Complete
-Fishbook's A-10, on the branch `release/1.3.0`. A minor: new API.
+The addendum of Eorzea Arsenal (`arsenalui-1-2-0-addendum.md`) and its second review
+(`arsenalui-1-3-0.md`, items 4 to 32), Complete Fishbook's A-10 and the inventory, on the branch
+`release/1.3.0`. A minor: new API, and defaults that change where the change is the fix (listed
+under Changed).
 
 ### Added
 
@@ -30,6 +32,23 @@ Fishbook's A-10, on the branch `release/1.3.0`. A minor: new API.
   in two columns with two bags above each other; slots as the game draws them (rounded, empty ones
   sunk in, large outlined counts). Key items (`InventoryOptions.KeyItems`) and the crystal table
   (`InventoryOptions.Crystals`, shard, crystal and cluster of each element) get tabs of their own.
+- `Symbol(icon, color)`: a symbol inline on the centre line of the items beside it, for example the
+  arrow between an item and what it becomes.
+- `SettingRow(label, description, help, wideControl)`: the control starts right after the name and
+  takes the row; `SettingTextField` uses it.
+- `ConsentPanel(id, items, descriptionsAsHelp)`.
+- `Value(have, need, color)`: a count, "3 of 7", numbers in the figure face and grouped for the
+  interface language, the word in the body face.
+- `DateField(label, ref value, width)`.
+- `ArsenalWindow.FitToContent` with `ContentFit` (minimum height, largest share of the screen,
+  width): a small dialog fits what it draws, re-fitted every frame, scrolling beyond the limit.
+- `BadgeState.Owned` (a box) and `BadgeState.Best` (a dash), in badges, state lines, gear marks;
+  `LegendSymbol.Owned`, `Best`, `StageHeld`, `StageTicked`, `StageMissing`.
+- `GearCompare(id, current, target, GearCompareOptions)`: `Match`, `OnClick`, `ShowEmptyOffHand`.
+- `MitTimelineOptions.PhaseTimes` with `MitMechanic.Phase`, `MitAction.Phase` and `MitPhase.Length`:
+  times counted from each phase's start, all phases on one timeline.
+- `BeginCompanion(id, position, pivot, width, title, interactive)` and `EndCompanion()`: a window
+  the plugin places itself beside the game's interface, in the frame of tooltips and popovers.
 
 ### Changed
 
@@ -46,6 +65,32 @@ Fishbook's A-10, on the branch `release/1.3.0`. A minor: new API.
 - Counts on inventory slots are scaled to the slot, smaller on compact ones. The crystal table
   keeps the slots' rows with smaller icons and count tiles, and the key items are filled with
   empty rows to the height of a bag, so both stand on one raster.
+- Centre line: `JobBadge`, `StageTrack`, `StatusDot` and `TimeAgo` take a line as high as a control
+  and stand on its centre; `HelpMarker`, `StateLine`, `Paragraph`, captions, labels and `GameIcon`
+  centre on a taller item before them on the line; gear tiles centre name and item level on the
+  icon; table cells from `CellContent` are centred in their row.
+- A child row of `DependsOn` indents only its name: its control and rule stay in the parent's
+  column. `SettingAction` stands the toolbar's group gap from its control. `ConsentPanel` puts
+  each description behind a "?" after the name. German: "Starter-Symbol" for the launcher icon.
+- List values, progress values and `KeyValue` values draw numbers in the figure face and words in
+  the body face. `Ingredient` counts read "0 of 20,000", grouped for the language, inside the card.
+- `FlowBlock(label, width)`: the width is that of the controls inside, 0 by default for as wide as
+  the label; the block takes its content's width, so labels never wrap.
+- The calendar stands on a panel of its own (not inside the date field's popover).
+- `TreeNode` folds with the chevron of `Section`; counts and badges of both stand right after the
+  title as a small badge instead of at the far right.
+- `ListItem`: the chevron is larger, stronger on hover, and the right side stays within a readable
+  line of the text instead of at the far edge of a wide page.
+- `ArmButton` (the log's "Clear" among others) keeps the width of its label and asks "Sure?"; the
+  full hint is in its tooltip.
+- Popups, tooltips, menus, pickers and dialogs take the plugin's text scale, as its windows do.
+- `GearCompare` draws the off-hand row only when either set has an off hand, and shows a shortened
+  name in full on hover; with `GearCompareOptions` rows are quiet unless `OnClick` is given.
+- Phases on the mitigation timeline begin with a strong line in the house colour and a name plate.
+
+### Fixed
+
+- `SourcingSteps`: a step with several counts ticks only when every count is covered.
 
 ## [1.2.0] - 2026-12-20 (published to nuget.org)
 

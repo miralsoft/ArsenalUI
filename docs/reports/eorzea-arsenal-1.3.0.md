@@ -1,7 +1,7 @@
 # Report for Eorzea Arsenal: ArsenalUI 1.3.0
 
-The answer to `docs/agents/prompts/arsenalui-1-2-0-addendum.md` in the Eorzea Arsenal repository,
-item by item. On the branch `release/1.3.0`, shown on the gallery page "New in 1.3".
+The answer to `docs/agents/prompts/arsenalui-1-2-0-addendum.md` and `arsenalui-1-3-0.md` in the
+Eorzea Arsenal repository, item by item (same numbers in both). On the branch `release/1.3.0`, shown on the gallery page "New in 1.3".
 
 | Item | Result | API |
 |---|---|---|
@@ -11,3 +11,71 @@ item by item. On the branch `release/1.3.0`, shown on the gallery page "New in 1
 
 When the plugin raises to 1.3.0, it removes its folding sections around `WhatsNew` and its
 workaround for the report entry in the same change (R-24).
+
+## The rest of the addendum and the second review (items 4 to 32)
+
+All done in 1.3.0, shown on the gallery page "New in 1.3" below the inventory. Where the result
+differs from what was asked, the row says how.
+
+### Centre line
+
+| Item | Result | API |
+|---|---|---|
+| 11 JobBadge, StageTrack on the centre line | Done: both take a line as high as a control and stand on its centre, before or after a button, segmented control or text. | automatic |
+| 13 HelpMarker after a control | Done: centred on the control before it. | automatic |
+| 17 StatusDot, TimeAgo | Done: as 11; the dot and the time share the toolbar's centre. | automatic |
+| 7 Beside a taller game icon | Done: `StateLine`, `Paragraph`, captions, labels and `GameIcon` centre on a taller item before them; gear tiles centre name and item level on the icon; for the arrow between two icons there is a new `Symbol`. | `ar.Symbol(FontAwesomeIcon.ArrowRight)` |
+| 29 Table cells | Done for `CellContent`: centred in the row by last frame's height. | automatic |
+
+### Settings rows
+
+| Item | Result | API |
+|---|---|---|
+| 20 Child rows in the parent's column | Done: only the name is indented, control and rule stay; also in `LauncherSettings`. | automatic |
+| 21 SettingAction gap | Done: the toolbar's group gap. | automatic |
+| 23 Text setting rows | Done: the field starts right after the name and takes the row. | `SettingTextField`, or `SettingRow(label, description, help, wideControl: true)` |
+| 22 German launcher text | Done: "Starter-Symbol". | automatic |
+| 26 ConsentPanel descriptions | Done: behind "?" by default, the old line on request. | `ConsentPanel(id, items, descriptionsAsHelp: false)` |
+
+### Counts and values
+
+| Item | Result | API |
+|---|---|---|
+| 19 "1 von 3" | Done, more widely than asked: every value slot (list values, progress values, `KeyValue`, `Value`) draws numbers in the figure face and words in the body face, so the plugin's strings read right unchanged; and a count helper writes it in the language. | `ar.Value(have, need)` |
+| 30 Ingredient | Done: "0 von 20.000", grouped for the language, kept inside the card; a long name is cut before the count. | automatic |
+| 8 KeyValue in the figure face | Done (see 19). | automatic |
+
+### Layout
+
+| Item | Result | API |
+|---|---|---|
+| 4 FlowBlock by its content | Done: the block takes its content's width (last frame) and never less than its label. The width parameter is now that of the controls inside, 0 by default for the label's width. Drop the guessed widths. | `ar.FlowBlock(label)` |
+| 14 DateField width | Done: a width parameter; inside a flow block it takes the block's item width. | `ar.DateField(label, ref date, 160f)` |
+| 24 Windows that fit their content | Done as an option: the height follows the content every frame between a minimum and a share of the screen, scrolling beyond; the width is given or the window's own. | `window.FitToContent = new ContentFit { MinHeight = 120f, MaxScreenShare = 0.6f, Width = 360f }` |
+| 27 Calendar background | Done: a panel of its own (not inside the date field's popover). | automatic |
+| 28 One fold style | Done: `TreeNode` uses the chevron of `Section`; counts and badges of both stand right after the title as a small badge. | automatic |
+| 18 ListItem chevron | Done: larger, stronger on hover, and the right side stays within a readable line of the text. | automatic |
+| 25 Log "Leeren" | Done: the cause was `ArmButton` taking the width of "Zum Bestätigen erneut klicken". It keeps its label's width and asks "Sicher?"; the full hint is its tooltip. Applies to every `ArmButton`. | automatic |
+
+### States, legends, symbols
+
+| Item | Result | API |
+|---|---|---|
+| 5 Owned | Done: a box, in badges, state lines, gear marks and legends. | `BadgeState.Owned`, `LegendSymbol.Owned` |
+| 6 Already best possible | Done: a dash in the neutral colours. | `BadgeState.Best`, `LegendSymbol.Best` |
+| 12 Legend and stage track agree | Done: legend symbols with the track's own marks. | `LegendSymbol.StageHeld`, `StageTicked`, `StageMissing` |
+| 15 SourceStep with several counts | Done: ticks only when every count is covered. The plugin's own decision can go. | automatic |
+
+### Components
+
+| Item | Result | API |
+|---|---|---|
+| 10 GearCompare | Done: a new overload with options is quiet unless `OnClick` is given; the old overload stays clickable because it returns the clicked slot. Both leave out an empty off-hand row (`ShowEmptyOffHand` to keep it) and show a shortened name in full on hover. | `ar.GearCompare(id, worn, aimed, new GearCompareOptions { Match = ..., OnClick = ... })` |
+| 9 Picker text size | Done: the cause was ImGui's text scale being per window; every popup, tooltip, menu, picker and dialog now takes the plugin's text scale. | automatic |
+| 16 Phases timed from their own start | Done: times count from their phase's start when asked; all phases on one timeline, the axis reading from each phase's start. A phase without a start follows the one before by its length, or by its last entry and ten seconds. Keep the lists between frames: they are converted once. | `new MitTimelineOptions { Phases = phases, PhaseTimes = true }`, `MitMechanic.Phase`, `MitAction.Phase`, `MitPhase.Length` |
+| 31 Visible phase boundary | Done: a strong line in the house colour with a soft edge and the phase's name on a plate, in both orientations. | automatic |
+| 32 Frame for a plugin-placed window | Done: a companion window in the frame of tooltips and popovers, placed by the plugin every frame with a pivot, kept on the screen, not taking the pointer unless asked. | `if (ar.BeginCompanion("bis", pos, new Vector2(0, 1), 280f, "Best in slot")) { ...; ar.EndCompanion(); }` |
+
+When the plugin raises to 1.3.0 it can drop, in the same change (R-24): its guessed `FlowBlock`
+widths, its own tick decision for sourcing steps, its one-timeline-per-phase workaround, its own
+frame around the BiS window, and any padding it added to line badges up with buttons.

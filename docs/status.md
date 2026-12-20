@@ -5,8 +5,15 @@ between different AIs. Update this at the end of every working session (M-08, R-
 
 ## Release 1.3.0 (in progress on release/1.3.0)
 
-The addendum of Eorzea Arsenal and Complete Fishbook's A-10 are built with gallery demos (page
-"New in 1.3"); reports in `docs/reports/`. Not seen in game, no version set, not merged to `main`.
+Everything Eorzea Arsenal asked for 1.3.0 is built: the addendum (items 1 to 19) and its second
+review (items 20 to 32), in six groups merged one by one; plus Complete Fishbook's A-10 and the
+inventory in the game's look, corrected twice after the owner saw it in game. Gallery page "New
+in 1.3" shows every change; reports in `docs/reports/`, the changelog lists the changed defaults.
+The groups of the second review are not seen in game yet. No version set, no release notes file
+yet (written when the version is cut, from the changelog), not merged to `main`.
+
+Next: the owner checks "New in 1.3" in game; corrections on new feature branches; then version
+1.3.0, release notes, merge into `main`, tag and publish on the owner's go.
 
 ## Release 1.2.0
 
