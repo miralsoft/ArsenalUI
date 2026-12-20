@@ -17,17 +17,16 @@ public readonly struct FlowScope : IDisposable
 public readonly struct FlowBlockScope : IDisposable
 {
     private readonly ArFrame? frame;
+    private readonly uint key;
 
-    internal FlowBlockScope(ArFrame frame) => this.frame = frame;
+    internal FlowBlockScope(ArFrame frame, uint key)
+    {
+        this.frame = frame;
+        this.key = key;
+    }
 
     /// <inheritdoc />
-    public void Dispose()
-    {
-        if (frame is not null)
-        {
-            ArFrame.EndFlowBlock();
-        }
-    }
+    public void Dispose() => frame?.EndFlowBlock(key);
 }
 
 public sealed partial class ArFrame
@@ -52,16 +51,29 @@ public sealed partial class ArFrame
     }
 
     /// <summary>
-    /// One block of a <see cref="Flow"/>: a small label above its content, both
-    /// <paramref name="width"/> wide, after the block before it or at the start of the next line.
+    /// One block of a <see cref="Flow"/>: a small label above its content, after the block before it
+    /// or at the start of the next line. The block is as wide as its content: its label, its
+    /// controls, and whatever it drew last frame, so a label in any language never wraps and the
+    /// flow breaks a line only where the blocks really do not fit.
     /// </summary>
     /// <param name="label">The label above the block, or empty for none.</param>
-    /// <param name="width">The block's width in unscaled pixels; controls inside take it.</param>
-    public FlowBlockScope FlowBlock(string label, float width = 200f)
+    /// <param name="width">
+    /// The width of the controls inside in unscaled pixels, such as a combo; 0 for as wide as the
+    /// label, at least 120 pixels.
+    /// </param>
+    public FlowBlockScope FlowBlock(string label, float width = 0f)
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
-        var size = Px(width);
+        float labelWidth;
+        using (Font(FontRole.Small))
+        {
+            labelWidth = ImGui.CalcTextSize(Drawing.Label.Visible(label)).X;
+        }
+
+        var controls = width > 0f ? Px(width) : MathF.Max(Px(120f), labelWidth);
+        var key = ImGui.GetID(label);
+        var size = MathF.Max(MathF.Max(controls, labelWidth), flowBlockWidths.GetValueOrDefault(key));
         if (flowOpen && !flowFirst)
         {
             ImGui.SameLine(0f, Px(Style.SpaceSection));
@@ -78,14 +90,18 @@ public sealed partial class ArFrame
             Caption(label);
         }
 
-        ImGui.PushItemWidth(size);
-        return new FlowBlockScope(this);
+        ImGui.PushItemWidth(controls);
+        return new FlowBlockScope(this, key);
     }
 
-    internal static void EndFlowBlock()
+    // The width each block took last frame, by its label's id, to break lines where they do not fit.
+    private readonly Dictionary<uint, float> flowBlockWidths = [];
+
+    internal void EndFlowBlock(uint key)
     {
         ImGui.PopItemWidth();
         ImGui.EndGroup();
+        flowBlockWidths[key] = ImGui.GetItemRectSize().X;
     }
 
     internal void EndFlow() => flowOpen = false;

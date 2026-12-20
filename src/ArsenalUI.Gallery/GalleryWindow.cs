@@ -74,7 +74,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         pluginKitPage = new PluginKitPage(this, ui, plugin);
         everydayPage = new EverydayPage(this, ui, plugin);
         release12Page = new Release12Page(this, plugin);
-        release13Page = new Release13Page(this);
+        release13Page = new Release13Page(this, plugin);
         layoutPage = new LayoutPage(text => ShowToast(text, ToastKind.Info));
         overlaysPage = new OverlaysPage(this);
         eorzeaPage = new EorzeaPage(text => ShowToast(text, ToastKind.Info));

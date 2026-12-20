@@ -948,7 +948,7 @@ public sealed partial class ArFrame
         var armed = armedUntil.TryGetValue(key, out var until) && Now < until;
         if (!armedLabels.TryGetValue(key, out var armedLabel))
         {
-            armedLabel = $"{host.Texts.ArmConfirm}###{label}";
+            armedLabel = $"{host.Texts.ArmShort}###{label}";
             armedLabels[key] = armedLabel;
         }
 
@@ -958,13 +958,18 @@ public sealed partial class ArFrame
             armed = false;
         }
 
-        // One width for both texts, so arming changes what the button says, not its size.
-        var width = MathF.Max(ImGui.CalcTextSize(Label.Visible(label)).X, ImGui.CalcTextSize(host.Texts.ArmConfirm).X) + (Px(Style.ButtonPaddingX) * 2f);
+        // One width for both texts, so arming changes what the button says, not its size; the short
+        // question keeps a rare action at its own width, the full hint stands in its tooltip.
+        var width = MathF.Max(ImGui.CalcTextSize(Label.Visible(label)).X, ImGui.CalcTextSize(host.Texts.ArmShort).X) + (Px(Style.ButtonPaddingX) * 2f);
         var clicked = ButtonCore(armed ? armedLabel : label, kind, enabled, 0f, out var min, out var max, width);
         if (armed)
         {
             var share = (float)Math.Clamp((until - Now) / seconds, 0.0, 1.0);
             ImGui.GetWindowDrawList().AddRectFilled(new Vector2(min.X, max.Y - Px(2.5f)), new Vector2(min.X + ((max.X - min.X) * share), max.Y), Style.Danger.Text);
+            if (ImGui.IsItemHovered())
+            {
+                ShowTooltip(host.Texts.ArmConfirm);
+            }
         }
 
         if (!clicked)

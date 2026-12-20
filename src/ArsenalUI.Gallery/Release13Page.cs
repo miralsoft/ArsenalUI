@@ -57,10 +57,10 @@ internal sealed class Release13Page
 
     private readonly Release13Polish polish;
 
-    public Release13Page(ArsenalWindow window)
+    public Release13Page(ArsenalWindow window, Plugin plugin)
     {
         this.window = window;
-        polish = new Release13Polish(window);
+        polish = new Release13Polish(window, plugin);
     }
 
     private static InventorySlot?[] MakeCrystals()

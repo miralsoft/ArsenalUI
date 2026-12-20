@@ -223,12 +223,22 @@ public sealed partial class ArFrame
 
         var grid = CalendarMath.Month(shown);
 
-        // As wide as the page allows, up to a size where a month still reads as one.
-        var width = MathF.Min(AvailableWidth(), Px(840f));
+        // As wide as the page allows, up to a size where a month still reads as one; on a panel of its
+        // own, sized by last frame, so the days and marks do not sink into a dark page. Not in the
+        // date field's popover, which is a panel already.
+        var panel = !calendarPlain;
+        var pad = panel ? Px(Style.SpaceUnit * 3f) : 0f;
+        var outer = MathF.Min(AvailableWidth(), Px(840f));
+        var width = outer - (pad * 2f);
         var cell = width / 7f;
         var lineHeight = ImGui.GetTextLineHeight();
-        var min = ImGui.GetCursorScreenPos();
+        var panelMin = ImGui.GetCursorScreenPos();
+        var min = panelMin + new Vector2(pad);
         var drawList = ImGui.GetWindowDrawList();
+        if (panel && calendarHeights.TryGetValue(key, out var lastHeight))
+        {
+            painter.Surface(drawList, panelMin, panelMin + new Vector2(outer, lastHeight), Style.Shape, CornersFor(Style.CardCorner), Style.Card, Style.CardLine, Px(Style.LineWidth));
+        }
         var changed = false;
         ImGui.PushID(id);
 
@@ -351,10 +361,16 @@ public sealed partial class ArFrame
         }
 
         ImGui.PopID();
-        ImGui.SetCursorScreenPos(min);
-        ImGui.Dummy(new Vector2(width, (y - min.Y) + (grid.Weeks * cellHeight)));
+        var height = (y - min.Y) + (grid.Weeks * cellHeight) + (pad * 2f);
+        calendarHeights[key] = height;
+        ImGui.SetCursorScreenPos(panelMin);
+        ImGui.Dummy(new Vector2(outer, height));
         return changed;
     }
+
+    // Each calendar's height last frame, for its panel; whether the calendar is drawn without one.
+    private readonly Dictionary<uint, float> calendarHeights = [];
+    private bool calendarPlain;
 
     /// <summary>
     /// A comparison: a label, the value before, an arrow, the value after, and the change with a

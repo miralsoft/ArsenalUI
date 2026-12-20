@@ -154,12 +154,11 @@ public sealed partial class ArFrame
             painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, Style.Card);
         }
 
+        // The same chevron as a section, in the size of its line.
         var turn = Animate(id, open);
-        var size = lineHeight * 0.5f;
+        var size = height * 0.3f;
         var c = min + new Vector2(Px(Style.SpaceUnit * 2f) + (size * 0.5f), height * 0.5f);
-        var angle = turn * MathF.PI * 0.5f;
-        Vector2 Rotate(Vector2 v) => new((v.X * MathF.Cos(angle)) - (v.Y * MathF.Sin(angle)), (v.X * MathF.Sin(angle)) + (v.Y * MathF.Cos(angle)));
-        drawList.AddTriangleFilled(c + Rotate(new Vector2(-size * 0.3f, -size * 0.45f)), c + Rotate(new Vector2(size * 0.4f, 0f)), c + Rotate(new Vector2(-size * 0.3f, size * 0.45f)), hovered ? Style.Text : Style.TextMuted);
+        FoldChevron(drawList, c, size, turn, hovered ? Style.Text : Style.TextSecondary);
         var x = c.X + size + Px(Style.SpaceUnit * 2f);
         if (icon is { } i)
         {
@@ -170,11 +169,10 @@ public sealed partial class ArFrame
         drawList.AddText(new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), open ? Style.Title : Style.Text, label);
         if (count is { } n)
         {
+            // The count as a badge right after the label, not lost at the far right.
             Span<char> digits = stackalloc char[12];
-            n.TryFormat(digits, out var written);
-            using var font = Font(FontRole.Small);
-            var textSize = ImGui.CalcTextSize(digits[..written]);
-            drawList.AddText(new Vector2(min.X + width - textSize.X - Px(Style.SpaceUnit * 2f), min.Y + ((height - textSize.Y) * 0.5f)), Style.TextMuted, digits[..written]);
+            n.TryFormat(digits, out var written, provider: System.Globalization.CultureInfo.InvariantCulture);
+            FoldBadge(drawList, new Vector2(x + ImGui.CalcTextSize(label).X + Px(Style.SpaceUnit * 3f), min.Y + (height * 0.5f)), digits[..written]);
         }
 
         if (open)

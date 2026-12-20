@@ -123,6 +123,7 @@ internal sealed class LibraryText
         SecretHide = catalog["secret.hide"];
         SecretPaste = catalog["secret.paste"];
         ArmConfirm = catalog["arm.confirm"];
+        ArmShort = catalog["arm.short"];
         BlockNotLoggedIn = catalog["block.notLoggedIn"];
         BlockCombat = catalog["block.combat"];
         BlockCutscene = catalog["block.cutscene"];
@@ -442,6 +443,8 @@ internal sealed class LibraryText
     public string SecretPaste { get; }
 
     public string ArmConfirm { get; }
+
+    public string ArmShort { get; }
 
     public string BlockNotLoggedIn { get; }
 
