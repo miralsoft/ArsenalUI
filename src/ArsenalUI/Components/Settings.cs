@@ -41,7 +41,18 @@ public sealed partial class ArFrame
     /// <param name="label">The setting's name.</param>
     /// <param name="description">One sentence on what it changes, or null.</param>
     /// <param name="help">A longer explanation behind a "?" after the name, or null.</param>
-    public SettingRowScope SettingRow(string label, string? description, string? help)
+    public SettingRowScope SettingRow(string label, string? description, string? help) => SettingRow(label, description, help, wideControl: false);
+
+    /// <summary>
+    /// A setting row whose control may take the row: with <paramref name="wideControl"/> the name
+    /// column is as wide as the name, and the control, for example a text field with a long value,
+    /// starts right after it and reaches to the row's end instead of standing far right.
+    /// </summary>
+    /// <param name="label">The setting's name.</param>
+    /// <param name="description">One sentence on what it changes, or null.</param>
+    /// <param name="help">A longer explanation behind a "?" after the name, or null.</param>
+    /// <param name="wideControl">Whether the control starts right after the name.</param>
+    public SettingRowScope SettingRow(string label, string? description, string? help, bool wideControl)
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
@@ -67,9 +78,22 @@ public sealed partial class ArFrame
             settingsShown++;
         }
 
+        // Measured at the parent's column, so a child row keeps its control and its rule there.
+        ImGui.SetCursorScreenPos(settingMin);
         settingWidth = ImGui.CalcItemWidth();
         var pad = Px(Style.SpaceUnit * 3f);
         var textWidth = settingWidth * 0.58f;
+        if (wideControl)
+        {
+            var name = ImGui.CalcTextSize(Drawing.Label.Visible(label)).X + indent;
+            if (help is not null)
+            {
+                name += Px(Style.SpaceUnit * 2f) + ImGui.GetTextLineHeight();
+            }
+
+            textWidth = Math.Clamp(name, Px(120f), textWidth);
+        }
+
         var controlLeft = settingMin.X + textWidth + Px(Style.Gap);
 
         // A name alone sits on the control's centre line; with a description the two stand as a block.
@@ -120,7 +144,8 @@ public sealed partial class ArFrame
             return Button(label, kind);
         }
 
-        var gap = Px(Style.SpaceUnit * 2f);
+        // The toolbar's group gap, so the action stands apart from the control it belongs to.
+        var gap = Px(Style.SpaceSection);
         ImGui.SameLine(0f, gap);
         var clicked = Button(label, kind);
         settingActions[settingKey] = ImGui.GetItemRectSize().X + gap;
@@ -139,7 +164,7 @@ public sealed partial class ArFrame
     public bool SettingTextField(string label, string? description, ref string value, string? hint = null, int maxLength = 256)
     {
         ArgumentNullException.ThrowIfNull(label);
-        using (SettingRow(label, description))
+        using (SettingRow(label, description, null, wideControl: true))
         {
             ImGui.PushID(label);
             var changed = TextField("##value", ref value, maxLength, hint);

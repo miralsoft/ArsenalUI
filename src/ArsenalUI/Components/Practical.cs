@@ -44,7 +44,7 @@ public enum GameBlock
     InDuty,
 }
 
-/// <summary>A kind of data an online plugin may share, for <see cref="ArFrame.ConsentPanel"/>.</summary>
+/// <summary>A kind of data an online plugin may share, for <see cref="ArFrame.ConsentPanel(string, IReadOnlyList{ConsentItem})"/>.</summary>
 public sealed class ConsentItem
 {
     /// <summary>A kind of data with a title and what it is for.</summary>
@@ -303,15 +303,33 @@ public sealed partial class ArFrame
     /// <summary>
     /// What an online plugin may share, each kind with a switch, what it is for, and on request an
     /// example of what is sent; required kinds are marked and cannot be switched off. A line on top
-    /// counts what is shared.
+    /// counts what is shared. Each description stands behind a "?" after its name, as on settings rows.
     /// </summary>
     /// <returns>True on the frame a choice changed.</returns>
-    public bool ConsentPanel(string id, IReadOnlyList<ConsentItem> items)
+    public bool ConsentPanel(string id, IReadOnlyList<ConsentItem> items) => ConsentPanel(id, items, descriptionsAsHelp: true);
+
+    /// <summary>
+    /// <see cref="ConsentPanel(string, IReadOnlyList{ConsentItem})"/>, with the choice where the
+    /// descriptions stand: behind a "?" after each name, or as a line under it.
+    /// </summary>
+    /// <param name="id">An identifier unique within the window.</param>
+    /// <param name="items">The kinds of data.</param>
+    /// <param name="descriptionsAsHelp">True for the "?", false for a line under the name.</param>
+    /// <returns>True on the frame a choice changed.</returns>
+    public bool ConsentPanel(string id, IReadOnlyList<ConsentItem> items, bool descriptionsAsHelp)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(items);
         ThrowIfClosed();
-        var shared = items.Count(i => i.Enabled || i.Required);
+        var shared = 0;
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (items[i].Enabled || items[i].Required)
+            {
+                shared++;
+            }
+        }
+
         Span<char> text = stackalloc char[64];
         shared.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
         text[written++] = ' ';
@@ -332,7 +350,7 @@ public sealed partial class ArFrame
         {
             var item = items[i];
             ImGui.PushID(i);
-            using (SettingRow(item.Title, item.Description))
+            using (descriptionsAsHelp ? SettingRow(item.Title, null, item.Description) : SettingRow(item.Title, item.Description))
             {
                 if (item.Required)
                 {
