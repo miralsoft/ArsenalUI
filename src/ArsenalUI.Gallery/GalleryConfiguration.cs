@@ -31,4 +31,7 @@ public sealed class GalleryConfiguration : IPluginConfiguration
 
     /// <summary>Whether effects run.</summary>
     public bool Effects { get; set; } = true;
+
+    /// <summary>Whether the gallery's entry stands in the server info bar.</summary>
+    public bool ServerInfoShown { get; set; } = true;
 }
