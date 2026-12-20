@@ -330,9 +330,11 @@ public sealed partial class ArFrame
             }
 
             date.Day.TryFormat(digits, out var written);
+            var numberBottom = 0f;
             using (Font(FontRole.Numeric))
             {
                 var size = ImGui.CalcTextSize(digits[..written]);
+                numberBottom = ((cellSize.Y - size.Y) * 0.4f) + size.Y;
                 drawList.AddText(cellMin + new Vector2((cellSize.X - size.X) * 0.5f, (cellSize.Y - size.Y) * 0.4f), isSelected ? Style.Accent.Text : Style.Text, digits[..written]);
             }
 
@@ -341,9 +343,12 @@ public sealed partial class ArFrame
             // A wide day holds more marks; what does not fit is counted as "+N".
             var fit = Math.Clamp((int)((cellSize.X - Px(8f)) / dotStep), 3, 8);
             var count = Math.Min(fit, total);
+
+            // Between the number and the bottom edge, clear of the outline round today.
+            var dotY = MathF.Min(numberBottom + ((cellSize.Y - numberBottom) * 0.45f), cellSize.Y - dotRadius - Px(Style.SpaceUnit * 2f));
             for (var m = 0; m < count; m++)
             {
-                var dot = new Vector2(cellMin.X + (cellSize.X * 0.5f) + ((m - ((count - 1) * 0.5f)) * dotStep), cellMin.Y + cellSize.Y - dotRadius - Px(3f));
+                var dot = new Vector2(cellMin.X + (cellSize.X * 0.5f) + ((m - ((count - 1) * 0.5f)) * dotStep), cellMin.Y + dotY);
                 var dotColor = colors is not null ? colors[m] : isSelected ? Style.Accent.Text : Style.House.Fill;
                 drawList.AddCircleFilled(dot, dotRadius, dotColor);
             }

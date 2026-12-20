@@ -163,6 +163,12 @@ public sealed partial class ArFrame
         var min = ImGui.GetCursorScreenPos();
         var changed = false;
         var clearWidth = value is null ? 0f : height;
+
+        // As wide as the written date at least, so it never runs under the cross or out of the field.
+        Span<char> text = stackalloc char[48];
+        var written = value is { } shownDate ? FormatLongDate(shownDate, text) : 0;
+        var needed = Px(Style.SpaceUnit * 8f) + lineHeight + ImGui.CalcTextSize(value is null ? host.Texts.NoDate : text[..written]).X + clearWidth;
+        fieldWidth = MathF.Min(MathF.Max(fieldWidth, needed), MathF.Max(fieldWidth, AvailableWidth()));
         if (Clickable("##date", new Vector2(fieldWidth - clearWidth, height)))
         {
             ImGui.OpenPopup("##calendar");
@@ -173,10 +179,8 @@ public sealed partial class ArFrame
         painter.Surface(drawList, min, min + new Vector2(fieldWidth, height), Style.Shape, CornersFor(Style.FieldCorner), Style.Field, hovered ? Style.HouseText : Style.Edge, Px(1f));
         DrawIcon(drawList, FontAwesomeIcon.CalendarAlt, min + new Vector2(Px(Style.SpaceUnit * 3f) + (lineHeight * 0.5f), height * 0.5f), Style.TextMuted);
         var textAt = min + new Vector2(Px(Style.SpaceUnit * 5f) + lineHeight, (height - lineHeight) * 0.5f);
-        if (value is { } date)
+        if (value is not null)
         {
-            Span<char> text = stackalloc char[48];
-            var written = FormatLongDate(date, text);
             drawList.AddText(textAt, Style.Text, text[..written]);
 
             ImGui.SetCursorScreenPos(min + new Vector2(fieldWidth - clearWidth, 0f));

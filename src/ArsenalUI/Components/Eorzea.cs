@@ -317,6 +317,9 @@ public sealed partial class ArFrame
         var width = MathF.Min(ImGui.CalcItemWidth(), AvailableWidth());
         var lineHeight = ImGui.GetTextLineHeight();
         var icon = lineHeight + Px(Style.SpaceUnit * 1.5f);
+
+        // Beside a taller item on the same line (a recipe or node icon), on its centre line.
+        CentreOnLine(icon);
         var min = ImGui.GetCursorScreenPos();
         ImGui.Dummy(new Vector2(width, icon + Px(Style.SpaceUnit)));
         var drawList = ImGui.GetWindowDrawList();
