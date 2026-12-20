@@ -1,18 +1,20 @@
+using System.Globalization;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 
 namespace ArsenalUI;
 
 /// <summary>How many bags an <see cref="ArFrame.Inventory"/> shows at once, as the game's inventory settings do.</summary>
 public enum InventoryLayout
 {
-    /// <summary>One bag, with tabs to change it, as the game's normal inventory.</summary>
+    /// <summary>One bag, a tab for each, as the game's normal inventory.</summary>
     One,
 
-    /// <summary>Two bags side by side, with tabs for the pair, as the game's large inventory.</summary>
+    /// <summary>Two bags side by side, a tab for each pair, as the game's large inventory.</summary>
     Two,
 
-    /// <summary>Every bag at once, as the game's expanded inventory.</summary>
+    /// <summary>Every bag at once, two above each other in each column, as the game's expanded inventory.</summary>
     All,
 }
 
@@ -22,23 +24,30 @@ public enum InventorySize
     /// <summary>The game's slot size, for a main window.</summary>
     Large,
 
-    /// <summary>A little smaller, for a side column or a popover.</summary>
+    /// <summary>A little smaller, for a side column, a popover or a dialog.</summary>
     Medium,
 
-    /// <summary>Small, for a dialog or a tooltip.</summary>
+    /// <summary>Small, for a tooltip.</summary>
     Compact,
 }
 
 /// <summary>One bag of an <see cref="ArFrame.Inventory"/>.</summary>
-/// <param name="Name">The bag as the player knows it, for example "Inventory 1" or "Saddlebag".</param>
+/// <param name="Name">The bag as the player knows it, for example "Inventory 1" or "Saddlebag"; shown on hover of its tab.</param>
 /// <param name="Slots">Its slots in the game's order, null for an empty one.</param>
 /// <param name="Columns">Its columns as the game shows them; 5 for the inventory.</param>
 public readonly record struct InventoryBag(string Name, IReadOnlyList<InventorySlot?> Slots, int Columns = 5);
 
 /// <summary>A slot of an <see cref="ArFrame.Inventory"/>: which bag and which place in it.</summary>
-/// <param name="Bag">The bag's index in the list given.</param>
+/// <param name="Bag">The bag's index in the list given, or <see cref="KeyItems"/> or <see cref="Crystals"/>.</param>
 /// <param name="Slot">The slot in that bag, from 0.</param>
-public readonly record struct InventoryHit(int Bag, int Slot);
+public readonly record struct InventoryHit(int Bag, int Slot)
+{
+    /// <summary>The bag index of the key items.</summary>
+    public const int KeyItems = -1;
+
+    /// <summary>The bag index of the crystals; the slot is element times three plus the size.</summary>
+    public const int Crystals = -2;
+}
 
 /// <summary>What the player chose in an <see cref="ArFrame.Inventory"/>: kept in the plugin's configuration if it wants.</summary>
 public sealed class InventoryView
@@ -46,8 +55,8 @@ public sealed class InventoryView
     /// <summary>How many bags show at once.</summary>
     public InventoryLayout Layout { get; set; } = InventoryLayout.One;
 
-    /// <summary>The bag shown first: the one of the One layout, the first of the pair of the Two layout.</summary>
-    public int Bag { get; set; }
+    /// <summary>The tab shown.</summary>
+    public int Tab { get; set; }
 }
 
 /// <summary>How an <see cref="ArFrame.Inventory"/> is drawn and what it offers.</summary>
@@ -64,6 +73,15 @@ public readonly struct InventoryOptions
     /// <summary>Whether the switch between one, two and all bags is shown; off for a fixed view, for example in a tooltip.</summary>
     public bool ShowLayoutSwitch { get; init; } = true;
 
+    /// <summary>The key items, as a bag of their own with its own tab; null for none.</summary>
+    public InventoryBag? KeyItems { get; init; }
+
+    /// <summary>
+    /// The crystals, eighteen entries: for fire, ice, wind, earth, lightning and water in turn the
+    /// shard, the crystal and the cluster; drawn as the game's table with its own tab. Null for none.
+    /// </summary>
+    public IReadOnlyList<InventorySlot?>? Crystals { get; init; }
+
     /// <summary>A name to search: matching items stay bright, the rest are dimmed; null for none.</summary>
     public string? Highlight { get; init; }
 
@@ -76,19 +94,24 @@ public readonly struct InventoryOptions
 
 public sealed partial class ArFrame
 {
-    // The slot whose menu is open, kept while the menu is open.
+    // The pages a tab can show: a page of bags from 0 up, or one of these.
+    private const int KeyItemsPage = -1;
+    private const int CrystalsPage = -2;
+    private const int KeyAndCrystalsPage = -3;
+
     private InventoryHit inventoryMenuSlot;
 
     /// <summary>
-    /// The inventory as the game shows it: one bag with tabs, two side by side, or all at once, as
-    /// the player switches above it; each slot with its item's icon, count and HQ mark, its name
-    /// on hover, and the plugin's menu on a right-click. Draw it in a window at the game's size or
-    /// in a dialog, popover or tooltip smaller; it never shrinks below its size in a tooltip.
+    /// The inventory as the game shows it: one bag with a tab for each, two side by side, or all
+    /// with two above each other in each column, as the player switches; key items and crystals on
+    /// tabs of their own as in the game. Each slot has its item's icon, count and HQ mark, its name
+    /// on hover, and the plugin's menu on a right-click. Large in a window, smaller in a popover,
+    /// dialog or tooltip.
     /// </summary>
     /// <param name="id">An identifier unique within the window.</param>
-    /// <param name="bags">The bags, for example the four of the inventory, or a saddlebag's two.</param>
-    /// <param name="view">The layout and the bag shown; changed by the player's switches.</param>
-    /// <param name="options">Size, marks, search and the slot menu.</param>
+    /// <param name="bags">The bags, for example the four of the inventory, or a retainer's.</param>
+    /// <param name="view">The layout and the tab shown; changed by the player.</param>
+    /// <param name="options">Size, key items, crystals, marks, search and the slot menu.</param>
     /// <returns>The slot clicked this frame, or null.</returns>
     public InventoryHit? Inventory(string id, IReadOnlyList<InventoryBag> bags, InventoryView view, InventoryOptions options)
     {
@@ -109,100 +132,62 @@ public sealed partial class ArFrame
         };
 
         ImGui.PushID(id);
-        var layout = bags.Count == 1 ? InventoryLayout.One : view.Layout;
         if (options.ShowLayoutSwitch && bags.Count > 1)
         {
-            var index = (int)layout;
+            var index = (int)view.Layout;
             if (SegmentedControl("##layout", ref index, host.Texts.InventoryLayouts))
             {
-                view.Layout = layout = (InventoryLayout)index;
+                view.Layout = (InventoryLayout)index;
+                view.Tab = 0;
             }
         }
 
-        // Which bags show, and the tabs that choose them.
-        var shown = layout switch
+        // The tabs, in the game's order for each layout.
+        Span<int> pages = stackalloc int[24];
+        var count = InventoryPages(bags.Count, view.Layout, options, pages);
+        view.Tab = Math.Clamp(view.Tab, 0, count - 1);
+        var tab = view.Tab;
+        if (count > 1 && InventoryTabs(pages[..count], view.Layout, bags, ref tab))
         {
-            InventoryLayout.All => bags.Count,
-            InventoryLayout.Two => Math.Min(2, bags.Count),
-            _ => 1,
-        };
-        var first = Math.Clamp(view.Bag, 0, bags.Count - 1);
-        if (shown < bags.Count)
-        {
-            first = (first / shown) * shown;
-            var tab = first / shown;
-            var tabCount = (bags.Count + shown - 1) / shown;
-            Span<int> starts = stackalloc int[Math.Min(tabCount, 16)];
-            for (var t = 0; t < starts.Length; t++)
-            {
-                starts[t] = t * shown;
-            }
-
-            if (BagTabs(bags, shown, ref tab, starts))
-            {
-                view.Bag = first = tab * shown;
-            }
+            view.Tab = tab;
         }
-
-        // The bags side by side as far as there is room; in a tooltip, two to a row.
-        var side = Px(cell);
-        var gap = Px(3f);
-        var bagGap = Px(Style.SpaceSection);
-        var bagWidth = (bags[first].Columns * (side + gap)) - gap;
-        var perRow = tooltipDepth > 0
-            ? Math.Min(shown, 2)
-            : Math.Clamp((int)((AvailableWidth() + bagGap) / (bagWidth + bagGap)), 1, shown);
 
         InventoryHit? clicked = null;
-        Span<int> marks = stackalloc int[64];
-        for (var n = 0; n < shown && first + n < bags.Count; n++)
+        var page = pages[view.Tab];
+        var gap = Px(Style.SpaceUnit * 3f);
+        switch (page)
         {
-            var b = first + n;
-            var bag = bags[b];
-            if (n % perRow != 0)
-            {
-                ImGui.SameLine(0f, bagGap);
-            }
-
-            ImGui.BeginGroup();
-            using (Font(FontRole.Small))
-            {
-                Styled(bag.Name, Style.TextMuted, upper: true);
-            }
-
-            var count = 0;
-            if (options.Marked is { } marked)
-            {
-                for (var m = 0; m < marked.Count && count < marks.Length; m++)
+            case KeyItemsPage when options.KeyItems is { } keyItems:
+                InventoryBagGrid(keyItems, InventoryHit.KeyItems, cell, options, ref clicked);
+                break;
+            case CrystalsPage when options.Crystals is { } crystals:
+                CrystalTable(crystals, cell);
+                break;
+            case KeyAndCrystalsPage:
+                ImGui.BeginGroup();
+                if (options.KeyItems is { } keys)
                 {
-                    if (marked[m].Bag == b)
-                    {
-                        marks[count++] = marked[m].Slot;
-                    }
+                    InventoryBagGrid(keys, InventoryHit.KeyItems, cell, options, ref clicked);
                 }
-            }
 
-            ImGui.PushID(b);
-            var hit = InventoryGridCore("##bag", bag.Slots, bag.Columns, options.Highlight, cell, marks[..count], fit: false);
-            ImGui.PopID();
-            if (hit >= 0)
-            {
-                clicked = new InventoryHit(b, hit);
-            }
+                ImGui.EndGroup();
+                if (options.Crystals is { } table)
+                {
+                    ImGui.SameLine(0f, gap);
+                    CrystalTable(table, cell);
+                }
 
-            if (gridRightClicked >= 0 && options.ContextMenu is not null)
-            {
-                inventoryMenuSlot = new InventoryHit(b, gridRightClicked);
-                ImGui.OpenPopup("##slot-menu");
-            }
-
-            ImGui.EndGroup();
+                break;
+            default:
+                InventoryBags(bags, view.Layout, page, cell, options, ref clicked);
+                break;
         }
 
         if (options.ContextMenu is { } menu && BeginMenu("##slot-menu"))
         {
             var slot = inventoryMenuSlot;
-            if (slot.Bag < bags.Count && slot.Slot < bags[slot.Bag].Slots.Count && bags[slot.Bag].Slots[slot.Slot] is { } item)
+            var bag = slot.Bag == InventoryHit.KeyItems ? options.KeyItems : slot.Bag >= 0 && slot.Bag < bags.Count ? bags[slot.Bag] : null;
+            if (bag is { } open && slot.Slot < open.Slots.Count && open.Slots[slot.Slot] is { } item)
             {
                 MenuHeader(item.Name);
             }
@@ -215,35 +200,214 @@ public sealed partial class ArFrame
         return clicked;
     }
 
-    /// <summary>The tabs above the bags: the bag's number, or the pair's "1-2".</summary>
-    private bool BagTabs(IReadOnlyList<InventoryBag> bags, int shown, ref int tab, ReadOnlySpan<int> starts)
+    /// <summary>The pages of the tabs: bag pages, then key items and crystals as the game orders them.</summary>
+    private static int InventoryPages(int bagCount, InventoryLayout layout, InventoryOptions options, Span<int> pages)
+    {
+        var count = 0;
+        var keys = options.KeyItems is not null;
+        var crystals = options.Crystals is not null;
+        switch (layout)
+        {
+            case InventoryLayout.All:
+                pages[count++] = 0;
+                if (keys || crystals)
+                {
+                    pages[count++] = KeyAndCrystalsPage;
+                }
+
+                return count;
+            case InventoryLayout.Two:
+                for (var p = 0; p < (bagCount + 1) / 2 && count < pages.Length - 2; p++)
+                {
+                    pages[count++] = p;
+                }
+
+                if (keys)
+                {
+                    pages[count++] = KeyItemsPage;
+                }
+
+                if (crystals)
+                {
+                    pages[count++] = CrystalsPage;
+                }
+
+                return count;
+            default:
+                for (var b = 0; b < bagCount && count < pages.Length - 2; b++)
+                {
+                    pages[count++] = b;
+                }
+
+                if (crystals)
+                {
+                    pages[count++] = CrystalsPage;
+                }
+
+                if (keys)
+                {
+                    pages[count++] = KeyItemsPage;
+                }
+
+                return count;
+        }
+    }
+
+    /// <summary>The bags of a page: one, two side by side, or all with two above each other per column.</summary>
+    private void InventoryBags(IReadOnlyList<InventoryBag> bags, InventoryLayout layout, int page, float cell, InventoryOptions options, ref InventoryHit? clicked)
+    {
+        var across = Px(Style.SpaceUnit * 3f);
+        var down = Px(Style.SpaceUnit * 2f);
+        switch (layout)
+        {
+            case InventoryLayout.One:
+                InventoryBagGrid(bags[Math.Clamp(page, 0, bags.Count - 1)], page, cell, options, ref clicked);
+                break;
+            case InventoryLayout.Two:
+                for (var n = 0; n < 2 && (page * 2) + n < bags.Count; n++)
+                {
+                    if (n > 0)
+                    {
+                        ImGui.SameLine(0f, across);
+                    }
+
+                    ImGui.BeginGroup();
+                    InventoryBagGrid(bags[(page * 2) + n], (page * 2) + n, cell, options, ref clicked);
+                    ImGui.EndGroup();
+                }
+
+                break;
+            default:
+                for (var column = 0; column * 2 < bags.Count; column++)
+                {
+                    if (column > 0)
+                    {
+                        ImGui.SameLine(0f, across);
+                    }
+
+                    ImGui.BeginGroup();
+                    for (var n = 0; n < 2 && (column * 2) + n < bags.Count; n++)
+                    {
+                        if (n > 0)
+                        {
+                            ImGui.Dummy(new Vector2(0f, down - ImGui.GetStyle().ItemSpacing.Y));
+                        }
+
+                        InventoryBagGrid(bags[(column * 2) + n], (column * 2) + n, cell, options, ref clicked);
+                    }
+
+                    ImGui.EndGroup();
+                }
+
+                break;
+        }
+    }
+
+    /// <summary>One bag as the game draws it, with its marks; records a click and a right-click.</summary>
+    private void InventoryBagGrid(InventoryBag bag, int index, float cell, InventoryOptions options, ref InventoryHit? clicked)
+    {
+        Span<int> marks = stackalloc int[64];
+        var count = 0;
+        if (options.Marked is { } marked)
+        {
+            for (var m = 0; m < marked.Count && count < marks.Length; m++)
+            {
+                if (marked[m].Bag == index)
+                {
+                    marks[count++] = marked[m].Slot;
+                }
+            }
+        }
+
+        ImGui.PushID(index);
+        var hit = InventoryGridCore("##bag", bag.Slots, bag.Columns, options.Highlight, cell, marks[..count], fit: false);
+        ImGui.PopID();
+        if (hit >= 0)
+        {
+            clicked = new InventoryHit(index, hit);
+        }
+
+        if (gridRightClicked >= 0 && options.ContextMenu is not null)
+        {
+            inventoryMenuSlot = new InventoryHit(index, gridRightClicked);
+            ImGui.OpenPopup("##slot-menu");
+        }
+    }
+
+    /// <summary>
+    /// The crystals as the game's table: the shard, crystal and cluster above their columns, each
+    /// element's shard at the start of its row, and the counts in boxes.
+    /// </summary>
+    private void CrystalTable(IReadOnlyList<InventorySlot?> crystals, float cell)
+    {
+        var icon = Px(cell * 0.72f);
+        var box = new Vector2(Px(cell * 1.5f), Px(cell * 0.62f));
+        var gap = Px(Style.SpaceUnit * 1.5f);
+        var min = ImGui.GetCursorScreenPos();
+        var rows = Math.Min(6, crystals.Count / 3);
+        var size = new Vector2(icon + gap + (3 * (box.X + gap)), icon + gap + (rows * (box.Y + gap)));
+        ImGui.Dummy(size);
+        var drawList = ImGui.GetWindowDrawList();
+        Span<char> text = stackalloc char[12];
+
+        // The column heads: the shard, the crystal and the cluster of the first element.
+        for (var c = 0; c < 3 && c < crystals.Count; c++)
+        {
+            var head = new Vector2(min.X + icon + gap + (c * (box.X + gap)) + ((box.X - icon) * 0.5f), min.Y);
+            if (crystals[c] is { } first && TryGameIcon(first.IconId, true, out var handle))
+            {
+                drawList.AddImage(handle, head, head + new Vector2(icon));
+            }
+        }
+
+        var top = min.Y + icon + gap;
+        for (var r = 0; r < rows; r++)
+        {
+            var y = top + (r * (box.Y + gap));
+            if (crystals[r * 3] is { } shard && TryGameIcon(shard.IconId, true, out var rowIcon))
+            {
+                var side = MathF.Min(icon, box.Y);
+                drawList.AddImage(rowIcon, new Vector2(min.X, y + ((box.Y - side) * 0.5f)), new Vector2(min.X + side, y + ((box.Y + side) * 0.5f)));
+            }
+
+            for (var c = 0; c < 3; c++)
+            {
+                var at = new Vector2(min.X + icon + gap + (c * (box.X + gap)), y);
+                drawList.AddRectFilled(at, at + box, Style.Field, box.Y * 0.25f);
+                drawList.AddRect(at, at + box, Style.Edge, box.Y * 0.25f, ImDrawFlags.None, Px(1f));
+                var quantity = crystals[(r * 3) + c]?.Quantity ?? 0;
+                quantity.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
+                using var figures = Font(FontRole.Numeric);
+                var textSize = ImGui.CalcTextSize(text[..written]);
+                drawList.AddText(new Vector2(at.X + box.X - textSize.X - Px(Style.SpaceUnit * 2f), at.Y + ((box.Y - textSize.Y) * 0.5f)), quantity > 0 ? Style.Text : Style.TextMuted, text[..written]);
+                if (ImGui.IsMouseHoveringRect(at, at + box) && crystals[(r * 3) + c] is { } crystal && tooltipDepth == 0)
+                {
+                    ShowTooltip(crystal.Name);
+                }
+            }
+        }
+    }
+
+    /// <summary>The tabs above the inventory, as the game's: numbers for bags, symbols for key items and crystals.</summary>
+    private bool InventoryTabs(ReadOnlySpan<int> pages, InventoryLayout layout, IReadOnlyList<InventoryBag> bags, ref int tab)
     {
         var changed = false;
         var height = ImGui.GetFrameHeight();
-        Span<char> label = stackalloc char[16];
-        for (var t = 0; t < starts.Length; t++)
+        var gap = Px(Style.SpaceUnit);
+        var width = MathF.Min(Px(140f), (AvailableWidth() - (gap * (pages.Length - 1))) / pages.Length);
+        Span<char> label = stackalloc char[8];
+        for (var t = 0; t < pages.Length; t++)
         {
             if (t > 0)
             {
-                ImGui.SameLine(0f, Px(Style.SpaceUnit));
+                ImGui.SameLine(0f, gap);
             }
 
-            var from = starts[t] + 1;
-            var to = Math.Min(starts[t] + shown, bags.Count);
-            from.TryFormat(label, out var written);
-            if (to > from)
-            {
-                label[written++] = '-';
-                to.TryFormat(label[written..], out var more);
-                written += more;
-            }
-
-            var text = label[..written];
-            var size = new Vector2(MathF.Max(height, ImGui.CalcTextSize(text).X + Px(Style.SpaceUnit * 5f)), height);
+            var size = new Vector2(MathF.Max(height, width), height);
             ImGui.AlignTextToFramePadding();
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(t);
-            if (Clickable("##bag-tab", size) && t != tab)
+            if (Clickable("##tab", size) && t != tab)
             {
                 tab = t;
                 changed = true;
@@ -254,8 +418,43 @@ public sealed partial class ArFrame
             var chosen = t == tab;
             var drawList = ImGui.GetWindowDrawList();
             painter.Surface(drawList, min, min + size, Style.Shape, CornersFor(Style.ChipCorner), chosen ? Style.AccentSoft : Style.Card, chosen ? Style.Accent.Fill : hovered ? Style.AccentLine : Style.CardLine, Px(Style.LineWidth));
-            var textSize = ImGui.CalcTextSize(text);
-            drawList.AddText(min + ((size - textSize) * 0.5f), chosen ? Style.AccentText : Style.Text, text);
+            if (chosen)
+            {
+                drawList.AddRectFilled(new Vector2(min.X + Px(6f), min.Y + size.Y - Px(2.5f)), new Vector2(min.X + size.X - Px(6f), min.Y + size.Y), Style.Accent.Fill);
+            }
+
+            var ink = chosen ? Style.AccentText : hovered ? Style.Text : Style.TextSecondary;
+            var centre = min + (size * 0.5f);
+            var page = pages[t];
+            switch (page)
+            {
+                case KeyItemsPage:
+                    DrawIcon(drawList, FontAwesomeIcon.Key, centre, ink);
+                    break;
+                case CrystalsPage:
+                    DrawIcon(drawList, FontAwesomeIcon.Gem, centre, ink);
+                    break;
+                case KeyAndCrystalsPage:
+                    DrawIcon(drawList, FontAwesomeIcon.Key, centre - new Vector2(height * 0.35f, 0f), ink);
+                    DrawIcon(drawList, FontAwesomeIcon.Gem, centre + new Vector2(height * 0.35f, 0f), ink);
+                    break;
+                default:
+                    if (layout == InventoryLayout.All)
+                    {
+                        DrawIcon(drawList, FontAwesomeIcon.BoxOpen, centre, ink);
+                        break;
+                    }
+
+                    (page + 1).TryFormat(label, out var written, provider: CultureInfo.InvariantCulture);
+                    var textSize = ImGui.CalcTextSize(label[..written]);
+                    drawList.AddText(centre - (textSize * 0.5f), ink, label[..written]);
+                    break;
+            }
+
+            if (hovered && layout == InventoryLayout.One && page >= 0 && page < bags.Count)
+            {
+                ShowTooltip(bags[page].Name);
+            }
         }
 
         return changed;

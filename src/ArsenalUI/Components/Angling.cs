@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using ArsenalUI.Core.Colors;
 using ArsenalUI.Core.Time;
 using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
@@ -200,35 +201,56 @@ public sealed partial class ArFrame
         gridRightClicked = -1;
         var clicked = -1;
         Span<char> text = stackalloc char[8];
-        using var font = Font(FontRole.Small);
+
+        // The game's look: rounded tiles, an empty slot sunk into the panel, the item's icon with
+        // rounded corners and a light edge on top, the count large and outlined in the slot's corner.
+        var rounding = side * 0.14f;
+        var small = side < Px(34f);
         for (var i = 0; i < slots.Count; i++)
         {
             var at = min + new Vector2((i % columns) * (side + gap), (i / columns) * (side + gap));
             var max = at + new Vector2(side);
-            painter.Fill(drawList, at, max, Style.Shape, CornersFor(Style.BadgeCorner * 0.6f), 0f, Style.Field);
             var over = hovered && mouse.X >= at.X && mouse.X < max.X && mouse.Y >= at.Y && mouse.Y < max.Y;
             if (slots[i] is not { } slot)
             {
-                painter.Stroke(drawList, at, max, Style.Shape, CornersFor(Style.BadgeCorner * 0.6f), Px(0.5f), over ? Style.Edge : Style.Rule, Px(1f));
+                drawList.AddRectFilled(at, max, Style.Field, rounding);
+                drawList.AddLine(at + new Vector2(rounding, Px(1f)), new Vector2(max.X - rounding, at.Y + Px(1f)), PackedColor.Fade(0xFF000000u, 0.35f), Px(1.5f));
+                drawList.AddRect(at, max, over ? Style.Edge : PackedColor.Fade(Style.Rule, 0.8f), rounding, ImDrawFlags.None, Px(1f));
                 continue;
             }
 
             var match = marking ? marks.Contains(i) : !searching || slot.Name.Contains(highlight!.Trim(), StringComparison.CurrentCultureIgnoreCase);
             var lit = match || (!marking && !searching);
-            DrawGameIcon(drawList, slot.IconId, at + new Vector2(Px(1f)), side - Px(2f), null, lit ? 0xFFFFFFFFu : 0x38FFFFFFu);
+            var tint = lit ? 0xFFFFFFFFu : 0x40FFFFFFu;
+            drawList.AddRectFilled(at, max, Style.Field, rounding);
+            if (TryGameIcon(slot.IconId, true, out var handle))
+            {
+                drawList.AddImageRounded(handle, at + new Vector2(Px(1f)), max - new Vector2(Px(1f)), Vector2.Zero, Vector2.One, tint, rounding);
+            }
+            else
+            {
+                Glyphs.Diamond(drawList, at + new Vector2(side * 0.3f), side * 0.4f, Style.TextFaint, filled: false, Px(1f));
+            }
+
+            // The icon's frame: dark around it, a light line along its top, as on the game's items.
+            drawList.AddRect(at, max, PackedColor.Fade(0xFF000000u, lit ? 0.55f : 0.3f), rounding, ImDrawFlags.None, Px(1.5f));
+            drawList.AddLine(at + new Vector2(rounding, Px(1.5f)), new Vector2(max.X - rounding, at.Y + Px(1.5f)), PackedColor.Fade(0xFFFFFFFFu, lit ? 0.35f : 0.12f), Px(1f));
             if (slot.HighQuality)
             {
-                var d = side * 0.26f;
-                Glyphs.Diamond(drawList, new Vector2(max.X - d - Px(2f), at.Y + Px(2f)), d, Style.House.Fill, filled: true, 1f);
+                var d = side * 0.24f;
+                var hq = new Vector2(max.X - d - Px(3f), at.Y + Px(3f));
+                Glyphs.Diamond(drawList, hq - new Vector2(Px(1f)), d + Px(2f), 0xC0000000u, filled: true, 1f);
+                Glyphs.Diamond(drawList, hq, d, lit ? 0xFFFFFFFFu : 0x80FFFFFFu, filled: true, 1f);
             }
 
             if (slot.Quantity > 1)
             {
-                // The count inside its own slot, clipped to it, so it never reaches into the next.
+                // The count in the slot's lower right corner, clipped to the slot.
+                using var countFont = small ? Font(FontRole.Small) : default;
                 slot.Quantity.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
                 var size = ImGui.CalcTextSize(text[..written]);
                 drawList.PushClipRect(at, max, true);
-                OutlinedText(drawList, max - size - new Vector2(Px(2f), Px(1f)), lit ? Style.Title : Style.TextMuted, text[..written]);
+                OutlinedText(drawList, max - size - new Vector2(Px(3f), Px(1f)), lit ? 0xFFFFFFFFu : 0x90FFFFFFu, text[..written]);
                 drawList.PopClipRect();
             }
 
@@ -236,13 +258,13 @@ public sealed partial class ArFrame
             {
                 // The slot sought: a thick frame in the accent around it and a glow outside, so it
                 // stands out by shape among dimmed neighbours, not by a thin line.
-                drawList.AddRect(at - new Vector2(Px(3f)), max + new Vector2(Px(3f)), Core.Colors.PackedColor.Fade(Style.Accent.Fill, 0.35f), 0f, ImDrawFlags.None, Px(4f));
-                drawList.AddRect(at - new Vector2(Px(1f)), max + new Vector2(Px(1f)), Style.Accent.Fill, 0f, ImDrawFlags.None, Px(2.5f));
+                drawList.AddRect(at - new Vector2(Px(3f)), max + new Vector2(Px(3f)), PackedColor.Fade(Style.Accent.Fill, 0.35f), rounding + Px(3f), ImDrawFlags.None, Px(4f));
+                drawList.AddRect(at - new Vector2(Px(1f)), max + new Vector2(Px(1f)), Style.Accent.Fill, rounding + Px(1f), ImDrawFlags.None, Px(2.5f));
             }
 
             if (over)
             {
-                drawList.AddRect(at, max, Style.HouseText, 0f, ImDrawFlags.None, Px(1.5f));
+                drawList.AddRect(at, max, Style.HouseText, rounding, ImDrawFlags.None, Px(1.5f));
                 if (tooltipDepth == 0)
                 {
                     ShowTooltip(slot.Name);
