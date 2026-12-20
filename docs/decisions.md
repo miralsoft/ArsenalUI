@@ -696,3 +696,7 @@ Each entry: date, decision, short rationale.
   each call site measuring. The popover's scrollbar is drawn again over its frame, because ImGui
   draws it when the window begins and the frame painted afterwards hides it; rejected: a child
   window inside the popover, which would need a fixed height and lose the popover's own sizing.
+- (2026-12-20) Key items and crystals on one raster, owner: the few rows of key items looked lost
+  beside the crystal table, and a table at full slot size looked too heavy. The key items are
+  filled with empty rows to a bag's height, as the game's own key item page is a full page, and
+  the crystal table keeps the slot rows with icons and counts at about three quarters of a slot.

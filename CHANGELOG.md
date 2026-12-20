@@ -40,11 +40,12 @@ Fishbook's A-10, on the branch `release/1.3.0`. A minor: new API.
   frame and a glow while the others are dimmed further.
 - Popovers open above their element where the screen ends below, stay inside the screen to the
   right, and grow up to the screen's size; one taller than that scrolls instead of being cut off.
-  Its scrollbar is visible over the popover's frame.
+  Its scrollbar is drawn over the popover's frame, outside the content's clip, so it shows.
 - Captions, labels and headings wrap at the right edge of the window, card or setting row they
   stand in instead of running past it.
-- Counts on inventory slots are scaled to the slot, smaller on compact ones; the crystal table
-  uses the slots' size, so it lines up with the key items beside it.
+- Counts on inventory slots are scaled to the slot, smaller on compact ones. The crystal table
+  keeps the slots' rows with smaller icons and count tiles, and the key items are filled with
+  empty rows to the height of a bag, so both stand on one raster.
 
 ## [1.2.0] - 2026-12-20 (published to nuget.org)
 
