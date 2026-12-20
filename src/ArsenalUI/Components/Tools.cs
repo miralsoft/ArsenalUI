@@ -203,6 +203,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
         if (ImGui.BeginPopup("##calendar"))
         {
+            ScaleText();
             ImGui.Dummy(new Vector2(Px(300f), 0f));
             calendarPlain = true;
             var picked = Calendar("##days", ref value);

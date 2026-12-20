@@ -53,6 +53,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 1.5f)));
         if (ImGui.BeginPopup("##faces"))
         {
+            ScaleText();
             var smallHeight = 0f;
             using (Font(FontRole.Small))
             {

@@ -90,6 +90,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
         if (ImGui.BeginPopup("##palette", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize))
         {
+            ScaleText();
             PaletteVeil(pos, size);
             FloatingFrame(ImGui.GetWindowDrawList(), ImGui.GetWindowPos(), ImGui.GetWindowPos() + ImGui.GetWindowSize());
             if (window.PaletteFocus)

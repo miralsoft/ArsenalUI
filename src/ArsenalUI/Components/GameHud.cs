@@ -305,6 +305,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
         ImGui.PushStyleColor(ImGuiCol.Border, 0u);
         ImGui.BeginTooltip();
+        ScaleText();
         ItemCard(item);
         ImGui.EndTooltip();
 

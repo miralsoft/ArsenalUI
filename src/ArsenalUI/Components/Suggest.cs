@@ -258,6 +258,7 @@ public sealed partial class ArFrame
             | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoDocking;
         if (ImGui.Begin(suggestWindowName, flags))
         {
+            ScaleText();
             var rowHeight = ImGui.GetTextLineHeight() + Px(Style.SpaceUnit * 2.5f);
             for (var r = 0; r < count; r++)
             {

@@ -195,6 +195,7 @@ public sealed partial class ArFrame
         const ImGuiWindowFlags flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoMove;
         if (ImGui.Begin(name, flags))
         {
+            ScaleText();
             // Its frame in the theme's shape, edged in the danger colour for a destructive question.
             var pos = ImGui.GetWindowPos();
             var size = ImGui.GetWindowSize();
@@ -252,6 +253,7 @@ public sealed partial class ArFrame
             | (opening ? ImGuiWindowFlags.None : ImGuiWindowFlags.NoBringToFrontOnFocus);
         if (ImGui.Begin(veilName, flags))
         {
+            ScaleText();
             painter.Fill(ImGui.GetWindowDrawList(), min, max, Style.Shape, WindowCorners(), 0f, 0x8C000000u);
             // Takes the clicks meant for the window under it; a click here does nothing.
             ImGui.InvisibleButton("##veil", Vector2.Max(max - min, Vector2.One));
@@ -293,6 +295,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3.5f), Px(Style.SpaceUnit * 2.5f)));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
         ImGui.BeginTooltip();
+        ScaleText();
 
         // The frame is drawn first, at the size ImGui fitted last frame; a tooltip is hidden on its
         // first frame while ImGui measures it, so the frame never shows at a wrong size.

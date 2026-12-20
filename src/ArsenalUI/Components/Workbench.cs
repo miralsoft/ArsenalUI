@@ -62,6 +62,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
         if (ImGui.BeginPopup("##icons"))
         {
+            ScaleText();
             var search = iconSearch.TryGetValue(key, out var s) ? s : string.Empty;
             ImGui.PushItemWidth(Px(340f));
             if (SearchField("##search", ref search))

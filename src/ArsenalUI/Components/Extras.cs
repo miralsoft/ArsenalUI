@@ -553,6 +553,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleColor(ImGuiCol.PopupBg, Style.Popup);
         if (ImGui.BeginPopup("##viewer", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings))
         {
+            ScaleText();
             if (galleryOpen.TryGetValue(key, out var index) && index < images.Count)
             {
                 var big = MathF.Min(Px(520f), MathF.Min(viewport.Size.X, viewport.Size.Y) * 0.7f);
@@ -639,6 +640,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleColor(ImGuiCol.PopupBg, Style.Popup);
         if (ImGui.BeginPopup("##entries"))
         {
+            ScaleText();
             for (var i = history.Entries.Count - 1; i >= 0; i--)
             {
                 ImGui.PushID(i);

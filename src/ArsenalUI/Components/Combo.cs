@@ -55,6 +55,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 1.5f)));
         if (ImGui.BeginPopup("##list"))
         {
+            ScaleText();
             var rowHeight = Px(Style.FieldHeight) * 0.9f;
             for (var i = 0; i < items.Count; i++)
             {

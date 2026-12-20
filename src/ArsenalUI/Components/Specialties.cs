@@ -62,6 +62,9 @@ public enum StageState
 /// <param name="Heavy">A raid-wide or tank buster that needs mitigation, drawn stronger.</param>
 public sealed record MitMechanic(float Time, string Name, bool Heavy = false)
 {
+    /// <summary>The phase it belongs to, an index into the timeline's phases; used when its times count from the phase's start.</summary>
+    public int Phase { get; init; }
+
     /// <summary>What kind of mechanic it is, which gives its colour; a heavy one without a kind is a raid-wide.</summary>
     public MechanicKind Kind { get; init; }
 }
@@ -88,7 +91,15 @@ public enum MechanicKind
 /// <summary>A phase of a fight, from its start until the next phase, for a mitigation timeline.</summary>
 /// <param name="Start">Seconds from the pull.</param>
 /// <param name="Name">The phase, for example "P2 Adds".</param>
-public sealed record MitPhase(float Start, string Name);
+public sealed record MitPhase(float Start, string Name)
+{
+    /// <summary>
+    /// How long the phase lasts in seconds, or 0 when unknown. With times counted from each phase's
+    /// start, a phase without a start of its own follows the one before after this length, or
+    /// after that phase's last entry and ten seconds.
+    /// </summary>
+    public float Length { get; init; }
+}
 
 /// <summary>A use of an action on a <see cref="ArFrame.MitigationTimeline(string, IReadOnlyList{MitMechanic}, IReadOnlyList{MitLane}, float, MitTimelineOptions)"/>.</summary>
 /// <param name="Time">Seconds from the pull.</param>
@@ -96,7 +107,11 @@ public sealed record MitPhase(float Start, string Name);
 /// <param name="Name">The action.</param>
 /// <param name="Duration">How long its effect lasts, in seconds.</param>
 /// <param name="Cooldown">How long until it can be used again, in seconds.</param>
-public sealed record MitAction(float Time, uint IconId, string Name, float Duration, float Cooldown);
+public sealed record MitAction(float Time, uint IconId, string Name, float Duration, float Cooldown)
+{
+    /// <summary>The phase it belongs to, an index into the timeline's phases; used when its times count from the phase's start.</summary>
+    public int Phase { get; init; }
+}
 
 /// <summary>A row of a <see cref="ArFrame.MitigationTimeline(string, IReadOnlyList{MitMechanic}, IReadOnlyList{MitLane}, float, MitTimelineOptions)"/>, usually one player or job.</summary>
 /// <param name="Label">The row's name.</param>

@@ -8,6 +8,12 @@ public sealed partial class ArFrame
 {
     private const int MaxStackText = 256;
 
+    /// <summary>
+    /// Gives the window just begun, a popup, tooltip, menu or dialog, the text scale the plugin's
+    /// windows have: ImGui keeps the scale per window, so a popup would otherwise fall back to 1.
+    /// </summary>
+    internal void ScaleText() => ImGui.SetWindowFontScale(host.TextScale);
+
     /// <summary>Pushes the font of a type role until the returned scope is disposed.</summary>
     /// <example><code>using (ar.Font(FontRole.Small)) { ImGui.TextUnformatted("caption"); }</code></example>
     public FontScope Font(FontRole role)

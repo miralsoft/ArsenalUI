@@ -366,6 +366,7 @@ public sealed partial class ArFrame
         ImGui.PopStyleVar();
         if (bellOpen)
         {
+            ScaleText();
             FloatingFrame(ImGui.GetWindowDrawList(), ImGui.GetWindowPos(), ImGui.GetWindowPos() + ImGui.GetWindowSize(), min + new Vector2(size * 0.5f, size));
             Heading(host.Texts.NotificationsOpen);
             ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));

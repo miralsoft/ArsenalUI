@@ -84,6 +84,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
         if (ImGui.BeginPopup("##picker"))
         {
+            ScaleText();
             ImGui.SetNextItemWidth(Px(240f));
             changed |= ImGui.ColorPicker4("##wheel", ref color, ImGuiColorEditFlags.AlphaBar | ImGuiColorEditFlags.NoSidePreview | ImGuiColorEditFlags.DisplayHex);
             ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
