@@ -149,6 +149,9 @@ under Changed).
 
 ### Fixed
 
+- The settings search's "nothing found" (and every `EmptyState`) starts on a line of its own,
+  centred in the content area, its title wrapping instead of being cut.
+- A setting row's name wraps short of its "?", so the control never covers the help marker.
 - Flow blocks on one line keep their controls level: a block without a label holds the label's
   line free when a block beside it has a label, and takes none when no block on its line has one.
 - The page jumped by a few pixels every frame when its content was just about as wide as the view:

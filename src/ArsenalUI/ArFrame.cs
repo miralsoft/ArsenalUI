@@ -103,6 +103,16 @@ public sealed partial class ArFrame : IDisposable
     internal void WrapIfNeeded(float width)
     {
         var x = ImGui.GetCursorScreenPos().X;
+        var lineStart = LineStart();
+        if (x > lineStart + 1f && x + width > RightEdge())
+        {
+            ImGui.NewLine();
+        }
+    }
+
+    /// <summary>Where a line starts here: the window's content, the open card's inner edge or the table cell's.</summary>
+    internal float LineStart()
+    {
         var lineStart = ImGui.GetWindowPos().X + ImGui.GetCursorStartPos().X - ImGui.GetScrollX();
         if (cardDepth > cardFloor)
         {
@@ -114,10 +124,7 @@ public sealed partial class ArFrame : IDisposable
             lineStart = tableContentLeft;
         }
 
-        if (x > lineStart + 1f && x + width > RightEdge())
-        {
-            ImGui.NewLine();
-        }
+        return lineStart;
     }
 
     /// <inheritdoc />
