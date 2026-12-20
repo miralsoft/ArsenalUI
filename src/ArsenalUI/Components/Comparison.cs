@@ -384,7 +384,10 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(query);
         ThrowIfClosed();
+        // Always the full width, whatever the settings around it set as the item width.
+        ImGui.PushItemWidth(AvailableWidth());
         var changed = SearchField(id, ref query, hint);
+        ImGui.PopItemWidth();
         settingsQuery = query.Trim();
         settingsSearchWindow = ImGui.GetWindowPos();
         settingsShown = 0;

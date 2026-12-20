@@ -83,6 +83,10 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
 
         var lineHeight = ImGui.GetTextLineHeight();
         var size = lineHeight * 0.95f;

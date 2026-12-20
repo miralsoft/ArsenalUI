@@ -1,0 +1,94 @@
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
+
+namespace ArsenalUI.Gallery;
+
+/// <summary>What Eorzea Arsenal found walking through every page on preview 3 (items 45 to 56).</summary>
+internal sealed partial class Release13Polish
+{
+    private static readonly string[] Sources = ["Raid", "Relic", "Tome+", "Extreme", "Stones", "Crafted+", "Crafted", "Other", "Dungeon", "Ultimate"];
+
+    private static readonly PickerItem[] Pieces =
+    [
+        new("Augmented Credendum Ring") { Category = 1 }, new("Quetzalli Earring") { Category = 0 },
+        new("Ultimate Necklace") { Category = 9 }, new("Dungeon Bracelet") { Category = 8 },
+    ];
+
+    private static readonly StageState[] RelicStages = MakeRelicStages();
+
+    private static readonly TableColumn[] Plans =
+    [
+        new("Piece") { Fit = true, Sortable = false },
+        new("Actions", 1f) { Sortable = false },
+    ];
+
+    private int piece;
+    private int planSort;
+    private bool planAscending = true;
+
+    private static StageState[] MakeRelicStages()
+    {
+        var stages = new StageState[16];
+        for (var i = 0; i < stages.Length; i++)
+        {
+            stages[i] = i < 11 ? (i % 3 == 0 ? StageState.Ticked : StageState.Held) : StageState.Missing;
+        }
+
+        return stages;
+    }
+
+    private void Walkthrough(ArFrame ar)
+    {
+        ar.Gap();
+        using (ar.Card("From the walk-through of preview 3"))
+        {
+            using (ar.SameWidth("sync13"))
+            {
+                ar.Button("Sync inventory", ButtonKind.Tonal);
+                ImGui.SameLine();
+                ar.TimeAgo(DateTimeOffset.Now.AddMinutes(-8), "Last sync");
+                ar.Button("Sync checklist", ButtonKind.Tonal);
+                ImGui.SameLine();
+                ar.TimeAgo(DateTimeOffset.Now.AddHours(-2), "Last sync");
+            }
+
+            ar.Caption("Buttons under each other share the widest one's width, so what follows them starts on one line.");
+
+            ar.Space(Spacing.Section);
+            ar.ListItem(new ListEntry("To do") { Subtitle = "Three weekly tasks", Icon = FontAwesomeIcon.Tasks, Trailing = "1 of 3", Opens = true });
+            ar.Caption("The chevron of an opening row at its right end, where the lit area ends.");
+
+            ar.Space(Spacing.Section);
+            ar.Picker("##piece13", ref piece, Pieces, null, Sources);
+            ar.Caption("The source chips of a picker wrap inside its popup.");
+
+            ar.Space(Spacing.Section);
+            var narrow = MathF.Max(0f, ImGui.GetContentRegionAvail().X - ar.Px(330f));
+            ImGui.Indent(narrow);
+            ar.StageTrack("##relic13", RelicStages, new StageTrackOptions { Collapse = true });
+            ar.StageTrack("##relic13-full", RelicStages);
+            ImGui.Unindent(narrow);
+            ar.Caption("Sixteen stages in a short room: shorter lines, the done ones collapsed (click to open), smaller stages, and the track alone scrolls.");
+
+            ar.Space(Spacing.Section);
+            ImGui.Indent(narrow);
+            using (var table = ar.Table("plans13", Plans, ref planSort, ref planAscending))
+            {
+                for (var i = 0; i < 2; i++)
+                {
+                    table.Row();
+                    table.Cell(i == 0 ? "Blitzimprägnierte Glasur" : "Ohrring");
+                    using (table.CellContent())
+                    {
+                        ar.Button("Have it", ButtonKind.Tonal);
+                        ImGui.SameLine();
+                        ar.Button("Not interested", ButtonKind.Text);
+                    }
+                }
+            }
+
+            ImGui.Unindent(narrow);
+            ar.Caption("In a narrow table a fitted column cuts its text, and the buttons of a cell wrap inside it; the row grows.");
+        }
+    }
+}

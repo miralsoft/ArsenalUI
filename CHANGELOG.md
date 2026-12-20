@@ -63,12 +63,29 @@ under Changed).
 - `LegendEntry.FromState(state, label, style)` and `FromStage(stage, label)`: a legend entry drawn
   by the same code as the state line, the gear tile mark or the stage track, so every state has
   its legend symbol; `FromIcon`, `FromGameIcon` and `FromDrawing` for symbols that are not states.
+- `SameWidth(id)`: buttons drawn inside share the widest one's width, measured as drawn.
+- `StageTrack(id, stages, StageTrackOptions)`: names, size, and `Collapse`/`CollapseFrom` for the
+  leading done stages as one element where the room is short.
 - `InventorySlot.Collectable`, drawn in the slot's corner as the game marks a collectable.
 - Dimming in percent on `InventoryGridOptions` (with a new `InventoryGrid` overload),
   `ItemLocationOptions` and `InventoryOptions`; `InventoryDimming.Default` (75) keeps today's look.
 
 ### Changed
 
+- `StageTrack` keeps to its room: shorter lines first, then (with `Collapse`) the leading done
+  stages as one element that opens the full track on a click, then stages down to 22 pixels, and
+  only then the track alone scrolls sideways, never the page.
+- Tables: fitted and fixed columns shrink to leave the weighted ones a minimum, cells are clipped
+  to their column and cut text shows in full on hover; buttons in a content cell wrap onto another
+  line of the cell and the row grows to hold them.
+- While the settings are searched, a heading stays as long as a row under it matched, so results
+  keep their section; gaps, spaces and help markers outside setting rows are left out.
+- `ListItem`: the chevron of an opening row stands at the row's right end again.
+- Chips after `SameLine` wrap where the next would pass the edge, so a picker's source chips stay
+  inside its popup.
+- Menus are as wide as their longest entry, with icon, shortcut, check box or submenu arrow.
+- An opened older version in `WhatsNew` starts with its first section, no empty strip above it.
+- Wrapping never breaks at a no-break space (U+00A0).
 - The command palette no longer opens with Ctrl+K: in the game Ctrl+K opens the game's own
   command window, so the key never reached the palette. The search button in the title bar opens
   it, and `OpenPalette()` does for a plugin; the list of shortcuts no longer names a palette key.
@@ -124,6 +141,12 @@ under Changed).
 
 ### Fixed
 
+- Tables: the table's own ImGui id was pushed and never popped; cells with controls or content
+  took a new id every frame, so content was never centred, the stored heights grew without end and
+  a click could be lost. Cell ids are now by row and column.
+- A field's width set under a label no longer carries over to the next field elsewhere (the
+  settings search field took the control column's width); `SettingsSearch` always takes the full
+  width.
 - Mitigation timeline: one tooltip per frame, the action under the pointer before a mechanic's
   name; two in one frame went into one ImGui window, the second frame drawn over the first text.
   A second ArsenalUI tooltip in the same frame no longer draws its frame over the first.

@@ -88,6 +88,19 @@ public sealed partial class ArFrame
             : text.IsEmpty
                 ? new Vector2(height, height)
                 : new Vector2(MathF.Max(minWidth, iconWidth + textSize.X + (Px(Style.ButtonPaddingX) * 2f) + extraRight), height);
+        if (sameWidthOpen && !text.IsEmpty)
+        {
+            // In a SameWidth group: noted for the group, drawn at the widest of last frame.
+            sameWidthNow = MathF.Max(sameWidthNow, size.X);
+            size.X = MathF.Max(size.X, sameWidthTarget);
+        }
+
+        // In a table cell, a button that would pass the cell's edge goes to the cell's next line.
+        if (tableContentRight > 0f)
+        {
+            WrapIfNeeded(size.X);
+        }
+
         ImGui.AlignTextToFramePadding();
         min = ImGui.GetCursorScreenPos();
 

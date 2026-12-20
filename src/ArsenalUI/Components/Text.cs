@@ -50,6 +50,11 @@ public sealed partial class ArFrame
     public void Space(Spacing size = Spacing.Item)
     {
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
         var step = size switch
         {
             Spacing.Tight => Style.SpaceTight,
@@ -91,6 +96,11 @@ public sealed partial class ArFrame
     public void Gap()
     {
         ThrowIfClosed();
+        if (SuppressedBySearch)
+        {
+            return;
+        }
+
         ImGui.Dummy(new Vector2(0f, Px(Style.Gap)));
     }
 

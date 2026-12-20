@@ -112,3 +112,27 @@ Answered on `release/1.3.0` and packed as `1.3.0-preview.3`.
 | Item | Answer | Public API |
 | --- | --- | --- |
 | 44 Legend entries from the states, and any symbol | Done. `LegendEntry.FromState` draws a state's mark through the same code as the state line (`StateMarkStyle.Line`) or the gear tiles (`StateMarkStyle.Disc`), so every state, `Partly` included and any added later, has its legend symbol and the two cannot differ; `FromStage` does the same for the stages of a stage track. For what is not a state: `FromIcon` (FontAwesome), `FromGameIcon` (by id) and `FromDrawing` (the plugin's callback with draw list, square and colour). The existing `LegendSymbol` values stay; `Owned`, `Best` and the three stage symbols now draw through the state and stage code when no colour is given. The documentation says that states are explained with `FromState`/`FromStage` and never redrawn with `FromDrawing`. | `ar.Legend([LegendEntry.FromState(BadgeState.Ok, "On BiS", StateMarkStyle.Disc), LegendEntry.FromState(BadgeState.Partly, "Partly"), ...])` |
+
+## The walk-through of preview 3 (items 45 to 56)
+
+Answered on `release/1.3.0` and packed as `1.3.0-preview.5`: the prompt asked for `preview.4`, but
+that number was already packed for another change (Ctrl+K removed from the command palette, owner
+decision), and a preview number is never used twice. `preview.5` holds both.
+
+| Item | Answer | Public API |
+| --- | --- | --- |
+| 45 Buttons of one width | Done: buttons inside a `SameWidth` block take the widest one's width, measured as drawn, so the statuses after them start on one line. | `using (ar.SameWidth("actions")) { ... }` |
+| 46 ListItem chevron | Done: at the row's right end again, the end of the lit area; trailing text and the count stay within reach of the text. | automatic |
+| 47 Picker chips | Done: a chip after `SameLine` wraps where it would pass the edge, so the source chips wrap inside the popup. | automatic |
+| 48 StageTrack when the room is short | Done in the agreed order: the lines shorten to 4 pixels; with `Collapse` (from `CollapseFrom` done stages, 3 by default) the leading done run becomes one element, "1-10" with a tick, or "14 von 14" when all are done, which opens the full track for that row on a click and says so on hover; the stages shrink to 22 pixels; only then the track alone scrolls sideways. Never wraps. Inside the element held and ticked are one. | `ar.StageTrack(id, stages, new StageTrackOptions { Names = names, Collapse = true })` |
+| 49 Fitted columns never overlap | Done: fitted and fixed columns shrink together to leave each weighted column 48 pixels, every cell is clipped to its column, and cut text is shown in full on hover (also `CellMuted` now). | automatic |
+| 50 Buttons in a cell | Done: inside `CellContent` the right edge is the cell's, a button that would pass it goes to the cell's next line, and the row grows to its tallest content (measured last frame). | automatic |
+| 51 Settings search keeps the context | Done as agreed: a heading outside setting rows stays while a row under it, up to the next heading or the end of its card, matched last frame; `Gap`, `Space` and `HelpMarker` outside setting rows are left out while searching. | automatic |
+| 52 WhatsNew empty strip | Done: an opened older version starts with its first part; the space above it is only kept under a heading. | automatic |
+| 53 Launcher menu width | Done for every menu: a menu row is as wide as its icon, text, shortcut, check box or submenu arrow need, and the menu takes the longest. | automatic |
+| 54 No-break space | Done: the library's wrapping breaks only at spaces (U+0020) and after hyphens, never at U+00A0; the library's fonts load Latin-1, which includes it and draws it as a space. | write "iLvl\u00A0780" |
+| 55 Settings search field width | Done: `SettingsSearch` always takes the full width; a width a label noted is used only by the field right under it, and it is cleared each frame. | automatic |
+| 56 Table cell ids | Done: ids by row and column, the same every frame, so content is centred, the stored heights stay one per cell, and clicks hold. Checked: `Table` pushed its own id and never popped it; it is popped in `EndTable` now. | automatic |
+
+With preview 5 the plugin can drop: equal widths it measured for buttons, any id scopes around
+table cells, and its own heading logic for the settings search.
