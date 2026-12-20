@@ -741,3 +741,11 @@ Each entry: date, decision, short rationale.
   - Process: the gallery sections for groups B and C did not land with their merges (a text edit
     that silently matched nothing on CRLF files); added with group D. Every gallery edit is now
     checked by counting what it inserted.
+- (2026-12-20) Before a release is published, its state is packed as a prerelease
+  (`<version>-preview.N`) into the local folder feed `..\local-feed` and tried in the plugins; owner
+  decision, asked for by Eorzea Arsenal. A new preview number for every pack, never reused (NuGet
+  caches by version). Rationale: the plugins can only test what they can restore, and publishing
+  versions to find out wastes version numbers on nuget.org, which cannot be deleted, only unlisted.
+  Rejected: publishing previews to nuget.org (public, permanent, and noise for other users);
+  referencing ArsenalUI by project path from the plugins (changes the plugins' build and does not
+  test the package as shipped: its contents, licence files and dependencies).
