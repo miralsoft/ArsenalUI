@@ -19,8 +19,8 @@ public sealed record PaletteCommand(string Title, Action Run, FontAwesomeIcon? I
 public abstract partial class ArsenalWindow
 {
     /// <summary>
-    /// The commands of the command palette: Ctrl+K, or the search button in the title bar, opens a
-    /// search over them; Enter runs the best match. Empty for a window without a palette.
+    /// The commands of the command palette: the search button in the title bar opens a search over
+    /// them (no key does: in the game Ctrl+K belongs to the game); Enter runs the best match. Empty for a window without a palette.
     /// </summary>
     public IList<PaletteCommand> Commands { get; } = new List<PaletteCommand>();
 
@@ -37,6 +37,6 @@ public abstract partial class ArsenalWindow
 
     internal bool PaletteFocus { get; set; }
 
-    /// <summary>Opens the command palette, as Ctrl+K does.</summary>
+    /// <summary>Opens the command palette, as the search button in the title bar does.</summary>
     public void OpenPalette() => PaletteRequested = true;
 }

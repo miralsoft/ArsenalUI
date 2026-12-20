@@ -15,7 +15,11 @@ public sealed partial class ArFrame
     private int[] paletteScore = new int[32];
     private int paletteScrollTo = -1;
 
-    /// <summary>Ctrl+K and the commands' own shortcuts, while the window or one of its children has focus.</summary>
+    /// <summary>
+    /// The commands' own shortcuts and the ? key, while the window or one of its children has focus.
+    /// No key opens the palette: in the game Ctrl+K and the like belong to the game (Ctrl+K opens its
+    /// command window); the search button in the title bar does.
+    /// </summary>
     private static void PaletteKeys(ArsenalWindow window)
     {
         if (window.Commands.Count == 0 || !ImGui.IsWindowFocused(ImGuiFocusedFlags.RootAndChildWindows))
@@ -39,11 +43,6 @@ public sealed partial class ArFrame
         if (window.ShortcutsOpen && (ImGui.IsKeyPressed(ImGuiKey.Escape, false) || ImGui.IsMouseClicked(ImGuiMouseButton.Left)))
         {
             window.ShortcutsOpen = false;
-        }
-
-        if (io.KeyCtrl && ImGui.IsKeyPressed(ImGuiKey.K, false))
-        {
-            window.PaletteRequested = true;
         }
 
         foreach (var command in window.Commands)

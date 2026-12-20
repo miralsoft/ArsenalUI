@@ -5,8 +5,6 @@ namespace ArsenalUI;
 
 public sealed partial class ArFrame
 {
-    private static readonly Hotkey PaletteHotkey = new(ImGuiKey.K, Ctrl: true);
-
     /// <summary>
     /// The list of the window's keyboard shortcuts, made from its palette commands: a panel in the
     /// middle of the window over a dimmed content. The ? key, Escape or a click closes it.
@@ -20,7 +18,7 @@ public sealed partial class ArFrame
 
         var lineHeight = ImGui.GetTextLineHeight();
         var rowHeight = lineHeight + Px(Style.SpaceUnit * 3f);
-        var rows = 1;
+        var rows = 0;
         foreach (var command in window.Commands)
         {
             rows += command.Shortcut is null ? 0 : 1;
@@ -31,7 +29,7 @@ public sealed partial class ArFrame
         drawList.AddRectFilled(pos, max, 0x99000000u);
         var pad = Px(Style.CardPadding);
         var width = MathF.Min(Px(420f), max.X - pos.X - (pad * 2f));
-        var height = pad + (lineHeight * 2.4f) + (rows * rowHeight) + pad;
+        var height = pad + (lineHeight * 2.4f) + (Math.Max(1, rows) * rowHeight) + pad;
         var min = new Vector2((pos.X + max.X - width) * 0.5f, MathF.Max(pos.Y + pad, (pos.Y + max.Y - height) * 0.5f));
         var panelMax = min + new Vector2(width, height);
         painter.Surface(drawList, min, panelMax, Style.Shape, CornersFor(Style.CardCorner), Style.Popup, Style.House.Fill, Px(Style.LineWidth));
@@ -48,13 +46,12 @@ public sealed partial class ArFrame
         }
 
         var y = min.Y + pad + (lineHeight * 2.4f);
-        ShortcutRow(drawList, host.Texts.ShortcutsPalette, PaletteHotkey, min.X + pad, panelMax.X - pad, y, rowHeight);
         foreach (var command in window.Commands)
         {
             if (command.Shortcut is { } shortcut)
             {
-                y += rowHeight;
                 ShortcutRow(drawList, command.Title, shortcut, min.X + pad, panelMax.X - pad, y, rowHeight);
+                y += rowHeight;
             }
         }
 

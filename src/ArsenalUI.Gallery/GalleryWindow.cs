@@ -122,7 +122,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         // An entry that acts rather than showing a page: the chosen page stays.
         AddPage(new NavItem("Report a problem", FontAwesomeIcon.Bug) { Group = "Look", Action = () => ShowToast("A plugin would open its report window here.", ToastKind.Info) }, static _ => { });
 
-        // The command palette: Ctrl+K or the search button in the title bar.
+        // The command palette: the search button in the title bar.
         for (var i = 0; i < Navigation.Count; i++)
         {
             if (Navigation[i].Action is not null)

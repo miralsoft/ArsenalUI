@@ -69,6 +69,9 @@ under Changed).
 
 ### Changed
 
+- The command palette no longer opens with Ctrl+K: in the game Ctrl+K opens the game's own
+  command window, so the key never reached the palette. The search button in the title bar opens
+  it, and `OpenPalette()` does for a plugin; the list of shortcuts no longer names a palette key.
 - Wrapped text breaks at spaces and after hyphens, never inside a word while one of those allows
   a break; a single word wider than its line is cut with "..." and shown in full on hover; a
   separator " · " at a break is dropped. In paragraphs, captions, state lines, sourcing steps,
