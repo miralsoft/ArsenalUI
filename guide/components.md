@@ -383,3 +383,4 @@ for anything ArsenalUI has no component for, and they will not match the compone
 | `ar.GearCompare(id, worn, aimed, new GearCompareOptions { OnClick = ... })` | Rows react only with a click handler; the off-hand row only when needed (`ShowEmptyOffHand`). |
 | `new MitTimelineOptions { Phases = phases, PhaseTimes = true }` | Times counted from each phase's start (`MitMechanic.Phase`, `MitAction.Phase`, `MitPhase.Length`): all phases on one timeline. |
 | `if (ar.BeginCompanion(id, pos, new Vector2(0, 1), 280f, "Best in slot")) { ...; ar.EndCompanion(); }` | A window the plugin places beside the game's interface every frame, in the frame of tooltips and popovers. |
+| `ar.SegmentedControl("##answer", ref answer, items)` with `int? answer` | An answer that can be taken back: none chosen while null, a click on the chosen segment clears it. |

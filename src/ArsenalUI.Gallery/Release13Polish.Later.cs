@@ -54,7 +54,7 @@ internal sealed partial class Release13Polish
             ar.Caption("A legend for a stage track shows the track's own marks.");
             ar.Space(Spacing.Section);
             ar.SourcingSteps(TwoCounts);
-            ar.Caption("The first step has its tokens but not the currency: no tick until every count is covered.");
+            ar.Caption("The first step has its tokens but not the currency: no tick until every count is covered. Each count reads \"2 of 4\" in the interface language.");
         }
     }
 

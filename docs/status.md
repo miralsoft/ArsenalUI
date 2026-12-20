@@ -6,10 +6,13 @@ between different AIs. Update this at the end of every working session (M-08, R-
 ## Release 1.3.0 (in progress on release/1.3.0)
 
 Everything Eorzea Arsenal asked for 1.3.0 is built: the addendum (items 1 to 19) and its second
-review (items 20 to 32), in six groups merged one by one; plus Complete Fishbook's A-10 and the
+review (items 20 to 32), in six groups merged one by one, and the two items added after it (33,
+the sourcing count form, and 34, a segmented control that can be cleared); plus Complete Fishbook's A-10 and the
 inventory in the game's look, corrected twice after the owner saw it in game. Gallery page "New
 in 1.3" shows every change; reports in `docs/reports/`, the changelog lists the changed defaults.
-The groups of the second review are not seen in game yet. No version set, no release notes file
+The owner went through the gallery in game once more: ingredient and flow block lines, the date
+field width, calendar marks, the fitted window, and the companion window's order and width were
+corrected. Items 33 and 34 are not seen in game yet. No version set, no release notes file
 yet (written when the version is cut, from the changelog), not merged to `main`.
 
 Next: the owner checks "New in 1.3" in game; corrections on new feature branches; then version

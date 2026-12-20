@@ -8,6 +8,7 @@ internal sealed partial class Release13Polish
 {
     private static readonly string[] Orders = ["Item level", "Name"];
     private static readonly string[] Sets = ["Main", "Alt", "Crafter"];
+    private static readonly string[] Answers = ["Yes", "Maybe", "No"];
 
     private readonly LogBuffer log = MakeLog();
     private int order;
@@ -16,6 +17,7 @@ internal sealed partial class Release13Polish
     private DateOnly? until;
     private string note = string.Empty;
     private DateOnly? day;
+    private int? answer;
 
     private static LogBuffer MakeLog()
     {
@@ -90,6 +92,8 @@ internal sealed partial class Release13Polish
             ar.Caption("A larger chevron within reach of the text, stronger on hover.");
             ar.LogView("##log13", log, new LogViewOptions { AllowClear = true, Height = 120f });
             ar.Caption("\"Clear\" keeps its width and asks \"Sure?\" on the first click; the full hint is in its tooltip.");
+            ar.SegmentedControl("##answer13", ref answer, Answers);
+            ar.Caption(answer is null ? "No answer yet: choose one." : "Click the chosen answer again to take it back.");
         }
     }
 }
