@@ -137,11 +137,11 @@ public abstract partial class ArsenalWindow : Window
             var width = fit.Width is { } w ? w * scale : LastWidth > 0f ? LastWidth : Size?.X * scale ?? 400f * scale;
             var minimum = MathF.Min(fit.MinHeight * scale, screen.Y);
             var height = Math.Clamp(FittedHeight > 0f ? FittedHeight : minimum, minimum, MathF.Max(minimum, screen.Y * Math.Clamp(fit.MaxScreenShare, 0.2f, 1f)));
-            ImGui.SetNextWindowSize(new Vector2(MathF.Min(width, screen.X), height));
+            FitSize(new Vector2(MathF.Min(width, screen.X), height));
         }
         else if (FitHeightToContent && FittedHeight > 0f && !IsCompact && Fold == FoldState.None)
         {
-            ImGui.SetNextWindowSize(new Vector2(LastWidth, FittedHeight));
+            FitSize(new Vector2(LastWidth, FittedHeight));
         }
 
         // The window's own background, border and padding are replaced by the shell, so they are
@@ -158,6 +158,15 @@ public abstract partial class ArsenalWindow : Window
         ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 0f);
         pushedVars = 3;
         PreDrawShell();
+    }
+
+    // Dalamud applies Size and SizeCondition after PreDraw, so a size set straight on ImGui here
+    // would be replaced by the window's own Size (often FirstUseEver, then never again). The
+    // fitted size goes through those properties instead; Dalamud scales Size by the global scale.
+    private void FitSize(Vector2 pixels)
+    {
+        Size = pixels / Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale;
+        SizeCondition = ImGuiCond.Always;
     }
 
     /// <inheritdoc />
@@ -235,7 +244,8 @@ public abstract partial class ArsenalWindow : Window
     /// Whether the window fits its content, for a small dialog that should neither open too small
     /// nor show a scrollbar: the height follows what is drawn, every frame, between the minimum and
     /// the share of the screen given; content taller than that scrolls. The width is the one given,
-    /// or the window's own, which the player may still change. Null to size the window as usual.
+    /// or the window's own, which the player may still change. While it fits, the window sets its own
+    /// <c>Size</c> and <c>SizeCondition</c>. Null to size the window as usual.
     /// </summary>
     public ContentFit? FitToContent { get; set; }
 
