@@ -15,6 +15,18 @@ internal sealed partial class Release13Polish
         new("Week") { Width = 70f, Sortable = false, AlignRight = true },
     ];
 
+    private static readonly LegendEntry[] LegendFromStates =
+    [
+        LegendEntry.FromState(BadgeState.Ok, "On BiS", StateMarkStyle.Disc),
+        LegendEntry.FromState(BadgeState.Partly, "Partly", StateMarkStyle.Disc),
+        LegendEntry.FromState(BadgeState.Miss, "Wrong", StateMarkStyle.Disc),
+        LegendEntry.FromState(BadgeState.Owned, "Owned"),
+        LegendEntry.FromStage(StageState.Ticked, "Ticked stage"),
+        LegendEntry.FromIcon(Dalamud.Interface.FontAwesomeIcon.Star, "Favourite", 0xFF4FC3F7u),
+        LegendEntry.FromGameIcon(27023, "Lure"),
+        LegendEntry.FromDrawing(static (list, min, size, color) => list.AddTriangleFilled(min + new System.Numerics.Vector2(size * 0.5f, size * 0.1f), min + new System.Numerics.Vector2(size * 0.9f, size * 0.9f), min + new System.Numerics.Vector2(size * 0.1f, size * 0.9f), color), "Own symbol"),
+    ];
+
     private int monthA;
     private int monthB = 2;
     private int drop = 1;
@@ -81,6 +93,10 @@ internal sealed partial class Release13Polish
             }
 
             ar.Caption("Several lines beside a taller icon, centred on it as one block.");
+
+            ar.Space(Spacing.Section);
+            ar.Legend(LegendFromStates);
+            ar.Caption("Legend entries from the states themselves, drawn by the same code as the lines and gear marks, and any other symbol.");
         }
     }
 }
