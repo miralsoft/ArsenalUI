@@ -79,6 +79,7 @@ public sealed class Plugin : IDalamudPlugin
             gallery.Toggle();
         });
         ServerEntry.Tooltip = "Opens the ArsenalUI gallery and shows its launcher icon.";
+        ServerEntry.Shown = Configuration.ServerInfoShown;
 
         gallery.StateChanged += OnChanged;
         ui.ThemeChanged += OnChanged;
@@ -142,6 +143,13 @@ public sealed class Plugin : IDalamudPlugin
     }
 
     /// <summary>Applies and saves the language setting.</summary>
+    internal void SetServerInfoShown(bool shown)
+    {
+        Configuration.ServerInfoShown = shown;
+        ServerEntry.Shown = shown;
+        Save();
+    }
+
     internal void SetLanguage(string language)
     {
         Configuration.Language = language;
