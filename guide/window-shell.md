@@ -28,8 +28,8 @@ player close it, offer a way to open it again, for example a title bar button.
   hidden while the window is folded, where `DrawCompactStatus` takes over.
 - The navigation rail folds to icons with the button at its foot; labels become tooltips.
   `NavFolded` is part of `WindowState`.
-- Fill `Commands` with `PaletteCommand`s for a command palette: Ctrl+K or the search button in the
-  title bar opens it, the fuzzy search ranks the commands, Enter runs the first. A command's
+- Fill `Commands` with `PaletteCommand`s for a command palette: the search button in the title bar
+  opens it (no key: in the game Ctrl+K opens the game's own command window), the fuzzy search ranks the commands, Enter runs the first. A command's
   `Shortcut` runs it directly while the window has focus.
 
 ## Folding

@@ -784,3 +784,7 @@ Each entry: date, decision, short rationale.
   to the next state. The fixed symbols stay for compatibility; those a state or stage also has draw
   through its code. `InventoryLayout.All` is row by row, as the owner compared in the game; the
   columns-first order came from the earlier documentation, not from the game.
+- (2026-12-20) Ctrl+K no longer opens the command palette (owner decision): in the game the key
+  opens the game's own command window, so the binding never worked there. The search button in the
+  title bar and `OpenPalette()` stay; the commands' own shortcuts and the ? list stay. Rejected:
+  another key combination, which would compete with the game's key bindings the same way.

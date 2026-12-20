@@ -37,7 +37,6 @@ internal sealed class LibraryText
         ChecklistDone = catalog["checklist.done"];
         ShortcutsTitle = catalog["shortcuts.title"];
         ShortcutsHint = catalog["shortcuts.hint"];
-        ShortcutsPalette = catalog["shortcuts.palette"];
         Undo = catalog["undo.undo"];
         Redo = catalog["undo.redo"];
         History = catalog["undo.history"];
@@ -270,7 +269,6 @@ internal sealed class LibraryText
 
     public string ShortcutsHint { get; }
 
-    public string ShortcutsPalette { get; }
 
     public string Undo { get; }
 
