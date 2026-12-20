@@ -391,7 +391,15 @@ public sealed partial class ArFrame
             var rowId = ImGui.GetID("##nav");
             if (Clickable("##nav", rowSize))
             {
-                window.Page = i;
+                // An action entry does its thing and leaves the chosen page as it is.
+                if (item.Action is { } action)
+                {
+                    action();
+                }
+                else
+                {
+                    window.Page = i;
+                }
             }
 
             var hovered = ImGui.IsItemHovered();

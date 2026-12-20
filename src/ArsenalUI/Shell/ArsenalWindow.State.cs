@@ -19,7 +19,10 @@ public abstract partial class ArsenalWindow
     /// </summary>
     public event EventHandler? StateChanged;
 
-    /// <summary>The chosen entry of the navigation rail.</summary>
+    /// <summary>
+    /// The chosen entry of the navigation rail, or -1 for a page without an entry, for example a log
+    /// reached from the title bar: then no entry is lit and the rail stays where it is scrolled.
+    /// </summary>
     public int Page
     {
         get => page;

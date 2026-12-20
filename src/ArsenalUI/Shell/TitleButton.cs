@@ -57,6 +57,12 @@ public sealed record NavItem(string Label, FontAwesomeIcon? Icon = null)
     /// group, such as a first overview page. Entries of one group follow each other.
     /// </summary>
     public string? Group { get; init; }
+
+    /// <summary>
+    /// What the entry does instead of choosing a page, for example opening a window to report a
+    /// problem; the chosen page stays as it is and the entry is never lit. Null for a page entry.
+    /// </summary>
+    public Action? Action { get; init; }
 }
 
 /// <summary>
