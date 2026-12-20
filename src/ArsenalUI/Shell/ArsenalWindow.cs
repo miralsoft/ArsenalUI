@@ -251,6 +251,20 @@ public abstract partial class ArsenalWindow : Window
 
     internal float FittedHeight { get; set; }
 
+    /// <summary>Raised once when a page throws while it is drawn: log it, offer a report. The page shows the error page until the player tries again.</summary>
+    public event EventHandler<PageFailedEventArgs>? PageFailed;
+
+    /// <summary>What "Report a problem" on the error page does, for example opening the plugin's report window; null hides the button.</summary>
+    public Action<PageFailure>? ReportProblem { get; set; }
+
+    /// <summary>The error page's title instead of the library's, or null.</summary>
+    public string? ErrorPageTitle { get; set; }
+
+    // The pages that threw, by page, until the player tries again.
+    internal Dictionary<int, PageFailure> PageFailures { get; } = [];
+
+    internal void RaisePageFailed(PageFailure failure) => PageFailed?.Invoke(this, new PageFailedEventArgs(failure));
+
     // How far the content reached past the view sideways last frame, for its scrollbar.
     internal float ContentOverflowX { get; set; }
 

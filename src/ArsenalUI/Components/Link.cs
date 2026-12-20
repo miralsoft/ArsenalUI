@@ -50,6 +50,12 @@ public sealed partial class ArFrame
         var textSize = ImGui.CalcTextSize(text);
         var iconSize = textSize.Y * 0.8f;
         var gap = Px(Style.SpaceUnit * 1.5f);
+        var room = AvailableWidth() - iconSize - gap;
+        if (textSize.X > room && room > Px(40f))
+        {
+            return WrappedLink(label, text, icon, tooltip, iconSize, gap, room);
+        }
+
         // As tall as the row's controls, the icon and text on its centre line, so a link before or
         // after a button or a switch sits on the same line as they do.
         var size = new Vector2(iconSize + gap + textSize.X, MathF.Max(ControlHeight, textSize.Y));
@@ -71,6 +77,67 @@ public sealed partial class ArFrame
             var half = textSize.X * 0.5f * hover;
             var mid = textMin.X + (textSize.X * 0.5f);
             drawList.AddLine(new Vector2(mid - half, y), new Vector2(mid + half, y), ink, Px(Style.LineWidth));
+        }
+
+        if (hovered && tooltip is not null)
+        {
+            ShowTooltip(tooltip);
+        }
+
+        return clicked;
+    }
+
+    /// <summary>
+    /// A link wider than the room left on its line: wrapped like the library's other text (at spaces
+    /// and after hyphens, never at a no-break space), the lines after the first under the label's
+    /// first letter, the icon once before the first line, one hover and click area over all lines.
+    /// </summary>
+    private bool WrappedLink(string label, ReadOnlySpan<char> text, FontAwesomeIcon icon, string? tooltip, float iconSize, float gap, float room)
+    {
+        var lineHeight = ImGui.GetTextLineHeight();
+        var widest = 0f;
+        var lines = 0;
+        var rest = text;
+        Span<char> buffer = stackalloc char[MaxStackText];
+        while (lines == 0 || !rest.TrimStart(' ').IsEmpty)
+        {
+            var line = NextWrapLine(ref rest, room, lines > 0, out var word);
+            if (word)
+            {
+                Ellipsize(line, room, buffer, out line);
+            }
+
+            widest = MathF.Max(widest, ImGui.CalcTextSize(line).X);
+            lines++;
+        }
+
+        var size = new Vector2(iconSize + gap + widest, lines * lineHeight);
+        var min = ImGui.GetCursorScreenPos();
+        var clicked = Clickable(label, size);
+        var hovered = ImGui.IsItemHovered();
+        var hover = Animate(ImGui.GetID(label), hovered);
+        var drawList = ImGui.GetWindowDrawList();
+        var ink = LinkInk;
+        DrawIconSized(drawList, icon, min + new Vector2(iconSize * 0.5f, lineHeight * 0.5f), ink, iconSize);
+        rest = text;
+        for (var i = 0; i < lines; i++)
+        {
+            var line = NextWrapLine(ref rest, room, i > 0, out var word);
+            if (word)
+            {
+                Ellipsize(line, room, buffer, out line);
+            }
+
+            var at = min + new Vector2(iconSize + gap, i * lineHeight);
+            drawList.AddText(at, ink, line);
+            if (hover > 0f)
+            {
+                var width = ImGui.CalcTextSize(line).X;
+                var y = at.Y + lineHeight + Px(1f) - Px(2f);
+                var half = width * 0.5f * hover;
+                var mid = at.X + (width * 0.5f);
+                drawList.AddLine(new Vector2(mid - half, y), new Vector2(mid + half, y), ink, Px(Style.LineWidth));
+            }
         }
 
         if (hovered && tooltip is not null)

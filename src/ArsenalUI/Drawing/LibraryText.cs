@@ -59,6 +59,12 @@ internal sealed class LibraryText
         PickerSearch = catalog["picker.search"];
         ItemPlace = catalog["item.place"];
         StagesCollapsed = catalog["stages.collapsed"];
+        ErrorPageTitle = catalog["error.title"];
+        ErrorPageSafe = catalog["error.safe"];
+        ErrorPageRetry = catalog["error.retry"];
+        ErrorPageReport = catalog["error.report"];
+        ErrorPageCopy = catalog["error.copy"];
+        ErrorPageDetails = catalog["error.details"];
         InventoryLayouts = catalog["inventory.layouts"].Split('|');
         LogInfo = catalog["log.info"];
         LogWarning = catalog["log.warning"];
@@ -315,6 +321,18 @@ internal sealed class LibraryText
     public string ItemPlace { get; }
 
     public string StagesCollapsed { get; }
+
+    public string ErrorPageTitle { get; }
+
+    public string ErrorPageSafe { get; }
+
+    public string ErrorPageRetry { get; }
+
+    public string ErrorPageReport { get; }
+
+    public string ErrorPageCopy { get; }
+
+    public string ErrorPageDetails { get; }
 
     /// <summary>The names of the inventory layouts: one bag, two bags, all bags.</summary>
     public string[] InventoryLayouts { get; }

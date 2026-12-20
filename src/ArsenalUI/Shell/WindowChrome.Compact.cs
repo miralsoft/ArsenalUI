@@ -37,7 +37,7 @@ public sealed partial class ArFrame
         Vector2 titleSize;
         using (Font(FontRole.Heading))
         {
-            titleSize = Measure(window.Title, TitleUpper(window));
+            titleSize = Measure(ShownTitle(window), TitleUpper(window));
         }
 
         var separator = pad;
@@ -64,7 +64,7 @@ public sealed partial class ArFrame
         using (Font(FontRole.Heading))
         {
             ImGui.SetCursorScreenPos(new Vector2(x, pos.Y + ((height - titleSize.Y) * 0.5f)));
-            Styled(window.Title, Style.Title, TitleUpper(window));
+            Styled(ShownTitle(window), Style.Title, TitleUpper(window));
         }
 
         x += titleSize.X + (separator * 0.5f);

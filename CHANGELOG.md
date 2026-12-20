@@ -67,12 +67,19 @@ under Changed).
 - `StageTrack(id, stages, StageTrackOptions)`: names, size, and `Collapse`/`CollapseFrom` for the
   leading done stages as one element where the room is short.
 - `LauncherIcon.Title`: the header of the icon's menu.
+- An error page for a page that throws: the window stays, its content area shows what happened, that
+  the game is not affected, "Try again", "Report a problem" (`ArsenalWindow.ReportProblem`) and
+  "Copy details", the details folded; `ArsenalWindow.PageFailed` is raised once with the exception.
+- `ArsenalWindow.ShowTitleText`: off, the title bar shows only the window's mark; saved in
+  `WindowState.TitleTextHidden`.
 - `InventorySlot.Collectable`, drawn in the slot's corner as the game marks a collectable.
 - Dimming in percent on `InventoryGridOptions` (with a new `InventoryGrid` overload),
   `ItemLocationOptions` and `InventoryOptions`; `InventoryDimming.Default` (75) keeps today's look.
 
 ### Changed
 
+- `Link` wraps within the room left on its line like other text, its lines under its first letter,
+  the icon once, one hover and click area over all lines.
 - `StageTrack` keeps to its room: shorter lines first, then (with `Collapse`) the leading done
   stages as one element that opens the full track on a click, then stages down to 22 pixels, and
   only then the track alone scrolls sideways, never the page.

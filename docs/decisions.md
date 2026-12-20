@@ -812,3 +812,10 @@ Each entry: date, decision, short rationale.
   being clipped; the launcher menu's header is `LauncherIcon.Title` (manifest name by default),
   leaving `Tooltip` free for several lines. Item 59's tiny item width was guarded, not traced: it
   could not be reproduced outside the plugin.
+- (2026-12-20) Pages that throw (Eorzea Arsenal's 63): the library catches the exception around
+  `DrawContent`, closes its own scopes and then ImGui's open windows and stacks down to the content
+  area with ImGui's own `ErrorCheckEndWindowRecover`, and shows an error page for that page until it
+  is tried again. Rejected: letting Dalamud's error panel replace the window (the rail and the other
+  pages are lost), and catching around the whole window (the library could not tell what to close).
+  Companion windows and overlays are not wrapped: their content is the plugin's code between begin
+  and end. `ShowTitleText` added for the gallery at the owner's wish, saved in `WindowState`.

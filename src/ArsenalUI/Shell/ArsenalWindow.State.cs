@@ -57,6 +57,26 @@ public abstract partial class ArsenalWindow
     }
 
     /// <summary>
+    /// Whether the title bar shows the window's title text; off, only its mark (the plugin's
+    /// icon or the diamond) stands there, in the full bar, the folded bar and the compact bar.
+    /// The title stays the window's name for Dalamud. Part of <see cref="WindowState"/>.
+    /// </summary>
+    public bool ShowTitleText
+    {
+        get => showTitleText;
+        set
+        {
+            if (value != showTitleText)
+            {
+                showTitleText = value;
+                NotifyStateChanged();
+            }
+        }
+    }
+
+    private bool showTitleText = true;
+
+    /// <summary>
     /// Whether clicks pass through the window to the game. Offered in the window options where
     /// <c>AllowClickthrough</c> is set. While it is on, a small handle stays
     /// clickable on the title bar, so the player always has a way back.
@@ -97,6 +117,7 @@ public abstract partial class ArsenalWindow
         Opacity = BgAlpha,
         ClickThrough = ClickThrough,
         NavFolded = NavFolded,
+        TitleTextHidden = !ShowTitleText,
     };
 
     /// <summary>Restores a saved state, without animation. Call it once, before the window is first drawn.</summary>
@@ -105,6 +126,7 @@ public abstract partial class ArsenalWindow
         ArgumentNullException.ThrowIfNull(state);
         page = Math.Max(0, state.Page);
         navFolded = state.NavFolded;
+        showTitleText = !state.TitleTextHidden;
         ContextOpen = state.ContextOpen;
         ContextShown = ContextFrom = state.ContextOpen ? 1f : 0f;
         IsPinned = state.Pinned;

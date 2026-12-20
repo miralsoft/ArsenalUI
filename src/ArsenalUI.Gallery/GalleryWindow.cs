@@ -556,6 +556,18 @@ internal sealed class GalleryWindow : ArsenalWindow
         }
 
         ar.Gap();
+        using (ar.Card("Title bar"))
+        {
+            var titleText = ShowTitleText;
+            if (ar.Switch("Show the title text", ref titleText))
+            {
+                ShowTitleText = titleText;
+            }
+
+            ar.Caption("Off, the title bar shows only the mark, in the open, folded and compact bar alike. Saved with the window.");
+        }
+
+        ar.Gap();
         using (ar.Card("Motion"))
         {
             var effects = Ui.EffectsEnabled;

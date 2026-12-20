@@ -107,10 +107,10 @@ public sealed partial class ArFrame
         using (Font(FontRole.Title))
         {
             ImGui.SetCursorScreenPos(new Vector2(x, pos.Y + ((height - ImGui.GetTextLineHeight()) * 0.5f)));
-            x += Styled(window.Title, Style.Title, TitleUpper(window)).X;
+            x += Styled(ShownTitle(window), Style.Title, TitleUpper(window)).X;
         }
 
-        if (window.Subtitle is { } subtitle)
+        if (window.ShowTitleText && window.Subtitle is { } subtitle)
         {
             using (Font(FontRole.Small))
             {
@@ -534,9 +534,13 @@ public sealed partial class ArFrame
                 : Core.Motion.Easing.Progress(Now, window.PageSwitchStart, MathF.Max(0.12f, Style.TransitionSeconds * 1.2f), Core.Motion.EasingKind.OutCubic);
             ImGui.PushStyleVar(ImGuiStyleVar.Alpha, MathF.Max(0.05f, fade));
             ImGui.PushItemWidth(-1f);
-            window.DrawContent(this);
-            ImGui.PopItemWidth();
-            ImGui.PopStyleVar();
+            // A page that throws gets the error page; ImGui's recovery has then popped what was
+            // pushed in the content area, these two included.
+            if (!DrawPageGuarded(window))
+            {
+                ImGui.PopItemWidth();
+                ImGui.PopStyleVar();
+            }
 
             window.ContentOverflowX = ImGui.GetScrollMaxX();
 
