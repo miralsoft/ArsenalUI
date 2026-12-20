@@ -395,3 +395,4 @@ for anything ArsenalUI has no component for, and they will not match the compone
 | `LegendEntry.FromState(BadgeState.Partly, "Partly", StateMarkStyle.Disc)` | A legend entry drawn by the state's own code; `FromStage`, `FromIcon`, `FromGameIcon`, `FromDrawing` for the rest. |
 | `using (ar.SameWidth("actions")) { ar.Button(...); ... }` | Buttons under each other at the widest one's width. |
 | `ar.StageTrack(id, stages, new StageTrackOptions { Collapse = true, CollapseFrom = 3 })` | A track that keeps to its room: shorter lines, done stages collapsed, smaller stages, then its own scrollbar. |
+| `ar.Calendar(id, ref day, marks, new CalendarOptions { DimPast = true })` | The days before today muted, still clickable. |

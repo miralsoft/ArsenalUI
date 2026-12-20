@@ -186,3 +186,12 @@ Packed as `1.3.0-preview.14`.
 | --- | --- | --- |
 | 64 "Nothing found" off to the right | Done: `EmptyState`, which `SettingsSearchEnd` draws, starts on a line of its own (after hidden rows the cursor could be left at the right of the last one), centred in the content area under the search field; its title wraps where the room is short. | automatic |
 | 65 The "?" under the control | Done: the name wraps short of its help marker, so the "?" after its last line stays in the name column and the control never covers it, at any width. | automatic |
+
+## After preview 14 (items 66 and 67)
+
+Packed as `1.3.0-preview.15`.
+
+| Item | Answer | Public API |
+| --- | --- | --- |
+| 66 Days before today dimmed | Done: `CalendarOptions.DimPast` mutes the number and fades the marks of every day before today (the chosen day keeps its fill); they stay clickable. For both calendars, with counted and with coloured marks. | `ar.Calendar(id, ref selected, marks, new CalendarOptions { DimPast = true })` |
+| 67 Sideways scrollbar from SameLine and NewLine | Done as analysed: `FlowBlock` and `AlignEnd` now decide from the item before (its right edge plus the gap) whether they fit before moving the cursor; a block that does not fit simply starts the next line, so it never leaves a line end past the right edge in ImGui's content width. | automatic |

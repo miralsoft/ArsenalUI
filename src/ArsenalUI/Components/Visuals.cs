@@ -179,6 +179,43 @@ public sealed partial class ArFrame
         return CalendarCore(id, ref selected, null, coloredMarks);
     }
 
+    /// <summary>
+    /// <see cref="Calendar(string, ref DateOnly?, Func{DateOnly, int})"/> with options, for example
+    /// the days before today dimmed.
+    /// </summary>
+    /// <returns>True on the frame a day was clicked.</returns>
+    public bool Calendar(string id, ref DateOnly? selected, Func<DateOnly, int>? marks, CalendarOptions options)
+    {
+        calendarDimPast = options.DimPast;
+        try
+        {
+            return CalendarCore(id, ref selected, marks, null);
+        }
+        finally
+        {
+            calendarDimPast = false;
+        }
+    }
+
+    /// <summary>The calendar with coloured marks and options, for example the days before today dimmed.</summary>
+    /// <returns>True on the frame a day was clicked.</returns>
+    public bool Calendar(string id, ref DateOnly? selected, Func<DateOnly, IReadOnlyList<uint>> coloredMarks, CalendarOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(coloredMarks);
+        calendarDimPast = options.DimPast;
+        try
+        {
+            return CalendarCore(id, ref selected, null, coloredMarks);
+        }
+        finally
+        {
+            calendarDimPast = false;
+        }
+    }
+
+    // Whether the calendar drawn now dims the days before today.
+    private bool calendarDimPast;
+
     /// <summary>The legend of a calendar's colours: a dot and a name each, on one line, wrapping.</summary>
     public void CalendarLegend(IReadOnlyList<(string Name, uint Color)> entries)
     {
@@ -319,6 +356,9 @@ public sealed partial class ArFrame
             ImGui.PopID();
             var isSelected = selected == date;
             var isToday = date == today;
+
+            // With DimPast, the days before today in the muted colour, marks faded; still clickable.
+            var past = calendarDimPast && date < today && !isSelected;
             if (isSelected || hovered)
             {
                 painter.Fill(drawList, cellMin, cellMin + cellSize, Style.Shape, CornersFor(Style.BadgeCorner), 0f, isSelected ? Style.Accent.Fill : Style.Card);
@@ -335,7 +375,7 @@ public sealed partial class ArFrame
             {
                 var size = SafeText.Size(digits[..written]);
                 numberBottom = ((cellSize.Y - size.Y) * 0.4f) + size.Y;
-                SafeText.Draw(drawList, cellMin + new Vector2((cellSize.X - size.X) * 0.5f, (cellSize.Y - size.Y) * 0.4f), isSelected ? Style.Accent.Text : Style.Text, digits[..written]);
+                SafeText.Draw(drawList, cellMin + new Vector2((cellSize.X - size.X) * 0.5f, (cellSize.Y - size.Y) * 0.4f), isSelected ? Style.Accent.Text : past ? Style.TextFaint : Style.Text, digits[..written]);
             }
 
             var colors = coloredMarks?.Invoke(date);
@@ -350,7 +390,7 @@ public sealed partial class ArFrame
             {
                 var dot = new Vector2(cellMin.X + (cellSize.X * 0.5f) + ((m - ((count - 1) * 0.5f)) * dotStep), cellMin.Y + dotY);
                 var dotColor = colors is not null ? colors[m] : isSelected ? Style.Accent.Text : Style.House.Fill;
-                drawList.AddCircleFilled(dot, dotRadius, dotColor);
+                drawList.AddCircleFilled(dot, dotRadius, past ? PackedColor.Fade(dotColor, 0.45f) : dotColor);
             }
 
             if (total > fit)
@@ -643,4 +683,11 @@ public sealed partial class ArFrame
         drawList.PathArcTo(center, radius, a0, a1, segments);
         drawList.PathFillConvex(color);
     }
+}
+
+/// <summary>How a <see cref="ArFrame.Calendar(string, ref DateOnly?, Func{DateOnly, int}, CalendarOptions)"/> is drawn.</summary>
+public readonly struct CalendarOptions
+{
+    /// <summary>Whether the days before today are dimmed: their numbers and marks muted, still clickable.</summary>
+    public bool DimPast { get; init; }
 }
