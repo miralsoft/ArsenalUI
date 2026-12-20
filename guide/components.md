@@ -389,3 +389,6 @@ for anything ArsenalUI has no component for, and they will not match the compone
 | `ar.FlowBlock("##month", 0f, "from-month")` | A block without a caption line, its width kept under its own id. |
 | `ar.BeginCompanion(id, pos, pivot, 300f, title, outerWidth: true)` | The width given is the whole window's, to match the game's tooltip. |
 | `new MitTimelineOptions { Vertical = true, Height = 0f }` | A vertical timeline down to the bottom of the room left. |
+| `ar.ItemLocation(id, bags, where, new ItemLocationOptions { Layout = InventoryLayout.All })` | Where an item lies, in the player's inventory layout; the plugin passes the layout. |
+| `new InventorySlot(icon, name, count) { Collectable = true }` | The collectable mark in the slot's corner. |
+| `Dimming = 60` on `InventoryGridOptions`, `ItemLocationOptions`, `InventoryOptions` | How strongly the other slots are dimmed, in percent; 75 by default. |

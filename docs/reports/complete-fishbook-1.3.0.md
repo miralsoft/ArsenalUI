@@ -15,3 +15,13 @@ Also new in 1.3.0, at the owner's wish: `ar.Inventory(id, bags, view, options)`,
 inventory as the game shows it (one, two or all bags, in three sizes), with marked slots and a
 menu per item; `ItemLocation` stays the small answer for one item. It follows the game's look and layouts,
 with key items and the crystal table on tabs of their own when the plugin passes them.
+
+## A-11, the inventory as the player sees it (answered for 1.3.0-preview.2)
+
+| Wish | Answer | Public API |
+| --- | --- | --- |
+| The view as in the game | Done: a second `ItemLocation` takes all the bags and the item's bag and slot, and shows one bag, the two side by side that hold it, or all four two above each other per column, as the game's normal, large and expanded inventory; the item's slot marked, every other slot of every bag shown dimmed. The plugin passes the layout: the library reads nothing from the game itself (it has no game services of its own outside `ArsenalUI.GameUi`), and the plugin already reads the game's inventory for the bags and their display order. It can take the layout from the game's inventory size setting. | `ar.ItemLocation(id, bags, new InventoryHit(bag, slot), new ItemLocationOptions { Layout = InventoryLayout.All, Size = InventorySize.Compact })` |
+| The marks as in the game | Done for what helps finding an item: high quality (as before) and collectable, `InventorySlot.Collectable`, drawn in the slot's corner where the game puts it. Other marks the game draws (for example an item in use by a retainer or set) do not tell one stack from another and are left out. | `new InventorySlot(icon, name, count) { Collectable = true }` |
+| Dimming in percent | Done: 0 to 100, default 75 (today's look exactly), on `InventoryGridOptions`, `ItemLocationOptions` and `InventoryOptions`; `InventoryDimming.Default` for a plugin's setting. | `Dimming = 60` |
+
+What Complete Fishbook passes: the four bags in display order (it does so already), the item's bag and slot, the layout from the player's inventory size setting, `Collectable` from the item's flags, and the dimming its players set.

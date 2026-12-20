@@ -58,6 +58,11 @@ under Changed).
 - `FlowBlock(label, width, id)`: the id a block's width is kept under.
 - `BeginCompanion(..., outerWidth)`: the width given is the whole window's, to match another frame.
 - `MitTimelineOptions.Height = 0`: a vertical timeline fills the room left, at least 200 pixels.
+- `ItemLocation(id, bags, where, ItemLocationOptions)`: where an item lies in the layout the
+  player uses in the game, one bag, two or all four, the item's slot marked and the rest dimmed.
+- `InventorySlot.Collectable`, drawn in the slot's corner as the game marks a collectable.
+- Dimming in percent on `InventoryGridOptions` (with a new `InventoryGrid` overload),
+  `ItemLocationOptions` and `InventoryOptions`; `InventoryDimming.Default` (75) keeps today's look.
 
 ### Changed
 

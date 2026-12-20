@@ -770,3 +770,10 @@ Each entry: date, decision, short rationale.
     group the plugin opens, which ImGui does not expose.
   - Companion: the window name carries the plugin's internal name; the whole window clamped at
     last frame's size; `outerWidth`.
+- (2026-12-20) Complete Fishbook's A-11: `ItemLocation` in the player's inventory layout, a
+  collectable mark, dimming in percent. The plugin passes the layout; rejected: reading the
+  game's inventory size setting in the library, which would give `ArsenalUI` a game service it has
+  nowhere else (game access lives in `ArsenalUI.GameUi`), for a value the plugin reads in one line
+  next to the bags it reads anyway. Marks limited to high quality and collectable: the others the
+  game draws do not help to tell one stack from another. Dimming scales the look between lit and
+  today's dimmed values, so the default of 75 percent changes nothing.

@@ -89,6 +89,9 @@ public readonly struct InventoryOptions
     /// <summary>Slots to mark, for example where an item lies: framed in the accent, the rest dimmed; null for none.</summary>
     public IReadOnlyList<InventoryHit>? Marked { get; init; }
 
+    /// <summary>How strongly slots that are not searched for or marked are dimmed, in percent; see <see cref="InventoryDimming"/>.</summary>
+    public int Dimming { get; init; } = InventoryDimming.Default;
+
     /// <summary>Draws the entries of a slot's menu, opened by a right-click on an item, with the menu components; null for no menu.</summary>
     public Action<InventoryHit>? ContextMenu { get; init; }
 }
@@ -323,8 +326,13 @@ public sealed partial class ArFrame
             }
         }
 
+        // A bag without the item sought is dimmed like the rest of the bag that holds it.
         ImGui.PushID(index);
+        gridDimming = options.Dimming;
+        gridDimAll = options.Marked is { Count: > 0 };
         var hit = InventoryGridCore("##bag", bag.Slots, bag.Columns, options.Highlight, cell, marks[..count], fit: false, minRows);
+        gridDimming = InventoryDimming.Default;
+        gridDimAll = false;
         ImGui.PopID();
         if (hit >= 0)
         {
