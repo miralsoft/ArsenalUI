@@ -803,3 +803,6 @@ Each entry: date, decision, short rationale.
   ImGui's overlap flag, which in the ImGui of Dalamud's bindings exists only as the internal
   `AllowItemOverlap` button flag and the old `SetItemAllowOverlap`, which did not stop the row from
   taking the press.
+- (2026-12-20) `Beside` keeps its height by its order in the window (under the id stack) or an id
+  the plugin gives, and moves its content inside a group that starts at the line's top. Rejected:
+  keying by position, which made a page of blocks never settle (Eorzea Arsenal's item 58).

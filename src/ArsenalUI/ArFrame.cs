@@ -173,6 +173,7 @@ public sealed partial class ArFrame : IDisposable
         cardFloor = 0;
         cardOrdinal = 0;
         headingOrdinal = 0;
+        besideOrdinal = 0;
         openHeading = -1;
         settingsBlockDepth = 0;
         dependentIndent = 0f;

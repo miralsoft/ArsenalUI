@@ -146,3 +146,11 @@ Packed as `1.3.0-preview.6`.
 | 53 Every menu | Already answered in preview 5 for every menu, not only the launcher's: a menu row is as wide as its entry needs, the menu takes the longest. | automatic |
 | 56 Buttons in tables do nothing | The ids of preview 5 were one cause; the other: the row's own click area (an invisible button over the whole row) was submitted before the cells, and ImGui gives a press to the first item under the pointer, so the row took it. The row's click area is now submitted after its cells; buttons, check boxes and stars in cells take the click, and a click on the row itself reaches the plugin one frame later. | automatic |
 | 57 Combo list width | Done: the open list is at least as wide as its widest entry with the check mark, padding and the scrollbar; otherwise as wide as the field. | automatic |
+
+## After preview 6 (item 58)
+
+Packed as `1.3.0-preview.7`.
+
+| Item | Answer | Public API |
+| --- | --- | --- |
+| 58 Beside changes its height every frame | Done, both causes as measured: the group now starts at the line's top and its content is moved down inside it, so a centred block ends where its content ends and the line is the taller of item and block, never more; and the remembered height is the content's (without the shift), kept by the block's order in the window under the id stack instead of its position, so blocks below no longer lose theirs when one above changes. Where blocks come and go above, `Beside(id)` takes an id. | `using (ar.Beside()) { ... }`, `using (ar.Beside("slot")) { ... }` |

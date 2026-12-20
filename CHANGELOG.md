@@ -141,6 +141,10 @@ under Changed).
 
 ### Fixed
 
+- `Beside`: a centred block no longer makes its line taller (the group starts at the line's top
+  and its content moves down inside it), and its height is kept by its order in the window or an
+  id, not by its position, so a page of such blocks settles instead of changing height every frame.
+  `Beside(id)` added.
 - Tables: a button or check box in a cell did nothing, because the row's own click area was
   submitted before the cells and took the press. It is now submitted after them; a click on the
   row itself reaches the plugin one frame later.
