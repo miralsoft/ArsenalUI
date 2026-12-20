@@ -28,7 +28,63 @@ public enum BiteTug
 /// <param name="Name">The item, shown on hover and matched by the search.</param>
 /// <param name="Quantity">The stack size; 1 shows none.</param>
 /// <param name="HighQuality">Whether it is high quality.</param>
-public sealed record InventorySlot(uint IconId, string Name, int Quantity = 1, bool HighQuality = false);
+public sealed record InventorySlot(uint IconId, string Name, int Quantity = 1, bool HighQuality = false)
+{
+    /// <summary>Whether it is a collectable, marked in the slot's corner as the game marks it.</summary>
+    public bool Collectable { get; init; }
+}
+
+/// <summary>How an <see cref="ArFrame.InventoryGrid(string, IReadOnlyList{InventorySlot}, InventoryGridOptions)"/> is drawn.</summary>
+public readonly struct InventoryGridOptions
+{
+    /// <summary>The defaults: five columns at the game's slot size, nothing marked, the usual dimming.</summary>
+    public InventoryGridOptions()
+    {
+    }
+
+    /// <summary>The columns as the game shows them; 5 for the inventory.</summary>
+    public int Columns { get; init; } = 5;
+
+    /// <summary>The side of a slot in unscaled pixels.</summary>
+    public float Cell { get; init; } = 40f;
+
+    /// <summary>A name to search: matching items stay bright, the rest are dimmed; null for none.</summary>
+    public string? Highlight { get; init; }
+
+    /// <summary>A slot to mark, framed in the accent with the rest dimmed; -1 for none.</summary>
+    public int MarkedSlot { get; init; } = -1;
+
+    /// <summary>
+    /// How strongly the slots that are not sought are dimmed, in percent: 0 not at all, 100 to
+    /// nothing; <see cref="InventoryDimming.Default"/> as the game's search dims.
+    /// </summary>
+    public int Dimming { get; init; } = InventoryDimming.Default;
+}
+
+/// <summary>How an item location is drawn: see <see cref="ArFrame.ItemLocation(string, IReadOnlyList{InventoryBag}, InventoryHit, ItemLocationOptions)"/>.</summary>
+public readonly struct ItemLocationOptions
+{
+    /// <summary>The defaults: one bag at the game's slot size, the usual dimming.</summary>
+    public ItemLocationOptions()
+    {
+    }
+
+    /// <summary>The layout the player uses in the game: one bag, two side by side, or all four.</summary>
+    public InventoryLayout Layout { get; init; } = InventoryLayout.One;
+
+    /// <summary>The size of the slots; <see cref="InventorySize.Compact"/> for a tooltip with all bags.</summary>
+    public InventorySize Size { get; init; } = InventorySize.Large;
+
+    /// <summary>How strongly the other slots are dimmed, in percent; see <see cref="InventoryDimming"/>.</summary>
+    public int Dimming { get; init; } = InventoryDimming.Default;
+}
+
+/// <summary>The dimming of slots that are not sought, in percent, for a plugin that lets its players set it.</summary>
+public static class InventoryDimming
+{
+    /// <summary>The default, 75 percent: an item that is not sought keeps a quarter of its brightness.</summary>
+    public const int Default = 75;
+}
 
 /// <summary>A colour of <see cref="ArFrame.DyePalette"/>.</summary>
 /// <param name="Name">The dye, shown on hover.</param>
@@ -168,8 +224,42 @@ public sealed partial class ArFrame
     public int InventoryGrid(string id, IReadOnlyList<InventorySlot?> slots, int columns, int markedSlot, float cell = 40f) =>
         InventoryGridCore(id, slots, columns, null, cell, [markedSlot], fit: true);
 
+    /// <summary>Inventory slots with search, a marked slot and the dimming set as the plugin's players want it.</summary>
+    /// <returns>The index of the slot clicked this frame, or -1.</returns>
+    public int InventoryGrid(string id, IReadOnlyList<InventorySlot?> slots, InventoryGridOptions options)
+    {
+        gridDimming = options.Dimming;
+        try
+        {
+            return options.MarkedSlot >= 0
+                ? InventoryGridCore(id, slots, options.Columns, null, options.Cell, [options.MarkedSlot], fit: true)
+                : InventoryGridCore(id, slots, options.Columns, options.Highlight, options.Cell, [], fit: true);
+        }
+        finally
+        {
+            gridDimming = InventoryDimming.Default;
+        }
+    }
+
     // The slot right-clicked in the grid drawn last, or -1, for a slot's menu.
     private int gridRightClicked = -1;
+
+    // The dimming of the grid drawn now, in percent, and whether it dims although none of its own
+    // slots is marked (a bag beside the one holding the item sought).
+    private int gridDimming = InventoryDimming.Default;
+    private bool gridDimAll;
+
+    /// <summary>
+    /// An alpha between <paramref name="lit"/> and <paramref name="dimmedAtDefault"/> (the look at the
+    /// default dimming), scaled by the dimming set, so the default keeps exactly today's look.
+    /// </summary>
+    private float DimAlpha(float lit, float dimmedAtDefault)
+    {
+        var scale = Math.Clamp(gridDimming, 0, 100) / (float)InventoryDimming.Default;
+        return Math.Clamp(lit + ((dimmedAtDefault - lit) * scale), 0f, 1f);
+    }
+
+    private static uint White(float alpha) => ((uint)MathF.Round(alpha * 255f) << 24) | 0x00FFFFFFu;
 
     /// <summary>The grid; <paramref name="fit"/> lets it shrink to a narrow page, never in a tooltip.</summary>
     private int InventoryGridCore(string id, IReadOnlyList<InventorySlot?> slots, int columns, string? highlight, float cell, ReadOnlySpan<int> marks, bool fit, int minRows = 0)
@@ -198,7 +288,7 @@ public sealed partial class ArFrame
         var mouse = ImGui.GetIO().MousePos;
         var drawList = ImGui.GetWindowDrawList();
         var searching = !string.IsNullOrWhiteSpace(highlight);
-        var marking = !marks.IsEmpty;
+        var marking = !marks.IsEmpty || gridDimAll;
         gridRightClicked = -1;
         var clicked = -1;
         Span<char> text = stackalloc char[8];
@@ -222,7 +312,7 @@ public sealed partial class ArFrame
 
             var match = marking ? marks.Contains(i) : !searching || slot.Name.Contains(highlight!.Trim(), StringComparison.CurrentCultureIgnoreCase);
             var lit = match || (!marking && !searching);
-            var tint = lit ? 0xFFFFFFFFu : 0x40FFFFFFu;
+            var tint = lit ? 0xFFFFFFFFu : White(DimAlpha(1f, 0.25f));
             drawList.AddRectFilled(at, max, Style.Field, rounding);
             if (TryGameIcon(slot.IconId, true, out var handle))
             {
@@ -234,14 +324,24 @@ public sealed partial class ArFrame
             }
 
             // The icon's frame: dark around it, a light line along its top, as on the game's items.
-            drawList.AddRect(at, max, PackedColor.Fade(0xFF000000u, lit ? 0.55f : 0.3f), rounding, ImDrawFlags.None, Px(1.5f));
-            drawList.AddLine(at + new Vector2(rounding, Px(1.5f)), new Vector2(max.X - rounding, at.Y + Px(1.5f)), PackedColor.Fade(0xFFFFFFFFu, lit ? 0.35f : 0.12f), Px(1f));
+            drawList.AddRect(at, max, PackedColor.Fade(0xFF000000u, lit ? 0.55f : DimAlpha(0.55f, 0.3f)), rounding, ImDrawFlags.None, Px(1.5f));
+            drawList.AddLine(at + new Vector2(rounding, Px(1.5f)), new Vector2(max.X - rounding, at.Y + Px(1.5f)), PackedColor.Fade(0xFFFFFFFFu, lit ? 0.35f : DimAlpha(0.35f, 0.12f)), Px(1f));
             if (slot.HighQuality)
             {
                 var d = side * 0.24f;
                 var hq = new Vector2(max.X - d - Px(3f), at.Y + Px(3f));
                 Glyphs.Diamond(drawList, hq - new Vector2(Px(1f)), d + Px(2f), 0xC0000000u, filled: true, 1f);
-                Glyphs.Diamond(drawList, hq, d, lit ? 0xFFFFFFFFu : 0x80FFFFFFu, filled: true, 1f);
+                Glyphs.Diamond(drawList, hq, d, lit ? 0xFFFFFFFFu : White(DimAlpha(1f, 0.5f)), filled: true, 1f);
+            }
+            else if (slot.Collectable)
+            {
+                // The game's collectable mark in the same corner: a ring around a dot.
+                var d = side * 0.26f;
+                var c = new Vector2(max.X - (d * 0.5f) - Px(3f), at.Y + (d * 0.5f) + Px(3f));
+                var ink = lit ? 0xFFFFFFFFu : White(DimAlpha(1f, 0.5f));
+                drawList.AddCircleFilled(c, (d * 0.5f) + Px(1f), 0xC0000000u);
+                drawList.AddCircle(c, d * 0.5f, ink, 0, MathF.Max(1f, Px(1.5f)));
+                drawList.AddCircleFilled(c, d * 0.18f, ink);
             }
 
             if (slot.Quantity > 1)
@@ -252,7 +352,7 @@ public sealed partial class ArFrame
                 var fontSize = MathF.Min(ImGui.GetFontSize(), side * 0.4f);
                 var size = ImGui.CalcTextSize(text[..written]) * (fontSize / ImGui.GetFontSize());
                 drawList.PushClipRect(at, max, true);
-                OutlinedText(drawList, fontSize, max - size - new Vector2(Px(small ? 2f : 3f), Px(small ? 0f : 1f)), lit ? 0xFFFFFFFFu : 0x90FFFFFFu, text[..written]);
+                OutlinedText(drawList, fontSize, max - size - new Vector2(Px(small ? 2f : 3f), Px(small ? 0f : 1f)), lit ? 0xFFFFFFFFu : White(DimAlpha(1f, 0.56f)), text[..written]);
                 drawList.PopClipRect();
             }
 
@@ -306,26 +406,84 @@ public sealed partial class ArFrame
         columns = Math.Max(1, columns);
         if (slot >= 0 && slot < bag.Count && bag[slot] is { } item)
         {
-            var lineHeight = ImGui.GetTextLineHeight();
-            var min = ImGui.GetCursorScreenPos();
-            var icon = lineHeight * 1.6f;
-            ImGui.Dummy(new Vector2(icon, icon));
-            DrawGameIcon(ImGui.GetWindowDrawList(), item.IconId, min, icon, null);
-            ImGui.SameLine(0f, Px(Style.SpaceUnit * 3f));
-            ImGui.BeginGroup();
-            ImGui.TextUnformatted(item.Name);
-            using (Font(FontRole.Small))
-            {
-                ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
-                ImGui.TextUnformatted(ItemPlaceText(bagName, slot, columns));
-                ImGui.PopStyleColor();
-            }
-
-            ImGui.EndGroup();
-            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+            ItemLocationHeader(item, bagName, slot, columns);
         }
 
         InventoryGridCore(id, bag, columns, null, 44f, [slot], fit: true);
+    }
+
+    /// <summary>
+    /// Where an item lies, in the layout the player uses in the game: the item, its bag and slot,
+    /// and below them one bag, the two side by side that hold it, or all of them two above each
+    /// other per column, as the game's normal, large and expanded inventory show them, with the
+    /// item's slot marked and every other slot dimmed. The plugin passes the layout; it can read it
+    /// from the game's inventory size setting.
+    /// </summary>
+    /// <param name="id">An identifier unique within the window.</param>
+    /// <param name="bags">The bags in the game's order, each in the order the game's window shows it.</param>
+    /// <param name="where">The item's bag and slot.</param>
+    /// <param name="options">The layout, the slot size and the dimming.</param>
+    public void ItemLocation(string id, IReadOnlyList<InventoryBag> bags, InventoryHit where, ItemLocationOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        ArgumentNullException.ThrowIfNull(bags);
+        ThrowIfClosed();
+        if (where.Bag < 0 || where.Bag >= bags.Count)
+        {
+            return;
+        }
+
+        var bag = bags[where.Bag];
+        if (where.Slot >= 0 && where.Slot < bag.Slots.Count && bag.Slots[where.Slot] is { } item)
+        {
+            ItemLocationHeader(item, bag.Name, where.Slot, Math.Max(1, bag.Columns));
+        }
+
+        var cell = options.Size switch
+        {
+            InventorySize.Compact => 26f,
+            InventorySize.Medium => 36f,
+            _ => 44f,
+        };
+
+        var page = options.Layout switch
+        {
+            InventoryLayout.Two => where.Bag / 2,
+            InventoryLayout.All => 0,
+            _ => where.Bag,
+        };
+
+        locationMark[0] = where;
+        var inventory = new InventoryOptions { Size = options.Size, ShowLayoutSwitch = false, Marked = locationMark, Dimming = options.Dimming };
+        InventoryHit? clicked = null;
+        ImGui.PushID(id);
+        InventoryBags(bags, options.Layout, page, cell, inventory, ref clicked);
+        ImGui.PopID();
+    }
+
+    // The one slot an item location marks, reused every frame (UI-05).
+    private readonly InventoryHit[] locationMark = new InventoryHit[1];
+
+    /// <summary>The item's icon and name, and its bag and slot as the game counts them.</summary>
+    private void ItemLocationHeader(InventorySlot item, string bagName, int slot, int columns)
+    {
+        var lineHeight = ImGui.GetTextLineHeight();
+        var min = ImGui.GetCursorScreenPos();
+        var icon = lineHeight * 1.6f;
+        ImGui.Dummy(new Vector2(icon, icon));
+        DrawGameIcon(ImGui.GetWindowDrawList(), item.IconId, min, icon, null);
+        ImGui.SameLine(0f, Px(Style.SpaceUnit * 3f));
+        ImGui.BeginGroup();
+        ImGui.TextUnformatted(item.Name);
+        using (Font(FontRole.Small))
+        {
+            ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
+            ImGui.TextUnformatted(ItemPlaceText(bagName, slot, columns));
+            ImGui.PopStyleColor();
+        }
+
+        ImGui.EndGroup();
+        ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
     }
 
     // "Inventory 2, slot 13 (row 3, column 3)" per bag and slot, made once rather than per frame.

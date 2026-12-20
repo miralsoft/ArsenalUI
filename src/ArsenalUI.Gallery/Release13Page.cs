@@ -25,7 +25,7 @@ internal sealed class Release13Page
 
     private static readonly InventorySlot?[] Bag =
     [
-        new InventorySlot(27023, "Versatile Lure", 12), new InventorySlot(27004, "Moth Pupa", 99), null, new InventorySlot(27002, "Lugworm", 3), null,
+        new InventorySlot(27023, "Versatile Lure", 12), new InventorySlot(27004, "Moth Pupa", 99), new InventorySlot(4869, "Merlthor Goby") { Collectable = true }, new InventorySlot(27002, "Lugworm", 3), null,
         new InventorySlot(4869, "Merlthor Goby", 7, true), null, new InventorySlot(27005, "Little Wobbler", 156), new InventorySlot(20010, "Wind Crystal", 99), null,
         null, new InventorySlot(27007, "Glowworm", 24), null, null, new InventorySlot(20006, "Earth Shard", 999),
         null, null, null, new InventorySlot(4850, "Raw Kyanite", 2), null,
@@ -35,6 +35,8 @@ internal sealed class Release13Page
     [
         new("Inventory 1", Fill(0)), new("Inventory 2", Fill(1)), new("Inventory 3", Fill(2)), new("Inventory 4", Fill(3)),
     ];
+
+    private static readonly string[] LayoutNames = ["One bag", "Two bags", "All bags"];
 
     private static readonly InventoryHit[] WhereTheLureLies = [new(1, 7), new(3, 12)];
 
@@ -53,6 +55,8 @@ internal sealed class Release13Page
     private readonly InventoryView popoverView = new() { Layout = InventoryLayout.Two };
     private readonly InventoryView tooltipView = new() { Layout = InventoryLayout.One, Tab = 1 };
     private string search = string.Empty;
+    private int locationLayout = (int)InventoryLayout.All;
+    private float locationDimming = InventoryDimming.Default;
     private AccountState account = new(AccountStatus.Connected) { AccountName = "Rotti Puppe" };
 
     private readonly Release13Polish polish;
@@ -145,6 +149,17 @@ internal sealed class Release13Page
             if (ar.BeginRichTooltip(420f))
             {
                 ar.ItemLocation("##where-tooltip", "Inventory 2", Bag, 7);
+                ar.EndRichTooltip();
+            }
+
+            ar.Space(Spacing.Section);
+            ar.Caption("In the layout the player uses in the game, the other slots dimmed as strongly as set. A collectable carries its mark in the corner.");
+            ar.SegmentedControl("##location-layout", ref locationLayout, LayoutNames);
+            ar.Slider("Dimming (percent)", ref locationDimming, 0f, 100f, "0");
+            ImGui.Button("Hover the lure");
+            if (ar.BeginRichTooltip(560f))
+            {
+                ar.ItemLocation("##where-layout", Bags, WhereTheLureLies[0], new ItemLocationOptions { Layout = (InventoryLayout)locationLayout, Size = InventorySize.Compact, Dimming = (int)locationDimming });
                 ar.EndRichTooltip();
             }
         }
