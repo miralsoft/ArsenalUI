@@ -24,7 +24,12 @@ public sealed partial class ArFrame
         var scroll = window.NavScroll;
 
         // Bring a page chosen elsewhere, for example from the palette, into view.
-        if (window.NavScrolledTo != window.Page)
+        if (window.NavScrolledTo != window.Page && window.Page < 0)
+        {
+            // No entry chosen: the rail stays where it is.
+            window.NavScrolledTo = window.Page;
+        }
+        else if (window.NavScrolledTo != window.Page)
         {
             window.NavScrolledTo = window.Page;
             var rowTop = pageTop;
