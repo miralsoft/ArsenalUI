@@ -51,6 +51,7 @@ public sealed partial class ArFrame
         flowRight = RightEdge();
         flowKey = HashCode.Combine(ImGui.GetID("##flow"), (int)MathF.Round(ImGui.GetCursorPosY()));
         flowIndex = 0;
+        flowLine = 0;
         return new FlowScope(this);
     }
 
@@ -60,7 +61,7 @@ public sealed partial class ArFrame
     /// controls, and whatever it drew last frame, so a label in any language never wraps and the
     /// flow breaks a line only where the blocks really do not fit.
     /// </summary>
-    /// <param name="label">The label above the block; empty, or only "##id", for none, which takes no line.</param>
+    /// <param name="label">The label above the block; empty, or only "##id", for none: then the label's line stays free only when a block beside it has a label, so their controls stand level.</param>
     /// <param name="width">The width of the controls inside in unscaled pixels; 0 for as wide as they are.</param>
     public FlowBlockScope FlowBlock(string label, float width = 0f) => FlowBlock(label, width, null);
 
@@ -68,7 +69,7 @@ public sealed partial class ArFrame
     /// <see cref="FlowBlock(string, float)"/> with the id its width is kept under, for a block whose
     /// place in its flow changes.
     /// </summary>
-    /// <param name="label">The label above the block; empty, or only "##id", for none, which takes no line.</param>
+    /// <param name="label">The label above the block; empty, or only "##id", for none: then the label's line stays free only when a block beside it has a label, so their controls stand level.</param>
     /// <param name="width">
     /// The width of the controls inside in unscaled pixels; 0 for as wide as they are: a combo or
     /// picker as its widest entry, other fields as the label, at least 120 pixels.
@@ -99,6 +100,7 @@ public sealed partial class ArFrame
             if (ImGui.GetCursorScreenPos().X + size > flowRight + 0.5f)
             {
                 ImGui.NewLine();
+                flowLine++;
             }
         }
 
@@ -110,9 +112,21 @@ public sealed partial class ArFrame
         var top = ImGui.GetCursorScreenPos();
         ImGui.Dummy(Vector2.Zero);
         ImGui.SetCursorScreenPos(top);
+        // Blocks on one line keep their controls level: one without a label holds the label's line
+        // free when a block beside it has one (this frame or last), and takes none otherwise.
+        var lineKey = HashCode.Combine(flowKey, flowLine);
+        var frame = ImGui.GetFrameCount();
         if (!visible.IsEmpty)
         {
+            flowLabelledLines[lineKey] = frame;
             Caption(label);
+        }
+        else if (flowLabelledLines.TryGetValue(lineKey, out var seen) && seen >= frame - 1)
+        {
+            using (Font(FontRole.Small))
+            {
+                ImGui.Dummy(new Vector2(0f, SafeText.Size(string.Empty).Y));
+            }
         }
 
         ImGui.PushItemWidth(controls);
@@ -127,6 +141,10 @@ public sealed partial class ArFrame
     // whether the block drawn now sizes its combo or picker to the widest entry.
     private int flowKey;
     private int flowIndex;
+
+    // The line of the flow drawn now, and by flow and line the last frame a block on it had a label.
+    private int flowLine;
+    private readonly Dictionary<int, int> flowLabelledLines = [];
     private bool flowAutoWidth;
 
     internal void EndFlowBlock(uint key)

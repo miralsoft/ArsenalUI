@@ -88,7 +88,7 @@ internal sealed partial class Release13Polish
                 }
             }
 
-            ar.Caption("Two blocks without a label keep their own widths and draw no caption line; a combo without a width is as wide as its widest entry.");
+            ar.Caption("Two blocks without a label keep their own widths and stand level with the labelled one beside them; a combo without a width is as wide as its widest entry.");
 
             ar.Space(Spacing.Section);
             using (var table = ar.Table("bosses13", Bosses, ref bossSort, ref bossAscending))
