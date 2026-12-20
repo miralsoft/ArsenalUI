@@ -49,6 +49,7 @@
   "log.clear": "Clear",
   "picker.search": "Type to search",
   "item.place": "{0}, slot {1} (row {2}, column {3})",
+  "inventory.layouts": "One bag|Two bags|All bags",
   "json.invalid": "Not valid JSON",
   "hold.confirm": "Hold to confirm",
   "date.none": "No date",

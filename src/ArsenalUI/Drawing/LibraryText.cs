@@ -59,6 +59,7 @@ internal sealed class LibraryText
         LogClear = catalog["log.clear"];
         PickerSearch = catalog["picker.search"];
         ItemPlace = catalog["item.place"];
+        InventoryLayouts = catalog["inventory.layouts"].Split('|');
         LogInfo = catalog["log.info"];
         LogWarning = catalog["log.warning"];
         LogError = catalog["log.error"];
@@ -312,6 +313,9 @@ internal sealed class LibraryText
 
     /// <summary>A format with the bag, the slot, its row and its column.</summary>
     public string ItemPlace { get; }
+
+    /// <summary>The names of the inventory layouts: one bag, two bags, all bags.</summary>
+    public string[] InventoryLayouts { get; }
 
     public string LogInfo { get; }
 

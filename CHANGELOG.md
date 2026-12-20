@@ -21,6 +21,11 @@ Fishbook's A-10, on the branch `release/1.3.0`. A minor: new API.
   game counts it with row and column, and the bag at the game's slot size with the slot marked;
   for a tooltip or a small dialog. `InventoryGrid(id, slots, columns, markedSlot, cell)` marks one
   slot.
+- `Inventory(id, bags, view, options)`: the inventory as the game shows it, one bag with tabs, two
+  side by side or all at once, switched by the player and kept in an `InventoryView`; in three
+  sizes (`InventorySize.Large`, `Medium`, `Compact`) for a window, a popover or dialog, and a
+  tooltip; search, marked slots, the clicked slot as an `InventoryHit`, and the plugin's menu on a
+  right-click of an item. Any bags work: the inventory's four, a saddlebag's two, a retainer's.
 
 ### Changed
 

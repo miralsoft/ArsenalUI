@@ -370,3 +370,4 @@ for anything ArsenalUI has no component for, and they will not match the compone
 | `ar.ItemLocation(id, "Inventory 2", bag, slot)` | Where an item lies: bag, slot, row and column, and the bag with the slot marked; works in a tooltip. |
 | `ar.InventoryGrid(id, slots, columns, markedSlot)` | One slot marked, the others dimmed. |
 | `ar.AccountConnect(id, state)` | Disconnecting is a danger button that asks a second click. |
+| `ar.Inventory(id, bags, view, new InventoryOptions { Size = InventorySize.Compact, ContextMenu = ... })` | The inventory: one bag, two or all, switched by the player and kept in `view`; large in a window, medium in a popover, compact in a tooltip; a menu per item for an inventory of your own. |

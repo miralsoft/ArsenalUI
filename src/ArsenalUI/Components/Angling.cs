@@ -157,7 +157,7 @@ public sealed partial class ArFrame
     /// </summary>
     /// <returns>The index of the slot clicked this frame, or -1.</returns>
     public int InventoryGrid(string id, IReadOnlyList<InventorySlot?> slots, int columns = 5, string? highlight = null, float cell = 40f) =>
-        InventoryGridCore(id, slots, columns, highlight, cell, -1);
+        InventoryGridCore(id, slots, columns, highlight, cell, [], fit: true);
 
     /// <summary>
     /// Inventory slots with one slot marked, for example where an item lies: that slot framed in the
@@ -165,9 +165,13 @@ public sealed partial class ArFrame
     /// </summary>
     /// <returns>The index of the slot clicked this frame, or -1.</returns>
     public int InventoryGrid(string id, IReadOnlyList<InventorySlot?> slots, int columns, int markedSlot, float cell = 40f) =>
-        InventoryGridCore(id, slots, columns, null, cell, markedSlot);
+        InventoryGridCore(id, slots, columns, null, cell, [markedSlot], fit: true);
 
-    private int InventoryGridCore(string id, IReadOnlyList<InventorySlot?> slots, int columns, string? highlight, float cell, int marked)
+    // The slot right-clicked in the grid drawn last, or -1, for a slot's menu.
+    private int gridRightClicked = -1;
+
+    /// <summary>The grid; <paramref name="fit"/> lets it shrink to a narrow page, never in a tooltip.</summary>
+    private int InventoryGridCore(string id, IReadOnlyList<InventorySlot?> slots, int columns, string? highlight, float cell, ReadOnlySpan<int> marks, bool fit)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(slots);
@@ -178,12 +182,12 @@ public sealed partial class ArFrame
         // Slots keep the game's size: they shrink to fit a narrow page, but never in a tooltip,
         // which sizes itself to what is drawn, and never below a readable size.
         var side = Px(cell);
-        if (tooltipDepth == 0)
+        if (fit && tooltipDepth == 0)
         {
             side = MathF.Min(side, (AvailableWidth() - ((columns - 1) * gap)) / columns);
         }
 
-        side = MathF.Max(side, Px(32f));
+        side = MathF.Max(side, Px(fit ? 32f : 20f));
         var rows = (slots.Count + columns - 1) / columns;
         var min = ImGui.GetCursorScreenPos();
         ImGui.InvisibleButton(id, new Vector2((columns * (side + gap)) - gap, MathF.Max(1f, (rows * (side + gap)) - gap)));
@@ -192,7 +196,8 @@ public sealed partial class ArFrame
         var mouse = ImGui.GetIO().MousePos;
         var drawList = ImGui.GetWindowDrawList();
         var searching = !string.IsNullOrWhiteSpace(highlight);
-        var marking = marked >= 0 && marked < slots.Count;
+        var marking = !marks.IsEmpty;
+        gridRightClicked = -1;
         var clicked = -1;
         Span<char> text = stackalloc char[8];
         using var font = Font(FontRole.Small);
@@ -208,7 +213,7 @@ public sealed partial class ArFrame
                 continue;
             }
 
-            var match = marking ? i == marked : !searching || slot.Name.Contains(highlight!.Trim(), StringComparison.CurrentCultureIgnoreCase);
+            var match = marking ? marks.Contains(i) : !searching || slot.Name.Contains(highlight!.Trim(), StringComparison.CurrentCultureIgnoreCase);
             var lit = match || (!marking && !searching);
             DrawGameIcon(drawList, slot.IconId, at + new Vector2(Px(1f)), side - Px(2f), null, lit ? 0xFFFFFFFFu : 0x38FFFFFFu);
             if (slot.HighQuality)
@@ -246,6 +251,11 @@ public sealed partial class ArFrame
                 if (clickedNow)
                 {
                     clicked = i;
+                }
+
+                if (ImGui.IsMouseReleased(ImGuiMouseButton.Right))
+                {
+                    gridRightClicked = i;
                 }
             }
         }
@@ -291,7 +301,7 @@ public sealed partial class ArFrame
             ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
         }
 
-        InventoryGridCore(id, bag, columns, null, 44f, slot);
+        InventoryGridCore(id, bag, columns, null, 44f, [slot], fit: true);
     }
 
     // "Inventory 2, slot 13 (row 3, column 3)" per bag and slot, made once rather than per frame.
