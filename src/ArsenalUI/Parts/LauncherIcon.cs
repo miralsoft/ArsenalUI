@@ -383,6 +383,8 @@ public sealed class LauncherIcon
             | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoInputs;
         if (ImGui.Begin(noticeName, flags))
         {
+            // In front each time it appears, also over a window the player clicked since the last time.
+            ImGuiP.BringWindowToDisplayFront(ImGuiP.GetCurrentWindow());
             ImGui.PushTextWrapPos(ar.Px(300f));
             ImGui.TextUnformatted(HiddenNotice ?? ar.LibraryTexts.LauncherHiddenNotice);
             ImGui.PopTextWrapPos();
