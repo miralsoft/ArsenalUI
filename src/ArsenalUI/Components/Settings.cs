@@ -260,36 +260,111 @@ public sealed partial class ArFrame
                     NewBadge();
                 }
 
-                if (note.Summary is { } summary)
+                NoteBody(note);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The "What's new" view with the older versions folded: the newest
+    /// <paramref name="openNewest"/> versions, and every version newer than
+    /// <paramref name="lastSeen"/>, stand open as cards; each older one is a row with its version and
+    /// date that opens to its notes, which then do not repeat version and date.
+    /// </summary>
+    /// <param name="notes">The release notes, newest first.</param>
+    /// <param name="lastSeen">The newest version the player has seen, or null.</param>
+    /// <param name="openNewest">How many of the newest versions stand open; at least one.</param>
+    public void WhatsNew(IReadOnlyList<ReleaseNote> notes, string? lastSeen, int openNewest)
+    {
+        ArgumentNullException.ThrowIfNull(notes);
+        ThrowIfClosed();
+        if (notes.Count == 0)
+        {
+            Paragraph(host.Texts.WhatsNewEmpty);
+            return;
+        }
+
+        for (var i = 0; i < notes.Count; i++)
+        {
+            var note = notes[i];
+            var unseen = ReleaseNote.IsNewer(note.Version, lastSeen);
+            if (i < Math.Max(1, openNewest) || unseen)
+            {
+                if (i > 0)
                 {
-                    ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
-                    Paragraph(summary, Style.Text);
+                    Gap();
                 }
 
-                ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
-                foreach (var item in note.Items)
+                using (Card(note.Version, emphasis: i == 0))
                 {
-                    NoteBullet(item);
-                }
-
-                // Grouped notes: a badge per kind, then its items.
-                foreach (var section in note.Sections)
-                {
-                    ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
-                    var (label, state) = section.Kind switch
+                    Caption(note.Date);
+                    if (unseen)
                     {
-                        ReleaseChange.Added => (host.Texts.NotesAdded, BadgeState.Ok),
-                        ReleaseChange.Changed => (host.Texts.NotesChanged, BadgeState.Wait),
-                        ReleaseChange.Fixed => (host.Texts.NotesFixed, BadgeState.Neutral),
-                        _ => (host.Texts.NotesRemoved, BadgeState.Danger),
-                    };
-                    Badge(label, state, compact: true);
-                    ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 0.5f)));
-                    foreach (var item in section.Items)
-                    {
-                        NoteBullet(item);
+                        ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));
+                        NewBadge();
                     }
+
+                    NoteBody(note);
                 }
+
+                continue;
+            }
+
+            if (Section(FoldedNoteTitle(note), defaultOpen: false))
+            {
+                using (Card())
+                {
+                    NoteBody(note);
+                }
+            }
+        }
+    }
+
+    // The heading of a folded note, "1.3.0 · 29.11.2026", made once per note, not per frame.
+    private readonly Dictionary<ReleaseNote, string> foldedNoteTitles = new(ReferenceEqualityComparer.Instance);
+
+    private string FoldedNoteTitle(ReleaseNote note)
+    {
+        if (!foldedNoteTitles.TryGetValue(note, out var title))
+        {
+            title = note.Date.Length > 0 ? note.Version + " \u00b7 " + note.Date : note.Version;
+            foldedNoteTitles[note] = title;
+        }
+
+        return title;
+    }
+
+    /// <summary>The body of a release note: its summary, its items and its grouped sections.</summary>
+    private void NoteBody(ReleaseNote note)
+    {
+        if (note.Summary is { } summary)
+        {
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+            Paragraph(summary, Style.Text);
+        }
+
+        ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+        foreach (var item in note.Items)
+        {
+            NoteBullet(item);
+        }
+
+        // Grouped notes: a badge per kind, then its items.
+        foreach (var section in note.Sections)
+        {
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+            var (label, state) = section.Kind switch
+            {
+                ReleaseChange.Added => (host.Texts.NotesAdded, BadgeState.Ok),
+                ReleaseChange.Changed => (host.Texts.NotesChanged, BadgeState.Wait),
+                ReleaseChange.Fixed => (host.Texts.NotesFixed, BadgeState.Neutral),
+                _ => (host.Texts.NotesRemoved, BadgeState.Danger),
+            };
+            Badge(label, state, compact: true);
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 0.5f)));
+            foreach (var item in section.Items)
+            {
+                NoteBullet(item);
             }
         }
     }
