@@ -700,3 +700,44 @@ Each entry: date, decision, short rationale.
   beside the crystal table, and a table at full slot size looked too heavy. The key items are
   filled with empty rows to a bag's height, as the game's own key item page is a full page, and
   the crystal table keeps the slot rows with icons and counts at about three quarters of a slot.
+- (2026-12-20) Eorzea Arsenal's second review (`arsenalui-1-3-0.md`, items 4 to 32) all in 1.3.0,
+  owner: "alle Gruppen komplett", in six groups on their own branches. The choices:
+  - Centre line: short inline items (job badge, stage track, status dot, time) claim a line as
+    high as a control and centre on it, so they share a button's centre whichever comes first;
+    text and state lines centre on a taller item before them. Rejected: centring only on the item
+    before, which leaves a badge high when the button comes after it.
+  - Table content cells are centred by the height they had last frame, as other measured layouts
+    are; rejected: a channel split, which cards already use and ImGui does not nest.
+  - A child row measures its width at the parent's column, so the indent moves only the name.
+  - Counts: numbers and words are split into runs, numbers in the figure face, the rest in the
+    current face, for every value slot (list values, progress values, key values), so a plugin's
+    existing "1 von 3" reads right without a change; `Value(have, need)` writes it in the language.
+  - `FlowBlock`'s width is now that of its controls and defaults to the label's width; the block
+    takes its content's width from last frame. The old default of 200 pixels was the guess the
+    plugin complained about.
+  - `ArsenalWindow.FitToContent` with limits beside the older `FitHeightToContent`, which stays
+    for compact views; the width stays the window's, since controls fill whatever width they get
+    and so give no natural width to measure.
+  - The calendar's panel is sized by last frame for the same reason as table cells.
+  - One fold look: the section's chevron everywhere, counts as a badge right after the title.
+  - The list row's right side stays within a readable line of the text (40 em), for every row,
+    so values still line up in a column.
+  - `ArmButton` was as wide as "Zum Bestätigen erneut klicken": it now asks "Sicher?" in the width
+    of its label, with the full hint as tooltip. This was the heavy "Leeren" of the log.
+  - Two new states, `Owned` (a box) and `Best` (a dash), appended to `BadgeState` so existing
+    values keep their numbers; all state glyphs now come from one function.
+  - Picker text size: ImGui keeps the text scale per window and every popup is a window; all
+    popups, tooltips, menus and dialogs now set it when they begin.
+  - `GearCompare` keeps its old overload interactive (it returns the clicked slot, so a caller may
+    use it); the new options overload is quiet unless `OnClick` is given. Both leave out an empty
+    off-hand row.
+  - Phase times: the plan is converted once to pull times, cached weakly by the plugin's mechanics
+    list, and the axis shows times from each phase's start. A phase without a start follows the
+    one before by its `Length`, or by its last entry and ten seconds. Rejected: one timeline per
+    phase in the library, which is what the plugin does today and what it asked to stop.
+  - `BeginCompanion` is a window of its own with the floating frame, placed by the plugin every
+    frame and kept on the screen, not taking the pointer unless asked, so the game's tooltip under
+    it stays. Rejected: reusing `ArsenalOverlay`, which is for windows the player drags and locks.
+  - Process: the gallery sections for groups B and C did not land with their merges (a text edit
+    that silently matched nothing on CRLF files); added with group D. Every gallery edit is now
+    checked by counting what it inserted.

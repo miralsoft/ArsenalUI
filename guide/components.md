@@ -371,3 +371,15 @@ for anything ArsenalUI has no component for, and they will not match the compone
 | `ar.InventoryGrid(id, slots, columns, markedSlot)` | One slot marked, the others dimmed. |
 | `ar.AccountConnect(id, state)` | Disconnecting is a danger button that asks a second click. |
 | `ar.Inventory(id, bags, view, new InventoryOptions { Size = InventorySize.Compact, ContextMenu = ... })` | The inventory as the game lays it out: one bag with a tab each, two side by side, or all in two columns, switched by the player and kept in `view`; key items (`KeyItems`) and the crystal table (`Crystals`, 18 slots: fire, ice, wind, earth, lightning, water, each shard, crystal, cluster) on tabs of their own; large in a window, medium in a popover, compact in a tooltip; a menu per item for an inventory of your own. |
+| `ar.Symbol(FontAwesomeIcon.ArrowRight)` | A symbol inline on the centre line, for example between an item and what it becomes. |
+| `ar.SettingRow(label, null, help, wideControl: true)` | The control starts right after the name and takes the row; `SettingTextField` does this. |
+| `ar.ConsentPanel(id, items, descriptionsAsHelp: false)` | Descriptions as a line under the name instead of behind "?". |
+| `ar.Value(have, need)` | "3 of 7": numbers in the figure face, grouped for the language, the word in the body face. |
+| `ar.DateField(label, ref date, 160f)` | A date field at a width of its own, for example in a `Flow`. |
+| `ar.FlowBlock(label)` | As wide as its content; a width given is that of the controls inside. |
+| `window.FitToContent = new ContentFit { MinHeight = 120f, MaxScreenShare = 0.6f }` | A small dialog fits its content within limits and scrolls beyond them. |
+| `BadgeState.Owned`, `BadgeState.Best` | A box for "owned, not in use", a dash for "already the best"; also as `LegendSymbol`. |
+| `LegendSymbol.StageHeld`, `StageTicked`, `StageMissing` | A legend for a stage track with the track's own marks. |
+| `ar.GearCompare(id, worn, aimed, new GearCompareOptions { OnClick = ... })` | Rows react only with a click handler; the off-hand row only when needed (`ShowEmptyOffHand`). |
+| `new MitTimelineOptions { Phases = phases, PhaseTimes = true }` | Times counted from each phase's start (`MitMechanic.Phase`, `MitAction.Phase`, `MitPhase.Length`): all phases on one timeline. |
+| `if (ar.BeginCompanion(id, pos, new Vector2(0, 1), 280f, "Best in slot")) { ...; ar.EndCompanion(); }` | A window the plugin places beside the game's interface every frame, in the frame of tooltips and popovers. |
