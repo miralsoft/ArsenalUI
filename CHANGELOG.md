@@ -96,6 +96,7 @@ under Changed).
 - `DateField`: at least as wide as the longest date the interface language writes, with room for the cross, so it neither runs out of the field nor changes width when a date is set or cleared.
 - `Calendar`: the marks sit between the number and the bottom edge, clear of the outline round today.
 - `FitToContent` and `FitHeightToContent`: the fitted size is no longer replaced by the window's own `Size`, which Dalamud applies after `PreDraw`; a window with a `Size` set first use only now fits as well.
+- `BeginCompanion` and the launcher icon's notice: in front of every window each time they show; before, a window the player had clicked stayed in front and hid them.
 
 ## [1.2.0] - 2026-12-20 (published to nuget.org)
 
