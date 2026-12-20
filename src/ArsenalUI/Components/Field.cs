@@ -138,13 +138,11 @@ public sealed partial class ArFrame
     private readonly Dictionary<uint, (object Items, float Font, float Width)> entryWidths = [];
 
     /// <summary>The width a combo needs for its widest entry and the arrow; 0 outside an auto-sized flow block.</summary>
-    private float ComboContent(string id, IReadOnlyList<string> items)
-    {
-        if (!flowAutoWidth)
-        {
-            return 0f;
-        }
+    private float ComboContent(string id, IReadOnlyList<string> items) => flowAutoWidth ? WidestEntry(id, items) + FieldChrome() : 0f;
 
+    /// <summary>The widest of a combo's entries, kept by the combo's id and measured again only when the list or the font size changes.</summary>
+    private float WidestEntry(string id, IReadOnlyList<string> items)
+    {
         var key = ImGui.GetID(id);
         var font = ImGui.GetFontSize();
         if (!entryWidths.TryGetValue(key, out var known) || !ReferenceEquals(known.Items, items) || known.Font != font)
@@ -159,7 +157,7 @@ public sealed partial class ArFrame
             entryWidths[key] = known;
         }
 
-        return known.Width + FieldChrome();
+        return known.Width;
     }
 
     /// <summary>The width a picker needs for its widest entry with its icon and the arrow; 0 outside an auto-sized flow block.</summary>

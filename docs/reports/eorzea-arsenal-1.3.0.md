@@ -136,3 +136,13 @@ decision), and a preview number is never used twice. `preview.5` holds both.
 
 With preview 5 the plugin can drop: equal widths it measured for buttons, any id scopes around
 table cells, and its own heading logic for the settings search.
+
+## After preview 5 (56 confirmed in game, 57)
+
+Packed as `1.3.0-preview.6`.
+
+| Item | Answer | Public API |
+| --- | --- | --- |
+| 53 Every menu | Already answered in preview 5 for every menu, not only the launcher's: a menu row is as wide as its entry needs, the menu takes the longest. | automatic |
+| 56 Buttons in tables do nothing | The ids of preview 5 were one cause; the other: the row's own click area (an invisible button over the whole row) was submitted before the cells, and ImGui gives a press to the first item under the pointer, so the row took it. The row's click area is now submitted after its cells; buttons, check boxes and stars in cells take the click, and a click on the row itself reaches the plugin one frame later. | automatic |
+| 57 Combo list width | Done: the open list is at least as wide as its widest entry with the check mark, padding and the scrollbar; otherwise as wide as the field. | automatic |

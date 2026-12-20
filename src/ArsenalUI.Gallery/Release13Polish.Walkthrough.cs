@@ -23,6 +23,7 @@ internal sealed partial class Release13Polish
     ];
 
     private int piece;
+    private readonly bool[] owned = new bool[2];
     private int planSort;
     private bool planAscending = true;
 
@@ -80,7 +81,11 @@ internal sealed partial class Release13Polish
                     table.Cell(i == 0 ? "Blitzimprägnierte Glasur" : "Ohrring");
                     using (table.CellContent())
                     {
-                        ar.Button("Have it", ButtonKind.Tonal);
+                        if (ar.Button(owned[i] ? "Undo" : "Have it", ButtonKind.Tonal))
+                        {
+                            owned[i] = !owned[i];
+                        }
+
                         ImGui.SameLine();
                         ar.Button("Not interested", ButtonKind.Text);
                     }
@@ -88,7 +93,7 @@ internal sealed partial class Release13Polish
             }
 
             ImGui.Unindent(narrow);
-            ar.Caption("In a narrow table a fitted column cuts its text, and the buttons of a cell wrap inside it; the row grows.");
+            ar.Caption("In a narrow table a fitted column cuts its text, and the buttons of a cell wrap inside it, the row grows, and they react to a click.");
         }
     }
 }

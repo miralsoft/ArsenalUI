@@ -797,3 +797,9 @@ Each entry: date, decision, short rationale.
   wrapping every button after `SameLine` everywhere, which would move toolbars); settings search
   headings tracked like cards, by their order in the frame; menus sized to their longest entry.
   Found on the way: `Table` never popped its id scope.
+- (2026-12-20) Table rows take their click after their cells: the row's invisible button is
+  submitted at the start of the next row (or the table's end) instead of before the cells, so a
+  control in a cell wins the press, and `Row()` reports a row click one frame later. Rejected:
+  ImGui's overlap flag, which in the ImGui of Dalamud's bindings exists only as the internal
+  `AllowItemOverlap` button flag and the old `SetItemAllowOverlap`, which did not stop the row from
+  taking the press.
