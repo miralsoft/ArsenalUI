@@ -27,8 +27,8 @@ packed as `1.3.0-preview.8`. Then 62 (links wrap), 63 (an error page for a page 
 empty span reached ImGui as NULL); every text call now goes through `SafeText` (UI-08), packed as
 `1.3.0-preview.10`. The gallery got a setting for its server info bar entry (owner), packed as
 `1.3.0-preview.11`. Then a page that shook (the sideways scrollbar flipping), tables past their
-card and the gallery's narrow demos reworked, packed as `1.3.0-preview.12`. The next pack is
-`preview.13`.
+card and the gallery's narrow demos reworked, packed as `1.3.0-preview.12` (the shaking is gone, owner). Then flow blocks with and without a
+label level on one line, packed as `1.3.0-preview.13`. The next pack is `preview.14`.
 
 Next: the owner checks "New in 1.3" in game; corrections on new feature branches; then version
 1.3.0, release notes, merge into `main`, tag and publish on the owner's go.

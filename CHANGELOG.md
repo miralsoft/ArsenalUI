@@ -149,6 +149,8 @@ under Changed).
 
 ### Fixed
 
+- Flow blocks on one line keep their controls level: a block without a label holds the label's
+  line free when a block beside it has a label, and takes none when no block on its line has one.
 - The page jumped by a few pixels every frame when its content was just about as wide as the view:
   the sideways scrollbar of preview 8 switched on and off from frame to frame. It now switches with
   a margin each way.
