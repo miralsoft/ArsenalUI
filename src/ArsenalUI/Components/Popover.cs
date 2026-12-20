@@ -76,6 +76,7 @@ public sealed partial class ArFrame
         PopoverStyle();
         if (ImGui.BeginPopup(id))
         {
+            ScaleText();
             var middle = (popoverItemMin.X + popoverItemMax.X) * 0.5f;
             PopoverFrame(new Vector2(middle, above ? popoverItemMin.Y : popoverItemMax.Y));
             return true;
@@ -110,6 +111,7 @@ public sealed partial class ArFrame
         // ends up behind the window that was clicked last.
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
         ImGui.BeginTooltip();
+        ScaleText();
         ImGui.PopStyleVar();
         PopoverFrame(null);
 

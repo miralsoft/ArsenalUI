@@ -86,6 +86,7 @@ public sealed partial class ArFrame
             var hovered = ImGui.IsItemHovered();
             if (ImGui.BeginPopupContextItem("##view-menu"))
             {
+                ScaleText();
                 if (ImGui.MenuItem(host.Texts.ViewDelete))
                 {
                     remove = i;
@@ -132,6 +133,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
         if (ImGui.BeginPopup("##save-view"))
         {
+            ScaleText();
             var name = viewNames.TryGetValue(key, out var n) ? n : string.Empty;
             ImGui.PushItemWidth(Px(220f));
             if (ImGui.IsWindowAppearing())

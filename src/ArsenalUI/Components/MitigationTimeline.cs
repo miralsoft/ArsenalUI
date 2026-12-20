@@ -24,6 +24,14 @@ public readonly struct MitTimelineOptions
 
     /// <summary>The height of a vertical timeline's scrolling area in unscaled pixels.</summary>
     public float Height { get; init; } = 420f;
+
+    /// <summary>
+    /// Whether the times of mechanics and actions count from the start of their phase
+    /// (<see cref="MitMechanic.Phase"/>, <see cref="MitAction.Phase"/>), as a server that times each
+    /// phase on its own sends them. The phases then stand one after the other on one timeline, and
+    /// its times read from each phase's start. Keep the lists between frames: they are converted once.
+    /// </summary>
+    public bool PhaseTimes { get; init; }
 }
 
 public sealed partial class ArFrame
@@ -59,6 +67,17 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(mechanics);
         ArgumentNullException.ThrowIfNull(lanes);
         ThrowIfClosed();
+        mitPhaseCount = 0;
+        if (options.PhaseTimes && options.Phases is { Count: > 0 } relative)
+        {
+            var converted = ToPullTimes(mechanics, lanes, relative);
+            mechanics = converted.Mechanics;
+            lanes = converted.Lanes;
+            options = options with { Phases = converted.Phases };
+            duration = MathF.Max(duration, converted.End);
+            mitPhaseCount = converted.Phases.Length;
+            mitPhaseStarts = converted.Starts;
+        }
 
         // Times before the pull move the start left, to the next ten seconds below the earliest.
         var start = 0f;
@@ -196,7 +215,7 @@ public sealed partial class ArFrame
                     list.AddLine(new Vector2(x, origin.Y + header - Px(4f)), new Vector2(x, bottom), major ? Style.Rule : PackedColor.Fade(Style.Rule, 0.4f), 1f);
                     if (major)
                     {
-                        var w = FormatSignedTime(s, time);
+                        var w = FormatSignedTime(LocalTime(s), time);
                         list.AddText(new Vector2(x + Px(2f), origin.Y + timeTop), Style.TextMuted, time[..w]);
                     }
                 }
@@ -349,7 +368,7 @@ public sealed partial class ArFrame
                     PhaseBand(list, phases[p].Name, p, new Vector2(origin.X + timeColumn, from), new Vector2(right, to), vertical: true);
                     using var small = Font(FontRole.Small);
                     Ellipsize(phases[p].Name, timeColumn - Px(Style.SpaceUnit * 2f), label, out var phaseName);
-                    list.AddText(new Vector2(origin.X, from + (smallHeight * 0.6f)), Style.HouseText, phaseName);
+                    PhaseLabel(list, new Vector2(origin.X + Px(4f), from + (smallHeight * 0.6f)), phaseName);
                 }
             }
 
@@ -363,7 +382,7 @@ public sealed partial class ArFrame
                     list.AddLine(new Vector2(origin.X + timeColumn, y), new Vector2(right, y), major ? Style.Rule : PackedColor.Fade(Style.Rule, 0.4f), 1f);
                     if (major)
                     {
-                        var w = FormatSignedTime(s, time);
+                        var w = FormatSignedTime(LocalTime(s), time);
                         list.AddText(new Vector2(origin.X, y - (smallHeight * 0.5f)), Style.TextMuted, time[..w]);
                     }
                 }
@@ -438,13 +457,19 @@ public sealed partial class ArFrame
             list.AddRectFilled(min, max, PackedColor.Fade(Style.Card, 0.6f));
         }
 
+        // The boundary: a strong line in the house colour with a soft edge on the phase's side, so two
+        // phases one after the other never read as one.
+        var line = Px(3f);
+        var edge = PackedColor.Fade(Style.House.Fill, 0.25f);
         if (vertical)
         {
-            list.AddLine(min, new Vector2(max.X, min.Y), Style.House.Fill, Px(2f));
+            list.AddRectFilled(min, new Vector2(max.X, min.Y + Px(8f)), edge);
+            list.AddLine(min, new Vector2(max.X, min.Y), Style.House.Fill, line);
         }
         else
         {
-            list.AddLine(min, new Vector2(min.X, max.Y), Style.House.Fill, Px(2f));
+            list.AddRectFilled(min, new Vector2(min.X + Px(8f), max.Y), edge);
+            list.AddLine(min, new Vector2(min.X, max.Y), Style.House.Fill, line);
         }
 
         if (vertical)
@@ -457,8 +482,8 @@ public sealed partial class ArFrame
         Span<char> label = stackalloc char[MaxStackText];
         var room = max.X - min.X - Px(8f);
         Ellipsize(name, MathF.Max(Px(12f), room), label, out var shown);
-        var at = min + new Vector2(Px(4f), Px(2f));
-        list.AddText(at, Style.HouseText, shown);
+        var at = min + new Vector2(Px(6f), Px(2f));
+        PhaseLabel(list, at, shown);
     }
 
     private uint MechanicColor(MitMechanic mechanic) => mechanic.Kind switch
@@ -474,7 +499,7 @@ public sealed partial class ArFrame
     {
         BeginThemedTooltip(360f);
         ImGui.TextUnformatted(mechanic.Name);
-        var w = FormatSignedTime(mechanic.Time, time);
+        var w = FormatSignedTime(LocalTime(mechanic.Time), time);
         ImGui.PushStyleColor(ImGuiCol.Text, Style.TextMuted);
         ImGui.TextUnformatted(time[..w]);
         ImGui.PopStyleColor();
@@ -507,7 +532,7 @@ public sealed partial class ArFrame
         {
             BeginThemedTooltip(360f);
             ImGui.TextUnformatted(action.Name);
-            var w = FormatSignedTime(action.Time, time);
+            var w = FormatSignedTime(LocalTime(action.Time), time);
             ImGui.PushStyleColor(ImGuiCol.Text, Style.TextMuted);
             ImGui.TextUnformatted(time[..w]);
             ImGui.PopStyleColor();
@@ -538,5 +563,17 @@ public sealed partial class ArFrame
         into[written++] = ':';
         Two(into, written, whole % 60);
         return written + 2;
+    }
+}
+
+public sealed partial class ArFrame
+{
+    /// <summary>A phase's name as a header on a small plate in the house colour, so it reads as the start of something.</summary>
+    private void PhaseLabel(ImDrawListPtr list, Vector2 at, ReadOnlySpan<char> name)
+    {
+        var size = ImGui.CalcTextSize(name);
+        var pad = new Vector2(Px(4f), Px(1f));
+        list.AddRectFilled(at - pad, at + size + pad, Style.House.Fill, Px(3f));
+        list.AddText(at, Style.House.Text, name);
     }
 }

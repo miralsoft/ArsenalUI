@@ -446,6 +446,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 2.5f)));
         if (ImGui.BeginPopup("##options"))
         {
+            ScaleText();
             var key = ImGui.GetID("##search");
             var search = drafts.TryGetValue(key, out var stored) ? stored : string.Empty;
             ImGui.PushItemWidth(-1f);

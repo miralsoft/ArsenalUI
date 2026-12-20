@@ -63,6 +63,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
         if (ImGui.BeginPopup("##overlay-menu"))
         {
+            ScaleText();
             if (ImGui.MenuItem(host.Texts.OverlayLock))
             {
                 overlay.Locked = true;

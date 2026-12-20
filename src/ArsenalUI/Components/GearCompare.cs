@@ -20,6 +20,19 @@ public enum GearMatch
     Missing,
 }
 
+/// <summary>How an <see cref="ArFrame.GearCompare(string, IReadOnlyList{GearPiece}, IReadOnlyList{GearPiece}, GearCompareOptions)"/> compares and what it offers.</summary>
+public readonly struct GearCompareOptions
+{
+    /// <summary>How a slot compares, or null to compare by icon and name.</summary>
+    public Func<GearSlot, GearMatch>? Match { get; init; }
+
+    /// <summary>Called with the slot of a clicked row; null leaves the rows quiet, without highlight and hand.</summary>
+    public Action<GearSlot>? OnClick { get; init; }
+
+    /// <summary>Whether the off-hand row stands when both sets have nothing there, for jobs that carry one.</summary>
+    public bool ShowEmptyOffHand { get; init; }
+}
+
 public sealed partial class ArFrame
 {
     private static readonly GearSlot[] CompareSlots =
@@ -39,7 +52,29 @@ public sealed partial class ArFrame
     /// <param name="target">The set aimed at, in the same order.</param>
     /// <param name="match">How a slot compares, or null to compare by icon and name.</param>
     /// <returns>The slot whose row was clicked this frame, or null.</returns>
-    public GearSlot? GearCompare(string id, IReadOnlyList<GearPiece?> current, IReadOnlyList<GearPiece?> target, Func<GearSlot, GearMatch>? match = null)
+    public GearSlot? GearCompare(string id, IReadOnlyList<GearPiece?> current, IReadOnlyList<GearPiece?> target, Func<GearSlot, GearMatch>? match = null) =>
+        GearCompareCore(id, current, target, match, interactive: true, showEmptyOffHand: false);
+
+    /// <summary>
+    /// Two gear sets side by side, as <see cref="GearCompare(string, IReadOnlyList{GearPiece}, IReadOnlyList{GearPiece}, Func{GearSlot, GearMatch})"/>,
+    /// quiet unless <see cref="GearCompareOptions.OnClick"/> is given: rows only highlight and show
+    /// the hand when a click does something. The off-hand row stands only when either set has an
+    /// off hand, or when asked; a shortened name shows in full on hover.
+    /// </summary>
+    /// <param name="id">The identifier; not shown.</param>
+    /// <param name="current">The set worn, one entry per <see cref="GearSlot"/>, null for empty.</param>
+    /// <param name="target">The set aimed at, in the same order.</param>
+    /// <param name="options">How slots compare, the click and the off-hand row.</param>
+    public void GearCompare(string id, IReadOnlyList<GearPiece?> current, IReadOnlyList<GearPiece?> target, GearCompareOptions options)
+    {
+        var clicked = GearCompareCore(id, current, target, options.Match, options.OnClick is not null, options.ShowEmptyOffHand);
+        if (clicked is { } slot)
+        {
+            options.OnClick?.Invoke(slot);
+        }
+    }
+
+    private GearSlot? GearCompareCore(string id, IReadOnlyList<GearPiece?> current, IReadOnlyList<GearPiece?> target, Func<GearSlot, GearMatch>? match, bool interactive, bool showEmptyOffHand)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(current);
@@ -60,15 +95,30 @@ public sealed partial class ArFrame
             var slot = CompareSlots[r];
             var left = (int)slot < current.Count ? current[(int)slot] : null;
             var right = (int)slot < target.Count ? target[(int)slot] : null;
+            if (slot == GearSlot.OffHand && left is null && right is null && !showEmptyOffHand)
+            {
+                // Jobs without an off hand: no "empty / empty" row unless asked.
+                continue;
+            }
+
             var state = match?.Invoke(slot) ?? DefaultMatch(left, right);
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(r);
-            if (Clickable("##compare", new Vector2(width, rowHeight)))
+            var hovered = false;
+            if (interactive)
             {
-                clicked = slot;
+                if (Clickable("##compare", new Vector2(width, rowHeight)))
+                {
+                    clicked = slot;
+                }
+
+                hovered = ImGui.IsItemHovered();
+            }
+            else
+            {
+                ImGui.Dummy(new Vector2(width, rowHeight));
             }
 
-            var hovered = ImGui.IsItemHovered();
             ImGui.PopID();
             var drawList = ImGui.GetWindowDrawList();
             if (hovered)
@@ -139,5 +189,10 @@ public sealed partial class ArFrame
         var room = width - icon - Px(Style.SpaceUnit * 2f);
         Ellipsize(piece.Name, room, text, out var shown);
         drawList.AddText(new Vector2(min.X + icon + Px(Style.SpaceUnit * 2f), min.Y + ((icon - ImGui.GetTextLineHeight()) * 0.5f)), Style.Text, shown);
+        if (shown.Length < piece.Name.Length && tooltipDepth == 0 && ImGui.IsMouseHoveringRect(min, min + new Vector2(width, icon)) && ImGui.IsWindowHovered(ImGuiHoveredFlags.AllowWhenBlockedByActiveItem))
+        {
+            // Shortened: the full name on hover.
+            ShowTooltip(piece.Name);
+        }
     }
 }

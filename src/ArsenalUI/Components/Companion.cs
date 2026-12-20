@@ -1,0 +1,92 @@
+using System.Numerics;
+using ArsenalUI.Drawing;
+using Dalamud.Bindings.ImGui;
+
+namespace ArsenalUI;
+
+public sealed partial class ArFrame
+{
+    private const ImGuiWindowFlags CompanionFlags =
+        ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings
+        | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoDocking;
+
+    // The names of the companion windows by id, made once; the card floor to restore at the end.
+    private readonly Dictionary<string, string> companionNames = new(StringComparer.Ordinal);
+    private int companionFloor;
+
+    /// <summary>
+    /// A small window the plugin places itself, every frame, beside the game's own interface, for
+    /// example above the game's item tooltip: in the frame of ArsenalUI's tooltips and popovers
+    /// (shadow, the theme's shape, the traced corners) with an optional title, sized to what is
+    /// drawn in it. Not for a window the player drags: that is an <c>ArsenalOverlay</c>. Close with
+    /// <see cref="EndCompanion"/> only when this returned true.
+    /// </summary>
+    /// <param name="id">An identifier unique within the plugin.</param>
+    /// <param name="position">Where it stands on the screen, for example the corner of the game's tooltip.</param>
+    /// <param name="pivot">Which point of the window <paramref name="position"/> is: (0, 0) its top left, (0, 1) its bottom left, so it grows upwards.</param>
+    /// <param name="width">The width text wraps at, in unscaled pixels.</param>
+    /// <param name="title">A title above the content, or null.</param>
+    /// <param name="interactive">Whether it takes the pointer; off by default, so the game's tooltip under the pointer stays.</param>
+    /// <returns>True when its content is to be drawn.</returns>
+    public bool BeginCompanion(string id, Vector2 position, Vector2 pivot, float width = 320f, string? title = null, bool interactive = false)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        ThrowIfClosed();
+        if (!companionNames.TryGetValue(id, out var name))
+        {
+            name = $"##companion.{id}";
+            companionNames[id] = name;
+        }
+
+        // Kept on the screen whatever the plugin computes from the game's interface.
+        var screen = ImGui.GetMainViewport();
+        var clamped = Vector2.Clamp(position, screen.WorkPos, screen.WorkPos + screen.WorkSize);
+        ImGui.SetNextWindowPos(clamped, ImGuiCond.Always, pivot);
+        ImGui.PushStyleColor(ImGuiCol.WindowBg, 0u);
+        ImGui.PushStyleColor(ImGuiCol.Border, 0u);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3.5f), Px(Style.SpaceUnit * 2.5f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
+        var flags = interactive ? CompanionFlags : CompanionFlags | ImGuiWindowFlags.NoInputs;
+        if (!ImGui.Begin(name, flags))
+        {
+            ImGui.End();
+            ImGui.PopStyleVar(2);
+            ImGui.PopStyleColor(2);
+            return false;
+        }
+
+        ScaleText();
+        var pos = ImGui.GetWindowPos();
+        FloatingFrame(ImGui.GetWindowDrawList(), pos, pos + ImGui.GetWindowSize());
+        companionFloor = cardFloor;
+        cardFloor = cardDepth;
+        ImGui.PushTextWrapPos(Px(width));
+        ImGui.PushItemWidth(Px(width));
+        if (title is not null)
+        {
+            using (Font(FontRole.Heading))
+            {
+                Styled(Label.Visible(title), Style.Title, Style.DisplayUpper);
+            }
+
+            var at = ImGui.GetCursorScreenPos();
+            var right = MathF.Max(at.X + Px(40f), pos.X + ImGui.GetWindowSize().X - Px(Style.SpaceUnit * 3.5f));
+            ImGui.GetWindowDrawList().AddLine(at, new Vector2(right, at.Y), Style.Rule, Px(Style.LineWidth));
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 2f)));
+        }
+
+        return true;
+    }
+
+    /// <summary>Closes a window opened by <see cref="BeginCompanion"/>.</summary>
+    public void EndCompanion()
+    {
+        ThrowIfClosed();
+        ImGui.PopItemWidth();
+        ImGui.PopTextWrapPos();
+        cardFloor = companionFloor;
+        ImGui.End();
+        ImGui.PopStyleVar(2);
+        ImGui.PopStyleColor(2);
+    }
+}

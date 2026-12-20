@@ -39,6 +39,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
         if (ImGui.BeginPopup(id))
         {
+            ScaleText();
             MenuFrame();
             menuDepth++;
             return true;
@@ -101,6 +102,7 @@ public sealed partial class ArFrame
         var elsewhere = ImGui.IsWindowHovered() && !hovered;
         if (elsewhere && ImGui.BeginPopup(label))
         {
+            ScaleText();
             ImGui.CloseCurrentPopup();
             ImGui.EndPopup();
             return false;
