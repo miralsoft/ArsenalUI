@@ -26,8 +26,8 @@ internal sealed class Release13Page
     private static readonly InventorySlot?[] Bag =
     [
         new InventorySlot(27023, "Versatile Lure", 12), new InventorySlot(27004, "Moth Pupa", 99), null, new InventorySlot(27002, "Lugworm", 3), null,
-        new InventorySlot(4869, "Merlthor Goby", 7, true), null, new InventorySlot(27005, "Little Wobbler", 156), new InventorySlot(5057, "Iron Ore", 99), null,
-        null, new InventorySlot(27007, "Glowworm", 24), null, null, new InventorySlot(5111, "Earth Shard", 999),
+        new InventorySlot(4869, "Merlthor Goby", 7, true), null, new InventorySlot(27005, "Little Wobbler", 156), new InventorySlot(20010, "Wind Crystal", 99), null,
+        null, new InventorySlot(27007, "Glowworm", 24), null, null, new InventorySlot(20006, "Earth Shard", 999),
         null, null, null, new InventorySlot(4850, "Raw Kyanite", 2), null,
     ];
 
@@ -84,8 +84,8 @@ internal sealed class Release13Page
     /// <summary>A bag of 35 slots with a few items, different per bag.</summary>
     private static InventorySlot?[] Fill(int bag)
     {
-        uint[] icons = [27023, 27004, 27002, 4869, 27005, 5057, 27007, 5111, 4850];
-        string[] names = ["Versatile Lure", "Moth Pupa", "Lugworm", "Merlthor Goby", "Little Wobbler", "Iron Ore", "Glowworm", "Earth Shard", "Raw Kyanite"];
+        uint[] icons = [27023, 27004, 27002, 4869, 27005, 20010, 27007, 20006, 4850];
+        string[] names = ["Versatile Lure", "Moth Pupa", "Lugworm", "Merlthor Goby", "Little Wobbler", "Wind Crystal", "Glowworm", "Earth Shard", "Raw Kyanite"];
         var slots = new InventorySlot?[35];
         for (var i = 0; i < slots.Length; i++)
         {

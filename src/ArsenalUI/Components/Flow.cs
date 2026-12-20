@@ -1,3 +1,4 @@
+using System.Numerics;
 using Dalamud.Bindings.ImGui;
 
 namespace ArsenalUI;
@@ -85,6 +86,12 @@ public sealed partial class ArFrame
 
         flowFirst = false;
         ImGui.BeginGroup();
+
+        // A block is a column from the top of the line: a zero-size anchor at its top left is the
+        // item before its label, so the label is not moved down to the centre of the block before.
+        var top = ImGui.GetCursorScreenPos();
+        ImGui.Dummy(Vector2.Zero);
+        ImGui.SetCursorScreenPos(top);
         if (label.Length > 0)
         {
             Caption(label);

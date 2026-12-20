@@ -91,6 +91,10 @@ under Changed).
 ### Fixed
 
 - `SourcingSteps`: a step with several counts ticks only when every count is covered.
+- `Ingredient`: beside a taller item on the same line, on its centre line.
+- `FlowBlock`: every block starts at the top of the line; a label no longer moves down to the centre of the block before it.
+- `DateField`: at least as wide as the written date, so it does not run under the cross or out of the field.
+- `Calendar`: the marks sit between the number and the bottom edge, clear of the outline round today.
 
 ## [1.2.0] - 2026-12-20 (published to nuget.org)
 
