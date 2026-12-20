@@ -7,7 +7,7 @@ namespace ArsenalUI;
 public sealed partial class ArFrame
 {
     private const ImGuiWindowFlags CompanionFlags =
-        ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings
+        ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoSavedSettings
         | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoDocking;
 
     // The names of the companion windows by id, made once; the card floor to restore at the end.
@@ -18,13 +18,13 @@ public sealed partial class ArFrame
     /// A small window the plugin places itself, every frame, beside the game's own interface, for
     /// example above the game's item tooltip: in the frame of ArsenalUI's tooltips and popovers
     /// (shadow, the theme's shape, the traced corners) with an optional title, sized to what is
-    /// drawn in it. Not for a window the player drags: that is an <c>ArsenalOverlay</c>. Close with
+    /// drawn in it: the width given, the height of its content. Not for a window the player drags: that is an <c>ArsenalOverlay</c>. Close with
     /// <see cref="EndCompanion"/> only when this returned true.
     /// </summary>
     /// <param name="id">An identifier unique within the plugin.</param>
     /// <param name="position">Where it stands on the screen, for example the corner of the game's tooltip.</param>
     /// <param name="pivot">Which point of the window <paramref name="position"/> is: (0, 0) its top left, (0, 1) its bottom left, so it grows upwards.</param>
-    /// <param name="width">The width text wraps at, in unscaled pixels.</param>
+    /// <param name="width">The width of its content, where text wraps, in unscaled pixels.</param>
     /// <param name="title">A title above the content, or null.</param>
     /// <param name="interactive">Whether it takes the pointer; off by default, so the game's tooltip under the pointer stays.</param>
     /// <returns>True when its content is to be drawn.</returns>
@@ -42,9 +42,14 @@ public sealed partial class ArFrame
         var screen = ImGui.GetMainViewport();
         var clamped = Vector2.Clamp(position, screen.WorkPos, screen.WorkPos + screen.WorkSize);
         ImGui.SetNextWindowPos(clamped, ImGuiCond.Always, pivot);
+
+        // A fixed width and a height that fits: an auto-sized width would follow its own wrapped
+        // text, which wraps at the window's width, and stay as narrow as it first appeared.
+        var padding = new Vector2(Px(Style.SpaceUnit * 3.5f), Px(Style.SpaceUnit * 2.5f));
+        ImGui.SetNextWindowSize(new Vector2(Px(width) + (padding.X * 2f), 0f), ImGuiCond.Always);
         ImGui.PushStyleColor(ImGuiCol.WindowBg, 0u);
         ImGui.PushStyleColor(ImGuiCol.Border, 0u);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3.5f), Px(Style.SpaceUnit * 2.5f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, padding);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
         var flags = interactive ? CompanionFlags : CompanionFlags | ImGuiWindowFlags.NoInputs;
         if (!ImGui.Begin(name, flags))
@@ -63,7 +68,7 @@ public sealed partial class ArFrame
         FloatingFrame(ImGui.GetWindowDrawList(), pos, pos + ImGui.GetWindowSize());
         companionFloor = cardFloor;
         cardFloor = cardDepth;
-        ImGui.PushTextWrapPos(Px(width));
+        ImGui.PushTextWrapPos(0f);
         ImGui.PushItemWidth(Px(width));
         if (title is not null)
         {
