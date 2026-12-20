@@ -63,10 +63,10 @@ public sealed partial class ArFrame
             width = MathF.Max(width, Px(Style.BadgeMinWidth));
         }
 
-        CentreOnLine(height);
-        var min = ImGui.GetCursorScreenPos();
+        // A line as high as a control, the badge on its centre: text, a "?" or a control beside it
+        // share one centre line whether the badge comes first or after them.
         var size = new Vector2(width, height);
-        ImGui.Dummy(size);
+        var min = LineBox(size);
 
         var colors = StateColors(state);
 

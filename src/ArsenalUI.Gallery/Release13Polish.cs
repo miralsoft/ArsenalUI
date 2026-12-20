@@ -60,6 +60,12 @@ internal sealed partial class Release13Polish
             ImGui.SameLine();
             ar.HelpMarker("Help after a segmented control.");
 
+            ar.Badge("Past", BadgeState.Neutral, compact: true);
+            ImGui.SameLine();
+            ar.RowText("Your answer: yes");
+            ImGui.SameLine();
+            ar.HelpMarker("A compact badge first on a line shares its centre line with the text and the \"?\" after it.");
+
             ar.Space(Spacing.Section);
             ar.Caption("Beside a taller game icon: a state line, plain text, and the arrow between an item and what it becomes.");
             ar.GameIcon(27023, 40f);
