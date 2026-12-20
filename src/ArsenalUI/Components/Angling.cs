@@ -22,7 +22,7 @@ public enum BiteTug
     Heavy,
 }
 
-/// <summary>A slot of <see cref="ArFrame.InventoryGrid"/>.</summary>
+/// <summary>A slot of <see cref="ArFrame.InventoryGrid(string, IReadOnlyList{InventorySlot}, int, string, float)"/>.</summary>
 /// <param name="IconId">The item icon.</param>
 /// <param name="Name">The item, shown on hover and matched by the search.</param>
 /// <param name="Quantity">The stack size; 1 shows none.</param>
@@ -156,14 +156,34 @@ public sealed partial class ArFrame
     /// others are dimmed.
     /// </summary>
     /// <returns>The index of the slot clicked this frame, or -1.</returns>
-    public int InventoryGrid(string id, IReadOnlyList<InventorySlot?> slots, int columns = 5, string? highlight = null, float cell = 40f)
+    public int InventoryGrid(string id, IReadOnlyList<InventorySlot?> slots, int columns = 5, string? highlight = null, float cell = 40f) =>
+        InventoryGridCore(id, slots, columns, highlight, cell, -1);
+
+    /// <summary>
+    /// Inventory slots with one slot marked, for example where an item lies: that slot framed in the
+    /// accent and every other one dimmed.
+    /// </summary>
+    /// <returns>The index of the slot clicked this frame, or -1.</returns>
+    public int InventoryGrid(string id, IReadOnlyList<InventorySlot?> slots, int columns, int markedSlot, float cell = 40f) =>
+        InventoryGridCore(id, slots, columns, null, cell, markedSlot);
+
+    private int InventoryGridCore(string id, IReadOnlyList<InventorySlot?> slots, int columns, string? highlight, float cell, int marked)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(slots);
         ThrowIfClosed();
         columns = Math.Max(1, columns);
-        var side = MathF.Min(Px(cell), (AvailableWidth() - ((columns - 1) * Px(3f))) / columns);
         var gap = Px(3f);
+
+        // Slots keep the game's size: they shrink to fit a narrow page, but never in a tooltip,
+        // which sizes itself to what is drawn, and never below a readable size.
+        var side = Px(cell);
+        if (tooltipDepth == 0)
+        {
+            side = MathF.Min(side, (AvailableWidth() - ((columns - 1) * gap)) / columns);
+        }
+
+        side = MathF.Max(side, Px(32f));
         var rows = (slots.Count + columns - 1) / columns;
         var min = ImGui.GetCursorScreenPos();
         ImGui.InvisibleButton(id, new Vector2((columns * (side + gap)) - gap, MathF.Max(1f, (rows * (side + gap)) - gap)));
@@ -172,6 +192,7 @@ public sealed partial class ArFrame
         var mouse = ImGui.GetIO().MousePos;
         var drawList = ImGui.GetWindowDrawList();
         var searching = !string.IsNullOrWhiteSpace(highlight);
+        var marking = marked >= 0 && marked < slots.Count;
         var clicked = -1;
         Span<char> text = stackalloc char[8];
         using var font = Font(FontRole.Small);
@@ -187,13 +208,9 @@ public sealed partial class ArFrame
                 continue;
             }
 
-            var match = !searching || slot.Name.Contains(highlight!.Trim(), StringComparison.CurrentCultureIgnoreCase);
-            DrawGameIcon(drawList, slot.IconId, at + new Vector2(Px(1f)), side - Px(2f), null, match ? 0xFFFFFFFFu : 0x40FFFFFFu);
-            if (searching && match)
-            {
-                drawList.AddRect(at, max, Style.House.Fill, 0f, ImDrawFlags.None, Px(2f));
-            }
-
+            var match = marking ? i == marked : !searching || slot.Name.Contains(highlight!.Trim(), StringComparison.CurrentCultureIgnoreCase);
+            var lit = match || (!marking && !searching);
+            DrawGameIcon(drawList, slot.IconId, at + new Vector2(Px(1f)), side - Px(2f), null, lit ? 0xFFFFFFFFu : 0x38FFFFFFu);
             if (slot.HighQuality)
             {
                 var d = side * 0.26f;
@@ -202,15 +219,30 @@ public sealed partial class ArFrame
 
             if (slot.Quantity > 1)
             {
+                // The count inside its own slot, clipped to it, so it never reaches into the next.
                 slot.Quantity.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
                 var size = ImGui.CalcTextSize(text[..written]);
-                OutlinedText(drawList, max - size - new Vector2(Px(2f), 0f), Style.Title, text[..written]);
+                drawList.PushClipRect(at, max, true);
+                OutlinedText(drawList, max - size - new Vector2(Px(2f), Px(1f)), lit ? Style.Title : Style.TextMuted, text[..written]);
+                drawList.PopClipRect();
+            }
+
+            if ((searching || marking) && match)
+            {
+                // The slot sought: a thick frame in the accent around it and a glow outside, so it
+                // stands out by shape among dimmed neighbours, not by a thin line.
+                drawList.AddRect(at - new Vector2(Px(3f)), max + new Vector2(Px(3f)), Core.Colors.PackedColor.Fade(Style.Accent.Fill, 0.35f), 0f, ImDrawFlags.None, Px(4f));
+                drawList.AddRect(at - new Vector2(Px(1f)), max + new Vector2(Px(1f)), Style.Accent.Fill, 0f, ImDrawFlags.None, Px(2.5f));
             }
 
             if (over)
             {
                 drawList.AddRect(at, max, Style.HouseText, 0f, ImDrawFlags.None, Px(1.5f));
-                ShowTooltip(slot.Name);
+                if (tooltipDepth == 0)
+                {
+                    ShowTooltip(slot.Name);
+                }
+
                 if (clickedNow)
                 {
                     clicked = i;
@@ -219,6 +251,61 @@ public sealed partial class ArFrame
         }
 
         return clicked;
+    }
+
+    /// <summary>
+    /// Where an item lies: the item, the bag and the slot as the game counts it, with its row and
+    /// column, and the bag drawn at the game's slot size with the slot marked. For a tooltip or a
+    /// small dialog, for example on a bait no longer needed, to find it for selling.
+    /// </summary>
+    /// <param name="id">An identifier unique within the window.</param>
+    /// <param name="bagName">The bag as the player knows it, for example "Inventory 2" or "Saddlebag".</param>
+    /// <param name="bag">The bag's slots in the game's order, null for an empty one.</param>
+    /// <param name="slot">The item's slot in <paramref name="bag"/>, from 0.</param>
+    /// <param name="columns">The bag's columns as the game shows them; 5 for the inventory.</param>
+    public void ItemLocation(string id, string bagName, IReadOnlyList<InventorySlot?> bag, int slot, int columns = 5)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        ArgumentNullException.ThrowIfNull(bagName);
+        ArgumentNullException.ThrowIfNull(bag);
+        ThrowIfClosed();
+        columns = Math.Max(1, columns);
+        if (slot >= 0 && slot < bag.Count && bag[slot] is { } item)
+        {
+            var lineHeight = ImGui.GetTextLineHeight();
+            var min = ImGui.GetCursorScreenPos();
+            var icon = lineHeight * 1.6f;
+            ImGui.Dummy(new Vector2(icon, icon));
+            DrawGameIcon(ImGui.GetWindowDrawList(), item.IconId, min, icon, null);
+            ImGui.SameLine(0f, Px(Style.SpaceUnit * 3f));
+            ImGui.BeginGroup();
+            ImGui.TextUnformatted(item.Name);
+            using (Font(FontRole.Small))
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
+                ImGui.TextUnformatted(ItemPlaceText(bagName, slot, columns));
+                ImGui.PopStyleColor();
+            }
+
+            ImGui.EndGroup();
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+        }
+
+        InventoryGridCore(id, bag, columns, null, 44f, slot);
+    }
+
+    // "Inventory 2, slot 13 (row 3, column 3)" per bag and slot, made once rather than per frame.
+    private readonly Dictionary<(string Bag, int Slot, int Columns), string> itemPlaceTexts = [];
+
+    private string ItemPlaceText(string bagName, int slot, int columns)
+    {
+        if (!itemPlaceTexts.TryGetValue((bagName, slot, columns), out var text))
+        {
+            text = string.Format(CultureInfo.CurrentCulture, host.Texts.ItemPlace, bagName, slot + 1, (slot / columns) + 1, (slot % columns) + 1);
+            itemPlaceTexts[(bagName, slot, columns)] = text;
+        }
+
+        return text;
     }
 
     /// <summary>A palette of dyes as colour swatches: the chosen one ringed, the name on hover.</summary>

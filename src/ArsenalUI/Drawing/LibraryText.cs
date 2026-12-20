@@ -58,6 +58,7 @@ internal sealed class LibraryText
         LogCopySelection = catalog["log.copySelection"];
         LogClear = catalog["log.clear"];
         PickerSearch = catalog["picker.search"];
+        ItemPlace = catalog["item.place"];
         LogInfo = catalog["log.info"];
         LogWarning = catalog["log.warning"];
         LogError = catalog["log.error"];
@@ -308,6 +309,9 @@ internal sealed class LibraryText
     public string LogClear { get; }
 
     public string PickerSearch { get; }
+
+    /// <summary>A format with the bag, the slot, its row and its column.</summary>
+    public string ItemPlace { get; }
 
     public string LogInfo { get; }
 
