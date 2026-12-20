@@ -75,7 +75,6 @@ public sealed partial class ArFrame
 {
     private readonly Dictionary<string, bool> pendingSaves = new(StringComparer.Ordinal);
     private readonly Dictionary<uint, bool> consentPreviews = [];
-    private int tableCellIds;
 
     /// <summary>
     /// For saving settings: true once, when something changed and the player has let go of every
@@ -408,7 +407,7 @@ public sealed partial class ArFrame
         var at = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y - side) * 0.5f));
         var after = ImGui.GetCursorScreenPos();
         ImGui.SetCursorScreenPos(at);
-        ImGui.PushID(++tableCellIds);
+        ImGui.PushID(TableCellId());
         var clicked = Clickable("##cell-icon", new Vector2(side));
         TableNatural(side);
         var hovered = ImGui.IsItemHovered();
@@ -447,14 +446,16 @@ public sealed partial class ArFrame
         var lineHeight = ImGui.GetTextLineHeight();
         var size = new Vector2(ImGui.CalcTextSize(label).X + Px(Style.SpaceUnit * 4f), lineHeight + Px(Style.SpaceUnit * 1.5f));
         var at = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y - size.Y) * 0.5f));
+        ImGui.PushClipRect(cellMin, cellMax, true);
         ImGui.SetCursorScreenPos(at);
-        ImGui.PushID(++tableCellIds);
+        ImGui.PushID(TableCellId());
         var clicked = Clickable(label, size);
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         var drawList = ImGui.GetWindowDrawList();
         painter.Surface(drawList, at, at + size, Style.Shape, CornersFor(Style.ButtonCorner * 0.7f), hovered ? Style.AccentHover : Style.AccentSoft, Style.AccentLine, Px(1f));
         drawList.AddText(at + new Vector2(Px(Style.SpaceUnit * 2f), (size.Y - lineHeight) * 0.5f), hovered ? Style.Accent.Text : Style.AccentText, Label.Visible(label));
+        ImGui.PopClipRect();
         ImGui.SetCursorScreenPos(after);
         return clicked;
     }
@@ -470,7 +471,7 @@ public sealed partial class ArFrame
         var side = ImGui.GetTextLineHeight();
         var at = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y - side) * 0.5f));
         ImGui.SetCursorScreenPos(at);
-        ImGui.PushID(++tableCellIds);
+        ImGui.PushID(TableCellId());
         var clicked = Clickable("##cell-check", new Vector2(side));
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
@@ -537,12 +538,18 @@ public sealed partial class ArFrame
 
         // Centred in the row by the height the content had last frame, like the text cells beside it.
         var after = ImGui.GetCursorScreenPos();
-        ImGui.PushID(++tableCellIds);
+        ImGui.PushID(TableCellId());
         var key = ImGui.GetID("##content");
         var height = cellContentHeights.GetValueOrDefault(key, cellMax.Y - cellMin.Y - Px(4f));
         var top = cellMin.Y + MathF.Max(Px(2f), MathF.Round((cellMax.Y - cellMin.Y - height) * 0.5f));
         ImGui.SetCursorScreenPos(new Vector2(cellMin.X + tableCellPad, top));
         ImGui.PushItemWidth(cellMax.X - cellMin.X - (tableCellPad * 2f));
+
+        // Kept inside the cell: clipped to it, and its right edge the cell's, so buttons in it wrap
+        // onto another line of the cell (the row grows) rather than running past it.
+        ImGui.PushClipRect(cellMin, cellMax, true);
+        tableContentLeft = cellMin.X + tableCellPad;
+        tableContentRight = cellMax.X - tableCellPad;
         ImGui.BeginGroup();
         return new TableCellScope(this, after, key);
     }
@@ -554,6 +561,9 @@ public sealed partial class ArFrame
     {
         ImGui.EndGroup();
         cellContentHeights[key] = ImGui.GetItemRectSize().Y;
+        tableRowContent = MathF.Max(tableRowContent, ImGui.GetItemRectSize().Y + Px(6f));
+        tableContentRight = -1f;
+        ImGui.PopClipRect();
         TableNatural(ImGui.GetItemRectSize().X);
         ImGui.PopItemWidth();
         ImGui.PopID();

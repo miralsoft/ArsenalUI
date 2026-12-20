@@ -788,3 +788,12 @@ Each entry: date, decision, short rationale.
   opens the game's own command window, so the binding never worked there. The search button in the
   title bar and `OpenPalette()` stay; the commands' own shortcuts and the ? list stay. Rejected:
   another key combination, which would compete with the game's key bindings the same way.
+- (2026-12-20) Eorzea Arsenal's walk-through of preview 3 (items 45 to 56), packed as preview 5
+  (preview 4 was already used for the Ctrl+K removal; numbers are never reused). Choices: equal
+  button widths as a `SameWidth` block measured last frame (rejected: a width parameter, which
+  brings back guessed numbers per language); `StageTrack` steps in the operator's order, collapsing
+  only with `Collapse`, the expanded state kept per track for the session; table rows grow from
+  last frame's content height, cells clipped, buttons wrap only inside a content cell (rejected:
+  wrapping every button after `SameLine` everywhere, which would move toolbars); settings search
+  headings tracked like cards, by their order in the frame; menus sized to their longest entry.
+  Found on the way: `Table` never popped its id scope.

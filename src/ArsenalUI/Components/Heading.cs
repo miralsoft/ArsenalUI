@@ -15,12 +15,33 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        // While the settings are searched, a heading stays as long as a row under it, up to the next
+        // heading or the end of its card, matched last frame, so a result keeps its section's name.
+        var tracked = SuppressedBySearch;
+        if (tracked)
         {
-            return;
+            CloseSearchHeading();
+            var key = headingOrdinal++;
+            openHeading = key;
+            openHeadingShownAt = settingsShown;
+            openHeadingDepth = cardDepth;
+            if (!headingMatches.TryGetValue(key, out var matched) || matched == 0)
+            {
+                return;
+            }
+
+            settingsBlockDepth++;
         }
 
+        HeadingCore(text);
+        if (tracked)
+        {
+            settingsBlockDepth--;
+        }
+    }
 
+    private void HeadingCore(string text)
+    {
         SpaceBeforeSection();
         using var font = Font(FontRole.Heading);
         var lineHeight = ImGui.GetTextLineHeight();
@@ -35,5 +56,22 @@ public sealed partial class ArFrame
 
         ImGui.SetCursorScreenPos(min + new Vector2(tang.X + gap, 0f));
         Styled(Label.Visible(text), Style.Title, Style.DisplayUpper);
+    }
+    // Headings outside setting rows while the settings are searched: by their order in the frame,
+    // how many rows under each matched last frame; the heading whose rows are counted now.
+    private readonly Dictionary<int, int> headingMatches = [];
+    private int headingOrdinal;
+    private int openHeading = -1;
+    private int openHeadingShownAt;
+    private int openHeadingDepth;
+
+    /// <summary>Ends the counting of the open heading's rows, at the next heading, the end of a card or of the frame.</summary>
+    private void CloseSearchHeading()
+    {
+        if (openHeading >= 0)
+        {
+            headingMatches[openHeading] = settingsShown - openHeadingShownAt;
+            openHeading = -1;
+        }
     }
 }

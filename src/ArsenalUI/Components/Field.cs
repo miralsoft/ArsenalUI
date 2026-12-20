@@ -116,7 +116,10 @@ public sealed partial class ArFrame
 
     // The width a plugin set for the field with ImGui.SetNextItemWidth, read before the label above
     // the field takes it as its own; -1 when no label came first.
+    // It holds only for a field right under its label: a labelled component that draws no field
+    // leaves it behind, and the next field elsewhere must not take it (found with the settings search).
     private float pendingFieldWidth = -1f;
+    private Vector2 pendingFieldAt;
 
     private void FieldLabel(string label)
     {
@@ -126,6 +129,8 @@ public sealed partial class ArFrame
             Caption(label);
             ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 0.5f)));
         }
+
+        pendingFieldAt = ImGui.GetCursorScreenPos();
     }
 
     // The widest entry of a combo's or picker's list, by the control's id, measured again only when
@@ -189,7 +194,8 @@ public sealed partial class ArFrame
     {
         ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
-        var width = MathF.Max(Px(60f), pendingFieldWidth >= 0f ? pendingFieldWidth : ImGui.CalcItemWidth());
+        var underLabel = pendingFieldWidth >= 0f && Vector2.DistanceSquared(min, pendingFieldAt) < 1f;
+        var width = MathF.Max(Px(60f), underLabel ? pendingFieldWidth : ImGui.CalcItemWidth());
 
         // In a flow block without a width, a combo or picker is as wide as its widest entry.
         if (flowAutoWidth && content > 0f)

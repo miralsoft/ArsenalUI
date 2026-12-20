@@ -34,6 +34,7 @@ internal sealed partial class Release13Polish
         States(ar);
         Components(ar);
         Preview(ar);
+        Walkthrough(ar);
     }
 
     private void CentreLine(ArFrame ar)

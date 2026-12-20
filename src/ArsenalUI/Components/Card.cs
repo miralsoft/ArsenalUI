@@ -85,6 +85,11 @@ public sealed partial class ArFrame
         }
 
         var card = cards[--cardDepth];
+        if (openHeadingDepth > cardDepth)
+        {
+            // A heading inside this card ends with it.
+            CloseSearchHeading();
+        }
         ImGui.PopItemWidth();
         ImGui.EndGroup();
         if (settingsQuery.Length > 0)

@@ -19,7 +19,8 @@ Local preview packages in `..\local-feed`: `1.3.0-preview.1` (ArsenalUI, the sta
 and 34). Eorzea Arsenal tested it and sent items 35 to 43, Complete Fishbook sent A-11; both answered
 and packed as `1.3.0-preview.2` (ArsenalUI). Then item 44 (legend from states) and A-12 (the
 expanded inventory row by row), packed as `1.3.0-preview.3`. Then Ctrl+K removed from the command palette (owner), packed as
-`1.3.0-preview.4`. The next pack is `preview.5`.
+`1.3.0-preview.4`. Then Eorzea Arsenal's walk-through (items 45 to 56), packed as
+`1.3.0-preview.5`. The next pack is `preview.6`.
 
 Next: the owner checks "New in 1.3" in game; corrections on new feature branches; then version
 1.3.0, release notes, merge into `main`, tag and publish on the owner's go.

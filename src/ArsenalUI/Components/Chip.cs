@@ -26,6 +26,9 @@ public sealed partial class ArFrame
         var mark = textSize.Y * 0.8f;
         var markSpace = selected ? mark + Px(Style.SpaceUnit) : 0f;
         var size = new Vector2((padX * 2f) + markSpace + textSize.X, height);
+
+        // A row of chips wraps onto the next line where the next one would pass the edge.
+        WrapIfNeeded(size.X);
         ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
 

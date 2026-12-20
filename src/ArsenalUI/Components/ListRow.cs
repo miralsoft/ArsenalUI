@@ -157,14 +157,17 @@ public sealed partial class ArFrame
         var edge = min.X + reach - pad;
         if (chevron > 0f)
         {
-            // Larger than a text mark and stronger on hover, moving a little towards where it leads.
-            var c = new Vector2(edge - (chevron * 0.5f) + (lit * Px(2f)), middle);
+            // At the row's right end, where the lit area ends; larger than a text mark and stronger
+            // on hover, moving a little towards where it leads. Trailing text and the count stay
+            // within reach of the text.
+            var rowEnd = min.X + width - pad;
+            var c = new Vector2(rowEnd - (chevron * 0.5f) + (lit * Px(2f)), middle);
             var w = chevron * 0.4f;
             var ink = hovered ? Style.AccentText : Style.TextSecondary;
             var stroke = MathF.Max(1f, Px(Style.LineWidth) * (hovered ? 2.2f : 1.7f));
             drawList.AddLine(c + new Vector2(-w * 0.5f, -w), c + new Vector2(w * 0.5f, 0f), ink, stroke);
             drawList.AddLine(c + new Vector2(w * 0.5f, 0f), c + new Vector2(-w * 0.5f, w), ink, stroke);
-            edge -= chevron + gap;
+            edge = MathF.Min(edge, rowEnd - chevron - gap);
         }
 
         if (countSize.X > 0f)

@@ -66,6 +66,10 @@ public sealed partial class ArFrame : IDisposable
     /// </summary>
     internal float AvailableWidth() => MathF.Max(1f, RightEdge() - ImGui.GetCursorScreenPos().X);
 
+    // The edges of the table cell whose content is drawn now; -1 outside one.
+    private float tableContentLeft;
+    private float tableContentRight = -1f;
+
     /// <summary>The right edge content may reach here: the window's, the open card's inner edge or the setting row's.</summary>
     internal float RightEdge()
     {
@@ -74,6 +78,11 @@ public sealed partial class ArFrame : IDisposable
         {
             var card = cards[cardDepth - 1];
             right = MathF.Min(right, card.Min.X + card.Width - Px(Style.CardPadding));
+        }
+
+        if (tableContentRight > 0f)
+        {
+            right = MathF.Min(right, tableContentRight);
         }
 
         if (settingOpen)
@@ -100,6 +109,11 @@ public sealed partial class ArFrame : IDisposable
             lineStart = cards[cardDepth - 1].Min.X + Px(Style.CardPadding);
         }
 
+        if (tableContentRight > 0f)
+        {
+            lineStart = tableContentLeft;
+        }
+
         if (x > lineStart + 1f && x + width > RightEdge())
         {
             ImGui.NewLine();
@@ -122,6 +136,8 @@ public sealed partial class ArFrame : IDisposable
         {
             EndCard();
         }
+
+        CloseSearchHeading();
 
         if (metricPushes > 0)
         {
@@ -150,11 +166,14 @@ public sealed partial class ArFrame : IDisposable
         Scale = ImGuiHelpers.GlobalScale * host.TextScale;
         Now = ImGui.GetTime();
         settingsQuery = string.Empty;
+        pendingFieldWidth = -1f;
         DeltaSeconds = ImGui.GetIO().DeltaTime;
         ReducedMotion = reducedMotion;
         cardDepth = 0;
         cardFloor = 0;
         cardOrdinal = 0;
+        headingOrdinal = 0;
+        openHeading = -1;
         settingsBlockDepth = 0;
         dependentIndent = 0f;
         tooltipDepth = 0;

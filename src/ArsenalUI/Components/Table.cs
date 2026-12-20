@@ -112,7 +112,7 @@ public readonly struct TableScope : IDisposable
     /// </summary>
     public TableCellScope CellContent() => frame?.TableContent() ?? default;
 
-    public void CellMuted(string text) => frame?.TableCell(text, frame.Style.TextMuted);
+    public void CellMuted(string text) => frame?.TableCell(text, frame.Style.TextMuted, full: text);
 
     /// <summary>The next cell: a compact state marker.</summary>
     public void CellBadge(string text, BadgeState state) => frame?.TableBadge(text, state);
@@ -132,6 +132,12 @@ public sealed partial class ArFrame
     private Vector2 tableRowMin;
     private bool tableRowDimmed;
     private float tableRowHeight;
+
+    // The height of the row drawn now, the tallest content of it so far, and by table and row the
+    // height each row's content needed last frame.
+    private float tableRowNow;
+    private float tableRowContent;
+    private readonly Dictionary<uint, float> tableRowGrown = [];
     private float tableCellPad;
     private bool tableInChild;
     private float[]? tableWeights;
@@ -278,6 +284,7 @@ public sealed partial class ArFrame
 
         tableColumns = columns;
         tableRows = 0;
+        tableRowNow = Px(Style.TableRowHeight);
         tableCell = columns.Count;
         tableRowHeight = Px(Style.TableRowHeight);
         tableInChild = bodyHeight > 0f;
@@ -301,9 +308,15 @@ public sealed partial class ArFrame
             return false;
         }
 
+        // A row as tall as its tallest content cell was last frame, at least the row height, so
+        // buttons that wrap inside a cell stay in it.
+        TableRowDone();
+        tableRowNow = MathF.Max(tableRowHeight, tableRowGrown.GetValueOrDefault((uint)HashCode.Combine(tableKey, tableRows)));
+        tableRowContent = 0f;
+
         var min = ImGui.GetCursorScreenPos();
         var width = tableWidth;
-        var size = new Vector2(width, tableRowHeight);
+        var size = new Vector2(width, tableRowNow);
         ImGui.PushID(tableRows++);
 
         // Controls in the cells take the pointer before the row, so a cell button is not a row click.
@@ -321,7 +334,7 @@ public sealed partial class ArFrame
 
         if (selected)
         {
-            drawList.AddRectFilled(min + new Vector2(0f, tableRowHeight * 0.2f), new Vector2(min.X + Px(3f), max.Y - (tableRowHeight * 0.2f)), Style.Accent.Fill);
+            drawList.AddRectFilled(min + new Vector2(0f, tableRowNow * 0.2f), new Vector2(min.X + Px(3f), max.Y - (tableRowNow * 0.2f)), Style.Accent.Fill);
         }
 
         var line = Px(Style.LineWidth);
@@ -335,7 +348,7 @@ public sealed partial class ArFrame
         if (pinned)
         {
             drawList.AddRectFilled(min, max, (Style.House.Fill & 0x00FFFFFFu) | 0x22000000u);
-            drawList.AddRectFilled(new Vector2(max.X - Px(3f), min.Y + (tableRowHeight * 0.2f)), new Vector2(max.X, max.Y - (tableRowHeight * 0.2f)), Style.House.Fill);
+            drawList.AddRectFilled(new Vector2(max.X - Px(3f), min.Y + (tableRowNow * 0.2f)), new Vector2(max.X, max.Y - (tableRowNow * 0.2f)), Style.House.Fill);
         }
 
         tableRowDimmed = dimmed;
@@ -365,7 +378,7 @@ public sealed partial class ArFrame
 
         var x = column.AlignRight ? cellMax.X - tableCellPad - textSize.X : cellMin.X + tableCellPad;
         drawList.PushClipRect(cellMin, cellMax - new Vector2(tableCellPad * 0.5f, 0f), true);
-        drawList.AddText(new Vector2(x, cellMin.Y + ((tableRowHeight - textSize.Y) * 0.5f)), tableRowDimmed ? Style.TextFaint : color ?? Style.Text, shown);
+        drawList.AddText(new Vector2(x, cellMin.Y + ((tableRowNow - textSize.Y) * 0.5f)), tableRowDimmed ? Style.TextFaint : color ?? Style.Text, shown);
         drawList.PopClipRect();
         if (cut && full is not null && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(cellMin, cellMax))
         {
@@ -386,10 +399,10 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         var lineHeight = ImGui.GetTextLineHeight();
         var room = cellMax.X - cellMin.X - (tableCellPad * 2f);
-        var lines = Math.Max(1, (int)((tableRowHeight - Px(Style.SpaceUnit)) / lineHeight));
+        var lines = Math.Max(1, (int)((tableRowNow - Px(Style.SpaceUnit)) / lineHeight));
         Span<char> buffer = stackalloc char[MaxStackText];
         ReadOnlySpan<char> rest = text;
-        var y = cellMin.Y + ((tableRowHeight - (lineHeight * Math.Min(lines, CountLines(text, room, lines)))) * 0.5f);
+        var y = cellMin.Y + ((tableRowNow - (lineHeight * Math.Min(lines, CountLines(text, room, lines)))) * 0.5f);
         var ink = tableRowDimmed ? Style.TextFaint : color ?? Style.Text;
         var cut = false;
         for (var line = 0; line < lines && !rest.IsEmpty; line++)
@@ -485,15 +498,17 @@ public sealed partial class ArFrame
 
     internal void TableBadge(string text, BadgeState state)
     {
-        if (!NextCell(out var cellMin, out _, out _))
+        if (!NextCell(out var cellMin, out var cellMax, out _))
         {
             return;
         }
 
         var after = ImGui.GetCursorScreenPos();
         var badgeHeight = ImGui.GetTextLineHeight() + Px(Style.SpaceUnit * 1.5f);
-        ImGui.SetCursorScreenPos(new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((tableRowHeight - badgeHeight) * 0.5f)));
+        ImGui.SetCursorScreenPos(new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((tableRowNow - badgeHeight) * 0.5f)));
+        ImGui.PushClipRect(cellMin, cellMax, true);
         Badge(text, state, compact: true);
+        ImGui.PopClipRect();
         TableNatural(ImGui.GetItemRectSize().X);
         ImGui.SetCursorScreenPos(after);
     }
@@ -510,6 +525,11 @@ public sealed partial class ArFrame
             ImGui.EndChild();
         }
 
+        TableRowDone();
+
+        // The table's own id scope, pushed in Table() around its header, rows and cells.
+        ImGui.PopID();
+
         // The widest cell of each column, for fitted columns next frame.
         if (!tableFitWidths.TryGetValue(tableKey, out var widths) || widths.Length != tableColumns.Count)
         {
@@ -524,6 +544,21 @@ public sealed partial class ArFrame
 
         tableColumns = null;
         tableInChild = false;
+    }
+
+    /// <summary>
+    /// The id of the cell drawn now, by its row and column, the same every frame, so a control in it
+    /// keeps its click from press to release and content keeps its measured height.
+    /// </summary>
+    internal int TableCellId() => (Math.Max(0, tableRows - 1) * MaxColumns) + Math.Max(0, tableCell - 1);
+
+    /// <summary>Keeps the height the row just drawn needed, for that row next frame.</summary>
+    private void TableRowDone()
+    {
+        if (tableRows > 0)
+        {
+            tableRowGrown[(uint)HashCode.Combine(tableKey, tableRows - 1)] = tableRowContent;
+        }
     }
 
     /// <summary>Notes the width the cell just drawn needs, its padding included, for a fitted column.</summary>
@@ -548,7 +583,7 @@ public sealed partial class ArFrame
         var i = tableCell++;
         column = tableColumns[i];
         cellMin = new Vector2(columnLeft[i], tableRowMin.Y);
-        cellMax = new Vector2(columnLeft[i + 1], tableRowMin.Y + tableRowHeight);
+        cellMax = new Vector2(columnLeft[i + 1], tableRowMin.Y + tableRowNow);
         return true;
     }
 
@@ -585,7 +620,16 @@ public sealed partial class ArFrame
             fixedTotal += sized[i];
         }
 
-        var shrink = fixedTotal > width ? width / fixedTotal : 1f;
+        // The stretching columns keep a minimum, the fitted and fixed ones shrink alike to leave it;
+        // their text is then cut with "..." and shown in full on hover, never drawn over the next.
+        var stretching = 0;
+        for (var i = 0; i < columns.Count; i++)
+        {
+            stretching += sized[i] < 0f ? 1 : 0;
+        }
+
+        var room = MathF.Max(0f, width - (stretching * Px(48f)));
+        var shrink = fixedTotal > room ? room / fixedTotal : 1f;
         tableFlexWidth = MathF.Max(0f, width - (fixedTotal * shrink));
         columnLeft[0] = left;
         for (var i = 0; i < columns.Count; i++)

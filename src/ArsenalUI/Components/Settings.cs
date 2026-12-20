@@ -285,7 +285,7 @@ public sealed partial class ArFrame
                     NewBadge();
                 }
 
-                NoteBody(note);
+                NoteBody(note, leading: true);
             }
         }
     }
@@ -329,7 +329,7 @@ public sealed partial class ArFrame
                         NewBadge();
                     }
 
-                    NoteBody(note);
+                    NoteBody(note, leading: true);
                 }
 
                 continue;
@@ -339,7 +339,7 @@ public sealed partial class ArFrame
             {
                 using (Card())
                 {
-                    NoteBody(note);
+                    NoteBody(note, leading: false);
                 }
             }
         }
@@ -359,16 +359,25 @@ public sealed partial class ArFrame
         return title;
     }
 
-    /// <summary>The body of a release note: its summary, its items and its grouped sections.</summary>
-    private void NoteBody(ReleaseNote note)
+    /// <summary>
+    /// The body of a release note: its summary, its items and its grouped sections. Without
+    /// <paramref name="leading"/> (a card with no heading, its version and date on the row that
+    /// opened it) it starts with its first part, with no space above it.
+    /// </summary>
+    private void NoteBody(ReleaseNote note, bool leading)
     {
+        var spaced = leading;
         if (note.Summary is { } summary)
         {
-            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+            NoteSpace(ref spaced);
             Paragraph(summary, Style.Text);
         }
 
-        ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+        if (note.Items.Count > 0)
+        {
+            NoteSpace(ref spaced);
+        }
+
         foreach (var item in note.Items)
         {
             NoteBullet(item);
@@ -377,7 +386,7 @@ public sealed partial class ArFrame
         // Grouped notes: a badge per kind, then its items.
         foreach (var section in note.Sections)
         {
-            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+            NoteSpace(ref spaced);
             var (label, state) = section.Kind switch
             {
                 ReleaseChange.Added => (host.Texts.NotesAdded, BadgeState.Ok),
@@ -392,6 +401,17 @@ public sealed partial class ArFrame
                 NoteBullet(item);
             }
         }
+    }
+
+    /// <summary>The space before a part of a note, left out before the first part of a card without a heading.</summary>
+    private void NoteSpace(ref bool spaced)
+    {
+        if (spaced)
+        {
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+        }
+
+        spaced = true;
     }
 
     /// <summary>One line of a release note: a diamond in the house colour and the wrapped text.</summary>

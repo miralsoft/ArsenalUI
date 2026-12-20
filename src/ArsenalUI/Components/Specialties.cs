@@ -43,7 +43,7 @@ public enum TileLayout
     Grid,
 }
 
-/// <summary>A stage of <see cref="ArFrame.StageTrack"/>.</summary>
+/// <summary>A stage of <see cref="ArFrame.StageTrack(string, IReadOnlyList{StageState}, StageTrackOptions)"/>.</summary>
 public enum StageState
 {
     /// <summary>Not reached.</summary>
@@ -422,71 +422,6 @@ public sealed partial class ArFrame
         {
             DrawIcon(drawList, glyph, min + new Vector2(side * 0.5f), Style.Title);
         }
-    }
-
-    /// <summary>
-    /// Numbered stages joined by a line, for example the steps of a relic: held is filled in the
-    /// house colour, ticked is a ring with a tick, missing is a grey ring; the name on hover.
-    /// </summary>
-    /// <returns>The stage clicked this frame, or -1.</returns>
-    public int StageTrack(string id, IReadOnlyList<StageState> stages, IReadOnlyList<string>? names = null, float size = 26f)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-        ArgumentNullException.ThrowIfNull(stages);
-        ThrowIfClosed();
-        var side = Px(size);
-        var gap = Px(Style.SpaceUnit * 3f);
-        var lineHeight = MathF.Max(ControlHeight, side);
-        CentreOnLine(lineHeight);
-        var origin = ImGui.GetCursorScreenPos();
-        var min = origin + new Vector2(0f, MathF.Round((lineHeight - side) * 0.5f));
-        var drawList = ImGui.GetWindowDrawList();
-        var clicked = -1;
-        Span<char> number = stackalloc char[4];
-        ImGui.PushID(id);
-        for (var i = 0; i < stages.Count; i++)
-        {
-            var center = min + new Vector2((i * (side + gap)) + (side * 0.5f), side * 0.5f);
-            if (i > 0)
-            {
-                var done = stages[i - 1] != StageState.Missing && stages[i] != StageState.Missing;
-                drawList.AddLine(center - new Vector2(side + gap - (side * 0.5f), 0f), center - new Vector2(side * 0.5f, 0f), done ? Style.House.Fill : Style.Edge, Px(2f));
-            }
-
-            ImGui.SetCursorScreenPos(center - new Vector2(side * 0.5f));
-            ImGui.PushID(i);
-            if (Clickable("##stage", new Vector2(side)))
-            {
-                clicked = i;
-            }
-
-            var hovered = ImGui.IsItemHovered();
-            ImGui.PopID();
-            var r = (side * 0.5f) - Px(1f);
-            StageMark(drawList, stages[i], center, r);
-
-            if (hovered)
-            {
-                drawList.AddCircle(center, r + Px(2f), Style.HouseText, 24, Px(1.5f));
-                if (names is not null && i < names.Count)
-                {
-                    ShowTooltip(names[i]);
-                }
-            }
-
-            if (stages[i] != StageState.Ticked)
-            {
-                (i + 1).TryFormat(number, out var written, provider: CultureInfo.InvariantCulture);
-                using var font = Font(FontRole.Small);
-                var textSize = ImGui.CalcTextSize(number[..written]);
-                drawList.AddText(center - (textSize * 0.5f), stages[i] == StageState.Held ? Style.House.Text : Style.TextMuted, number[..written]);
-            }
-        }
-
-        ImGui.PopID();
-        ImGui.SetCursorScreenPos(origin);
-        ImGui.Dummy(new Vector2(MathF.Max(0f, (stages.Count * (side + gap)) - gap), lineHeight));
-        return clicked;
     }
 
     /// <summary>

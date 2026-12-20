@@ -35,7 +35,8 @@ public sealed partial class ArFrame
     /// Draws <paramref name="text"/> wrapped at <paramref name="room"/>: broken at spaces and after
     /// hyphens, never inside a word while one of those allows a break; a single word wider than the
     /// line cut with "..." rather than broken into letters, the full text then shown on hover when
-    /// <paramref name="full"/> is given; a separator " · " at a break dropped, so no line ends in it.
+    /// <paramref name="full"/> is given; a separator " · " at a break dropped, so no line ends in it. A no-break space
+    /// (U+00A0) never breaks, for "iLvl 780"; the library's fonts draw it as a space.
     /// Returns the size drawn.
     /// </summary>
     internal Vector2 DrawWrapped(ImDrawListPtr drawList, Vector2 at, uint color, ReadOnlySpan<char> text, float room, string? full = null)
