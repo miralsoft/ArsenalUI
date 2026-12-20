@@ -268,6 +268,9 @@ public abstract partial class ArsenalWindow : Window
     // How far the content reached past the view sideways last frame, for its scrollbar.
     internal float ContentOverflowX { get; set; }
 
+    // Whether the content area offers a sideways scrollbar, switched with a margin each way.
+    internal bool SidewaysScroll { get; set; }
+
     internal float LastWidth { get; set; }
 }
 

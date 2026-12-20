@@ -149,6 +149,13 @@ under Changed).
 
 ### Fixed
 
+- The page jumped by a few pixels every frame when its content was just about as wide as the view:
+  the sideways scrollbar of preview 8 switched on and off from frame to frame. It now switches with
+  a margin each way.
+- `Table` is never wider than the room it has (an indent or a narrow column); it took the item
+  width and ran past a card's edge.
+- `Beside` keeps its block on whole pixels and changes its remembered height only by a real
+  change, so a block never shimmers by a fraction of a pixel.
 - The game crashed when a window's title text was switched off (preview 9): an empty text from an
   empty `stackalloc` reached ImGui as NULL through Dalamud's bindings. Every text the library
   measures or draws now goes through one safe layer that never hands ImGui an empty span, and a

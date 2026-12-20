@@ -828,3 +828,10 @@ Each entry: date, decision, short rationale.
   a direct call (UI-08). Rejected: try/catch around drawing as the protection: an access violation
   in native code ends the process before any .NET handler runs; the error page (item 63) covers
   managed exceptions only.
+- (2026-12-20) The owner saw lines shake by a few pixels and the narrow demos look misplaced
+  (preview 10). Causes: the sideways scrollbar of item 61 switched on and off each frame (its height
+  changes the view, the page jumped), and a table under an indent took the full item width and ran
+  past its card, which made the overflow in the first place. Fixed with a margin each way for the
+  scrollbar, tables bounded by the room they have, and `Beside` on whole pixels. The gallery's
+  narrow-column demos now stand in a real narrow table column with the explanation beside them,
+  instead of an indented strip at the right edge that read as a layout fault.

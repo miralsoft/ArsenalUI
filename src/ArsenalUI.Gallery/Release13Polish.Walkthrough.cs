@@ -16,6 +16,12 @@ internal sealed partial class Release13Polish
 
     private static readonly StageState[] RelicStages = MakeRelicStages();
 
+    private static readonly TableColumn[] TrackColumns =
+    [
+        new("Narrow column") { Width = 300f, Sortable = false },
+        new("What it shows", 1f) { Sortable = false },
+    ];
+
     private static readonly TableColumn[] Plans =
     [
         new("Piece") { Fit = true, Sortable = false },
@@ -71,15 +77,17 @@ internal sealed partial class Release13Polish
             ar.Caption("The source chips of a picker wrap inside its popup.");
 
             ar.Space(Spacing.Section);
-            var narrow = MathF.Max(0f, ImGui.GetContentRegionAvail().X - ar.Px(330f));
-            ImGui.Indent(narrow);
-            ar.StageTrack("##relic13", RelicStages, new StageTrackOptions { Collapse = true });
-            ar.StageTrack("##relic13-full", RelicStages);
-            ImGui.Unindent(narrow);
-            ar.Caption("Sixteen stages in a short room: shorter lines, the done ones collapsed (click to open), smaller stages, and the track alone scrolls.");
+            using (var table = ar.Table("narrow-tracks13", TrackColumns, ref narrowSort, ref narrowAscending))
+            {
+                NarrowRow(ar, table, "With Collapse: the done stages as one element; a click opens the full track.", () => ar.StageTrack("##relic13", RelicStages, new StageTrackOptions { Collapse = true }));
+                NarrowRow(ar, table, "Without: shorter lines, smaller stages, and then the track alone scrolls.", () => ar.StageTrack("##relic13-full", RelicStages));
+                NarrowRow(ar, table, "A long link wraps like other text, its lines under its first letter, one hover over all of them.", () => ar.Link("Next stage: Phantomschwert Penumbrae + Phantom-Drachenschild Penumbrae"));
+            }
+
+            ar.Caption("Sixteen stages and a long link in a short room.");
 
             ar.Space(Spacing.Section);
-            ImGui.Indent(narrow);
+            ImGui.PushItemWidth(ar.Px(360f));
             using (var table = ar.Table("plans13", Plans, ref planSort, ref planAscending))
             {
                 for (var i = 0; i < 2; i++)
@@ -99,14 +107,8 @@ internal sealed partial class Release13Polish
                 }
             }
 
-            ImGui.Unindent(narrow);
+            ImGui.PopItemWidth();
             ar.Caption("In a narrow table a fitted column cuts its text, and the buttons of a cell wrap inside it, the row grows, and they react to a click.");
-
-            ar.Space(Spacing.Section);
-            ImGui.Indent(narrow);
-            ar.Link("Next stage: Phantomschwert Penumbrae + Phantom-Drachenschild Penumbrae");
-            ImGui.Unindent(narrow);
-            ar.Caption("A long link wraps like other text, its lines under its first letter, one hover over all of them.");
 
             ar.Space(Spacing.Section);
             if (ar.Button("Throw an error on this page", ButtonKind.Text))
