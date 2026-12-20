@@ -35,6 +35,21 @@ public sealed partial class ArFrame
         }
     }
 
+    /// <summary>
+    /// Claims an inline item on the row's centre line: as tall as a control, or as its content when
+    /// that is taller, centred on a taller item before it on the line, so buttons, fields and this
+    /// item share one centre whichever comes first. Returns where the content of
+    /// <paramref name="content"/> starts.
+    /// </summary>
+    internal Vector2 LineBox(Vector2 content)
+    {
+        var height = MathF.Max(ControlHeight, content.Y);
+        CentreOnLine(height);
+        var min = ImGui.GetCursorScreenPos();
+        ImGui.Dummy(new Vector2(content.X, height));
+        return min + new Vector2(0f, MathF.Round((height - content.Y) * 0.5f));
+    }
+
     /// <summary>Shows the hand cursor while the last item is hovered, for a clickable item placed another way.</summary>
     internal static void HandOnHover()
     {

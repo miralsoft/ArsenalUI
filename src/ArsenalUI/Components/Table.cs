@@ -577,11 +577,13 @@ public readonly struct TableCellScope : IDisposable
 {
     private readonly ArFrame? frame;
     private readonly Vector2 after;
+    private readonly uint key;
 
-    internal TableCellScope(ArFrame frame, Vector2 after)
+    internal TableCellScope(ArFrame frame, Vector2 after, uint key)
     {
         this.frame = frame;
         this.after = after;
+        this.key = key;
     }
 
     /// <inheritdoc />
@@ -589,7 +591,7 @@ public readonly struct TableCellScope : IDisposable
     {
         if (frame is not null)
         {
-            ArFrame.EndTableContent(after);
+            frame.EndTableContent(after, key);
         }
     }
 }

@@ -421,7 +421,10 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var side = Px(size);
         var gap = Px(Style.SpaceUnit * 3f);
-        var min = ImGui.GetCursorScreenPos();
+        var lineHeight = MathF.Max(ControlHeight, side);
+        CentreOnLine(lineHeight);
+        var origin = ImGui.GetCursorScreenPos();
+        var min = origin + new Vector2(0f, MathF.Round((lineHeight - side) * 0.5f));
         var drawList = ImGui.GetWindowDrawList();
         var clicked = -1;
         Span<char> number = stackalloc char[4];
@@ -483,8 +486,8 @@ public sealed partial class ArFrame
         }
 
         ImGui.PopID();
-        ImGui.SetCursorScreenPos(min);
-        ImGui.Dummy(new Vector2(MathF.Max(0f, (stages.Count * (side + gap)) - gap), side));
+        ImGui.SetCursorScreenPos(origin);
+        ImGui.Dummy(new Vector2(MathF.Max(0f, (stages.Count * (side + gap)) - gap), lineHeight));
         return clicked;
     }
 

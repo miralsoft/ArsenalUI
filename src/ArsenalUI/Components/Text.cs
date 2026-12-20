@@ -152,11 +152,14 @@ public sealed partial class ArFrame
             return;
         }
 
-        ImGui.PushStyleColor(ImGuiCol.Text, color ?? Style.TextSecondary);
-        ImGui.PushTextWrapPos(ReadableWrap());
-        ImGui.TextUnformatted(text);
-        ImGui.PopTextWrapPos();
-        ImGui.PopStyleColor();
+        // Drawn into the draw list and held by a dummy, so the block can be centred on a taller item
+        // before it on the line, such as a game icon.
+        var wrap = MathF.Max(Px(40f), MathF.Min(AvailableWidth(), ReadableLine));
+        var size = ImGui.CalcTextSize(text, false, wrap);
+        CentreOnLine(size.Y);
+        var min = ImGui.GetCursorScreenPos();
+        ImGui.Dummy(size);
+        ImGui.GetWindowDrawList().AddText(ImGui.GetFont(), ImGui.GetFontSize(), min, color ?? Style.TextSecondary, text, wrap);
     }
 
     /// <summary>
@@ -186,6 +189,7 @@ public sealed partial class ArFrame
             return wrapped;
         }
 
+        CentreOnLine(size.Y);
         var min = ImGui.GetCursorScreenPos();
         ImGui.Dummy(size);
         ImGui.GetWindowDrawList().AddText(min, color, shown);

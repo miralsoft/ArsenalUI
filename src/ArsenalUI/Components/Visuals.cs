@@ -477,8 +477,7 @@ public sealed partial class ArFrame
         var lineHeight = ImGui.GetTextLineHeight();
         var dot = lineHeight * 0.55f;
         var labelWidth = label is null ? 0f : ImGui.CalcTextSize(label).X + Px(Style.SpaceUnit * 2f);
-        var min = ImGui.GetCursorScreenPos();
-        ImGui.Dummy(new Vector2(dot + Px(4f) + labelWidth, lineHeight));
+        var min = LineBox(new Vector2(dot + Px(4f) + labelWidth, lineHeight));
         var drawList = ImGui.GetWindowDrawList();
         var center = min + new Vector2((dot * 0.5f) + Px(2f), lineHeight * 0.5f);
         var r = dot * 0.5f;

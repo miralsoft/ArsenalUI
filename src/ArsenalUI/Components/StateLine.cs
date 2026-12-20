@@ -25,6 +25,12 @@ public sealed partial class ArFrame
         var lineHeight = ImGui.GetTextLineHeight();
         var mark = lineHeight * 0.85f;
         var gap = Px(Style.SpaceUnit * 2f);
+
+        // Wrapped at a readable width, and the whole block centred on a taller item before it on
+        // the line, such as a game icon.
+        var wrap = MathF.Max(Px(40f), MathF.Min(AvailableWidth(), ReadableLine) - mark - gap);
+        var textSize = ImGui.CalcTextSize(text, false, wrap);
+        CentreOnLine(MathF.Max(lineHeight, textSize.Y));
         var min = ImGui.GetCursorScreenPos();
         var drawList = ImGui.GetWindowDrawList();
         var colors = state switch
@@ -62,9 +68,7 @@ public sealed partial class ArFrame
                 break;
         }
 
-        ImGui.SetCursorScreenPos(min + new Vector2(mark + gap, 0f));
-        ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + MathF.Min(AvailableWidth(), ReadableLine));
-        ImGui.TextUnformatted(text);
-        ImGui.PopTextWrapPos();
+        ImGui.Dummy(new Vector2(mark + gap + textSize.X, MathF.Max(lineHeight, textSize.Y)));
+        drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), min + new Vector2(mark + gap, 0f), Style.Text, text, wrap);
     }
 }
