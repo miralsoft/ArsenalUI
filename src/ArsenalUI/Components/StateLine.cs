@@ -33,40 +33,13 @@ public sealed partial class ArFrame
         CentreOnLine(MathF.Max(lineHeight, textSize.Y));
         var min = ImGui.GetCursorScreenPos();
         var drawList = ImGui.GetWindowDrawList();
-        var colors = state switch
-        {
-            BadgeState.Ok => Style.Ok,
-            BadgeState.Wait or BadgeState.Partly => Style.Wait,
-            BadgeState.Miss => Style.Miss,
-            BadgeState.Danger => Style.Danger,
-            _ => Style.Neutral,
-        };
+        var colors = StateColors(state);
 
         // The icon in the state's own text colour; "not yet" in the muted text colour, never red.
-        var ink = state == BadgeState.Neutral ? Style.TextMuted : colors.Text;
+        var ink = state is BadgeState.Neutral or BadgeState.Best ? Style.TextMuted : colors.Text;
         var markMin = min + new Vector2(0f, (lineHeight - mark) * 0.5f);
         var thickness = MathF.Max(1f, Px(1.6f));
-        switch (state)
-        {
-            case BadgeState.Ok:
-                Glyphs.Check(drawList, markMin, mark, ink, thickness);
-                break;
-            case BadgeState.Wait:
-                Glyphs.Clock(drawList, markMin, mark, ink, thickness * 0.85f);
-                break;
-            case BadgeState.Partly:
-                Glyphs.HalfDiamond(drawList, markMin, mark, ink, thickness);
-                break;
-            case BadgeState.Miss:
-                Glyphs.Cross(drawList, markMin, mark, ink, thickness);
-                break;
-            case BadgeState.Danger:
-                Glyphs.Exclamation(drawList, markMin, mark, ink, thickness);
-                break;
-            default:
-                Glyphs.Diamond(drawList, markMin, mark, ink, filled: false, thickness);
-                break;
-        }
+        Glyphs.State(drawList, state, markMin, mark, ink, thickness);
 
         ImGui.Dummy(new Vector2(mark + gap + textSize.X, MathF.Max(lineHeight, textSize.Y)));
         drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), min + new Vector2(mark + gap, 0f), Style.Text, text, wrap);

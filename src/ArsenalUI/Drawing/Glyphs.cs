@@ -9,6 +9,51 @@ namespace ArsenalUI.Drawing;
 /// </summary>
 internal static class Glyphs
 {
+    /// <summary>The glyph of a state, the same in badges, state lines, gear marks and legends.</summary>
+    public static void State(ImDrawListPtr drawList, BadgeState state, Vector2 min, float size, uint color, float thickness)
+    {
+        switch (state)
+        {
+            case BadgeState.Ok:
+                Check(drawList, min, size, color, thickness);
+                break;
+            case BadgeState.Wait:
+                Clock(drawList, min, size, color, thickness * 0.85f);
+                break;
+            case BadgeState.Partly:
+                HalfDiamond(drawList, min, size, color, thickness);
+                break;
+            case BadgeState.Miss:
+                Cross(drawList, min, size, color, thickness);
+                break;
+            case BadgeState.Danger:
+                Exclamation(drawList, min, size, color, thickness);
+                break;
+            case BadgeState.Owned:
+                Box(drawList, min, size, color, thickness);
+                break;
+            case BadgeState.Best:
+                Dash(drawList, min, size, color, thickness);
+                break;
+            default:
+                Diamond(drawList, min, size, color, filled: false, thickness);
+                break;
+        }
+    }
+
+    /// <summary>An outlined box: owned, not in use.</summary>
+    public static void Box(ImDrawListPtr drawList, Vector2 min, float size, uint color, float thickness)
+    {
+        var inset = size * 0.18f;
+        drawList.AddRect(min + new Vector2(inset), min + new Vector2(size - inset), color, size * 0.08f, ImDrawFlags.None, thickness);
+    }
+
+    /// <summary>A dash: already the best, nothing to do.</summary>
+    public static void Dash(ImDrawListPtr drawList, Vector2 min, float size, uint color, float thickness)
+    {
+        drawList.AddLine(min + new Vector2(size * 0.2f, size * 0.5f), min + new Vector2(size * 0.8f, size * 0.5f), color, thickness * 1.2f);
+    }
+
     /// <summary>A tick inside the square of side <paramref name="size"/> at <paramref name="min"/>.</summary>
     public static void Check(ImDrawListPtr drawList, Vector2 min, float size, uint color, float thickness)
     {

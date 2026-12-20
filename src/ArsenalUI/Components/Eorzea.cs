@@ -510,14 +510,7 @@ public sealed partial class ArFrame
             return;
         }
 
-        var colors = state switch
-        {
-            BadgeState.Ok => Style.Ok,
-            BadgeState.Wait or BadgeState.Partly => Style.Wait,
-            BadgeState.Miss => Style.Miss,
-            BadgeState.Danger => Style.Danger,
-            _ => Style.Neutral,
-        };
+        var colors = StateColors(state);
         var side = icon * 0.45f;
         var at = min + new Vector2(icon - (side * 0.8f), icon - (side * 0.8f));
         drawList.AddCircleFilled(at + new Vector2(side * 0.5f), side * 0.55f, colors.Fill);
@@ -525,27 +518,7 @@ public sealed partial class ArFrame
         var glyph = at + new Vector2(side * 0.15f);
         var mark = side * 0.7f;
         var thickness = MathF.Max(1f, Px(1.5f));
-        switch (state)
-        {
-            case BadgeState.Ok:
-                Glyphs.Check(drawList, glyph, mark, colors.Text, thickness);
-                break;
-            case BadgeState.Wait:
-                Glyphs.Clock(drawList, glyph, mark, colors.Text, thickness);
-                break;
-            case BadgeState.Partly:
-                Glyphs.HalfDiamond(drawList, glyph, mark, colors.Text, thickness);
-                break;
-            case BadgeState.Miss:
-                Glyphs.Cross(drawList, glyph, mark, colors.Text, thickness);
-                break;
-            case BadgeState.Danger:
-                Glyphs.Exclamation(drawList, glyph, mark, colors.Text, thickness);
-                break;
-            default:
-                Glyphs.Diamond(drawList, glyph, mark, colors.Text, filled: false, thickness);
-                break;
-        }
+        Glyphs.State(drawList, state, glyph, mark, colors.Text, thickness);
     }
 
     private void GearTooltip(string slotName, string what)
