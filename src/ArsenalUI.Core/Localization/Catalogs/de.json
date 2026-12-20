@@ -181,7 +181,7 @@
   "launcher.open": "Öffnen",
   "launcher.lock": "Position sperren",
   "launcher.hiddenNotice": "Symbol ausgeblendet. Zurückholen in den Einstellungen des Plugins oder über die Server-Info-Leiste.",
-  "launcher.settingShow": "Launcher-Symbol",
+  "launcher.settingShow": "Starter-Symbol",
   "launcher.settingShowHelp": "Das Symbol des Plugins auf dem Bildschirm: Ein Klick öffnet das Plugin, ein Rechtsklick bietet mehr.",
   "launcher.settingPosition": "Position",
   "picker.keepAccent": "Akzentfarbe des Plugins behalten",
