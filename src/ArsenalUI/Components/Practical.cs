@@ -444,7 +444,12 @@ public sealed partial class ArFrame
 
         var after = ImGui.GetCursorScreenPos();
         var lineHeight = ImGui.GetTextLineHeight();
-        var size = new Vector2(ImGui.CalcTextSize(label).X + Px(Style.SpaceUnit * 4f), lineHeight + Px(Style.SpaceUnit * 1.5f));
+
+        // A label wider than the cell is cut with "..." and shown in full on hover.
+        Span<char> buffer = stackalloc char[MaxStackText];
+        var room = cellMax.X - cellMin.X - (tableCellPad * 2f) - Px(Style.SpaceUnit * 4f);
+        var cut = Ellipsize(Label.Visible(label), MathF.Max(Px(8f), room), buffer, out var shown);
+        var size = new Vector2(ImGui.CalcTextSize(shown).X + Px(Style.SpaceUnit * 4f), lineHeight + Px(Style.SpaceUnit * 1.5f));
         var at = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y - size.Y) * 0.5f));
         ImGui.PushClipRect(cellMin, cellMax, true);
         ImGui.SetCursorScreenPos(at);
@@ -453,8 +458,13 @@ public sealed partial class ArFrame
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         var drawList = ImGui.GetWindowDrawList();
+        if (cut && hovered)
+        {
+            ShowTooltip(Label.Visible(label));
+        }
+
         painter.Surface(drawList, at, at + size, Style.Shape, CornersFor(Style.ButtonCorner * 0.7f), hovered ? Style.AccentHover : Style.AccentSoft, Style.AccentLine, Px(1f));
-        drawList.AddText(at + new Vector2(Px(Style.SpaceUnit * 2f), (size.Y - lineHeight) * 0.5f), hovered ? Style.Accent.Text : Style.AccentText, Label.Visible(label));
+        drawList.AddText(at + new Vector2(Px(Style.SpaceUnit * 2f), (size.Y - lineHeight) * 0.5f), hovered ? Style.Accent.Text : Style.AccentText, shown);
         ImGui.PopClipRect();
         ImGui.SetCursorScreenPos(after);
         return clicked;

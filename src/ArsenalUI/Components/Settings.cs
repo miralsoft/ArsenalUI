@@ -81,6 +81,13 @@ public sealed partial class ArFrame
         // Measured at the parent's column, so a child row keeps its control and its rule there.
         ImGui.SetCursorScreenPos(settingMin);
         settingWidth = ImGui.CalcItemWidth();
+        if (settingWidth < Px(120f))
+        {
+            // An item width left tiny by what came before (seen in a hidden card while searching):
+            // the room the row has instead, so the row lays out as it would without the search.
+            settingWidth = MathF.Max(settingWidth, AvailableWidth());
+        }
+
         var pad = Px(Style.SpaceUnit * 3f);
         var textWidth = settingWidth * 0.58f;
         if (wideControl)
@@ -91,7 +98,8 @@ public sealed partial class ArFrame
                 name += Px(Style.SpaceUnit * 2f) + ImGui.GetTextLineHeight();
             }
 
-            textWidth = Math.Clamp(name, Px(120f), textWidth);
+            // Never a minimum above the maximum, whatever the width: Math.Clamp would throw.
+            textWidth = Math.Clamp(name, MathF.Min(Px(120f), textWidth), textWidth);
         }
 
         var controlLeft = settingMin.X + textWidth + Px(Style.Gap);

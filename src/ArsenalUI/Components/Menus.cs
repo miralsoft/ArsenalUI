@@ -136,9 +136,19 @@ public sealed partial class ArFrame
                 x += lineHeight + Px(Style.SpaceUnit * 2f);
             }
 
-            Span<char> upper = stackalloc char[Math.Min(title.Length, MaxStackText)];
-            title.AsSpan(0, upper.Length).ToUpperInvariant(upper);
-            drawList.AddText(new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), Style.TextMuted, upper);
+            // One line: the first line of the title, cut with "..." where the menu is narrower.
+            var first = title.AsSpan();
+            var newline = first.IndexOfAny('\r', '\n');
+            if (newline >= 0)
+            {
+                first = first[..newline];
+            }
+
+            Span<char> upper = stackalloc char[Math.Min(first.Length, MaxStackText)];
+            first[..upper.Length].ToUpperInvariant(upper);
+            Span<char> cut = stackalloc char[MaxStackText];
+            Ellipsize(upper, MathF.Max(Px(20f), min.X + width - Px(Style.SpaceUnit * 3f) - x), cut, out var shown);
+            drawList.AddText(new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), Style.TextMuted, shown);
         }
 
         MenuSeparator();

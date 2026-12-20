@@ -209,10 +209,7 @@ public sealed partial class ArFrame
             own.Click();
         }
 
-        if (hovered)
-        {
-            HoverTooltip(own.Tooltip);
-        }
+        // Its tooltip is shown once, by TitleBarButton.
 
         var color = own.Attention ? Style.HouseText : (hovered ? Style.Text : Style.TextMuted);
         DrawIcon(drawList, own.Icon, min + new Vector2(button * 0.5f), color);
@@ -518,7 +515,10 @@ public sealed partial class ArFrame
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.Gap * 1.5f), Px(Style.Gap * 1.25f)));
         // Content wider than the view, a row of stage circles or a long table, gets a horizontal
         // scrollbar like the vertical one rather than scrolling sideways unseen.
-        var open = ImGui.BeginChild("##content", Vector2.Max(contentMax - min, Vector2.One), false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.HorizontalScrollbar);
+        // Only where the content was clearly wider last frame: a few pixels over, as when the
+        // vertical scrollbar takes its width, are clipped rather than scrolled sideways.
+        var sideways = window.ContentOverflowX > ImGui.GetStyle().ScrollbarSize + Px(2f);
+        var open = ImGui.BeginChild("##content", Vector2.Max(contentMax - min, Vector2.One), false, ImGuiWindowFlags.AlwaysUseWindowPadding | (sideways ? ImGuiWindowFlags.HorizontalScrollbar : ImGuiWindowFlags.None));
         ImGui.PopStyleVar();
         ImGui.PopStyleColor();
         if (open)
@@ -537,6 +537,8 @@ public sealed partial class ArFrame
             window.DrawContent(this);
             ImGui.PopItemWidth();
             ImGui.PopStyleVar();
+
+            window.ContentOverflowX = ImGui.GetScrollMaxX();
 
             // The height the content used, for a window whose height follows it.
             window.FittedHeight = outerHeight - childHeight + ImGui.GetCursorPosY() + Px(Style.Gap * 1.25f);
