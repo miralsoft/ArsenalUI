@@ -172,7 +172,7 @@ public sealed partial class ArFrame
     private int gridRightClicked = -1;
 
     /// <summary>The grid; <paramref name="fit"/> lets it shrink to a narrow page, never in a tooltip.</summary>
-    private int InventoryGridCore(string id, IReadOnlyList<InventorySlot?> slots, int columns, string? highlight, float cell, ReadOnlySpan<int> marks, bool fit)
+    private int InventoryGridCore(string id, IReadOnlyList<InventorySlot?> slots, int columns, string? highlight, float cell, ReadOnlySpan<int> marks, bool fit, int minRows = 0)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(slots);
@@ -189,7 +189,8 @@ public sealed partial class ArFrame
         }
 
         side = MathF.Max(side, Px(fit ? 32f : 20f));
-        var rows = (slots.Count + columns - 1) / columns;
+        // At least minRows rows, the missing ones empty, so a short bag fills the raster beside it.
+        var rows = Math.Max(minRows, (slots.Count + columns - 1) / columns);
         var min = ImGui.GetCursorScreenPos();
         ImGui.InvisibleButton(id, new Vector2((columns * (side + gap)) - gap, MathF.Max(1f, (rows * (side + gap)) - gap)));
         var hovered = ImGui.IsItemHovered();
@@ -206,12 +207,12 @@ public sealed partial class ArFrame
         // rounded corners and a light edge on top, the count large and outlined in the slot's corner.
         var rounding = side * 0.14f;
         var small = side < Px(34f);
-        for (var i = 0; i < slots.Count; i++)
+        for (var i = 0; i < rows * columns; i++)
         {
             var at = min + new Vector2((i % columns) * (side + gap), (i / columns) * (side + gap));
             var max = at + new Vector2(side);
             var over = hovered && mouse.X >= at.X && mouse.X < max.X && mouse.Y >= at.Y && mouse.Y < max.Y;
-            if (slots[i] is not { } slot)
+            if ((i < slots.Count ? slots[i] : null) is not { } slot)
             {
                 drawList.AddRectFilled(at, max, Style.Field, rounding);
                 drawList.AddLine(at + new Vector2(rounding, Px(1f)), new Vector2(max.X - rounding, at.Y + Px(1f)), PackedColor.Fade(0xFF000000u, 0.35f), Px(1.5f));

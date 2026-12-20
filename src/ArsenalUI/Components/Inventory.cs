@@ -159,7 +159,7 @@ public sealed partial class ArFrame
         switch (page)
         {
             case KeyItemsPage when options.KeyItems is { } keyItems:
-                InventoryBagGrid(keyItems, InventoryHit.KeyItems, cell, options, ref clicked);
+                InventoryBagGrid(keyItems, InventoryHit.KeyItems, cell, options, ref clicked, BagRows(bags[0]));
                 break;
             case CrystalsPage when options.Crystals is { } crystals:
                 CrystalTable(crystals, cell);
@@ -168,7 +168,7 @@ public sealed partial class ArFrame
                 ImGui.BeginGroup();
                 if (options.KeyItems is { } keys)
                 {
-                    InventoryBagGrid(keys, InventoryHit.KeyItems, cell, options, ref clicked);
+                    InventoryBagGrid(keys, InventoryHit.KeyItems, cell, options, ref clicked, BagRows(bags[0]));
                 }
 
                 ImGui.EndGroup();
@@ -304,8 +304,11 @@ public sealed partial class ArFrame
         }
     }
 
-    /// <summary>One bag as the game draws it, with its marks; records a click and a right-click.</summary>
-    private void InventoryBagGrid(InventoryBag bag, int index, float cell, InventoryOptions options, ref InventoryHit? clicked)
+    /// <summary>The rows of a bag as the game shows it.</summary>
+    private static int BagRows(InventoryBag bag) => (bag.Slots.Count + Math.Max(1, bag.Columns) - 1) / Math.Max(1, bag.Columns);
+
+    /// <summary>One bag as the game draws it, filled with empty rows up to minRows so it keeps the raster of the bags.</summary>
+    private void InventoryBagGrid(InventoryBag bag, int index, float cell, InventoryOptions options, ref InventoryHit? clicked, int minRows = 0)
     {
         Span<int> marks = stackalloc int[64];
         var count = 0;
@@ -321,7 +324,7 @@ public sealed partial class ArFrame
         }
 
         ImGui.PushID(index);
-        var hit = InventoryGridCore("##bag", bag.Slots, bag.Columns, options.Highlight, cell, marks[..count], fit: false);
+        var hit = InventoryGridCore("##bag", bag.Slots, bag.Columns, options.Highlight, cell, marks[..count], fit: false, minRows);
         ImGui.PopID();
         if (hit >= 0)
         {
@@ -344,13 +347,17 @@ public sealed partial class ArFrame
     {
         var side = Px(cell);
         var gap = Px(3f);
-        var box = new Vector2(MathF.Round(side * 1.7f), side);
-        var rounding = side * 0.14f;
+        // Rows on the slots' raster, so the table lines up with the bags beside it, but lighter:
+        // the icons and the count tiles smaller than a slot and centred in its row.
+        var icon = MathF.Round(side * 0.72f);
+        var inset = (side - icon) * 0.5f;
+        var box = new Vector2(MathF.Round(side * 1.35f), icon);
+        var rounding = icon * 0.2f;
         var rows = Math.Min(6, crystals.Count / 3);
         var min = ImGui.GetCursorScreenPos();
         ImGui.Dummy(new Vector2(side + gap + (3 * (box.X + gap)) - gap, ((rows + 1) * (side + gap)) - gap));
         var drawList = ImGui.GetWindowDrawList();
-        var fontSize = MathF.Min(ImGui.GetFontSize(), side * 0.42f);
+        var fontSize = MathF.Min(ImGui.GetFontSize(), icon * 0.55f);
         var scale = fontSize / ImGui.GetFontSize();
         Span<char> text = stackalloc char[12];
 
@@ -360,7 +367,7 @@ public sealed partial class ArFrame
             var head = new Vector2(min.X + side + gap + (c * (box.X + gap)) + ((box.X - side) * 0.5f), min.Y);
             if (crystals[c] is { } first && TryGameIcon(first.IconId, true, out var handle))
             {
-                drawList.AddImageRounded(handle, head, head + new Vector2(side), Vector2.Zero, Vector2.One, 0xFFFFFFFFu, rounding);
+                drawList.AddImageRounded(handle, head + new Vector2(inset), head + new Vector2(inset + icon), Vector2.Zero, Vector2.One, 0xFFFFFFFFu, rounding);
             }
         }
 
@@ -369,12 +376,12 @@ public sealed partial class ArFrame
             var y = min.Y + ((r + 1) * (side + gap));
             if (crystals[r * 3] is { } shard && TryGameIcon(shard.IconId, true, out var rowIcon))
             {
-                drawList.AddImageRounded(rowIcon, new Vector2(min.X, y), new Vector2(min.X + side, y + side), Vector2.Zero, Vector2.One, 0xFFFFFFFFu, rounding);
+                drawList.AddImageRounded(rowIcon, new Vector2(min.X + inset, y + inset), new Vector2(min.X + inset + icon, y + inset + icon), Vector2.Zero, Vector2.One, 0xFFFFFFFFu, rounding);
             }
 
             for (var c = 0; c < 3; c++)
             {
-                var at = new Vector2(min.X + side + gap + (c * (box.X + gap)), y);
+                var at = new Vector2(min.X + side + gap + (c * (box.X + gap)), y + inset);
                 var hovered = ImGui.IsMouseHoveringRect(at, at + box);
                 drawList.AddRectFilled(at, at + box, Style.Field, rounding);
                 drawList.AddRect(at, at + box, hovered ? Style.Edge : PackedColor.Fade(Style.Rule, 0.8f), rounding, ImDrawFlags.None, Px(1f));

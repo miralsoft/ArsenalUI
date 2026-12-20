@@ -174,8 +174,12 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         var middle = (trackMin.X + trackMax.X) * 0.5f;
         var thickness = trackMax.X - trackMin.X;
+        // The window's clip rectangle ends where the scrollbar begins: drawn outside it.
+        drawList.PushClipRect(pos, pos + size, false);
         drawList.AddRectFilled(trackMin, trackMax, Style.Field, thickness * 0.5f);
-        drawList.AddRectFilled(new Vector2(middle - (thickness * 0.3f), top), new Vector2(middle + (thickness * 0.3f), top + grab), over ? Style.AccentLine : Style.Edge, thickness * 0.3f);
+        drawList.AddRect(trackMin, trackMax, Style.Rule, thickness * 0.5f, ImDrawFlags.None, Px(1f));
+        drawList.AddRectFilled(new Vector2(middle - (thickness * 0.32f), top + Px(2f)), new Vector2(middle + (thickness * 0.32f), top + grab - Px(2f)), over ? Style.Accent.Fill : Style.TextFaint, thickness * 0.32f);
+        drawList.PopClipRect();
     }
 
     private void PopoverFrame(Vector2? pointTo)
