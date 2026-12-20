@@ -48,6 +48,7 @@
   "log.copySelection": "Auswahl kopieren",
   "log.clear": "Leeren",
   "picker.search": "Zum Suchen tippen",
+  "item.place": "{0}, Platz {1} (Reihe {2}, Spalte {3})",
   "json.invalid": "Kein gültiges JSON",
   "hold.confirm": "Zum Bestätigen gedrückt halten",
   "date.none": "Kein Datum",
