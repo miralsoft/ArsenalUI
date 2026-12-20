@@ -7,7 +7,7 @@ separately for each release.
 ## [Unreleased]
 
 The addendum of Eorzea Arsenal (`arsenalui-1-2-0-addendum.md`) and its second review
-(`arsenalui-1-3-0.md`, items 4 to 32), Complete Fishbook's A-10 and the inventory, on the branch
+(`arsenalui-1-3-0.md`, items 4 to 34), Complete Fishbook's A-10 and the inventory, on the branch
 `release/1.3.0`. A minor: new API, and defaults that change where the change is the fix (listed
 under Changed).
 
@@ -49,9 +49,13 @@ under Changed).
   times counted from each phase's start, all phases on one timeline.
 - `BeginCompanion(id, position, pivot, width, title, interactive)` and `EndCompanion()`: a window
   the plugin places itself beside the game's interface, in the frame of tooltips and popovers.
+- `SegmentedControl(id, ref int? index, items)`: an answer that can be taken back, null while none
+  is chosen; a click on the chosen segment clears it.
 
 ### Changed
 
+- `SourcingSteps`: each count reads "2 of 4" in the interface language, numbers in the figure face
+  and the word in the body face, for `Have`/`Need` and every `SourceCount`; it wrote "2/4".
 - `AccountConnect`: disconnecting is a real button in the danger colour that asks a second click,
   not a text link.
 - `InventoryGrid` keeps the game's slot size in a tooltip instead of shrinking to it, never goes

@@ -76,6 +76,13 @@ differs from what was asked, the row says how.
 | 31 Visible phase boundary | Done: a strong line in the house colour with a soft edge and the phase's name on a plate, in both orientations. | automatic |
 | 32 Frame for a plugin-placed window | Done: a companion window in the frame of tooltips and popovers, placed by the plugin every frame with a pivot, kept on the screen, not taking the pointer unless asked. | `if (ar.BeginCompanion("bis", pos, new Vector2(0, 1), 280f, "Best in slot")) { ...; ar.EndCompanion(); }` |
 
+## Added after the prompt was handed over (items 33 and 34)
+
+| Item | Answer | Public API |
+| --- | --- | --- |
+| 33 SourcingSteps count form | Done: every count, `Have`/`Need` and each `SourceCount`, reads "2 von 4" in the interface language, numbers in the figure face and the word in the body face, as `Value(have, need)` does. | automatic |
+| 34 SegmentedControl that can be cleared | Done: an overload with a nullable index; null while none is chosen, and a click on the chosen segment clears it and returns true. The int overload is unchanged. The plugin's "take back" button can go. | `ar.SegmentedControl("##answer", ref int? answer, items)` |
+
 When the plugin raises to 1.3.0 it can drop, in the same change (R-24): its guessed `FlowBlock`
 widths, its own tick decision for sourcing steps, its one-timeline-per-phase workaround, its own
-frame around the BiS window, and any padding it added to line badges up with buttons.
+frame around the BiS window, the "take back" button after a yes / maybe / no control, and any padding it added to line badges up with buttons.

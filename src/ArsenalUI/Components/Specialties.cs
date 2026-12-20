@@ -124,7 +124,7 @@ public sealed record MitLane(string Label, uint? IconId, IReadOnlyList<MitAction
 /// <param name="IconId">An icon, for example a currency or the item needed, or null.</param>
 public sealed record SourceStep(string Text, uint? IconId = null)
 {
-    /// <summary>How many the player has; with <see cref="Need"/> shows "have/need".</summary>
+    /// <summary>How many the player has; with <see cref="Need"/> shows "have of need".</summary>
     public int Have { get; init; }
 
     /// <summary>How many are needed; 0 shows no count.</summary>
@@ -143,7 +143,7 @@ public sealed record SourceStep(string Text, uint? IconId = null)
     public IReadOnlyList<SourceCount>? Counts { get; init; }
 }
 
-/// <summary>A further "have/need" count of a <see cref="SourceStep"/>.</summary>
+/// <summary>A further "have of need" count of a <see cref="SourceStep"/>.</summary>
 /// <param name="Have">How many the player has.</param>
 /// <param name="Need">How many are needed.</param>
 /// <param name="IconId">The thing counted, for example a currency, or null.</param>
@@ -631,7 +631,7 @@ public sealed partial class ArFrame
 
     /// <summary>
     /// How to get an item, step by step: a number that becomes a tick when the step is done, an
-    /// icon, what to do, "have/need" and a link such as "Show on map".
+    /// icon, what to do, "have of need" and a link such as "Show on map".
     /// </summary>
     /// <returns>The index of the step whose link was clicked this frame, or -1.</returns>
     public int SourcingSteps(IReadOnlyList<SourceStep> steps) => SourcingSteps(steps, 0f);
@@ -639,7 +639,7 @@ public sealed partial class ArFrame
     /// <summary>
     /// How to get an item, step by step: a number that becomes a tick when the step is done, with or
     /// without a count; a cross and struck-through text for a step that is no longer possible; an
-    /// icon, what to do, one or more "have/need" counts and a link such as "Show on map". At least
+    /// icon, what to do, one or more "have of need" counts and a link such as "Show on map". At least
     /// <paramref name="minWidth"/> wide, so it keeps its shape inside a tooltip that sizes itself.
     /// </summary>
     /// <param name="steps">The steps.</param>
@@ -653,7 +653,7 @@ public sealed partial class ArFrame
         var lineHeight = ImGui.GetTextLineHeight();
         var drawList = ImGui.GetWindowDrawList();
         var floor = minWidth > 0f ? Px(minWidth) : tooltipDepth > 0 ? Px(300f) : 0f;
-        Span<char> text = stackalloc char[32];
+        Span<char> text = stackalloc char[48];
         ImGui.PushID("##sourcing");
         for (var i = 0; i < steps.Count; i++)
         {
@@ -726,19 +726,17 @@ public sealed partial class ArFrame
                 right -= linkWidth + Px(Style.Gap);
             }
 
-            using (Font(FontRole.Numeric))
+            // The shared count form, "2 of 4": numbers in the figure face, the word in the body face.
+            if (step.Need > 0)
             {
-                if (step.Need > 0)
-                {
-                    right = SourceCount(drawList, step.Have, step.Need, null, right, sideTop, text);
-                }
+                right = SourceCount(drawList, step.Have, step.Need, null, right, sideTop, text);
+            }
 
-                if (step.Counts is { } counts)
+            if (step.Counts is { } counts)
+            {
+                for (var c = counts.Count - 1; c >= 0; c--)
                 {
-                    for (var c = counts.Count - 1; c >= 0; c--)
-                    {
-                        right = SourceCount(drawList, counts[c].Have, counts[c].Need, counts[c].IconId, right, sideTop, text);
-                    }
+                    right = SourceCount(drawList, counts[c].Have, counts[c].Need, counts[c].IconId, right, sideTop, text);
                 }
             }
 
@@ -763,7 +761,6 @@ public sealed partial class ArFrame
     /// <summary>The width the counts of a step take on their line, gaps included.</summary>
     private float SourceCountsWidth(SourceStep step, Span<char> text)
     {
-        using var figures = Font(FontRole.Numeric);
         var width = 0f;
         if (step.Need > 0)
         {
@@ -783,23 +780,18 @@ public sealed partial class ArFrame
 
     private float CountWidth(int have, int need, bool icon, Span<char> text)
     {
-        have.TryFormat(text, out var w, "N0", CultureInfo.CurrentCulture);
-        text[w++] = '/';
-        need.TryFormat(text[w..], out var w2, "N0", CultureInfo.CurrentCulture);
-        var size = ImGui.CalcTextSize(text[..(w + w2)]);
+        var w = FormatCount(have, need, text);
+        var size = FiguresSize(text[..w]);
         return size.X + (icon ? size.Y + Px(Style.SpaceUnit) : 0f) + Px(Style.Gap);
     }
 
-    /// <summary>One "have/need" count right-aligned at <paramref name="right"/>, with an optional icon; returns the new right edge.</summary>
+    /// <summary>One "have of need" count right-aligned at <paramref name="right"/>, with an optional icon; returns the new right edge.</summary>
     private float SourceCount(ImDrawListPtr drawList, int have, int need, uint? iconId, float right, float top, Span<char> text)
     {
-        have.TryFormat(text, out var w, "N0", CultureInfo.CurrentCulture);
-        text[w++] = '/';
-        need.TryFormat(text[w..], out var w2, "N0", CultureInfo.CurrentCulture);
-        w += w2;
-        var size = ImGui.CalcTextSize(text[..w]);
+        var w = FormatCount(have, need, text);
+        var size = FiguresSize(text[..w]);
         var enough = have >= need;
-        drawList.AddText(new Vector2(right - size.X, top), enough ? Style.Ok.Text : Style.Wait.Text, text[..w]);
+        DrawFigures(drawList, new Vector2(right - size.X, top), enough ? Style.Ok.Text : Style.Wait.Text, text[..w]);
         right -= size.X;
         if (iconId is { } icon)
         {
