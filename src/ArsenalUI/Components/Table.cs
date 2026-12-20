@@ -317,13 +317,20 @@ public sealed partial class ArFrame
         var min = ImGui.GetCursorScreenPos();
         var width = tableWidth;
         var size = new Vector2(width, tableRowNow);
-        ImGui.PushID(tableRows++);
+        var rowKey = (uint)HashCode.Combine(tableKey, tableRows);
+        tableRows++;
 
-        // Controls in the cells take the pointer before the row, so a cell button is not a row click.
-        var clicked = ImGui.InvisibleButton("##row", size);
-        ImGui.SetItemAllowOverlap();
-        var hovered = ImGui.IsItemHovered();
-        ImGui.PopID();
+        // The row's own click area is submitted after its cells (in TableRowDone), so a button or
+        // check box in a cell takes the pointer first: ImGui gives a press to the first item under
+        // it. A click on the row itself therefore reaches the plugin one frame later.
+        ImGui.Dummy(size);
+        var clicked = tableRowClickKey == rowKey && tableRowClickFrame == ImGui.GetFrameCount() - 1;
+        if (clicked)
+        {
+            tableRowClickKey = 0;
+        }
+
+        var hovered = ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size);
 
         var drawList = ImGui.GetWindowDrawList();
         var max = min + size;
@@ -520,12 +527,12 @@ public sealed partial class ArFrame
             return;
         }
 
+        // The last row's click area, still inside the body it was drawn in.
+        TableRowDone();
         if (tableInChild)
         {
             ImGui.EndChild();
         }
-
-        TableRowDone();
 
         // The table's own id scope, pushed in Table() around its header, rows and cells.
         ImGui.PopID();
@@ -555,11 +562,31 @@ public sealed partial class ArFrame
     /// <summary>Keeps the height the row just drawn needed, for that row next frame.</summary>
     private void TableRowDone()
     {
-        if (tableRows > 0)
+        if (tableRows == 0 || tableColumns is null)
         {
-            tableRowGrown[(uint)HashCode.Combine(tableKey, tableRows - 1)] = tableRowContent;
+            return;
         }
+
+        var rowKey = (uint)HashCode.Combine(tableKey, tableRows - 1);
+        tableRowGrown[rowKey] = tableRowContent;
+
+        // The row's click area, behind the cells drawn before it.
+        var after = ImGui.GetCursorScreenPos();
+        ImGui.SetCursorScreenPos(tableRowMin);
+        ImGui.PushID(tableRows - 1);
+        if (ImGui.InvisibleButton("##row", new Vector2(tableWidth, tableRowNow)))
+        {
+            tableRowClickKey = rowKey;
+            tableRowClickFrame = ImGui.GetFrameCount();
+        }
+
+        ImGui.PopID();
+        ImGui.SetCursorScreenPos(after);
     }
+
+    // The row clicked last frame, by table and row, handed to the plugin by that row's Row() call.
+    private uint tableRowClickKey;
+    private int tableRowClickFrame;
 
     /// <summary>Notes the width the cell just drawn needs, its padding included, for a fitted column.</summary>
     private void TableNatural(float content)

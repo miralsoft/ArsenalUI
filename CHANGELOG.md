@@ -141,6 +141,11 @@ under Changed).
 
 ### Fixed
 
+- Tables: a button or check box in a cell did nothing, because the row's own click area was
+  submitted before the cells and took the press. It is now submitted after them; a click on the
+  row itself reaches the plugin one frame later.
+- `Combo`: the open list is at least as wide as its widest entry with its mark, padding and the
+  scrollbar, so a scrolling list no longer cuts "00:00" to "00:0".
 - Tables: the table's own ImGui id was pushed and never popped; cells with controls or content
   took a new id every frame, so content was never centred, the stored heights grew without end and
   a click could be lost. Cell ids are now by row and column.
