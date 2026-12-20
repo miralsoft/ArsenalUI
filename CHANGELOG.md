@@ -67,6 +67,8 @@ under Changed).
 - `StageTrack(id, stages, StageTrackOptions)`: names, size, and `Collapse`/`CollapseFrom` for the
   leading done stages as one element where the room is short.
 - `LauncherIcon.Title`: the header of the icon's menu.
+- `Calendar(id, ref selected, marks, CalendarOptions)` with `DimPast`: the days before today muted,
+  still clickable.
 - An error page for a page that throws: the window stays, its content area shows what happened, that
   the game is not affected, "Try again", "Report a problem" (`ArsenalWindow.ReportProblem`) and
   "Copy details", the details folded; `ArsenalWindow.PageFailed` is raised once with the exception.
@@ -149,6 +151,9 @@ under Changed).
 
 ### Fixed
 
+- A `FlowBlock` or `AlignEnd` group that wraps to the next line no longer widens the content (it
+  joined the line first and then broke it, which ImGui counted as width): the page no longer
+  scrolls sideways with nothing to the right.
 - The settings search's "nothing found" (and every `EmptyState`) starts on a line of its own,
   centred in the content area, its title wrapping instead of being cut.
 - A setting row's name wraps short of its "?", so the control never covers the help marker.

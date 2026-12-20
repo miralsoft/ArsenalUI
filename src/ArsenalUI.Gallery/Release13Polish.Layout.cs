@@ -74,8 +74,8 @@ internal sealed partial class Release13Polish
             }
 
             ar.Space(Spacing.Section);
-            ar.Calendar("##calendar13", ref day, Marks);
-            ar.Caption("The calendar on a panel of its own.");
+            ar.Calendar("##calendar13", ref day, Marks, new CalendarOptions { DimPast = true });
+            ar.Caption("The calendar on a panel of its own; with DimPast the days before today are muted, still clickable.");
 
             if (ar.Section("Finished jobs", defaultOpen: false, badge: "17"))
             {

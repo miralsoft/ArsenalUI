@@ -37,20 +37,29 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(id);
         ThrowIfClosed();
         var key = ImGui.GetID(id);
-        ImGui.SameLine();
         var width = alignEndWidths.GetValueOrDefault(key);
         var x = RightEdge() - width;
 
         // No room left on this line: the group starts the next one from the left, under what came
-        // before, rather than hanging at the right edge on a line of its own.
-        if (width > 0f && x < ImGui.GetCursorScreenPos().X)
+        // before, rather than hanging at the right edge on a line of its own. Decided before the
+        // cursor moves, so a wrapped group never widens the content (SameLine, then NewLine would).
+        var after = ImGui.GetItemRectMax().X + ImGui.GetStyle().ItemSpacing.X;
+        if (width > 0f && x < after)
         {
-            ImGui.NewLine();
+            return BeginAlignEnd(key);
         }
-        else if (x > ImGui.GetCursorScreenPos().X)
+
+        ImGui.SameLine();
+        if (x > ImGui.GetCursorScreenPos().X)
         {
             ImGui.SetCursorScreenPos(new Vector2(x, ImGui.GetCursorScreenPos().Y));
         }
+
+        return BeginAlignEnd(key);
+    }
+
+    private AlignEndScope BeginAlignEnd(uint key)
+    {
 
         ImGui.BeginGroup();
         return new AlignEndScope(this, key);

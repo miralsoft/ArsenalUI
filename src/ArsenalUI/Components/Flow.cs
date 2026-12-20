@@ -96,11 +96,17 @@ public sealed partial class ArFrame
         var size = MathF.Max(MathF.Max(controls, labelWidth), flowBlockWidths.GetValueOrDefault(key));
         if (flowOpen && !flowFirst)
         {
-            ImGui.SameLine(0f, Px(Style.SpaceSection));
-            if (ImGui.GetCursorScreenPos().X + size > flowRight + 0.5f)
+            // Decided before the cursor moves: a SameLine followed by a NewLine would leave a line
+            // ending past the right edge in ImGui's content width, and the page would scroll sideways.
+            // The block before ended its line, so not joining it starts the next line.
+            var gap = Px(Style.SpaceSection);
+            if (ImGui.GetItemRectMax().X + gap + size > flowRight + 0.5f)
             {
-                ImGui.NewLine();
                 flowLine++;
+            }
+            else
+            {
+                ImGui.SameLine(0f, gap);
             }
         }
 
