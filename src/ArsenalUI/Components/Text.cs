@@ -160,7 +160,8 @@ public sealed partial class ArFrame
     }
 
     /// <summary>
-    /// Draws one line in the current font and claims its space; in capitals when asked, written
+    /// Draws one line in the current font and claims its space, wrapped where it would pass the
+    /// right edge of its window, card or row; in capitals when asked, written
     /// into a stack buffer so nothing is allocated.
     /// </summary>
     private Vector2 Styled(ReadOnlySpan<char> text, uint color, bool upper)
@@ -174,6 +175,17 @@ public sealed partial class ArFrame
         }
 
         var size = ImGui.CalcTextSize(shown);
+        var room = AvailableWidth();
+        if (size.X > room && room > Px(40f))
+        {
+            // Wider than the window, card or row it stands in: wrapped at that edge, never past it.
+            var wrapped = ImGui.CalcTextSize(shown, false, room);
+            var at = ImGui.GetCursorScreenPos();
+            ImGui.Dummy(wrapped);
+            ImGui.GetWindowDrawList().AddText(ImGui.GetFont(), ImGui.GetFontSize(), at, color, shown, room);
+            return wrapped;
+        }
+
         var min = ImGui.GetCursorScreenPos();
         ImGui.Dummy(size);
         ImGui.GetWindowDrawList().AddText(min, color, shown);

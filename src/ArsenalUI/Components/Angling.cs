@@ -245,12 +245,13 @@ public sealed partial class ArFrame
 
             if (slot.Quantity > 1)
             {
-                // The count in the slot's lower right corner, clipped to the slot.
-                using var countFont = small ? Font(FontRole.Small) : default;
+                // The count in the slot's lower right corner, clipped to the slot and scaled to it,
+                // so a compact slot still shows its icon under the figures.
                 slot.Quantity.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
-                var size = ImGui.CalcTextSize(text[..written]);
+                var fontSize = MathF.Min(ImGui.GetFontSize(), side * 0.4f);
+                var size = ImGui.CalcTextSize(text[..written]) * (fontSize / ImGui.GetFontSize());
                 drawList.PushClipRect(at, max, true);
-                OutlinedText(drawList, max - size - new Vector2(Px(3f), Px(1f)), lit ? 0xFFFFFFFFu : 0x90FFFFFFu, text[..written]);
+                OutlinedText(drawList, fontSize, max - size - new Vector2(Px(small ? 2f : 3f), Px(small ? 0f : 1f)), lit ? 0xFFFFFFFFu : 0x90FFFFFFu, text[..written]);
                 drawList.PopClipRect();
             }
 
