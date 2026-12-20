@@ -777,3 +777,10 @@ Each entry: date, decision, short rationale.
   next to the bags it reads anyway. Marks limited to high quality and collectable: the others the
   game draws do not help to tell one stack from another. Dimming scales the look between lit and
   today's dimmed values, so the default of 75 percent changes nothing.
+- (2026-12-20) Eorzea Arsenal's item 44 and Complete Fishbook's A-12, for preview 3. Legend
+  entries come from the states themselves: the state line's, the gear tile's and the stage track's
+  marks were moved into shared methods (`StateMark`, `StateDisc`, `StageMark`) that the components
+  and the legend both call. Rejected: more fixed `LegendSymbol` values, which only move the problem
+  to the next state. The fixed symbols stay for compatibility; those a state or stage also has draw
+  through its code. `InventoryLayout.All` is row by row, as the owner compared in the game; the
+  columns-first order came from the earlier documentation, not from the game.

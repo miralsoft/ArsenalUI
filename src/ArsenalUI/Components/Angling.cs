@@ -414,8 +414,8 @@ public sealed partial class ArFrame
 
     /// <summary>
     /// Where an item lies, in the layout the player uses in the game: the item, its bag and slot,
-    /// and below them one bag, the two side by side that hold it, or all of them two above each
-    /// other per column, as the game's normal, large and expanded inventory show them, with the
+    /// and below them one bag, the two side by side that hold it, or all of them row by row, two
+    /// side by side, as the game's normal, large and expanded inventory show them, with the
     /// item's slot marked and every other slot dimmed. The plugin passes the layout; it can read it
     /// from the game's inventory size setting.
     /// </summary>

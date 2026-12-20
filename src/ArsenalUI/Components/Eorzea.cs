@@ -513,15 +513,8 @@ public sealed partial class ArFrame
             return;
         }
 
-        var colors = StateColors(state);
         var side = icon * 0.45f;
-        var at = min + new Vector2(icon - (side * 0.8f), icon - (side * 0.8f));
-        drawList.AddCircleFilled(at + new Vector2(side * 0.5f), side * 0.55f, colors.Fill);
-        drawList.AddCircle(at + new Vector2(side * 0.5f), side * 0.55f, Style.Window, 0, Px(1.5f));
-        var glyph = at + new Vector2(side * 0.15f);
-        var mark = side * 0.7f;
-        var thickness = MathF.Max(1f, Px(1.5f));
-        Glyphs.State(drawList, state, glyph, mark, colors.Text, thickness);
+        StateDisc(drawList, state, min + new Vector2(icon - (side * 0.8f), icon - (side * 0.8f)), side);
     }
 
     private void GearTooltip(string slotName, string what)

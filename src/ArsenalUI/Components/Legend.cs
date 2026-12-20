@@ -1,6 +1,7 @@
 using System.Numerics;
 using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 
 namespace ArsenalUI;
 
@@ -48,7 +49,65 @@ public enum LegendSymbol
 /// <param name="Symbol">The symbol.</param>
 /// <param name="Label">What it means.</param>
 /// <param name="Color">The symbol's colour, or null for the colour its symbol has in the components.</param>
-public readonly record struct LegendEntry(LegendSymbol Symbol, string Label, uint? Color = null);
+/// <remarks>
+/// A state the components draw (a <see cref="BadgeState"/>, a stage of a stage track) is explained
+/// with <see cref="FromState"/> or <see cref="FromStage"/>, which draw it through the components' own
+/// code, so the legend and the line never differ; never redrawn with <see cref="FromDrawing"/>.
+/// The other factories are for what is not a state.
+/// </remarks>
+public readonly record struct LegendEntry(LegendSymbol Symbol, string Label, uint? Color = null)
+{
+    /// <summary>The state whose mark the entry shows, or null.</summary>
+    public BadgeState? State { get; init; }
+
+    /// <summary>How the state's mark is drawn: as in a state line, or on a disc as on the gear tiles.</summary>
+    public StateMarkStyle StateStyle { get; init; }
+
+    /// <summary>The stage of a stage track the entry shows, or null.</summary>
+    public StageState? Stage { get; init; }
+
+    /// <summary>A FontAwesome icon as the symbol, or null.</summary>
+    public FontAwesomeIcon? Icon { get; init; }
+
+    /// <summary>A game icon as the symbol, by id, or null.</summary>
+    public uint? GameIcon { get; init; }
+
+    /// <summary>The plugin's own drawing of the symbol, or null.</summary>
+    public LegendDrawing? Drawing { get; init; }
+
+    /// <summary>An entry for a state, drawn exactly as the components draw it.</summary>
+    public static LegendEntry FromState(BadgeState state, string label, StateMarkStyle style = StateMarkStyle.Line) =>
+        new(LegendSymbol.Check, label) { State = state, StateStyle = style };
+
+    /// <summary>An entry for a stage of a stage track, drawn as the track draws it.</summary>
+    public static LegendEntry FromStage(StageState stage, string label) => new(LegendSymbol.Check, label) { Stage = stage };
+
+    /// <summary>An entry with a FontAwesome icon, in <paramref name="color"/> or the muted text colour.</summary>
+    public static LegendEntry FromIcon(FontAwesomeIcon icon, string label, uint? color = null) => new(LegendSymbol.Check, label, color) { Icon = icon };
+
+    /// <summary>An entry with a game icon.</summary>
+    public static LegendEntry FromGameIcon(uint iconId, string label) => new(LegendSymbol.Check, label) { GameIcon = iconId };
+
+    /// <summary>An entry the plugin draws itself, for a symbol that is neither a state nor an icon.</summary>
+    public static LegendEntry FromDrawing(LegendDrawing drawing, string label, uint? color = null) => new(LegendSymbol.Check, label, color) { Drawing = drawing };
+}
+
+/// <summary>How a state's mark is drawn in a legend.</summary>
+public enum StateMarkStyle
+{
+    /// <summary>As in a state line: the glyph in the state's colour.</summary>
+    Line,
+
+    /// <summary>As on the gear tiles: the glyph on a disc in the state's fill.</summary>
+    Disc,
+}
+
+/// <summary>Draws a legend symbol of the plugin's own into the square at <paramref name="min"/>.</summary>
+/// <param name="drawList">Where to draw.</param>
+/// <param name="min">The top left of the symbol's square.</param>
+/// <param name="size">The side of the square.</param>
+/// <param name="color">The entry's colour, or the muted text colour when it has none.</param>
+public delegate void LegendDrawing(ImDrawListPtr drawList, Vector2 min, float size, uint color);
 
 public sealed partial class ArFrame
 {
@@ -121,6 +180,68 @@ public sealed partial class ArFrame
     private void LegendMark(ImDrawListPtr drawList, LegendEntry entry, Vector2 min, float size)
     {
         var thickness = MathF.Max(1f, Px(1.6f));
+        var center = min + new Vector2(size * 0.5f);
+        if (entry.State is { } state)
+        {
+            if (entry.StateStyle == StateMarkStyle.Disc)
+            {
+                StateDisc(drawList, state, min + new Vector2(size * 0.05f), size * 0.8f);
+            }
+            else
+            {
+                StateMark(drawList, state, min, size);
+            }
+
+            return;
+        }
+
+        if (entry.Stage is { } stage)
+        {
+            StageMark(drawList, stage, center, size * 0.45f);
+            return;
+        }
+
+        if (entry.Icon is { } icon)
+        {
+            DrawIcon(drawList, icon, center, entry.Color ?? Style.TextMuted);
+            return;
+        }
+
+        if (entry.GameIcon is { } gameIcon)
+        {
+            DrawGameIcon(drawList, gameIcon, min, size, null);
+            return;
+        }
+
+        if (entry.Drawing is { } drawing)
+        {
+            drawing(drawList, min, size, entry.Color ?? Style.TextMuted);
+            return;
+        }
+
+        // The fixed symbols; those a state or stage also has are drawn through its code.
+        if (entry.Color is null)
+        {
+            switch (entry.Symbol)
+            {
+                case LegendSymbol.Owned:
+                    StateMark(drawList, BadgeState.Owned, min, size);
+                    return;
+                case LegendSymbol.Best:
+                    StateMark(drawList, BadgeState.Best, min, size);
+                    return;
+                case LegendSymbol.StageHeld:
+                    StageMark(drawList, StageState.Held, center, size * 0.45f);
+                    return;
+                case LegendSymbol.StageTicked:
+                    StageMark(drawList, StageState.Ticked, center, size * 0.45f);
+                    return;
+                case LegendSymbol.StageMissing:
+                    StageMark(drawList, StageState.Missing, center, size * 0.45f);
+                    return;
+            }
+        }
+
         switch (entry.Symbol)
         {
             case LegendSymbol.Check:

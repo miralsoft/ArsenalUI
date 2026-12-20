@@ -463,20 +463,7 @@ public sealed partial class ArFrame
             var hovered = ImGui.IsItemHovered();
             ImGui.PopID();
             var r = (side * 0.5f) - Px(1f);
-            switch (stages[i])
-            {
-                case StageState.Held:
-                    drawList.AddCircleFilled(center, r, Style.House.Fill, 24);
-                    break;
-                case StageState.Ticked:
-                    drawList.AddCircleFilled(center, r, Style.Window, 24);
-                    drawList.AddCircle(center, r, Style.House.Fill, 24, Px(2f));
-                    break;
-                default:
-                    drawList.AddCircleFilled(center, r, Style.Field, 24);
-                    drawList.AddCircle(center, r, Style.Edge, 24, Px(1.5f));
-                    break;
-            }
+            StageMark(drawList, stages[i], center, r);
 
             if (hovered)
             {
@@ -487,11 +474,7 @@ public sealed partial class ArFrame
                 }
             }
 
-            if (stages[i] == StageState.Ticked)
-            {
-                Glyphs.Check(drawList, center - new Vector2(r * 0.5f), r, Style.HouseText, Px(1.6f));
-            }
-            else
+            if (stages[i] != StageState.Ticked)
             {
                 (i + 1).TryFormat(number, out var written, provider: CultureInfo.InvariantCulture);
                 using var font = Font(FontRole.Small);

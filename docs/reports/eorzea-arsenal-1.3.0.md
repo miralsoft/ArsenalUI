@@ -104,3 +104,11 @@ With preview 2 the plugin can also drop: its id scopes around flow blocks, the w
 When the plugin raises to 1.3.0 it can drop, in the same change (R-24): its guessed `FlowBlock`
 widths, its own tick decision for sourcing steps, its one-timeline-per-phase workaround, its own
 frame around the BiS window, the "take back" button after a yes / maybe / no control, and any padding it added to line badges up with buttons.
+
+## Added after preview 2 (item 44)
+
+Answered on `release/1.3.0` and packed as `1.3.0-preview.3`.
+
+| Item | Answer | Public API |
+| --- | --- | --- |
+| 44 Legend entries from the states, and any symbol | Done. `LegendEntry.FromState` draws a state's mark through the same code as the state line (`StateMarkStyle.Line`) or the gear tiles (`StateMarkStyle.Disc`), so every state, `Partly` included and any added later, has its legend symbol and the two cannot differ; `FromStage` does the same for the stages of a stage track. For what is not a state: `FromIcon` (FontAwesome), `FromGameIcon` (by id) and `FromDrawing` (the plugin's callback with draw list, square and colour). The existing `LegendSymbol` values stay; `Owned`, `Best` and the three stage symbols now draw through the state and stage code when no colour is given. The documentation says that states are explained with `FromState`/`FromStage` and never redrawn with `FromDrawing`. | `ar.Legend([LegendEntry.FromState(BadgeState.Ok, "On BiS", StateMarkStyle.Disc), LegendEntry.FromState(BadgeState.Partly, "Partly"), ...])` |

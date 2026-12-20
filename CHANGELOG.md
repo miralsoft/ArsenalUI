@@ -29,7 +29,7 @@ under Changed).
   tooltip; search, marked slots, the clicked slot as an `InventoryHit`, and the plugin's menu on a
   right-click of an item. Any bags work: the inventory's four, a saddlebag's two, a retainer's.
   Laid out as the game: one bag with a tab per bag, two side by side with a tab per pair, or all
-  in two columns with two bags above each other; slots as the game draws them (rounded, empty ones
+  row by row, two side by side (bags 1 and 2 at the top), as the expanded inventory; slots as the game draws them (rounded, empty ones
   sunk in, large outlined counts). Key items (`InventoryOptions.KeyItems`) and the crystal table
   (`InventoryOptions.Crystals`, shard, crystal and cluster of each element) get tabs of their own.
 - `Symbol(icon, color)`: a symbol inline on the centre line of the items beside it, for example the
@@ -60,6 +60,9 @@ under Changed).
 - `MitTimelineOptions.Height = 0`: a vertical timeline fills the room left, at least 200 pixels.
 - `ItemLocation(id, bags, where, ItemLocationOptions)`: where an item lies in the layout the
   player uses in the game, one bag, two or all four, the item's slot marked and the rest dimmed.
+- `LegendEntry.FromState(state, label, style)` and `FromStage(stage, label)`: a legend entry drawn
+  by the same code as the state line, the gear tile mark or the stage track, so every state has
+  its legend symbol; `FromIcon`, `FromGameIcon` and `FromDrawing` for symbols that are not states.
 - `InventorySlot.Collectable`, drawn in the slot's corner as the game marks a collectable.
 - Dimming in percent on `InventoryGridOptions` (with a new `InventoryGrid` overload),
   `ItemLocationOptions` and `InventoryOptions`; `InventoryDimming.Default` (75) keeps today's look.
@@ -129,6 +132,8 @@ under Changed).
 - `FitToContent` and `FitHeightToContent`: the fitted size is no longer replaced by the window's own `Size`, which Dalamud applies after `PreDraw`; a window with a `Size` set first use only now fits as well.
 - `BeginCompanion` and the launcher icon's notice: in front of every window each time they show; before, a window the player had clicked stayed in front and hid them.
 - `BeginCompanion`: as wide as the width given, the height of its content; before, the window followed its own wrapped text and stayed a few letters wide.
+- `InventoryLayout.All` places the bags row by row, 1 and 2 at the top, 3 and 4 below, as the
+  game's expanded inventory; it put them two above each other per column (Complete Fishbook A-12).
 
 ## [1.2.0] - 2026-12-20 (published to nuget.org)
 

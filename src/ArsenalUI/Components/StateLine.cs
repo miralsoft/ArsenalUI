@@ -1,5 +1,4 @@
 using System.Numerics;
-using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
 
 namespace ArsenalUI;
@@ -33,13 +32,7 @@ public sealed partial class ArFrame
         CentreOnLine(MathF.Max(lineHeight, textSize.Y));
         var min = ImGui.GetCursorScreenPos();
         var drawList = ImGui.GetWindowDrawList();
-        var colors = StateColors(state);
-
-        // The icon in the state's own text colour; "not yet" in the muted text colour, never red.
-        var ink = state is BadgeState.Neutral or BadgeState.Best ? Style.TextMuted : colors.Text;
-        var markMin = min + new Vector2(0f, (lineHeight - mark) * 0.5f);
-        var thickness = MathF.Max(1f, Px(1.6f));
-        Glyphs.State(drawList, state, markMin, mark, ink, thickness);
+        StateMark(drawList, state, min + new Vector2(0f, (lineHeight - mark) * 0.5f), mark);
 
         ImGui.Dummy(new Vector2(mark + gap + textSize.X, MathF.Max(lineHeight, textSize.Y)));
         DrawWrapped(drawList, min + new Vector2(mark + gap, 0f), Style.Text, text, wrap, text);

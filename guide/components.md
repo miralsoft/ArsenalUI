@@ -392,3 +392,4 @@ for anything ArsenalUI has no component for, and they will not match the compone
 | `ar.ItemLocation(id, bags, where, new ItemLocationOptions { Layout = InventoryLayout.All })` | Where an item lies, in the player's inventory layout; the plugin passes the layout. |
 | `new InventorySlot(icon, name, count) { Collectable = true }` | The collectable mark in the slot's corner. |
 | `Dimming = 60` on `InventoryGridOptions`, `ItemLocationOptions`, `InventoryOptions` | How strongly the other slots are dimmed, in percent; 75 by default. |
+| `LegendEntry.FromState(BadgeState.Partly, "Partly", StateMarkStyle.Disc)` | A legend entry drawn by the state's own code; `FromStage`, `FromIcon`, `FromGameIcon`, `FromDrawing` for the rest. |

@@ -15,7 +15,7 @@ public enum InventoryLayout
     /// <summary>Two bags side by side, a tab for each pair, as the game's large inventory.</summary>
     Two,
 
-    /// <summary>Every bag at once, two above each other in each column, as the game's expanded inventory.</summary>
+    /// <summary>Every bag at once, row by row, two side by side (bags 1 and 2 at the top), as the game's expanded inventory.</summary>
     All,
 }
 
@@ -107,7 +107,7 @@ public sealed partial class ArFrame
 
     /// <summary>
     /// The inventory as the game shows it: one bag with a tab for each, two side by side, or all
-    /// with two above each other in each column, as the player switches; key items and crystals on
+    /// row by row with two side by side, as the player switches; key items and crystals on
     /// tabs of their own as in the game. Each slot has its item's icon, count and HQ mark, its name
     /// on hover, and the plugin's menu on a right-click. Large in a window, smaller in a popover,
     /// dialog or tooltip.
@@ -257,7 +257,7 @@ public sealed partial class ArFrame
         }
     }
 
-    /// <summary>The bags of a page: one, two side by side, or all with two above each other per column.</summary>
+    /// <summary>The bags of a page: one, two side by side, or all row by row, two side by side.</summary>
     private void InventoryBags(IReadOnlyList<InventoryBag> bags, InventoryLayout layout, int page, float cell, InventoryOptions options, ref InventoryHit? clicked)
     {
         var across = Px(Style.SpaceUnit * 3f);
@@ -282,25 +282,26 @@ public sealed partial class ArFrame
 
                 break;
             default:
-                for (var column = 0; column * 2 < bags.Count; column++)
+                // Row by row as the game's expanded inventory: bags 1 and 2 at the top, 3 and 4
+                // below, the same pairs as the large inventory.
+                for (var row = 0; row * 2 < bags.Count; row++)
                 {
-                    if (column > 0)
+                    if (row > 0)
                     {
-                        ImGui.SameLine(0f, across);
+                        ImGui.Dummy(new Vector2(0f, down - ImGui.GetStyle().ItemSpacing.Y));
                     }
 
-                    ImGui.BeginGroup();
-                    for (var n = 0; n < 2 && (column * 2) + n < bags.Count; n++)
+                    for (var n = 0; n < 2 && (row * 2) + n < bags.Count; n++)
                     {
                         if (n > 0)
                         {
-                            ImGui.Dummy(new Vector2(0f, down - ImGui.GetStyle().ItemSpacing.Y));
+                            ImGui.SameLine(0f, across);
                         }
 
-                        InventoryBagGrid(bags[(column * 2) + n], (column * 2) + n, cell, options, ref clicked);
+                        ImGui.BeginGroup();
+                        InventoryBagGrid(bags[(row * 2) + n], (row * 2) + n, cell, options, ref clicked);
+                        ImGui.EndGroup();
                     }
-
-                    ImGui.EndGroup();
                 }
 
                 break;
