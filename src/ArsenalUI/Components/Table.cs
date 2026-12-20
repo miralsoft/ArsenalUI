@@ -514,7 +514,7 @@ public sealed partial class ArFrame
 
         var after = ImGui.GetCursorScreenPos();
         var badgeHeight = ImGui.GetTextLineHeight() + Px(Style.SpaceUnit * 1.5f);
-        ImGui.SetCursorScreenPos(new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((tableRowNow - badgeHeight) * 0.5f)));
+        ImGui.SetCursorScreenPos(new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((tableRowNow - MathF.Max(ControlHeight, badgeHeight)) * 0.5f)));
         ImGui.PushClipRect(cellMin, cellMax, true);
         Badge(text, state, compact: true);
         ImGui.PopClipRect();

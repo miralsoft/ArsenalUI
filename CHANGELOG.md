@@ -151,6 +151,8 @@ under Changed).
 
 ### Fixed
 
+- `Badge` takes a line as high as a control and stands on its centre, so a badge first on a line
+  shares the centre line with the text and the "?" after it.
 - A `FlowBlock` or `AlignEnd` group that wraps to the next line no longer widens the content (it
   joined the line first and then broke it, which ImGui counted as width): the page no longer
   scrolls sideways with nothing to the right.
