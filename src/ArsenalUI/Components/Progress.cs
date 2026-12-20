@@ -94,7 +94,6 @@ public sealed partial class ArFrame
         fraction = Math.Clamp(float.IsNaN(fraction) ? 0f : fraction, 0f, 1f);
         var drawList = ImGui.GetWindowDrawList();
         var width = MathF.Max(Px(60f), ImGui.CalcItemWidth());
-        using var figures = Font(FontRole.Numeric);
         Span<char> share = stackalloc char[16];
         Span<char> full = stackalloc char[16];
         scoped ReadOnlySpan<char> shown = value;
@@ -113,8 +112,8 @@ public sealed partial class ArFrame
         // next to a switch sits on the same line as they do.
         ImGui.AlignTextToFramePadding();
         var lineHeight = MathF.Max(ControlHeight, ImGui.GetTextLineHeight());
-        var textHeight = ImGui.GetTextLineHeight();
-        var column = MathF.Max(ImGui.CalcTextSize(reserve).X, ImGui.CalcTextSize(shown).X);
+        var textHeight = FiguresSize(shown).Y;
+        var column = MathF.Max(FiguresSize(reserve).X, FiguresSize(shown).X);
         var gap = Px(Style.SpaceUnit * 3f);
         var min = ImGui.GetCursorScreenPos();
         var barWidth = MathF.Max(Px(20f), width - column - gap);
@@ -123,8 +122,8 @@ public sealed partial class ArFrame
         var barMax = barMin + new Vector2(barWidth, barHeight);
         drawList.AddRectFilled(barMin, barMax, Style.Field);
         drawList.AddRectFilled(barMin, new Vector2(barMin.X + (barWidth * fraction), barMax.Y), Style.Accent.Fill);
-        var textWidth = ImGui.CalcTextSize(shown).X;
-        drawList.AddText(new Vector2(min.X + width - textWidth, min.Y + ((lineHeight - textHeight) * 0.5f)), Style.AccentText, shown);
+        var textWidth = FiguresSize(shown).X;
+        DrawFigures(drawList, new Vector2(min.X + width - textWidth, min.Y + ((lineHeight - textHeight) * 0.5f)), Style.AccentText, shown);
         ImGui.Dummy(new Vector2(width, lineHeight));
     }
 
@@ -144,8 +143,7 @@ public sealed partial class ArFrame
             return;
         }
 
-        using var figures = Font(FontRole.Numeric);
-        InlineText(text, color ?? Style.Text);
+        InlineFigures(text, color ?? Style.Text);
     }
 
     /// <summary>A ring that fills clockwise) from the top, with the share or a short text in its middle.</summary>

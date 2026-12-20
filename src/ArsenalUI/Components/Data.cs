@@ -117,8 +117,9 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         var y = min.Y + ((height - lineHeight) * 0.5f);
         drawList.AddText(new Vector2(min.X, y), Style.TextMuted, key);
-        var valueSize = ImGui.CalcTextSize(value);
-        drawList.AddText(new Vector2(min.X + width - valueSize.X, y), Style.Text, value);
+        // The value in the figure face, as list values and table numbers; words in it in the body face.
+        var valueSize = FiguresSize(value);
+        DrawFigures(drawList, new Vector2(min.X + width - valueSize.X, min.Y + ((height - valueSize.Y) * 0.5f)), Style.Text, value);
         drawList.AddLine(new Vector2(min.X, min.Y + height), new Vector2(min.X + width, min.Y + height), Style.Rule, Px(Style.LineWidth));
     }
 

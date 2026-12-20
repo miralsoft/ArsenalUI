@@ -66,8 +66,7 @@ public sealed partial class ArFrame
         Vector2 trailingSize = default;
         if (entry.Trailing is not null)
         {
-            using var figures = Font(FontRole.Numeric);
-            trailingSize = ImGui.CalcTextSize(entry.Trailing);
+            trailingSize = FiguresSize(entry.Trailing);
         }
 
         Span<char> digits = stackalloc char[12];
@@ -177,8 +176,7 @@ public sealed partial class ArFrame
 
         if (entry.Trailing is not null)
         {
-            using var figures = Font(FontRole.Numeric);
-            drawList.AddText(new Vector2(edge - trailingSize.X, middle - (trailingSize.Y * 0.5f)), Style.TextSecondary, entry.Trailing);
+            DrawFigures(drawList, new Vector2(edge - trailingSize.X, middle - (trailingSize.Y * 0.5f)), Style.TextSecondary, entry.Trailing);
         }
 
         return clicked;

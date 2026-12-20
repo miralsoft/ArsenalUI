@@ -312,7 +312,9 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(name);
         ThrowIfClosed();
-        var width = ImGui.CalcItemWidth();
+
+        // Never past the card or window it stands in, also beside an icon on the same line.
+        var width = MathF.Min(ImGui.CalcItemWidth(), AvailableWidth());
         var lineHeight = ImGui.GetTextLineHeight();
         var icon = lineHeight + Px(Style.SpaceUnit * 1.5f);
         var min = ImGui.GetCursorScreenPos();
@@ -320,19 +322,19 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         var enough = have >= need;
         DrawGameIcon(drawList, iconId, min, icon, null);
-        drawList.AddText(new Vector2(min.X + icon + Px(Style.SpaceUnit * 2.5f), min.Y + ((icon - lineHeight) * 0.5f)), Style.Text, name);
 
-        Span<char> text = stackalloc char[24];
-        have.TryFormat(text, out var written);
-        text[written++] = '/';
-        need.TryFormat(text[written..], out var n);
-        written += n;
+        // The count in the shared form, "0 of 20,000", numbers grouped for the interface language.
+        Span<char> text = stackalloc char[48];
+        var written = FormatCount(have, need, text);
         var mark = lineHeight * 0.85f;
-        using (Font(FontRole.Numeric))
+        var size = FiguresSize(text[..written]);
+        var x = min.X + width - size.X;
+        var nameLeft = min.X + icon + Px(Style.SpaceUnit * 2.5f);
+        drawList.PushClipRect(new Vector2(nameLeft, min.Y), new Vector2(MathF.Max(nameLeft, x - mark - Px(Style.SpaceUnit * 4f)), min.Y + icon), true);
+        drawList.AddText(new Vector2(nameLeft, min.Y + ((icon - lineHeight) * 0.5f)), Style.Text, name);
+        drawList.PopClipRect();
         {
-            var size = ImGui.CalcTextSize(text[..written]);
-            var x = min.X + width - size.X;
-            drawList.AddText(new Vector2(x, min.Y + ((icon - size.Y) * 0.5f)), enough ? Style.AccentText : Style.Wait.Text, text[..written]);
+            DrawFigures(drawList, new Vector2(x, min.Y + ((icon - size.Y) * 0.5f)), enough ? Style.AccentText : Style.Wait.Text, text[..written]);
             var markMin = new Vector2(x - mark - Px(Style.SpaceUnit * 2f), min.Y + ((icon - mark) * 0.5f));
             if (enough)
             {
