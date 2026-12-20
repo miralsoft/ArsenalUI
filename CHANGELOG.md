@@ -97,6 +97,7 @@ under Changed).
 - `Calendar`: the marks sit between the number and the bottom edge, clear of the outline round today.
 - `FitToContent` and `FitHeightToContent`: the fitted size is no longer replaced by the window's own `Size`, which Dalamud applies after `PreDraw`; a window with a `Size` set first use only now fits as well.
 - `BeginCompanion` and the launcher icon's notice: in front of every window each time they show; before, a window the player had clicked stayed in front and hid them.
+- `BeginCompanion`: as wide as the width given, the height of its content; before, the window followed its own wrapped text and stayed a few letters wide.
 
 ## [1.2.0] - 2026-12-20 (published to nuget.org)
 
