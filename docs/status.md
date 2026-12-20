@@ -3,6 +3,11 @@
 Purpose: the current state of the project. The shared handover channel between sessions and
 between different AIs. Update this at the end of every working session (M-08, R-02).
 
+## Release 1.3.0 (in progress on release/1.3.0)
+
+The addendum of Eorzea Arsenal and Complete Fishbook's A-10 are built with gallery demos (page
+"New in 1.3"); reports in `docs/reports/`. Not seen in game, no version set, not merged to `main`.
+
 ## Release 1.2.0
 
 Published on 2026-12-20: tag `v1.2.0`, release workflow green in about three minutes, both
