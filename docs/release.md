@@ -15,6 +15,25 @@ shared-library blueprint, section 6. Two packages: `ArsenalUI` (library and core
 3. In the GitHub repository: create the environment `release` (optionally with the owner as
    required reviewer) and the secret `NUGET_USER` with the nuget.org profile name (not the email).
 
+## Local preview packages (before every release)
+
+A release is tried in the plugins before it is published, so a fix never needs a version of its
+own. When the work on a release branch is done, and again after every round of corrections, pack
+its state into the local folder feed next to the repositories, without publishing:
+
+```powershell
+dotnet pack src/ArsenalUI/ArsenalUI.csproj -c Release -p:Version=1.3.0-preview.1 -o C:\Users\User\Documents\ClaudeCode\FF14\Dalamud\local-feed
+```
+
+- Every pack takes the next preview number (`preview.2`, `preview.3`, ...); a number is never
+  reused, because NuGet caches a package by its version and would keep serving the old content.
+- Pack `src/ArsenalUI.GameUi/ArsenalUI.GameUi.csproj` with the same number when a plugin uses it.
+- Inspect the package as for a release:
+  `.\tools\Test-Package.ps1 -Path "..\local-feed\ArsenalUI.<version>.nupkg" -Assembly ArsenalUI.dll, ArsenalUI.Core.dll`.
+- The plugin points a local, uncommitted `nuget.config` at the feed and pins the preview; the
+  feed and that file are never part of any repository.
+- Record the preview numbers packed in `docs/status.md`.
+
 ## Each release
 
 1. Raise `<Version>` in `Directory.Build.props` once for the change (C-13), following SemVer; a new
