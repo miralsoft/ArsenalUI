@@ -854,7 +854,8 @@ public sealed partial class ArFrame
 
             case AccountStatus.Connected:
                 StatusDot(StatusKind.Online, state.AccountName ?? host.Texts.AccountConnected);
-                if (ArmButton(host.Texts.AccountDisconnect, 4f, ButtonKind.Text))
+                // A far-reaching action: a real button in the danger colour that asks a second click.
+                if (ArmButton(host.Texts.AccountDisconnect, 4f, ButtonKind.Danger))
                 {
                     action = AccountAction.Disconnect;
                 }
