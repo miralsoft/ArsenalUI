@@ -36,7 +36,7 @@ public sealed partial class ArFrame
     /// <summary>
     /// A setting row with a help marker directly after its name, so the control column stays clean
     /// at the right edge. Inside <see cref="DependsOn(bool, string?)"/> the name is indented under
-    /// its parent while the control and the rule stay in the parent'"'"'s column.
+    /// its parent while the control and the rule stay in the parent's column.
     /// </summary>
     /// <param name="label">The setting's name.</param>
     /// <param name="description">One sentence on what it changes, or null.</param>

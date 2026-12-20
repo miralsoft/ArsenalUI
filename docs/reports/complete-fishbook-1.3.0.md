@@ -10,3 +10,7 @@ The answer to A-10 in `docs/upstream/arsenalui.md` of the Complete Fishbook repo
 | Marking the slot in the game's inventory window | Not done: it needs the node trees of the normal, large and expanded inventory layouts; it would belong in `ArsenalUI.GameUi` and waits for a need the tooltip does not meet. | |
 
 The plugin's bag tooltip goes back on with `ItemLocation`.
+
+Also new in 1.3.0, at the owner's wish: `ar.Inventory(id, bags, view, options)`, the whole
+inventory as the game shows it (one, two or all bags, in three sizes), with marked slots and a
+menu per item; `ItemLocation` stays the small answer for one item.

@@ -673,3 +673,11 @@ Each entry: date, decision, short rationale.
     game's own inventory window, because it means reading the node trees of the normal, large and
     expanded inventory layouts, each with its own addon; it would belong in `ArsenalUI.GameUi` and
     waits for a plugin that needs more than the tooltip.
+- (2026-12-20) `Inventory` in 1.3.0, owner: the game's inventory as a component, one, two or all
+  bags as the game's settings offer, usable in a window and smaller in a dialog, with a menu per
+  item so a plugin can build an inventory of its own. Three sizes rather than a free pixel size, so
+  plugins look alike; the view (layout and bag) is a small object the plugin may save, as the
+  window state is. In a tooltip the bags stand two to a row and never shrink. Rejected for now: a
+  reader in `ArsenalUI.GameUi` that fills the bags from the game, because item names and icons come
+  from the game's data sheets (Lumina), which GameUi deliberately does not reference; the plugin
+  reads its inventory and hands the bags in, as it does for every other component.
