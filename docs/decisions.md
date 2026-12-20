@@ -681,3 +681,13 @@ Each entry: date, decision, short rationale.
   reader in `ArsenalUI.GameUi` that fills the bags from the game, because item names and icons come
   from the game's data sheets (Lumina), which GameUi deliberately does not reference; the plugin
   reads its inventory and hands the bags in, as it does for every other component.
+- (2026-12-20) The inventory looks like the game's, owner after seeing the first version: the
+  layouts, tabs, slot tiles, key items and crystal table follow the game so a player finds an item
+  where the game shows it; the theme gives only the colours. Crystals are a list of eighteen slots
+  in the game's order (fire, ice, wind, earth, lightning, water; shard, crystal, cluster), not a
+  type of their own, so the plugin fills them as it fills the bags. Rejected: one free-size grid
+  per bag in rows, which read as a spreadsheet and not as the inventory the player knows.
+- (2026-12-20) Popovers are placed by the size they had the frame before: below the element if
+  they fit, otherwise above if there is more room there, and never larger than that room, so
+  ImGui scrolls them. Rejected: the fixed limit of 420 by 480 pixels, which cut a two-bag inventory
+  off and left nothing to scroll.

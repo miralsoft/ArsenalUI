@@ -38,14 +38,42 @@ internal sealed class Release13Page
 
     private static readonly InventoryHit[] WhereTheLureLies = [new(1, 7), new(3, 12)];
 
+    private static readonly InventoryBag KeyItems = new("Key items",
+    [
+        new InventorySlot(27007, "Old Fishing Journal", 1), new InventorySlot(27002, "Sealed Letter", 1), null, null,
+        null, null, null, null,
+        null, null, null, null,
+    ], 4);
+
+    // The shard, crystal and cluster of fire, ice, wind, earth, lightning and water, in the game's order.
+    private static readonly InventorySlot?[] Crystals = MakeCrystals();
+
     private readonly ArsenalWindow window;
     private readonly InventoryView mainView = new() { Layout = InventoryLayout.All };
     private readonly InventoryView popoverView = new() { Layout = InventoryLayout.Two };
-    private readonly InventoryView tooltipView = new() { Layout = InventoryLayout.One, Bag = 1 };
+    private readonly InventoryView tooltipView = new() { Layout = InventoryLayout.One, Tab = 1 };
     private string search = string.Empty;
     private AccountState account = new(AccountStatus.Connected) { AccountName = "Rotti Puppe" };
 
     public Release13Page(ArsenalWindow window) => this.window = window;
+
+    private static InventorySlot?[] MakeCrystals()
+    {
+        string[] elements = ["Fire", "Ice", "Wind", "Earth", "Lightning", "Water"];
+        uint[] icons = [20001, 20003, 20004, 20006, 20005, 20002];
+        string[] sizes = ["Shard", "Crystal", "Cluster"];
+        var crystals = new InventorySlot?[18];
+        for (var e = 0; e < elements.Length; e++)
+        {
+            for (var s = 0; s < sizes.Length; s++)
+            {
+                var count = s == 2 ? (e * 3) % 7 : 120 + (e * 431 + s * 977) % 9000;
+                crystals[(e * 3) + s] = new InventorySlot(icons[e] + (uint)(s * 6), elements[e] + " " + sizes[s], count);
+            }
+        }
+
+        return crystals;
+    }
 
     /// <summary>A bag of 35 slots with a few items, different per bag.</summary>
     private static InventorySlot?[] Fill(int bag)
@@ -123,6 +151,8 @@ internal sealed class Release13Page
             ImGui.PopItemWidth();
             var hit = ar.Inventory("##main", Bags, mainView, new InventoryOptions
             {
+                KeyItems = KeyItems,
+                Crystals = Crystals,
                 Highlight = search.Length > 0 ? search : null,
                 ContextMenu = slot =>
                 {
@@ -141,12 +171,12 @@ internal sealed class Release13Page
                 window.ShowToast("Bag " + (slot.Bag + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + ", slot " + (slot.Slot + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + ".", ToastKind.Info);
             }
 
-            ar.Caption("Large, in a window: switch between one, two and all bags, right-click an item for its menu.");
+            ar.Caption("Large, in a window, laid out as the game: one bag with a tab each, two side by side, or all in two columns; key items and crystals on their own tabs. Right-click an item for its menu.");
             ar.Space(Spacing.Section);
             ar.Button("Medium, in a popover (click)", ButtonKind.Tonal);
             if (ar.BeginPopover("##inventory-popover"))
             {
-                ar.Inventory("##popover", Bags, popoverView, new InventoryOptions { Size = InventorySize.Medium, Marked = WhereTheLureLies });
+                ar.Inventory("##popover", Bags, popoverView, new InventoryOptions { Size = InventorySize.Medium, Marked = WhereTheLureLies, KeyItems = KeyItems, Crystals = Crystals });
                 ar.EndPopover();
             }
 
@@ -157,6 +187,8 @@ internal sealed class Release13Page
                 ar.Inventory("##tooltip", Bags, tooltipView, new InventoryOptions { Size = InventorySize.Compact, ShowLayoutSwitch = false, Marked = WhereTheLureLies });
                 ar.EndRichTooltip();
             }
+
+            ar.Caption("Near the bottom of the screen a popover opens above its button, and one taller than the screen scrolls.");
         }
     }
 }

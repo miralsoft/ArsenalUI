@@ -13,4 +13,5 @@ The plugin's bag tooltip goes back on with `ItemLocation`.
 
 Also new in 1.3.0, at the owner's wish: `ar.Inventory(id, bags, view, options)`, the whole
 inventory as the game shows it (one, two or all bags, in three sizes), with marked slots and a
-menu per item; `ItemLocation` stays the small answer for one item.
+menu per item; `ItemLocation` stays the small answer for one item. It follows the game's look and layouts,
+with key items and the crystal table on tabs of their own when the plugin passes them.

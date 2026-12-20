@@ -26,6 +26,10 @@ Fishbook's A-10, on the branch `release/1.3.0`. A minor: new API.
   sizes (`InventorySize.Large`, `Medium`, `Compact`) for a window, a popover or dialog, and a
   tooltip; search, marked slots, the clicked slot as an `InventoryHit`, and the plugin's menu on a
   right-click of an item. Any bags work: the inventory's four, a saddlebag's two, a retainer's.
+  Laid out as the game: one bag with a tab per bag, two side by side with a tab per pair, or all
+  in two columns with two bags above each other; slots as the game draws them (rounded, empty ones
+  sunk in, large outlined counts). Key items (`InventoryOptions.KeyItems`) and the crystal table
+  (`InventoryOptions.Crystals`, shard, crystal and cluster of each element) get tabs of their own.
 
 ### Changed
 
@@ -34,6 +38,8 @@ Fishbook's A-10, on the branch `release/1.3.0`. A minor: new API.
 - `InventoryGrid` keeps the game's slot size in a tooltip instead of shrinking to it, never goes
   below 32 pixels, clips each count to its slot, and marks the matching slot with a thick accent
   frame and a glow while the others are dimmed further.
+- Popovers open above their element where the screen ends below, stay inside the screen to the
+  right, and grow up to the screen's size; one taller than that scrolls instead of being cut off.
 
 ## [1.2.0] - 2026-12-20 (published to nuget.org)
 
