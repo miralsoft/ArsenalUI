@@ -46,6 +46,7 @@ public sealed partial class ArFrame
     {
         ThrowIfClosed();
         var side = Px(size);
+        CentreOnLine(side);
         var min = ImGui.GetCursorScreenPos();
         ImGui.Dummy(new Vector2(side));
         var max = min + new Vector2(side);

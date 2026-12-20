@@ -36,8 +36,7 @@ public sealed partial class ArFrame
 
         var height = icon + Px(Style.SpaceUnit);
         var size = new Vector2(Px(2f) + icon + pad + textSize.X + pad + levelWidth, height);
-        var min = ImGui.GetCursorScreenPos();
-        ImGui.Dummy(size);
+        var min = LineBox(size);
         var drawList = ImGui.GetWindowDrawList();
         painter.Surface(drawList, min, min + size, Style.Shape, CornersFor(Style.BadgeCorner), Style.Card, Style.CardLine, Px(Style.LineWidth));
         var iconMin = min + new Vector2(Px(2f), (height - icon) * 0.5f);

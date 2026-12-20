@@ -55,7 +55,13 @@ internal sealed class Release13Page
     private string search = string.Empty;
     private AccountState account = new(AccountStatus.Connected) { AccountName = "Rotti Puppe" };
 
-    public Release13Page(ArsenalWindow window) => this.window = window;
+    private readonly Release13Polish polish;
+
+    public Release13Page(ArsenalWindow window)
+    {
+        this.window = window;
+        polish = new Release13Polish(window);
+    }
 
     private static InventorySlot?[] MakeCrystals()
     {
@@ -190,5 +196,7 @@ internal sealed class Release13Page
 
             ar.Caption("Near the bottom of the screen a popover opens above its button, and one taller than the screen scrolls.");
         }
+
+        polish.Draw(ar);
     }
 }

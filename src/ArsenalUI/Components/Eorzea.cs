@@ -462,17 +462,26 @@ public sealed partial class ArFrame
         DrawGameIcon(drawList, piece.IconId, min, icon, null);
         var x = min.X + icon + Px(Style.SpaceUnit * 2.5f);
         drawList.PushClipRect(min, min + size, true);
-        drawList.AddText(new Vector2(x, min.Y + Px(1f)), Style.Text, piece.Name);
+
+        // The name and the item level as one block, centred on the icon beside them.
+        float smallLine;
+        using (Font(FontRole.Small))
+        {
+            smallLine = ImGui.GetTextLineHeight();
+        }
+
+        var top = min.Y + MathF.Max(0f, MathF.Round((icon - (lineHeight + Px(2f) + smallLine)) * 0.5f));
+        drawList.AddText(new Vector2(x, top), Style.Text, piece.Name);
         using (Font(FontRole.Small))
         {
             Span<char> text = stackalloc char[24];
             "iLvl ".AsSpan().CopyTo(text);
             piece.ItemLevel.TryFormat(text[5..], out var written);
-            drawList.AddText(new Vector2(x, min.Y + lineHeight + Px(2f)), Style.TextMuted, text[..(5 + written)]);
+            drawList.AddText(new Vector2(x, top + lineHeight + Px(2f)), Style.TextMuted, text[..(5 + written)]);
             if (piece.HighQuality)
             {
                 var hq = ImGui.GetTextLineHeight() * 0.8f;
-                var at = new Vector2(x + ImGui.CalcTextSize(text[..(5 + written)]).X + Px(Style.SpaceUnit * 2f), min.Y + lineHeight + Px(3f));
+                var at = new Vector2(x + ImGui.CalcTextSize(text[..(5 + written)]).X + Px(Style.SpaceUnit * 2f), top + lineHeight + Px(3f));
                 Glyphs.Diamond(drawList, at, hq, Style.House.Fill, filled: false, Px(1.2f));
                 Glyphs.Diamond(drawList, at + new Vector2(hq * 0.25f), hq * 0.5f, Style.House.Fill, filled: true, 1f);
             }

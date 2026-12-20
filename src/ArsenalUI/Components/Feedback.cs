@@ -86,6 +86,7 @@ public sealed partial class ArFrame
 
         var lineHeight = ImGui.GetTextLineHeight();
         var size = lineHeight * 0.95f;
+        CentreOnLine(lineHeight);
         var min = ImGui.GetCursorScreenPos() + new Vector2(0f, (lineHeight - size) * 0.5f);
         ImGui.Dummy(new Vector2(size, lineHeight));
         var hovered = ImGui.IsItemHovered();

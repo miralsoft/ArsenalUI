@@ -116,7 +116,8 @@ public sealed partial class ArFrame
         }
 
         written += FormatRelative(RelativeTime.Between(moment, DateTimeOffset.Now), text[written..]);
-        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), text[..written]);
+        var at = LineBox(ImGui.CalcTextSize(text[..written]));
+        ImGui.GetWindowDrawList().AddText(at, Style.TextMuted, text[..written]);
         if (ImGui.IsItemHovered())
         {
             ShowTooltip(moment.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
@@ -514,17 +515,25 @@ public sealed partial class ArFrame
             return default;
         }
 
+        // Centred in the row by the height the content had last frame, like the text cells beside it.
         var after = ImGui.GetCursorScreenPos();
-        ImGui.SetCursorScreenPos(new Vector2(cellMin.X + tableCellPad, cellMin.Y + Px(2f)));
         ImGui.PushID(++tableCellIds);
+        var key = ImGui.GetID("##content");
+        var height = cellContentHeights.GetValueOrDefault(key, cellMax.Y - cellMin.Y - Px(4f));
+        var top = cellMin.Y + MathF.Max(Px(2f), MathF.Round((cellMax.Y - cellMin.Y - height) * 0.5f));
+        ImGui.SetCursorScreenPos(new Vector2(cellMin.X + tableCellPad, top));
         ImGui.PushItemWidth(cellMax.X - cellMin.X - (tableCellPad * 2f));
         ImGui.BeginGroup();
-        return new TableCellScope(this, after);
+        return new TableCellScope(this, after, key);
     }
 
-    internal static void EndTableContent(Vector2 after)
+    // The height of each content cell last frame, to centre it in its row.
+    private readonly Dictionary<uint, float> cellContentHeights = [];
+
+    internal void EndTableContent(Vector2 after, uint key)
     {
         ImGui.EndGroup();
+        cellContentHeights[key] = ImGui.GetItemRectSize().Y;
         ImGui.PopItemWidth();
         ImGui.PopID();
         ImGui.SetCursorScreenPos(after);
