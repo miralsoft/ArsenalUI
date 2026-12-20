@@ -79,9 +79,10 @@ public sealed partial class ArFrame
     /// </summary>
     private bool ButtonCore(string label, ButtonKind kind, bool enabled, float extraRight, out Vector2 min, out Vector2 max, float minWidth = 0f, FontAwesomeIcon? icon = null)
     {
-        var text = Label.Visible(label);
+        scoped ReadOnlySpan<char> text = Label.Visible(label);
         var textSize = ImGui.CalcTextSize(text);
         var height = MathF.Max(ControlHeight, textSize.Y + Px(Style.SpaceUnit));
+        Span<char> cutBuffer = stackalloc char[MaxStackText];
         var iconWidth = icon is null ? 0f : ImGui.GetTextLineHeight() + (text.IsEmpty ? 0f : Px(Style.SpaceUnit * 2f));
         var size = text.IsEmpty && icon is null
             ? new Vector2(height, height)
@@ -95,9 +96,31 @@ public sealed partial class ArFrame
             size.X = MathF.Max(size.X, sameWidthTarget);
         }
 
-        // In a table cell, a button that would pass the cell's edge goes to the cell's next line.
-        if (tableContentRight > 0f)
+        // In a table cell: a button wider than the whole cell shows its icon only, or its label cut
+        // with "...", the full label on hover; one that would pass the cell's edge beside the one
+        // before it goes to the cell's next line.
+        var cut = false;
+        if (tableContentRight > 0f && !text.IsEmpty)
         {
+            var cell = tableContentRight - tableContentLeft;
+            if (size.X > cell + 0.5f)
+            {
+                cut = true;
+                if (icon is not null)
+                {
+                    text = default;
+                    textSize = Vector2.Zero;
+                    iconWidth = ImGui.GetTextLineHeight();
+                    size = new Vector2(height, height);
+                }
+                else
+                {
+                    Ellipsize(text, MathF.Max(Px(8f), cell - (Px(Style.ButtonPaddingX) * 2f) - extraRight), cutBuffer, out text);
+                    textSize = ImGui.CalcTextSize(text);
+                    size.X = MathF.Max(height, cell);
+                }
+            }
+
             WrapIfNeeded(size.X);
         }
 
@@ -111,6 +134,11 @@ public sealed partial class ArFrame
 
         var clicked = Clickable(label, size) && enabled;
         var hovered = enabled && ImGui.IsItemHovered();
+        if (cut && ImGui.IsItemHovered())
+        {
+            ShowTooltip(Label.Visible(label));
+        }
+
         var held = enabled && ImGui.IsItemActive();
         var hover = Animate(ImGui.GetID(label), hovered);
 

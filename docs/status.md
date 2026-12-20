@@ -21,8 +21,8 @@ and packed as `1.3.0-preview.2` (ArsenalUI). Then item 44 (legend from states) a
 expanded inventory row by row), packed as `1.3.0-preview.3`. Then Ctrl+K removed from the command palette (owner), packed as
 `1.3.0-preview.4`. Then Eorzea Arsenal's walk-through (items 45 to 56), packed as
 `1.3.0-preview.5`. Then table clicks (56, seen in game) and the combo list width (57), packed as
-`1.3.0-preview.6`. Then `Beside` with a stable height (58), packed as `1.3.0-preview.7`. The next
-pack is `preview.8`.
+`1.3.0-preview.6`. Then `Beside` with a stable height (58), packed as `1.3.0-preview.7`. Then Eorzea Arsenal's 59 to 61 and Complete Fishbook's A-13,
+packed as `1.3.0-preview.8`. The next pack is `preview.9`.
 
 Next: the owner checks "New in 1.3" in game; corrections on new feature branches; then version
 1.3.0, release notes, merge into `main`, tag and publish on the owner's go.

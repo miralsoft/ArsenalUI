@@ -66,6 +66,7 @@ under Changed).
 - `SameWidth(id)`: buttons drawn inside share the widest one's width, measured as drawn.
 - `StageTrack(id, stages, StageTrackOptions)`: names, size, and `Collapse`/`CollapseFrom` for the
   leading done stages as one element where the room is short.
+- `LauncherIcon.Title`: the header of the icon's menu.
 - `InventorySlot.Collectable`, drawn in the slot's corner as the game marks a collectable.
 - Dimming in percent on `InventoryGridOptions` (with a new `InventoryGrid` overload),
   `ItemLocationOptions` and `InventoryOptions`; `InventoryDimming.Default` (75) keeps today's look.
@@ -141,6 +142,15 @@ under Changed).
 
 ### Fixed
 
+- Window title buttons of a plugin showed their tooltip twice; once now.
+- The launcher icon's menu header is its own `Title`, the plugin's name from its manifest, not the
+  hover text; `MenuHeader` keeps to one line, cut with "..." where too long.
+- `SettingRow(..., wideControl: true)` no longer throws when the item width is tiny (seen while
+  searching); the row then takes the room it has.
+- A button wider than its table cell shows its icon only or its label cut with "...", the full label
+  on hover; `CellButton` cuts its label the same way.
+- A window's content shows a sideways scrollbar only when it is clearly wider than the view; a few
+  pixels over, as when the vertical scrollbar takes its width, are clipped.
 - `Beside`: a centred block no longer makes its line taller (the group starts at the line's top
   and its content moves down inside it), and its height is kept by its order in the window or an
   id, not by its position, so a page of such blocks settles instead of changing height every frame.

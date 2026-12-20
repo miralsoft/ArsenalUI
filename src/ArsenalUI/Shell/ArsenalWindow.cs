@@ -251,6 +251,9 @@ public abstract partial class ArsenalWindow : Window
 
     internal float FittedHeight { get; set; }
 
+    // How far the content reached past the view sideways last frame, for its scrollbar.
+    internal float ContentOverflowX { get; set; }
+
     internal float LastWidth { get; set; }
 }
 

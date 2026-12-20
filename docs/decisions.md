@@ -806,3 +806,9 @@ Each entry: date, decision, short rationale.
 - (2026-12-20) `Beside` keeps its height by its order in the window (under the id stack) or an id
   the plugin gives, and moves its content inside a group that starts at the line's top. Rejected:
   keying by position, which made a page of blocks never settle (Eorzea Arsenal's item 58).
+- (2026-12-20) For preview 8: the content area's sideways scrollbar follows last frame's overflow
+  (more than a scrollbar's width), rather than chasing every component that might draw a few pixels
+  past the view; a button wider than its table cell turns to its icon or a cut label rather than
+  being clipped; the launcher menu's header is `LauncherIcon.Title` (manifest name by default),
+  leaving `Tooltip` free for several lines. Item 59's tiny item width was guarded, not traced: it
+  could not be reproduced outside the plugin.

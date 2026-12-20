@@ -154,3 +154,13 @@ Packed as `1.3.0-preview.7`.
 | Item | Answer | Public API |
 | --- | --- | --- |
 | 58 Beside changes its height every frame | Done, both causes as measured: the group now starts at the line's top and its content is moved down inside it, so a centred block ends where its content ends and the line is the taller of item and block, never more; and the remembered height is the content's (without the shift), kept by the block's order in the window under the id stack instead of its position, so blocks below no longer lose theirs when one above changes. Where blocks come and go above, `Beside(id)` takes an id. | `using (ar.Beside()) { ... }`, `using (ar.Beside("slot")) { ... }` |
+
+## After preview 7 (items 59 to 61)
+
+Packed as `1.3.0-preview.8`.
+
+| Item | Answer | Public API |
+| --- | --- | --- |
+| 59 SettingRow throws while searching | Done: the name column's minimum never exceeds its maximum, so `Math.Clamp` cannot throw for any width, and a row whose item width comes in below 120 pixels takes the room it has instead. Why the item width was 1 there could not be reproduced outside the plugin; the row now lays out the same with and without the search. If it shows again with a different symptom, the plugin's frame (which components ran before that card while searching) would tell. | automatic |
+| 60 Buttons in a narrow cell | Done: a button that does not fit beside the one before it goes to the cell's next line (as in preview 5); a button wider than the whole cell shows its icon only when it has one, otherwise its label cut with "...", the full label on hover. `CellButton` cuts its label the same way. | automatic |
+| 61 Sideways scrollbar of a few pixels | Done: the window's content area offers a sideways scrollbar only when last frame's content was wider than the view by more than a scrollbar's width; a few pixels over are clipped. | automatic |

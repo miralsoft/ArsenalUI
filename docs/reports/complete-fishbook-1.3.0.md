@@ -31,3 +31,10 @@ What Complete Fishbook passes: the four bags in display order (it does so alread
 | Item | Answer | Public API |
 | --- | --- | --- |
 | A-12 Bags of the expanded inventory | Done: `InventoryLayout.All` puts the bags row by row, 1 and 2 at the top, 3 and 4 below, the same pairs as the large view, wherever it is drawn (`ItemLocation`, `Inventory`); its documentation says so. Nothing changes for the plugin. | automatic |
+
+## A-13, title button tooltips and the launcher menu's header (answered for 1.3.0-preview.8)
+
+| Item | Answer | Public API |
+| --- | --- | --- |
+| A title button's tooltip twice | Done: shown once, by the title button itself, for every plugin title button, folded or not. | automatic |
+| The launcher menu's header is the hover text | Done: the header is the launcher's own `Title`, by default the plugin's name from its manifest, so the hover text can have as many lines as the plugin wants; `MenuHeader` keeps to the first line and cuts it with "..." where the menu is narrower. | `launcher.Title = "Complete Fishbook"` (optional) |
