@@ -23,6 +23,7 @@ internal sealed partial class Release13Polish
     ];
 
     private int piece;
+    private bool throwNow;
     private readonly bool[] owned = new bool[2];
     private int planSort;
     private bool planAscending = true;
@@ -40,6 +41,12 @@ internal sealed partial class Release13Polish
 
     private void Walkthrough(ArFrame ar)
     {
+        if (throwNow)
+        {
+            throwNow = false;
+            throw new InvalidOperationException("A test error from the gallery, to show the error page.");
+        }
+
         ar.Gap();
         using (ar.Card("From the walk-through of preview 3"))
         {
@@ -94,6 +101,20 @@ internal sealed partial class Release13Polish
 
             ImGui.Unindent(narrow);
             ar.Caption("In a narrow table a fitted column cuts its text, and the buttons of a cell wrap inside it, the row grows, and they react to a click.");
+
+            ar.Space(Spacing.Section);
+            ImGui.Indent(narrow);
+            ar.Link("Next stage: Phantomschwert Penumbrae + Phantom-Drachenschild Penumbrae");
+            ImGui.Unindent(narrow);
+            ar.Caption("A long link wraps like other text, its lines under its first letter, one hover over all of them.");
+
+            ar.Space(Spacing.Section);
+            if (ar.Button("Throw an error on this page", ButtonKind.Text))
+            {
+                throwNow = true;
+            }
+
+            ar.Caption("A page that throws shows the error page in the window, the rail still works; \"Try again\" draws it anew.");
         }
     }
 }

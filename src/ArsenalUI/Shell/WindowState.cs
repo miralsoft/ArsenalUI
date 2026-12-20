@@ -32,6 +32,9 @@ public sealed class WindowState
     /// <summary>Whether the navigation rail was folded.</summary>
     public bool NavFolded { get; set; }
 
+    /// <summary>Whether the title bar showed only the window's mark, without its title text.</summary>
+    public bool TitleTextHidden { get; set; }
+
     /// <summary>Whether clicks passed through the window.</summary>
     public bool ClickThrough { get; set; }
 }

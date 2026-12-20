@@ -28,6 +28,10 @@ player close it, offer a way to open it again, for example a title bar button.
   hidden while the window is folded, where `DrawCompactStatus` takes over.
 - The navigation rail folds to icons with the button at its foot; labels become tooltips.
   `NavFolded` is part of `WindowState`.
+- A page that throws while it is drawn shows an error page in the content area instead of
+  Dalamud's error panel over the whole window: set `ReportProblem` to connect "Report a problem"
+  to the plugin's report window, and handle `PageFailed` to log the error once.
+- `ShowTitleText = false` leaves only the window's mark in the title bar.
 - Fill `Commands` with `PaletteCommand`s for a command palette: the search button in the title bar
   opens it (no key: in the game Ctrl+K opens the game's own command window), the fuzzy search ranks the commands, Enter runs the first. A command's
   `Shortcut` runs it directly while the window has focus.
