@@ -160,6 +160,6 @@ public sealed partial class ArFrame
             shown = buffer;
         }
 
-        return ImGui.CalcTextSize(shown);
+        return SafeText.Size(shown);
     }
 }

@@ -128,7 +128,7 @@ public sealed partial class ArFrame
 
             using (Font(FontRole.Small))
             {
-                drawList.AddText(new Vector2(min.X + Px(Style.SpaceUnit * 2f), min.Y + ((rowHeight - ImGui.GetTextLineHeight()) * 0.5f)), Style.TextMuted, host.Texts.GearSlots[(int)slot]);
+                SafeText.Draw(drawList, new Vector2(min.X + Px(Style.SpaceUnit * 2f), min.Y + ((rowHeight - ImGui.GetTextLineHeight()) * 0.5f)), Style.TextMuted, host.Texts.GearSlots[(int)slot]);
             }
 
             var middle = min.Y + (rowHeight * 0.5f);
@@ -181,14 +181,14 @@ public sealed partial class ArFrame
         if (piece is null)
         {
             painter.Surface(drawList, min, min + new Vector2(icon), Style.Shape, CornersFor(Style.BadgeCorner), Style.Field, Style.Rule, Px(Style.LineWidth));
-            drawList.AddText(new Vector2(min.X + icon + Px(Style.SpaceUnit * 2f), min.Y + ((icon - ImGui.GetTextLineHeight()) * 0.5f)), Style.TextFaint, host.Texts.GearEmpty);
+            SafeText.Draw(drawList, new Vector2(min.X + icon + Px(Style.SpaceUnit * 2f), min.Y + ((icon - ImGui.GetTextLineHeight()) * 0.5f)), Style.TextFaint, host.Texts.GearEmpty);
             return;
         }
 
         DrawGameIcon(drawList, piece.IconId, min, icon, null);
         var room = width - icon - Px(Style.SpaceUnit * 2f);
         Ellipsize(piece.Name, room, text, out var shown);
-        drawList.AddText(new Vector2(min.X + icon + Px(Style.SpaceUnit * 2f), min.Y + ((icon - ImGui.GetTextLineHeight()) * 0.5f)), Style.Text, shown);
+        SafeText.Draw(drawList, new Vector2(min.X + icon + Px(Style.SpaceUnit * 2f), min.Y + ((icon - ImGui.GetTextLineHeight()) * 0.5f)), Style.Text, shown);
         if (shown.Length < piece.Name.Length && tooltipDepth == 0 && ImGui.IsMouseHoveringRect(min, min + new Vector2(width, icon)) && ImGui.IsWindowHovered(ImGuiHoveredFlags.AllowWhenBlockedByActiveItem))
         {
             // Shortened: the full name on hover.

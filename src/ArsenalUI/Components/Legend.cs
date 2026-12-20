@@ -139,7 +139,7 @@ public sealed partial class ArFrame
         var widest = 0f;
         for (var i = 0; i < entries.Count; i++)
         {
-            var width = mark + Px(Style.SpaceUnit * 1.5f) + ImGui.CalcTextSize(entries[i].Label).X;
+            var width = mark + Px(Style.SpaceUnit * 1.5f) + SafeText.Size(entries[i].Label).X;
             if (x > 0f && x + gap + width > limit)
             {
                 widest = MathF.Max(widest, x);
@@ -162,7 +162,7 @@ public sealed partial class ArFrame
         for (var i = 0; i < entries.Count; i++)
         {
             var entry = entries[i];
-            var width = mark + Px(Style.SpaceUnit * 1.5f) + ImGui.CalcTextSize(entry.Label).X;
+            var width = mark + Px(Style.SpaceUnit * 1.5f) + SafeText.Size(entry.Label).X;
             if (x > 0f && x + gap + width > limit)
             {
                 x = 0f;
@@ -172,7 +172,7 @@ public sealed partial class ArFrame
             x += x > 0f ? gap : 0f;
             var at = min + pad + new Vector2(x, y);
             LegendMark(drawList, entry, at + new Vector2(0f, (lineHeight - mark) * 0.5f), mark);
-            drawList.AddText(at + new Vector2(mark + Px(Style.SpaceUnit * 1.5f), 0f), Style.TextSecondary, entry.Label);
+            SafeText.Draw(drawList, at + new Vector2(mark + Px(Style.SpaceUnit * 1.5f), 0f), Style.TextSecondary, entry.Label);
             x += width;
         }
     }

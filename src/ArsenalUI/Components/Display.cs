@@ -96,7 +96,7 @@ public sealed partial class ArFrame
             using (Font(FontRole.Display))
             {
                 ImGui.PushStyleColor(ImGuiCol.Text, Style.Title);
-                ImGui.TextUnformatted(value);
+                SafeText.Unformatted(value);
                 ImGui.PopStyleColor();
             }
 
@@ -118,7 +118,7 @@ public sealed partial class ArFrame
                     ImGui.GetWindowDrawList().AddTriangleFilled(c + new Vector2(-a, -a * 0.6f), c + new Vector2(0f, a * 0.8f), c + new Vector2(a, -a * 0.6f), text);
                 }
 
-                ImGui.GetWindowDrawList().AddText(min + new Vector2((a * 2f) + Px(Style.SpaceUnit * 1.5f), 0f), text, change);
+                SafeText.Draw(ImGui.GetWindowDrawList(), min + new Vector2((a * 2f) + Px(Style.SpaceUnit * 1.5f), 0f), text, change);
                 ImGui.Dummy(new Vector2(0f, lineHeight));
             }
 
@@ -204,8 +204,8 @@ public sealed partial class ArFrame
                 if (values[i].TryFormat(text, out var written, "0.##", System.Globalization.CultureInfo.CurrentCulture))
                 {
                     using var font = Font(FontRole.Numeric);
-                    var size = ImGui.CalcTextSize(text[..written]);
-                    drawList.AddText(new Vector2(x + ((bar - size.X) * 0.5f), a.Y - size.Y - Px(2f)), Style.Title, text[..written]);
+                    var size = SafeText.Size(text[..written]);
+                    SafeText.Draw(drawList, new Vector2(x + ((bar - size.X) * 0.5f), a.Y - size.Y - Px(2f)), Style.Title, text[..written]);
                 }
             }
         }
@@ -218,8 +218,8 @@ public sealed partial class ArFrame
             using var font = Font(FontRole.Small);
             for (var i = 0; i < Math.Min(count, labels.Count); i++)
             {
-                var size = ImGui.CalcTextSize(labels[i]);
-                drawList.AddText(new Vector2(min.X + (slot * i) + ((slot - size.X) * 0.5f), min.Y + h + Px(Style.SpaceUnit)), Style.TextMuted, labels[i]);
+                var size = SafeText.Size(labels[i]);
+                SafeText.Draw(drawList, new Vector2(min.X + (slot * i) + ((slot - size.X) * 0.5f), min.Y + h + Px(Style.SpaceUnit)), Style.TextMuted, labels[i]);
             }
 
             ImGui.Dummy(new Vector2(width, ImGui.GetTextLineHeight()));
@@ -260,15 +260,15 @@ public sealed partial class ArFrame
         if (fraction.TryFormat(text, out var written, "P0", System.Globalization.CultureInfo.CurrentCulture))
         {
             using var font = Font(FontRole.Display);
-            var textSize = ImGui.CalcTextSize(text[..written]);
-            drawList.AddText(new Vector2(center.X - (textSize.X * 0.5f), center.Y - textSize.Y), Style.Title, text[..written]);
+            var textSize = SafeText.Size(text[..written]);
+            SafeText.Draw(drawList, new Vector2(center.X - (textSize.X * 0.5f), center.Y - textSize.Y), Style.Title, text[..written]);
         }
 
         if (label is not null)
         {
             using var font = Font(FontRole.Small);
-            var labelSize = ImGui.CalcTextSize(label);
-            drawList.AddText(new Vector2(center.X - (labelSize.X * 0.5f), center.Y + Px(Style.SpaceUnit)), Style.TextMuted, label);
+            var labelSize = SafeText.Size(label);
+            SafeText.Draw(drawList, new Vector2(center.X - (labelSize.X * 0.5f), center.Y + Px(Style.SpaceUnit)), Style.TextMuted, label);
         }
     }
 
@@ -286,7 +286,7 @@ public sealed partial class ArFrame
         {
             foreach (var entry in entries)
             {
-                whenWidth = MathF.Max(whenWidth, ImGui.CalcTextSize(entry.When).X);
+                whenWidth = MathF.Max(whenWidth, SafeText.Size(entry.When).X);
             }
         }
 
@@ -296,7 +296,7 @@ public sealed partial class ArFrame
             var min = ImGui.GetCursorScreenPos();
             using (Font(FontRole.Numeric))
             {
-                drawList.AddText(min, Style.TextMuted, entry.When);
+                SafeText.Draw(drawList, min, Style.TextMuted, entry.When);
             }
 
             var railX = min.X + whenWidth + Px(Style.SpaceUnit * 4f) + (marker * 0.5f);
@@ -304,7 +304,7 @@ public sealed partial class ArFrame
             ImGui.SetCursorScreenPos(new Vector2(textX, min.Y));
             ImGui.BeginGroup();
             ImGui.PushStyleColor(ImGuiCol.Text, Style.Title);
-            ImGui.TextUnformatted(entry.Title);
+            SafeText.Unformatted(entry.Title);
             ImGui.PopStyleColor();
             if (entry.Text is not null)
             {
@@ -345,9 +345,9 @@ public sealed partial class ArFrame
         {
             ImGui.PushStyleColor(ImGuiCol.Text, remaining.TotalSeconds < 60 ? Style.HouseText : Style.Title);
             var min = ImGui.GetCursorScreenPos();
-            var size = ImGui.CalcTextSize(text[..written]);
+            var size = SafeText.Size(text[..written]);
             ImGui.Dummy(size);
-            ImGui.GetWindowDrawList().AddText(min, ImGui.GetColorU32(ImGuiCol.Text), text[..written]);
+            SafeText.Draw(ImGui.GetWindowDrawList(), min, ImGui.GetColorU32(ImGuiCol.Text), text[..written]);
             ImGui.PopStyleColor();
         }
 
@@ -387,7 +387,7 @@ public sealed partial class ArFrame
             {
                 foreach (var label in rowLabels)
                 {
-                    labelWidth = MathF.Max(labelWidth, ImGui.CalcTextSize(label).X);
+                    labelWidth = MathF.Max(labelWidth, SafeText.Size(label).X);
                 }
 
                 labelWidth += Px(Style.SpaceUnit * 2f);
@@ -404,8 +404,8 @@ public sealed partial class ArFrame
             {
                 for (var c = 0; c < Math.Min(columns, columnLabels.Count); c++)
                 {
-                    var size = ImGui.CalcTextSize(columnLabels[c]);
-                    drawList.AddText(new Vector2(min.X + labelWidth + (c * cell) + ((cell - size.X) * 0.5f), min.Y), Style.TextMuted, columnLabels[c]);
+                    var size = SafeText.Size(columnLabels[c]);
+                    SafeText.Draw(drawList, new Vector2(min.X + labelWidth + (c * cell) + ((cell - size.X) * 0.5f), min.Y), Style.TextMuted, columnLabels[c]);
                 }
             }
 
@@ -413,7 +413,7 @@ public sealed partial class ArFrame
             {
                 if (rowLabels is not null && r < rowLabels.Count)
                 {
-                    drawList.AddText(new Vector2(min.X, top + (r * cell) + ((cell - smallHeight) * 0.5f)), Style.TextMuted, rowLabels[r]);
+                    SafeText.Draw(drawList, new Vector2(min.X, top + (r * cell) + ((cell - smallHeight) * 0.5f)), Style.TextMuted, rowLabels[r]);
                 }
             }
         }
@@ -542,8 +542,8 @@ public sealed partial class ArFrame
         // card, whose channels are in use, so it cannot draw behind itself afterwards.
         var textLeft = min.X + pad + Px(3f) + icon + Px(Style.SpaceUnit * 3f);
         var wrap = MathF.Min(MathF.Max(Px(40f), min.X + width - pad - textLeft), ReadableLine);
-        var titleHeight = title is null ? 0f : ImGui.CalcTextSize(title, false, wrap).Y + ImGui.GetStyle().ItemSpacing.Y;
-        var textHeight = titleHeight + ImGui.CalcTextSize(text, false, wrap).Y;
+        var titleHeight = title is null ? 0f : SafeText.Size(title, false, wrap).Y + ImGui.GetStyle().ItemSpacing.Y;
+        var textHeight = titleHeight + SafeText.Size(text, false, wrap).Y;
         var max = new Vector2(min.X + width, min.Y + textHeight + (pad * 2f));
         painter.Fill(drawList, min, max, Style.Shape, CornersFor(Style.ChipCorner), 0f, PackedColor.Fade(edge, 0.14f));
         drawList.AddRectFilled(min, new Vector2(min.X + Px(3f), max.Y), edge);
@@ -571,12 +571,12 @@ public sealed partial class ArFrame
         if (title is not null)
         {
             ImGui.PushStyleColor(ImGuiCol.Text, ink);
-            ImGui.TextUnformatted(title);
+            SafeText.Unformatted(title);
             ImGui.PopStyleColor();
         }
 
         ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
-        ImGui.TextUnformatted(text);
+        SafeText.Unformatted(text);
         ImGui.PopStyleColor();
         ImGui.PopTextWrapPos();
         ImGui.EndGroup();

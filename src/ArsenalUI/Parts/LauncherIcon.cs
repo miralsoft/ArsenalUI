@@ -2,6 +2,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Textures;
 using Dalamud.Interface.Utility;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -389,7 +390,7 @@ public sealed class LauncherIcon
             // In front each time it appears, also over a window the player clicked since the last time.
             ImGuiP.BringWindowToDisplayFront(ImGuiP.GetCurrentWindow());
             ImGui.PushTextWrapPos(ar.Px(300f));
-            ImGui.TextUnformatted(HiddenNotice ?? ar.LibraryTexts.LauncherHiddenNotice);
+            SafeText.Unformatted(HiddenNotice ?? ar.LibraryTexts.LauncherHiddenNotice);
             ImGui.PopTextWrapPos();
         }
 

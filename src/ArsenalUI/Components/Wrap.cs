@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -24,7 +25,7 @@ public sealed partial class ArFrame
                 Ellipsize(line, room, buffer, out line);
             }
 
-            width = MathF.Max(width, ImGui.CalcTextSize(line).X);
+            width = MathF.Max(width, SafeText.Size(line).X);
             lines++;
         }
 
@@ -55,8 +56,8 @@ public sealed partial class ArFrame
                 cut |= Ellipsize(line, room, buffer, out line);
             }
 
-            drawList.AddText(new Vector2(at.X, at.Y + (lines * lineHeight)), color, line);
-            width = MathF.Max(width, ImGui.CalcTextSize(line).X);
+            SafeText.Draw(drawList, new Vector2(at.X, at.Y + (lines * lineHeight)), color, line);
+            width = MathF.Max(width, SafeText.Size(line).X);
             lines++;
         }
 
@@ -89,7 +90,7 @@ public sealed partial class ArFrame
 
         var newline = rest.IndexOf('\n');
         var segment = newline >= 0 ? rest[..newline] : rest;
-        if (ImGui.CalcTextSize(segment).X <= room)
+        if (SafeText.Size(segment).X <= room)
         {
             rest = newline >= 0 ? rest[(newline + 1)..] : [];
             return segment;

@@ -1,6 +1,7 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -116,7 +117,7 @@ public sealed partial class ArFrame
 
         var drawList = ImGui.GetWindowDrawList();
         var y = min.Y + ((height - lineHeight) * 0.5f);
-        drawList.AddText(new Vector2(min.X, y), Style.TextMuted, key);
+        SafeText.Draw(drawList, new Vector2(min.X, y), Style.TextMuted, key);
         // The value in the figure face, as list values and table numbers; words in it in the body face.
         var valueSize = FiguresSize(value);
         DrawFigures(drawList, new Vector2(min.X + width - valueSize.X, min.Y + ((height - valueSize.Y) * 0.5f)), Style.Text, value);
@@ -145,17 +146,17 @@ public sealed partial class ArFrame
         var y = center.Y + (ring * 0.5f) + Px(Style.SpaceUnit * 4f);
         using (Font(FontRole.Heading))
         {
-            var size = ImGui.CalcTextSize(title);
-            drawList.AddText(new Vector2(center.X - (size.X * 0.5f), y), Style.Title, title);
+            var size = SafeText.Size(title);
+            SafeText.Draw(drawList, new Vector2(center.X - (size.X * 0.5f), y), Style.Title, title);
             y += size.Y + Px(Style.SpaceUnit * 2f);
         }
 
         var wrap = MathF.Min(width, Px(420f));
-        var textSize = ImGui.CalcTextSize(text, false, wrap);
+        var textSize = SafeText.Size(text, false, wrap);
         ImGui.SetCursorScreenPos(new Vector2(center.X - (MathF.Min(textSize.X, wrap) * 0.5f), y));
         ImGui.PushStyleColor(ImGuiCol.Text, Style.TextMuted);
         ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + wrap);
-        ImGui.TextUnformatted(text);
+        SafeText.Unformatted(text);
         ImGui.PopTextWrapPos();
         ImGui.PopStyleColor();
         ImGui.Dummy(new Vector2(width, Px(Style.SpaceUnit * 3f)));

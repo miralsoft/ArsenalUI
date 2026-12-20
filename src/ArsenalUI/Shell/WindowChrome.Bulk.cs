@@ -39,11 +39,11 @@ public sealed partial class ArFrame
         var label = string.Format(CultureInfo.CurrentCulture, host.Texts.FiltersSelected, window.BulkCount);
         using (Font(FontRole.Numeric))
         {
-            drawList.AddText(min + new Vector2(pad, (height - lineHeight) * 0.5f), Style.AccentText, label);
+            SafeText.Draw(drawList, min + new Vector2(pad, (height - lineHeight) * 0.5f), Style.AccentText, label);
         }
 
         var buttonY = min.Y + ((height - Px(Style.ButtonHeight)) * 0.5f);
-        ImGui.SetCursorScreenPos(new Vector2(min.X + pad + ImGui.CalcTextSize(label).X + Px(Style.Gap), buttonY));
+        ImGui.SetCursorScreenPos(new Vector2(min.X + pad + SafeText.Size(label).X + Px(Style.Gap), buttonY));
         for (var i = 0; i < actions.Count; i++)
         {
             if (i > 0)

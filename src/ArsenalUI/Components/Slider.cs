@@ -47,8 +47,8 @@ public sealed partial class ArFrame
         {
             using var font = Font(FontRole.Numeric);
             var valueText = text[..written];
-            var valueSize = ImGui.CalcTextSize(valueText);
-            ImGui.GetWindowDrawList().AddText(new Vector2(rowStart.X + width - valueSize.X, rowStart.Y), Style.AccentText, valueText);
+            var valueSize = SafeText.Size(valueText);
+            SafeText.Draw(ImGui.GetWindowDrawList(), new Vector2(rowStart.X + width - valueSize.X, rowStart.Y), Style.AccentText, valueText);
         }
 
         var height = Px(Style.FieldHeight) * 0.7f;
@@ -61,9 +61,9 @@ public sealed partial class ArFrame
             using var font = Font(FontRole.Numeric);
             Span<char> largest = stackalloc char[32];
             var largestWidth = max.TryFormat(largest, out var largestWritten, format, System.Globalization.CultureInfo.CurrentCulture)
-                ? ImGui.CalcTextSize(largest[..largestWritten]).X
+                ? SafeText.Size(largest[..largestWritten]).X
                 : 0f;
-            valueColumn = MathF.Max(largestWidth, ImGui.CalcTextSize(text[..written]).X) + Px(Style.SpaceUnit * 3f);
+            valueColumn = MathF.Max(largestWidth, SafeText.Size(text[..written]).X) + Px(Style.SpaceUnit * 3f);
             height = ControlHeight;
             width = MathF.Max(Px(40f), width - valueColumn);
             ImGui.AlignTextToFramePadding();
@@ -74,8 +74,8 @@ public sealed partial class ArFrame
         {
             using var font = Font(FontRole.Numeric);
             var valueText = text[..written];
-            var valueSize = ImGui.CalcTextSize(valueText);
-            ImGui.GetWindowDrawList().AddText(new Vector2(start.X + width + valueColumn - valueSize.X, start.Y + ((height - valueSize.Y) * 0.5f)), Style.AccentText, valueText);
+            var valueSize = SafeText.Size(valueText);
+            SafeText.Draw(ImGui.GetWindowDrawList(), new Vector2(start.X + width + valueColumn - valueSize.X, start.Y + ((height - valueSize.Y) * 0.5f)), Style.AccentText, valueText);
         }
         ImGui.InvisibleButton(label, new Vector2(width, height));
         var hovered = ImGui.IsItemHovered();

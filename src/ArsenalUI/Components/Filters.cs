@@ -242,8 +242,8 @@ public sealed partial class ArFrame
             {
                 using var font = Font(FontRole.Small);
                 var text = option.ShortText ?? option.Label;
-                var size = ImGui.CalcTextSize(text);
-                drawList.AddText(min + ((new Vector2(side) - size) * 0.5f), PackedColor.Lerp(Style.TextMuted, Style.AccentText, on), text);
+                var size = SafeText.Size(text);
+                SafeText.Draw(drawList, min + ((new Vector2(side) - size) * 0.5f), PackedColor.Lerp(Style.TextMuted, Style.AccentText, on), text);
             }
 
             if (on > 0.05f)
@@ -426,15 +426,15 @@ public sealed partial class ArFrame
         var textPos = new Vector2(min.X + padX, min.Y + ((size.Y - textHeight) * 0.5f));
         if (count == 0)
         {
-            drawList.AddText(textPos, Style.TextMuted, hint ?? host.Texts.FiltersNothing);
+            SafeText.Draw(drawList, textPos, Style.TextMuted, hint ?? host.Texts.FiltersNothing);
         }
         else if (count == 1)
         {
-            drawList.AddText(textPos, Style.Text, options[first].Label);
+            SafeText.Draw(drawList, textPos, Style.Text, options[first].Label);
         }
         else
         {
-            drawList.AddText(textPos, Style.Text, string.Format(CultureInfo.CurrentCulture, host.Texts.FiltersSelected, count));
+            SafeText.Draw(drawList, textPos, Style.Text, string.Format(CultureInfo.CurrentCulture, host.Texts.FiltersSelected, count));
         }
 
         drawList.PopClipRect();
@@ -508,13 +508,13 @@ public sealed partial class ArFrame
                     x += box + Px(Style.SpaceUnit * 2f);
                 }
 
-                list.AddText(new Vector2(x, rowMin.Y + ((box - textHeight) * 0.5f)), Style.Text, option.Label);
+                SafeText.Draw(list, new Vector2(x, rowMin.Y + ((box - textHeight) * 0.5f)), Style.Text, option.Label);
                 if (option.Count is { } c)
                 {
                     c.TryFormat(digits, out var written);
                     using var font = Font(FontRole.Small);
-                    var countSize = ImGui.CalcTextSize(digits[..written]);
-                    list.AddText(new Vector2(rowMin.X + AvailableWidth() - countSize.X, rowMin.Y + ((box - countSize.Y) * 0.5f)), Style.TextMuted, digits[..written]);
+                    var countSize = SafeText.Size(digits[..written]);
+                    SafeText.Draw(list, new Vector2(rowMin.X + AvailableWidth() - countSize.X, rowMin.Y + ((box - countSize.Y) * 0.5f)), Style.TextMuted, digits[..written]);
                 }
             }
 
@@ -554,7 +554,7 @@ public sealed partial class ArFrame
         ImGui.PushID(id);
         for (var i = 0; i < labels.Count; i++)
         {
-            var textWidth = ImGui.CalcTextSize(labels[i]).X;
+            var textWidth = SafeText.Size(labels[i]).X;
             var width = pad + textWidth + Px(Style.SpaceUnit * 2f) + cross + pad;
             x = WrapChip(i, x, start, right, width);
             var min = ImGui.GetCursorScreenPos();
@@ -567,7 +567,7 @@ public sealed partial class ArFrame
             var hovered = ImGui.IsItemHovered();
             ImGui.PopID();
             painter.Surface(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.7f), Style.HouseSoft, hovered ? Style.House.Fill : Style.Edge, Px(Style.LineWidth));
-            drawList.AddText(new Vector2(min.X + pad, min.Y + ((height - lineHeight) * 0.5f)), Style.HouseText, labels[i]);
+            SafeText.Draw(drawList, new Vector2(min.X + pad, min.Y + ((height - lineHeight) * 0.5f)), Style.HouseText, labels[i]);
             Glyphs.Cross(drawList, new Vector2(min.X + pad + textWidth + Px(Style.SpaceUnit * 2f), min.Y + ((height - cross) * 0.5f)), cross, hovered ? Style.Text : Style.HouseText, MathF.Max(1f, Px(1.3f)));
         }
 
@@ -600,7 +600,7 @@ public sealed partial class ArFrame
 
     private float OptionChipWidth(FilterOption option, FilterState state)
     {
-        var textSize = ImGui.CalcTextSize(option.Label);
+        var textSize = SafeText.Size(option.Label);
         var unit = Px(Style.SpaceUnit);
         var width = (unit * 6f) + textSize.X;
         if (state != FilterState.Any)
@@ -618,7 +618,7 @@ public sealed partial class ArFrame
             Span<char> digits = stackalloc char[12];
             count.TryFormat(digits, out var written);
             using var font = Font(FontRole.Small);
-            width += ImGui.CalcTextSize(digits[..written]).X + (unit * 2f);
+            width += SafeText.Size(digits[..written]).X + (unit * 2f);
         }
 
         return width;
@@ -626,7 +626,7 @@ public sealed partial class ArFrame
 
     private bool OptionChip(FilterOption option, int index, FilterState state)
     {
-        var textSize = ImGui.CalcTextSize(option.Label);
+        var textSize = SafeText.Size(option.Label);
         var unit = Px(Style.SpaceUnit);
         var height = MathF.Max(ControlHeight, textSize.Y + unit);
         var size = new Vector2(OptionChipWidth(option, state), height);
@@ -681,7 +681,7 @@ public sealed partial class ArFrame
         }
 
         var textY = min.Y + ((height - lineHeight) * 0.5f);
-        drawList.AddText(new Vector2(x, textY), ink, option.Label);
+        SafeText.Draw(drawList, new Vector2(x, textY), ink, option.Label);
         if (exclude)
         {
             // Struck through as well as red: "not these" does not rest on colour.
@@ -693,8 +693,8 @@ public sealed partial class ArFrame
             Span<char> digits = stackalloc char[12];
             count.TryFormat(digits, out var written);
             using var font = Font(FontRole.Small);
-            var countSize = ImGui.CalcTextSize(digits[..written]);
-            drawList.AddText(new Vector2(x + textSize.X + (unit * 2f), min.Y + ((height - countSize.Y) * 0.5f)), Style.TextMuted, digits[..written]);
+            var countSize = SafeText.Size(digits[..written]);
+            SafeText.Draw(drawList, new Vector2(x + textSize.X + (unit * 2f), min.Y + ((height - countSize.Y) * 0.5f)), Style.TextMuted, digits[..written]);
         }
 
         return clicked;
@@ -703,12 +703,12 @@ public sealed partial class ArFrame
     private bool SmallLink(string text)
     {
         using var font = Font(FontRole.Small);
-        var size = ImGui.CalcTextSize(text);
+        var size = SafeText.Size(text);
         var min = ImGui.GetCursorScreenPos();
         var clicked = Clickable(text, size);
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
-        drawList.AddText(min, hovered ? Style.AccentText : Style.Accent.Fill, text);
+        SafeText.Draw(drawList, min, hovered ? Style.AccentText : Style.Accent.Fill, text);
         if (hovered)
         {
             drawList.AddLine(new Vector2(min.X, min.Y + size.Y), new Vector2(min.X + size.X, min.Y + size.Y), Style.AccentText, Px(1f));

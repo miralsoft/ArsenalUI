@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using ArsenalUI.Core.Colors;
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -156,7 +157,7 @@ public sealed partial class ArFrame
                 var at = (mechanics[m].Time - start) * scale;
                 var row = PickLabelRow(rowEnds, at, gap);
                 mitRows[m] = row;
-                rowEnds[row] = MathF.Max(rowEnds[row], at + Px(3f) + ImGui.CalcTextSize(mechanics[m].Name).X);
+                rowEnds[row] = MathF.Max(rowEnds[row], at + Px(3f) + SafeText.Size(mechanics[m].Name).X);
                 rows = Math.Max(rows, row + 1);
             }
         }
@@ -185,7 +186,7 @@ public sealed partial class ArFrame
             }
 
             Ellipsize(lanes[l].Label, min.X + labelWidth - Px(6f) - x, name, out var shown);
-            drawList.AddText(new Vector2(x, top + ((laneHeight - lineHeight) * 0.5f)), Style.Text, shown);
+            SafeText.Draw(drawList, new Vector2(x, top + ((laneHeight - lineHeight) * 0.5f)), Style.Text, shown);
         }
 
         ImGui.SetCursorScreenPos(new Vector2(min.X + labelWidth, min.Y));
@@ -228,7 +229,7 @@ public sealed partial class ArFrame
                     if (major)
                     {
                         var w = FormatSignedTime(LocalTime(s), time);
-                        list.AddText(new Vector2(x + Px(2f), origin.Y + timeTop), Style.TextMuted, time[..w]);
+                        SafeText.Draw(list, new Vector2(x + Px(2f), origin.Y + timeTop), Style.TextMuted, time[..w]);
                     }
                 }
 
@@ -254,8 +255,8 @@ public sealed partial class ArFrame
 
                     var cut = Ellipsize(mechanic.Name, MathF.Max(Px(12f), room), label, out var shown);
                     var at = new Vector2(x + Px(3f), labelY);
-                    list.AddText(at, ink, shown);
-                    var size = ImGui.CalcTextSize(shown);
+                    SafeText.Draw(list, at, ink, shown);
+                    var size = SafeText.Size(shown);
                     if (hovered && (cut || mechanic.Name.Length > 0) && mouse.X >= at.X - Px(3f) && mouse.X < at.X + size.X && mouse.Y >= at.Y && mouse.Y < at.Y + size.Y)
                     {
                         mitTipMechanic = mechanic;
@@ -322,12 +323,12 @@ public sealed partial class ArFrame
         float timeColumn;
         using (Font(FontRole.Small))
         {
-            timeColumn = ImGui.CalcTextSize("-00:00").X;
+            timeColumn = SafeText.Size("-00:00").X;
             if (options.Phases is { } named)
             {
                 for (var p = 0; p < named.Count; p++)
                 {
-                    timeColumn = MathF.Max(timeColumn, MathF.Min(ImGui.CalcTextSize(named[p].Name).X, Px(110f)));
+                    timeColumn = MathF.Max(timeColumn, MathF.Min(SafeText.Size(named[p].Name).X, Px(110f)));
                 }
             }
 
@@ -353,7 +354,7 @@ public sealed partial class ArFrame
             }
 
             Ellipsize(lanes[l].Label, left + laneWidth - Px(4f) - x, name, out var shown);
-            drawList.AddText(new Vector2(x, min.Y + Px(Style.SpaceUnit)), Style.Text, shown);
+            SafeText.Draw(drawList, new Vector2(x, min.Y + Px(Style.SpaceUnit)), Style.Text, shown);
         }
 
         drawList.AddLine(new Vector2(min.X, min.Y + headerHeight - Px(1f)), new Vector2(min.X + width, min.Y + headerHeight - Px(1f)), Style.Rule, 1f);
@@ -402,7 +403,7 @@ public sealed partial class ArFrame
                     if (major)
                     {
                         var w = FormatSignedTime(LocalTime(s), time);
-                        list.AddText(new Vector2(origin.X, y - (smallHeight * 0.5f)), Style.TextMuted, time[..w]);
+                        SafeText.Draw(list, new Vector2(origin.X, y - (smallHeight * 0.5f)), Style.TextMuted, time[..w]);
                     }
                 }
 
@@ -415,9 +416,9 @@ public sealed partial class ArFrame
                     list.AddLine(new Vector2(columnLeft, y), new Vector2(right, y), ink, Px(mechanic.Heavy || mechanic.Kind != MechanicKind.Other ? 1.5f : 1f));
                     var cut = Ellipsize(mechanic.Name, labelColumn - Px(6f), label, out var shown);
                     var at = new Vector2(columnLeft + Px(2f), y - smallHeight - Px(1f));
-                    var size = ImGui.CalcTextSize(shown);
+                    var size = SafeText.Size(shown);
                     list.AddRectFilled(at - new Vector2(Px(2f), 0f), at + size + new Vector2(Px(2f), 0f), Style.Window);
-                    list.AddText(at, ink, shown);
+                    SafeText.Draw(list, at, ink, shown);
                     if (hovered && (cut || mechanic.Name.Length > 0) && mouse.X >= at.X && mouse.X < at.X + size.X && mouse.Y >= at.Y && mouse.Y < at.Y + size.Y)
                     {
                         mitTipMechanic = mechanic;
@@ -519,10 +520,10 @@ public sealed partial class ArFrame
     private void MechanicTooltip(MitMechanic mechanic, Span<char> time)
     {
         BeginThemedTooltip(360f);
-        ImGui.TextUnformatted(mechanic.Name);
+        SafeText.Unformatted(mechanic.Name);
         var w = FormatSignedTime(LocalTime(mechanic.Time), time);
         ImGui.PushStyleColor(ImGuiCol.Text, Style.TextMuted);
-        ImGui.TextUnformatted(time[..w]);
+        SafeText.Unformatted(time[..w]);
         ImGui.PopStyleColor();
         EndThemedTooltip();
     }
@@ -578,15 +579,15 @@ public sealed partial class ArFrame
 
         {
             BeginThemedTooltip(360f);
-            ImGui.TextUnformatted(action.Name);
+            SafeText.Unformatted(action.Name);
             var w = FormatSignedTime(LocalTime(action.Time), time);
             ImGui.PushStyleColor(ImGuiCol.Text, Style.TextMuted);
-            ImGui.TextUnformatted(time[..w]);
+            SafeText.Unformatted(time[..w]);
             ImGui.PopStyleColor();
             if (tooEarly)
             {
                 ImGui.PushStyleColor(ImGuiCol.Text, Style.Danger.Text);
-                ImGui.TextUnformatted(host.Texts.MitTooEarly);
+                SafeText.Unformatted(host.Texts.MitTooEarly);
                 ImGui.PopStyleColor();
             }
 
@@ -618,9 +619,9 @@ public sealed partial class ArFrame
     /// <summary>A phase's name as a header on a small plate in the house colour, so it reads as the start of something.</summary>
     private void PhaseLabel(ImDrawListPtr list, Vector2 at, ReadOnlySpan<char> name)
     {
-        var size = ImGui.CalcTextSize(name);
+        var size = SafeText.Size(name);
         var pad = new Vector2(Px(4f), Px(1f));
         list.AddRectFilled(at - pad, at + size + pad, Style.House.Fill, Px(3f));
-        list.AddText(at, Style.House.Text, name);
+        SafeText.Draw(list, at, Style.House.Text, name);
     }
 }

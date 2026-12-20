@@ -3,6 +3,7 @@ using System.Numerics;
 using ArsenalUI.Core.Colors;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -396,8 +397,8 @@ public sealed partial class ArFrame
                 drawList.AddRect(at, at + box, hovered ? Style.Edge : PackedColor.Fade(Style.Rule, 0.8f), rounding, ImDrawFlags.None, Px(1f));
                 var quantity = crystals[(r * 3) + c]?.Quantity ?? 0;
                 quantity.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
-                var size = ImGui.CalcTextSize(text[..written]) * scale;
-                drawList.AddText(ImGui.GetFont(), fontSize, new Vector2(at.X + box.X - size.X - Px(Style.SpaceUnit * 2f), at.Y + ((box.Y - size.Y) * 0.5f)), quantity > 0 ? Style.Text : Style.TextFaint, text[..written]);
+                var size = SafeText.Size(text[..written]) * scale;
+                SafeText.Draw(drawList, ImGui.GetFont(), fontSize, new Vector2(at.X + box.X - size.X - Px(Style.SpaceUnit * 2f), at.Y + ((box.Y - size.Y) * 0.5f)), quantity > 0 ? Style.Text : Style.TextFaint, text[..written]);
                 if (hovered && crystals[(r * 3) + c] is { } crystal && tooltipDepth == 0)
                 {
                     ShowTooltip(crystal.Name);
@@ -464,8 +465,8 @@ public sealed partial class ArFrame
                     }
 
                     (page + 1).TryFormat(label, out var written, provider: CultureInfo.InvariantCulture);
-                    var textSize = ImGui.CalcTextSize(label[..written]);
-                    drawList.AddText(centre - (textSize * 0.5f), ink, label[..written]);
+                    var textSize = SafeText.Size(label[..written]);
+                    SafeText.Draw(drawList, centre - (textSize * 0.5f), ink, label[..written]);
                     break;
             }
 

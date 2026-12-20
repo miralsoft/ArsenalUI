@@ -164,8 +164,8 @@ public sealed partial class ArFrame
             Glyphs.Check(drawList, new Vector2(pillMin.X + pad, pillMin.Y + ((side - tick) * 0.5f)), tick, Style.House.Text, Px(1.6f));
             using (Font(FontRole.Small))
             {
-                var textSize = ImGui.CalcTextSize(runLabel);
-                drawList.AddText(new Vector2(pillMin.X + pad + tick + Px(Style.SpaceUnit * 1.5f), pillMin.Y + ((side - textSize.Y) * 0.5f)), Style.House.Text, runLabel);
+                var textSize = SafeText.Size(runLabel);
+                SafeText.Draw(drawList, new Vector2(pillMin.X + pad + tick + Px(Style.SpaceUnit * 1.5f), pillMin.Y + ((side - textSize.Y) * 0.5f)), Style.House.Text, runLabel);
             }
 
             x = pillMax.X + gap;
@@ -205,8 +205,8 @@ public sealed partial class ArFrame
             {
                 (i + 1).TryFormat(number, out var written, provider: CultureInfo.InvariantCulture);
                 using var font = Font(FontRole.Small);
-                var textSize = ImGui.CalcTextSize(number[..written]);
-                drawList.AddText(center - (textSize * 0.5f), stages[i] == StageState.Held ? Style.House.Text : Style.TextMuted, number[..written]);
+                var textSize = SafeText.Size(number[..written]);
+                SafeText.Draw(drawList, center - (textSize * 0.5f), stages[i] == StageState.Held ? Style.House.Text : Style.TextMuted, number[..written]);
             }
 
             x += side + gap;
@@ -236,7 +236,7 @@ public sealed partial class ArFrame
     private float StageRunWidth(ReadOnlySpan<char> label, float side)
     {
         using var font = Font(FontRole.Small);
-        return (side * 0.35f * 2f) + (side * 0.45f) + Px(Style.SpaceUnit * 1.5f) + ImGui.CalcTextSize(label).X;
+        return (side * 0.35f * 2f) + (side * 0.45f) + Px(Style.SpaceUnit * 1.5f) + SafeText.Size(label).X;
     }
 
     // "Stages 1 to 10 done. Click to show every stage.", per count, made once.

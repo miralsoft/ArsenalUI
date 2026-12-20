@@ -148,7 +148,7 @@ public sealed partial class ArFrame
             first[..upper.Length].ToUpperInvariant(upper);
             Span<char> cut = stackalloc char[MaxStackText];
             Ellipsize(upper, MathF.Max(Px(20f), min.X + width - Px(Style.SpaceUnit * 3f) - x), cut, out var shown);
-            drawList.AddText(new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), Style.TextMuted, shown);
+            SafeText.Draw(drawList, new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), Style.TextMuted, shown);
         }
 
         MenuSeparator();
@@ -230,11 +230,11 @@ public sealed partial class ArFrame
 
         // As wide as the menu, and the menu as wide as its longest entry: icon, text, a shortcut,
         // a check box or a submenu arrow, never cut.
-        var natural = Px(Style.SpaceUnit * 6f) + lineHeight + Px(Style.SpaceUnit * 3f) + ImGui.CalcTextSize(text).X + trailing;
+        var natural = Px(Style.SpaceUnit * 6f) + lineHeight + Px(Style.SpaceUnit * 3f) + SafeText.Size(text).X + trailing;
         if (shortcut is not null)
         {
             using var small = Font(FontRole.Small);
-            natural += ImGui.CalcTextSize(shortcut).X + Px(Style.SpaceUnit * 4f);
+            natural += SafeText.Size(shortcut).X + Px(Style.SpaceUnit * 4f);
         }
 
         var width = MathF.Max(MathF.Max(Px(220f), AvailableWidth()), natural);
@@ -267,12 +267,12 @@ public sealed partial class ArFrame
         }
 
         x += lineHeight + Px(Style.SpaceUnit * 3f);
-        drawList.AddText(new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), ink, text);
+        SafeText.Draw(drawList, new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), ink, text);
         if (shortcut is not null)
         {
             using var font = Font(FontRole.Small);
-            var size = ImGui.CalcTextSize(shortcut);
-            drawList.AddText(new Vector2(max.X - size.X - Px(Style.SpaceUnit * 3f), min.Y + ((height - size.Y) * 0.5f)), Style.TextMuted, shortcut);
+            var size = SafeText.Size(shortcut);
+            SafeText.Draw(drawList, new Vector2(max.X - size.X - Px(Style.SpaceUnit * 3f), min.Y + ((height - size.Y) * 0.5f)), Style.TextMuted, shortcut);
         }
 
         return (min, max, hovered);

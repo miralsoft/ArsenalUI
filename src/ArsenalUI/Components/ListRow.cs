@@ -75,7 +75,7 @@ public sealed partial class ArFrame
         if (entry.Count is { } count && count.TryFormat(digits, out countLength, provider: System.Globalization.CultureInfo.CurrentCulture))
         {
             using var small = Font(FontRole.Small);
-            countSize = ImGui.CalcTextSize(digits[..countLength]) + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit));
+            countSize = SafeText.Size(digits[..countLength]) + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit));
         }
 
         var chevron = entry.Opens ? lineHeight * 0.8f : 0f;
@@ -176,8 +176,8 @@ public sealed partial class ArFrame
             var badgeMin = new Vector2(edge - countSize.X, middle - (countSize.Y * 0.5f));
             painter.Fill(drawList, badgeMin, badgeMin + countSize, Style.Shape, CornersFor(Style.BadgeCorner), 0f, Style.Field);
             var text = digits[..countLength];
-            var textSize = ImGui.CalcTextSize(text);
-            drawList.AddText(badgeMin + ((countSize - textSize) * 0.5f), Style.TextSecondary, text);
+            var textSize = SafeText.Size(text);
+            SafeText.Draw(drawList, badgeMin + ((countSize - textSize) * 0.5f), Style.TextSecondary, text);
             edge -= countSize.X + gap;
         }
 

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -105,7 +106,7 @@ public sealed partial class ArFrame
             group.AsSpan(0, upper.Length).ToUpperInvariant(upper);
             var lineHeight = ImGui.GetTextLineHeight();
             var ink = Core.Colors.PackedColor.Fade(Style.TextMuted, 1f - (fold * 2f));
-            drawList.AddText(new Vector2(min.X + Px(Style.SpaceUnit * 3.5f), min.Y + height - lineHeight - Px(Style.SpaceUnit * 1.5f)), ink, upper);
+            SafeText.Draw(drawList, new Vector2(min.X + Px(Style.SpaceUnit * 3.5f), min.Y + height - lineHeight - Px(Style.SpaceUnit * 1.5f)), ink, upper);
             return;
         }
 

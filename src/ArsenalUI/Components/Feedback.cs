@@ -48,7 +48,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var gap = Px(Style.SpaceUnit * 2f);
         var pad = Px(Style.ButtonPaddingX) * 2f;
-        var total = ImGui.CalcTextSize(Label.Visible(primary)).X + ImGui.CalcTextSize(Label.Visible(secondary)).X + (pad * 2f) + gap;
+        var total = SafeText.Size(Label.Visible(primary)).X + SafeText.Size(Label.Visible(secondary)).X + (pad * 2f) + gap;
         var start = ImGui.GetCursorScreenPos();
         var left = MathF.Max(start.X, RightEdge() - total);
         ImGui.SetCursorScreenPos(new Vector2(left, start.Y));
@@ -100,8 +100,8 @@ public sealed partial class ArFrame
         drawList.AddCircle(center, size * 0.45f, hovered ? Style.AccentText : Style.TextMuted, 24, Px(Style.LineWidth) * 1.2f);
         using (Font(FontRole.Small))
         {
-            var mark = ImGui.CalcTextSize("?");
-            drawList.AddText(center - (mark * 0.5f), hovered ? Style.AccentText : Style.TextMuted, "?");
+            var mark = SafeText.Size("?");
+            SafeText.Draw(drawList, center - (mark * 0.5f), hovered ? Style.AccentText : Style.TextMuted, "?");
         }
 
         if (hovered)
@@ -208,7 +208,7 @@ public sealed partial class ArFrame
             ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 2f)));
             ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + Px(360f));
             ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
-            ImGui.TextUnformatted(text);
+            SafeText.Unformatted(text);
             ImGui.PopStyleColor();
             ImGui.PopTextWrapPos();
             ImGui.Dummy(new Vector2(Px(360f), Px(Style.SpaceUnit * 5f)));
@@ -273,7 +273,7 @@ public sealed partial class ArFrame
     {
         BeginThemedTooltip(360f);
         ImGui.PushStyleColor(ImGuiCol.Text, Style.Text);
-        ImGui.TextUnformatted(text);
+        SafeText.Unformatted(text);
         ImGui.PopStyleColor();
         EndThemedTooltip();
     }
@@ -282,7 +282,7 @@ public sealed partial class ArFrame
     {
         BeginThemedTooltip(360f);
         ImGui.PushStyleColor(ImGuiCol.Text, Style.Text);
-        ImGui.TextUnformatted(text);
+        SafeText.Unformatted(text);
         ImGui.PopStyleColor();
         EndThemedTooltip();
     }

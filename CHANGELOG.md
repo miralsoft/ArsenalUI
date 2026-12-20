@@ -149,6 +149,10 @@ under Changed).
 
 ### Fixed
 
+- The game crashed when a window's title text was switched off (preview 9): an empty text from an
+  empty `stackalloc` reached ImGui as NULL through Dalamud's bindings. Every text the library
+  measures or draws now goes through one safe layer that never hands ImGui an empty span, and a
+  test fails the build on any text call that bypasses it.
 - Window title buttons of a plugin showed their tooltip twice; once now.
 - The launcher icon's menu header is its own `Title`, the plugin's name from its manifest, not the
   hover text; `MenuHeader` keeps to one line, cut with "..." where too long.

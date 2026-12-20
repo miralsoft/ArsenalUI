@@ -41,7 +41,7 @@ public sealed partial class ArFrame
         using (new FontScope(host.Fonts.Preview(current)))
         {
             var textHeight = ImGui.GetTextLineHeight();
-            drawList.AddText(new Vector2(min.X + padX, min.Y + ((size.Y - textHeight) * 0.5f)), Style.Text, current.Name);
+            SafeText.Draw(drawList, new Vector2(min.X + padX, min.Y + ((size.Y - textHeight) * 0.5f)), Style.Text, current.Name);
         }
 
         var chevron = size.Y * 0.36f;
@@ -99,12 +99,12 @@ public sealed partial class ArFrame
 
                 using (new FontScope(preview))
                 {
-                    list.AddText(new Vector2(x, rowMin.Y + Px(Style.SpaceUnit * 1.5f)), chosen ? Style.AccentText : Style.Text, face.Name);
+                    SafeText.Draw(list, new Vector2(x, rowMin.Y + Px(Style.SpaceUnit * 1.5f)), chosen ? Style.AccentText : Style.Text, face.Name);
                 }
 
                 using (Font(FontRole.Small))
                 {
-                    list.AddText(new Vector2(x, rowMin.Y + Px(Style.SpaceUnit * 1.5f) + nameHeight), Style.TextMuted, face.Character);
+                    SafeText.Draw(list, new Vector2(x, rowMin.Y + Px(Style.SpaceUnit * 1.5f) + nameHeight), Style.TextMuted, face.Character);
                 }
 
                 ImGui.PopID();

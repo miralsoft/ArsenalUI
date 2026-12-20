@@ -85,7 +85,7 @@ public sealed partial class ArFrame
         {
             var current = items[index];
             x += PickerLead(drawList, current, new Vector2(x, min.Y + ((size.Y - lineHeight) * 0.5f)), lineHeight);
-            drawList.AddText(new Vector2(x, min.Y + ((size.Y - lineHeight) * 0.5f)), Style.Text, current.Label);
+            SafeText.Draw(drawList, new Vector2(x, min.Y + ((size.Y - lineHeight) * 0.5f)), Style.Text, current.Label);
         }
 
         var chevron = size.Y * 0.36f;
@@ -267,11 +267,11 @@ public sealed partial class ArFrame
         x += PickerLead(drawList, item, new Vector2(x, min.Y + Px(Style.SpaceUnit)), lead);
         var block = lineHeight + (item.Subtitle is null ? 0f : lineHeight * 0.9f);
         var top = min.Y + ((height - block) * 0.5f);
-        drawList.AddText(new Vector2(x, top), chosen ? Style.AccentText : Style.Text, item.Label);
+        SafeText.Draw(drawList, new Vector2(x, top), chosen ? Style.AccentText : Style.Text, item.Label);
         if (item.Subtitle is not null)
         {
             using var small = Font(FontRole.Small);
-            drawList.AddText(new Vector2(x, top + lineHeight), Style.TextMuted, item.Subtitle);
+            SafeText.Draw(drawList, new Vector2(x, top + lineHeight), Style.TextMuted, item.Subtitle);
         }
 
         return clicked;

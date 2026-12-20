@@ -59,7 +59,7 @@ public sealed partial class ArFrame
         var segment = 0f;
         for (var i = 0; i < items.Count; i++)
         {
-            segment = MathF.Max(segment, ImGui.CalcTextSize(items[i]).X + (pad * 2f));
+            segment = MathF.Max(segment, SafeText.Size(items[i]).X + (pad * 2f));
         }
 
         ImGui.AlignTextToFramePadding();
@@ -94,8 +94,8 @@ public sealed partial class ArFrame
                 painter.Fill(drawList, segMin, segMax, Style.Shape, CornersFor(MathF.Max(0f, Style.ChipCorner - 2f)), 0f, Style.Card);
             }
 
-            var textSize = ImGui.CalcTextSize(items[i]);
-            drawList.AddText(segMin + (((segMax - segMin) - textSize) * 0.5f), chosen ? Style.Accent.Text : (hovered ? Style.Text : Style.TextSecondary), items[i]);
+            var textSize = SafeText.Size(items[i]);
+            SafeText.Draw(drawList, segMin + (((segMax - segMin) - textSize) * 0.5f), chosen ? Style.Accent.Text : (hovered ? Style.Text : Style.TextSecondary), items[i]);
         }
 
         ImGui.PopID();
@@ -134,7 +134,7 @@ public sealed partial class ArFrame
         ImGui.PushID(id);
         for (var i = 0; i < items.Count; i++)
         {
-            var textSize = ImGui.CalcTextSize(items[i]);
+            var textSize = SafeText.Size(items[i]);
             var tabSize = new Vector2(textSize.X + (pad * 2f), height);
             if (x > min.X && x + tabSize.X > min.X + width)
             {
@@ -155,7 +155,7 @@ public sealed partial class ArFrame
             ImGui.PopID();
             var chosen = i == index;
             var ink = chosen ? Style.AccentText : (hovered ? Style.Text : Style.TextMuted);
-            drawList.AddText(new Vector2(x + pad, rowTop + ((height - lineHeight) * 0.5f) - Px(1f)), ink, items[i]);
+            SafeText.Draw(drawList, new Vector2(x + pad, rowTop + ((height - lineHeight) * 0.5f) - Px(1f)), ink, items[i]);
             if (chosen)
             {
                 drawList.AddRectFilled(new Vector2(x + (pad * 0.5f), rowTop + height - Px(2.5f)), new Vector2(x + tabSize.X - (pad * 0.5f), rowTop + height), Style.Accent.Fill);
@@ -233,9 +233,9 @@ public sealed partial class ArFrame
 
             using (Font(FontRole.Small))
             {
-                var textSize = ImGui.CalcTextSize(steps[i]);
+                var textSize = SafeText.Size(steps[i]);
                 var ink = i == current ? Style.AccentText : (i < current ? Style.TextSecondary : Style.TextMuted);
-                drawList.AddText(new Vector2(cx - (textSize.X * 0.5f), min.Y + marker + Px(Style.SpaceUnit * 1.5f)), ink, steps[i]);
+                SafeText.Draw(drawList, new Vector2(cx - (textSize.X * 0.5f), min.Y + marker + Px(Style.SpaceUnit * 1.5f)), ink, steps[i]);
             }
         }
 

@@ -255,13 +255,13 @@ public sealed partial class ArFrame
         using var font = Font(FontRole.Small);
         Span<char> upper = stackalloc char[Math.Min(label.Length, MaxStackText)];
         label.AsSpan(0, upper.Length).ToUpperInvariant(upper);
-        var size = ImGui.CalcTextSize(upper);
+        var size = SafeText.Size(upper);
         var gap = Px(Style.SpaceUnit * 3f);
         var mid = min.Y + Px(Style.SpaceUnit) + (size.Y * 0.5f);
         var textX = min.X + ((width - size.X) * 0.5f);
         drawList.AddLine(new Vector2(min.X, mid), new Vector2(textX - gap, mid), Style.Rule, line);
         drawList.AddLine(new Vector2(textX + size.X + gap, mid), new Vector2(min.X + width, mid), Style.Rule, line);
-        drawList.AddText(new Vector2(textX, mid - (size.Y * 0.5f)), Style.TextMuted, upper);
+        SafeText.Draw(drawList, new Vector2(textX, mid - (size.Y * 0.5f)), Style.TextMuted, upper);
         ImGui.Dummy(new Vector2(width, size.Y + Px(Style.SpaceUnit * 2f)));
     }
 
@@ -294,7 +294,7 @@ public sealed partial class ArFrame
             }
 
             var last = i == path.Count - 1;
-            var size = ImGui.CalcTextSize(path[i]);
+            var size = SafeText.Size(path[i]);
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
             if (!last && Clickable("##crumb", size))
@@ -308,7 +308,7 @@ public sealed partial class ArFrame
 
             var hovered = !last && ImGui.IsItemHovered();
             ImGui.PopID();
-            drawList.AddText(min, last ? Style.Title : hovered ? Style.AccentText : Style.TextMuted, path[i]);
+            SafeText.Draw(drawList, min, last ? Style.Title : hovered ? Style.AccentText : Style.TextMuted, path[i]);
             if (hovered)
             {
                 drawList.AddLine(new Vector2(min.X, min.Y + size.Y), new Vector2(min.X + size.X, min.Y + size.Y), Style.AccentText, Px(Style.LineWidth));
@@ -406,8 +406,8 @@ public sealed partial class ArFrame
             {
                 (target + 1).TryFormat(digits, out var written);
                 using var font = Font(FontRole.Numeric);
-                var textSize = ImGui.CalcTextSize(digits[..written]);
-                drawList.AddText(center - (textSize * 0.5f), ink, digits[..written]);
+                var textSize = SafeText.Size(digits[..written]);
+                SafeText.Draw(drawList, center - (textSize * 0.5f), ink, digits[..written]);
             }
             else if (kind == 3)
             {
@@ -448,11 +448,11 @@ public sealed partial class ArFrame
     private void FoldBadge(ImDrawListPtr drawList, Vector2 leftMiddle, ReadOnlySpan<char> text)
     {
         using var font = Font(FontRole.Small);
-        var textSize = ImGui.CalcTextSize(text);
+        var textSize = SafeText.Size(text);
         var pad = new Vector2(Px(Style.SpaceUnit * 2f), Px(Style.SpaceUnit * 0.5f));
         var min = new Vector2(leftMiddle.X, leftMiddle.Y - (textSize.Y * 0.5f) - pad.Y);
         var max = min + textSize + (pad * 2f);
         painter.Fill(drawList, min, max, Style.Shape, CornersFor(Style.BadgeCorner), 0f, Style.Field);
-        drawList.AddText(min + pad, Style.TextSecondary, text);
+        SafeText.Draw(drawList, min + pad, Style.TextSecondary, text);
     }
 }

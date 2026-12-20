@@ -109,7 +109,7 @@ public sealed partial class ArFrame
         ImGui.SetCursorScreenPos(min + new Vector2(lineHeight + Px(Style.SpaceUnit), 0f));
         ImGui.PushStyleColor(ImGuiCol.Text, Style.Danger.Text);
         ImGui.PushTextWrapPos(0f);
-        ImGui.TextUnformatted(error);
+        SafeText.Unformatted(error);
         ImGui.PopTextWrapPos();
         ImGui.PopStyleColor();
     }
@@ -150,7 +150,7 @@ public sealed partial class ArFrame
             var widest = 0f;
             for (var i = 0; i < items.Count; i++)
             {
-                widest = MathF.Max(widest, ImGui.CalcTextSize(items[i]).X);
+                widest = MathF.Max(widest, SafeText.Size(items[i]).X);
             }
 
             known = (items, font, widest);
@@ -175,7 +175,7 @@ public sealed partial class ArFrame
             var widest = 0f;
             for (var i = 0; i < items.Count; i++)
             {
-                widest = MathF.Max(widest, ImGui.CalcTextSize(items[i].Label).X);
+                widest = MathF.Max(widest, SafeText.Size(items[i].Label).X);
             }
 
             known = (items, font, widest + ImGui.GetTextLineHeight() + Px(Style.SpaceUnit * 2.5f));

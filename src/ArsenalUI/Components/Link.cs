@@ -47,7 +47,7 @@ public sealed partial class ArFrame
         }
 
         var text = Label.Visible(label);
-        var textSize = ImGui.CalcTextSize(text);
+        var textSize = SafeText.Size(text);
         var iconSize = textSize.Y * 0.8f;
         var gap = Px(Style.SpaceUnit * 1.5f);
         var room = AvailableWidth() - iconSize - gap;
@@ -69,7 +69,7 @@ public sealed partial class ArFrame
         var ink = LinkInk;
         DrawIconSized(drawList, icon, min + new Vector2(iconSize * 0.5f, textSize.Y * 0.5f), ink, iconSize);
         var textMin = min + new Vector2(iconSize + gap, 0f);
-        drawList.AddText(textMin, ink, text);
+        SafeText.Draw(drawList, textMin, ink, text);
         if (hover > 0f)
         {
             // The underline grows from the middle, as on a text button (UI-03: hover is not colour alone).
@@ -107,7 +107,7 @@ public sealed partial class ArFrame
                 Ellipsize(line, room, buffer, out line);
             }
 
-            widest = MathF.Max(widest, ImGui.CalcTextSize(line).X);
+            widest = MathF.Max(widest, SafeText.Size(line).X);
             lines++;
         }
 
@@ -129,10 +129,10 @@ public sealed partial class ArFrame
             }
 
             var at = min + new Vector2(iconSize + gap, i * lineHeight);
-            drawList.AddText(at, ink, line);
+            SafeText.Draw(drawList, at, ink, line);
             if (hover > 0f)
             {
-                var width = ImGui.CalcTextSize(line).X;
+                var width = SafeText.Size(line).X;
                 var y = at.Y + lineHeight + Px(1f) - Px(2f);
                 var half = width * 0.5f * hover;
                 var mid = at.X + (width * 0.5f);
@@ -157,10 +157,10 @@ public sealed partial class ArFrame
         using var font = new FontScope(host.Fonts.Icons);
         Span<char> glyph = stackalloc char[1];
         glyph[0] = (char)(int)icon;
-        var natural = ImGui.CalcTextSize(glyph);
+        var natural = SafeText.Size(glyph);
         var scale = natural.Y > 0f ? size / natural.Y : 1f;
         var fontSize = ImGui.GetFontSize() * scale;
         var drawn = natural * scale;
-        drawList.AddText(ImGui.GetFont(), fontSize, center - (drawn * 0.5f), color, glyph);
+        SafeText.Draw(drawList, ImGui.GetFont(), fontSize, center - (drawn * 0.5f), color, glyph);
     }
 }
