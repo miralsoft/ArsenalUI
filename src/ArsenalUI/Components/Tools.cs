@@ -164,10 +164,18 @@ public sealed partial class ArFrame
         var changed = false;
         var clearWidth = value is null ? 0f : height;
 
-        // As wide as the written date at least, so it never runs under the cross or out of the field.
+        // As wide as the longest date the interface language writes, with room for the cross, so
+        // the field neither runs over nor changes width when a date is set or cleared.
         Span<char> text = stackalloc char[48];
+        var widest = ImGui.CalcTextSize(host.Texts.NoDate).X;
+        for (var month = 1; month <= 12; month++)
+        {
+            var sample = FormatLongDate(new DateOnly(2028, month, 28), text);
+            widest = MathF.Max(widest, ImGui.CalcTextSize(text[..sample]).X);
+        }
+
         var written = value is { } shownDate ? FormatLongDate(shownDate, text) : 0;
-        var needed = Px(Style.SpaceUnit * 8f) + lineHeight + ImGui.CalcTextSize(value is null ? host.Texts.NoDate : text[..written]).X + clearWidth;
+        var needed = Px(Style.SpaceUnit * 8f) + lineHeight + widest + height;
         fieldWidth = MathF.Min(MathF.Max(fieldWidth, needed), MathF.Max(fieldWidth, AvailableWidth()));
         if (Clickable("##date", new Vector2(fieldWidth - clearWidth, height)))
         {
