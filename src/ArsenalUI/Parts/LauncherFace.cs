@@ -29,8 +29,8 @@ public sealed partial class ArFrame
         painter.Surface(drawList, min, max, Style.Shape, corners, hovered ? Style.AccentHover : Style.Accent.Fill, edge, Px(2f));
         using (Font(FontRole.Heading))
         {
-            var textSize = ImGui.CalcTextSize(initial);
-            drawList.AddText(min + ((max - min - textSize) * 0.5f), Style.Accent.Text, initial);
+            var textSize = SafeText.Size(initial);
+            SafeText.Draw(drawList, min + ((max - min - textSize) * 0.5f), Style.Accent.Text, initial);
         }
     }
 }

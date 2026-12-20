@@ -80,7 +80,7 @@ public sealed partial class ArFrame
     private bool ButtonCore(string label, ButtonKind kind, bool enabled, float extraRight, out Vector2 min, out Vector2 max, float minWidth = 0f, FontAwesomeIcon? icon = null)
     {
         scoped ReadOnlySpan<char> text = Label.Visible(label);
-        var textSize = ImGui.CalcTextSize(text);
+        var textSize = SafeText.Size(text);
         var height = MathF.Max(ControlHeight, textSize.Y + Px(Style.SpaceUnit));
         Span<char> cutBuffer = stackalloc char[MaxStackText];
         var iconWidth = icon is null ? 0f : ImGui.GetTextLineHeight() + (text.IsEmpty ? 0f : Px(Style.SpaceUnit * 2f));
@@ -116,7 +116,7 @@ public sealed partial class ArFrame
                 else
                 {
                     Ellipsize(text, MathF.Max(Px(8f), cell - (Px(Style.ButtonPaddingX) * 2f) - extraRight), cutBuffer, out text);
-                    textSize = ImGui.CalcTextSize(text);
+                    textSize = SafeText.Size(text);
                     size.X = MathF.Max(height, cell);
                 }
             }
@@ -170,7 +170,7 @@ public sealed partial class ArFrame
             DrawIcon(drawList, glyph, iconCentre, ink);
         }
 
-        drawList.AddText(textPos, ink, text);
+        SafeText.Draw(drawList, textPos, ink, text);
 
         if (kind == ButtonKind.Text && hover > 0f)
         {

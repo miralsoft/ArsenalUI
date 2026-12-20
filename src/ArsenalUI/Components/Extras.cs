@@ -74,7 +74,7 @@ public sealed partial class ArFrame
         ImGui.Dummy(new Vector2(width, height));
         var drawList = ImGui.GetWindowDrawList();
         var y = min.Y + ((height - lineHeight) * 0.5f);
-        drawList.AddText(new Vector2(min.X, y), Style.TextSecondary, world);
+        SafeText.Draw(drawList, new Vector2(min.X, y), Style.TextSecondary, world);
         Span<char> text = stackalloc char[24];
         var x = min.X + width;
 
@@ -89,9 +89,9 @@ public sealed partial class ArFrame
             text[written++] = '%';
             using (Font(FontRole.Small))
             {
-                var size = ImGui.CalcTextSize(text[..written]);
+                var size = SafeText.Size(text[..written]);
                 x -= size.X;
-                drawList.AddText(new Vector2(x, y + Px(1f)), ink, text[..written]);
+                SafeText.Draw(drawList, new Vector2(x, y + Px(1f)), ink, text[..written]);
             }
 
             var tri = lineHeight * 0.25f;
@@ -141,13 +141,13 @@ public sealed partial class ArFrame
             DrawGameIcon(drawList, 62100 + member.JobId, new Vector2(min.X, top + Px(Style.SpaceUnit)), icon, null);
             var textX = min.X + icon + Px(Style.SpaceUnit * 3f);
             var health = Math.Clamp(member.Health, 0f, 1f);
-            drawList.AddText(new Vector2(textX, top + Px(2f)), health <= 0f ? Style.TextFaint : Style.Text, member.Name);
+            SafeText.Draw(drawList, new Vector2(textX, top + Px(2f)), health <= 0f ? Style.TextFaint : Style.Text, member.Name);
             if (member.Level > 0)
             {
                 using var font = Font(FontRole.Small);
                 member.Level.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
-                var size = ImGui.CalcTextSize(text[..written]);
-                drawList.AddText(new Vector2(min.X + width - size.X, top + Px(3f)), Style.TextMuted, text[..written]);
+                var size = SafeText.Size(text[..written]);
+                SafeText.Draw(drawList, new Vector2(min.X + width - size.X, top + Px(3f)), Style.TextMuted, text[..written]);
             }
 
             var barMin = new Vector2(textX, top + lineHeight + Px(4f));
@@ -281,14 +281,14 @@ public sealed partial class ArFrame
         var lineHeight = ImGui.GetTextLineHeight();
         var height = Px(Style.FieldHeight);
         var label = justCopied ? host.Texts.Copied : host.Texts.Copy;
-        var buttonWidth = MathF.Max(ImGui.CalcTextSize(host.Texts.Copied).X, ImGui.CalcTextSize(host.Texts.Copy).X) + lineHeight + Px(Style.SpaceUnit * 6f);
+        var buttonWidth = MathF.Max(SafeText.Size(host.Texts.Copied).X, SafeText.Size(host.Texts.Copy).X) + lineHeight + Px(Style.SpaceUnit * 6f);
         var min = ImGui.GetCursorScreenPos();
         var drawList = ImGui.GetWindowDrawList();
         painter.Surface(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.FieldCorner), Style.Field, Style.Edge, Px(1f));
         drawList.PushClipRect(min, min + new Vector2(width - buttonWidth - Px(4f), height), true);
         using (Font(FontRole.Numeric))
         {
-            drawList.AddText(min + new Vector2(Px(Style.SpaceUnit * 3f), (height - ImGui.GetTextLineHeight()) * 0.5f), Style.Text, text);
+            SafeText.Draw(drawList, min + new Vector2(Px(Style.SpaceUnit * 3f), (height - ImGui.GetTextLineHeight()) * 0.5f), Style.Text, text);
         }
 
         drawList.PopClipRect();
@@ -300,7 +300,7 @@ public sealed partial class ArFrame
         painter.Fill(drawList, buttonMin + inset, buttonMin + new Vector2(buttonWidth, height) - inset, Style.Shape, CornersFor(Style.FieldCorner), 0f, justCopied ? Style.Ok.Fill : hovered ? Style.AccentHover : Style.Accent.Fill);
         var ink = justCopied ? Style.Ok.Text : Style.Accent.Text;
         DrawIcon(drawList, justCopied ? FontAwesomeIcon.Check : FontAwesomeIcon.Copy, buttonMin + new Vector2(Px(Style.SpaceUnit * 3f) + (lineHeight * 0.5f), height * 0.5f), ink);
-        drawList.AddText(buttonMin + new Vector2(Px(Style.SpaceUnit * 4f) + lineHeight, (height - lineHeight) * 0.5f), ink, label);
+        SafeText.Draw(drawList, buttonMin + new Vector2(Px(Style.SpaceUnit * 4f) + lineHeight, (height - lineHeight) * 0.5f), ink, label);
         if (copied)
         {
             ImGui.SetClipboardText(text);
@@ -319,14 +319,14 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(query);
         ThrowIfClosed();
-        var size = ImGui.CalcTextSize(text);
+        var size = SafeText.Size(text);
         var min = ImGui.GetCursorScreenPos();
         ImGui.Dummy(size);
         var drawList = ImGui.GetWindowDrawList();
         Span<bool> marks = stackalloc bool[256];
         if (text.Length == 0 || text.Length > marks.Length || query.Length == 0 || !FuzzyMatch.Positions(query, text, marks))
         {
-            drawList.AddText(min, Style.Text, text);
+            SafeText.Draw(drawList, min, Style.Text, text);
             return;
         }
 
@@ -340,16 +340,16 @@ public sealed partial class ArFrame
             }
 
             var run = text.AsSpan(runStart, i - runStart);
-            var runWidth = ImGui.CalcTextSize(run).X;
+            var runWidth = SafeText.Size(run).X;
             if (marks[runStart])
             {
                 drawList.AddRectFilled(new Vector2(x, min.Y), new Vector2(x + runWidth, min.Y + size.Y), Style.AccentSoft, Px(2f));
-                drawList.AddText(new Vector2(x, min.Y), Style.AccentText, run);
-                drawList.AddText(new Vector2(x + MathF.Max(1f, Px(0.6f)), min.Y), Style.AccentText, run);
+                SafeText.Draw(drawList, new Vector2(x, min.Y), Style.AccentText, run);
+                SafeText.Draw(drawList, new Vector2(x + MathF.Max(1f, Px(0.6f)), min.Y), Style.AccentText, run);
             }
             else
             {
-                drawList.AddText(new Vector2(x, min.Y), Style.Text, run);
+                SafeText.Draw(drawList, new Vector2(x, min.Y), Style.Text, run);
             }
 
             x += runWidth;
@@ -416,14 +416,14 @@ public sealed partial class ArFrame
             }
 
             values[i].TryFormat(text, out var written, "N0", CultureInfo.CurrentCulture);
-            var labelWidth = ImGui.CalcTextSize(labels[i]).X;
-            var numberWidth = ImGui.CalcTextSize(text[..written]).X;
+            var labelWidth = SafeText.Size(labels[i]).X;
+            var numberWidth = SafeText.Size(text[..written]).X;
             var at = ImGui.GetCursorScreenPos();
             ImGui.Dummy(new Vector2(lineHeight + labelWidth + Px(4f) + numberWidth, lineHeight));
             var mark = lineHeight * 0.6f;
             drawList.AddRectFilled(at + new Vector2(0f, (lineHeight - mark) * 0.5f), at + new Vector2(mark, (lineHeight + mark) * 0.5f), SliceColor(i), Px(1f));
-            drawList.AddText(at + new Vector2(lineHeight, 0f), Style.TextSecondary, labels[i]);
-            drawList.AddText(at + new Vector2(lineHeight + labelWidth + Px(4f), 0f), Style.Title, text[..written]);
+            SafeText.Draw(drawList, at + new Vector2(lineHeight, 0f), Style.TextSecondary, labels[i]);
+            SafeText.Draw(drawList, at + new Vector2(lineHeight + labelWidth + Px(4f), 0f), Style.Title, text[..written]);
         }
     }
 
@@ -455,7 +455,7 @@ public sealed partial class ArFrame
         if (shown.TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
         {
             using var font = Font(role);
-            ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(counting ? Style.HouseText : Style.Title), text[..written]);
+            SafeText.Colored(ImGui.ColorConvertU32ToFloat4(counting ? Style.HouseText : Style.Title), text[..written]);
         }
     }
 
@@ -567,7 +567,7 @@ public sealed partial class ArFrame
                 }
 
                 ImGui.SameLine();
-                ImGui.TextUnformatted(images[index].Caption);
+                SafeText.Unformatted(images[index].Caption);
                 if (images.Count > 1)
                 {
                     ImGui.SameLine(big - ImGui.GetFrameHeight() + ImGui.GetStyle().WindowPadding.X);
@@ -726,9 +726,9 @@ public sealed partial class ArFrame
     private float Price(ImDrawListPtr drawList, long value, bool hq, float x, float y, float lineHeight, Span<char> text)
     {
         value.TryFormat(text, out var written, "N0", CultureInfo.CurrentCulture);
-        var size = ImGui.CalcTextSize(text[..written]);
+        var size = SafeText.Size(text[..written]);
         x -= size.X;
-        drawList.AddText(new Vector2(x, y), hq ? Style.HouseText : Style.Title, text[..written]);
+        SafeText.Draw(drawList, new Vector2(x, y), hq ? Style.HouseText : Style.Title, text[..written]);
         x -= lineHeight + Px(2f);
         if (hq)
         {

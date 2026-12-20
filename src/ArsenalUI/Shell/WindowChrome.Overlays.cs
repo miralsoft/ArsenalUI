@@ -124,7 +124,7 @@ public sealed partial class ArFrame
             var textRight = max.X - Px(Style.SpaceUnit * 3f);
             if (toast.ActionLabel is { } label && toast.Action is { } action)
             {
-                var labelSize = ImGui.CalcTextSize(label);
+                var labelSize = SafeText.Size(label);
                 var actionMin = new Vector2(max.X - labelSize.X - Px(Style.SpaceUnit * 6f), min.Y);
                 ImGui.SetCursorScreenPos(actionMin);
                 ImGui.PushID(i);
@@ -139,7 +139,7 @@ public sealed partial class ArFrame
 
                 var actionHovered = ImGui.IsItemHovered();
                 ImGui.PopID();
-                drawList.AddText(new Vector2(actionMin.X + Px(Style.SpaceUnit * 3f), textY), Style.AccentText, label);
+                SafeText.Draw(drawList, new Vector2(actionMin.X + Px(Style.SpaceUnit * 3f), textY), Style.AccentText, label);
                 if (actionHovered)
                 {
                     drawList.AddLine(new Vector2(actionMin.X + Px(Style.SpaceUnit * 3f), textY + lineHeight), new Vector2(actionMin.X + Px(Style.SpaceUnit * 3f) + labelSize.X, textY + lineHeight), Style.AccentText, Px(Style.LineWidth));
@@ -149,7 +149,7 @@ public sealed partial class ArFrame
             }
 
             drawList.PushClipRect(min, new Vector2(textRight, max.Y), true);
-            drawList.AddText(new Vector2(iconMin.X + icon + Px(Style.SpaceUnit * 2.5f), textY), Style.Text, toast.Text);
+            SafeText.Draw(drawList, new Vector2(iconMin.X + icon + Px(Style.SpaceUnit * 2.5f), textY), Style.Text, toast.Text);
             drawList.PopClipRect();
 
             // The remaining time as a bar along the bottom edge, so it can be read without the text;

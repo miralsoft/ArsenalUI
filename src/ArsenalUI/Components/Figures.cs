@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -82,11 +83,11 @@ public sealed partial class ArFrame
             if (figure)
             {
                 using var font = Font(FontRole.Numeric);
-                part = ImGui.CalcTextSize(text[start..end]);
+                part = SafeText.Size(text[start..end]);
             }
             else
             {
-                part = ImGui.CalcTextSize(text[start..end]);
+                part = SafeText.Size(text[start..end]);
             }
 
             size = new Vector2(size.X + part.X, MathF.Max(size.Y, part.Y));
@@ -122,8 +123,8 @@ public sealed partial class ArFrame
 
     private static float DrawRun(ImDrawListPtr drawList, Vector2 at, float height, uint color, ReadOnlySpan<char> run)
     {
-        var size = ImGui.CalcTextSize(run);
-        drawList.AddText(new Vector2(at.X, at.Y + MathF.Round((height - size.Y) * 0.5f)), color, run);
+        var size = SafeText.Size(run);
+        SafeText.Draw(drawList, new Vector2(at.X, at.Y + MathF.Round((height - size.Y) * 0.5f)), color, run);
         return size.X;
     }
 

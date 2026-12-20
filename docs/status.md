@@ -23,7 +23,9 @@ expanded inventory row by row), packed as `1.3.0-preview.3`. Then Ctrl+K removed
 `1.3.0-preview.5`. Then table clicks (56, seen in game) and the combo list width (57), packed as
 `1.3.0-preview.6`. Then `Beside` with a stable height (58), packed as `1.3.0-preview.7`. Then Eorzea Arsenal's 59 to 61 and Complete Fishbook's A-13,
 packed as `1.3.0-preview.8`. Then 62 (links wrap), 63 (an error page for a page that throws) and
-`ShowTitleText` (owner, for the gallery), packed as `1.3.0-preview.9`. The next pack is `preview.10`.
+`ShowTitleText` (owner, for the gallery), packed as `1.3.0-preview.9`. preview 9 crashed the game when the title text was switched off (an
+empty span reached ImGui as NULL); every text call now goes through `SafeText` (UI-08), packed as
+`1.3.0-preview.10`. The next pack is `preview.11`.
 
 Next: the owner checks "New in 1.3" in game; corrections on new feature branches; then version
 1.3.0, release notes, merge into `main`, tag and publish on the owner's go.

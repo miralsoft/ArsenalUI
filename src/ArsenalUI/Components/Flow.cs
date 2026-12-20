@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -84,7 +85,7 @@ public sealed partial class ArFrame
         float labelWidth;
         using (Font(FontRole.Small))
         {
-            labelWidth = ImGui.CalcTextSize(visible).X;
+            labelWidth = SafeText.Size(visible).X;
         }
 
         var controls = width > 0f ? Px(width) : MathF.Max(Px(120f), labelWidth);

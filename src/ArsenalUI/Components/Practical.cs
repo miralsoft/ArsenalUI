@@ -115,8 +115,8 @@ public sealed partial class ArFrame
         }
 
         written += FormatRelative(RelativeTime.Between(moment, DateTimeOffset.Now), text[written..]);
-        var at = LineBox(ImGui.CalcTextSize(text[..written]));
-        ImGui.GetWindowDrawList().AddText(at, Style.TextMuted, text[..written]);
+        var at = LineBox(SafeText.Size(text[..written]));
+        SafeText.Draw(ImGui.GetWindowDrawList(), at, Style.TextMuted, text[..written]);
         if (ImGui.IsItemHovered())
         {
             ShowTooltip(moment.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
@@ -143,7 +143,7 @@ public sealed partial class ArFrame
             if (showReason)
             {
                 using var font = Font(FontRole.Small);
-                ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.Wait.Text), blockedReason);
+                SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.Wait.Text), blockedReason);
             }
         }
 
@@ -197,7 +197,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var lineHeight = ImGui.GetTextLineHeight();
         var icon = lineHeight + Px(6f);
-        var width = MathF.Max(Px(180f), ImGui.CalcTextSize(label).X + icon + Px(Style.SpaceUnit * 8f));
+        var width = MathF.Max(Px(180f), SafeText.Size(label).X + icon + Px(Style.SpaceUnit * 8f));
         var size = new Vector2(width, icon + Px(4f));
         var min = ImGui.GetCursorScreenPos();
         var clicked = Clickable(label, size);
@@ -215,7 +215,7 @@ public sealed partial class ArFrame
         }
 
         DrawGameIcon(drawList, gameIcon, min + new Vector2(Px(4f), Px(2f)), icon, null);
-        drawList.AddText(min + new Vector2(icon + Px(Style.SpaceUnit * 3f), (size.Y - lineHeight) * 0.5f), selected ? Style.AccentText : Style.Text, label);
+        SafeText.Draw(drawList, min + new Vector2(icon + Px(Style.SpaceUnit * 3f), (size.Y - lineHeight) * 0.5f), selected ? Style.AccentText : Style.Text, label);
         if (clicked)
         {
             ImGui.CloseCurrentPopup();
@@ -244,7 +244,7 @@ public sealed partial class ArFrame
             var differs = items.Count != defaults.Count || items.Where((item, i) => !EqualityComparer<T>.Default.Equals(item, defaults[i])).Any();
             using (Font(FontRole.Small))
             {
-                ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.HouseText), title);
+                SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.HouseText), title);
             }
 
             if (differs)
@@ -342,7 +342,7 @@ public sealed partial class ArFrame
         var tail = host.Texts.ConsentShared.AsSpan(0, Math.Min(host.Texts.ConsentShared.Length, text.Length - written));
         tail.CopyTo(text[written..]);
         written += tail.Length;
-        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextSecondary), text[..written]);
+        SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextSecondary), text[..written]);
 
         var changed = false;
         ImGui.PushID(id);
@@ -449,7 +449,7 @@ public sealed partial class ArFrame
         Span<char> buffer = stackalloc char[MaxStackText];
         var room = cellMax.X - cellMin.X - (tableCellPad * 2f) - Px(Style.SpaceUnit * 4f);
         var cut = Ellipsize(Label.Visible(label), MathF.Max(Px(8f), room), buffer, out var shown);
-        var size = new Vector2(ImGui.CalcTextSize(shown).X + Px(Style.SpaceUnit * 4f), lineHeight + Px(Style.SpaceUnit * 1.5f));
+        var size = new Vector2(SafeText.Size(shown).X + Px(Style.SpaceUnit * 4f), lineHeight + Px(Style.SpaceUnit * 1.5f));
         var at = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y - size.Y) * 0.5f));
         ImGui.PushClipRect(cellMin, cellMax, true);
         ImGui.SetCursorScreenPos(at);
@@ -464,7 +464,7 @@ public sealed partial class ArFrame
         }
 
         painter.Surface(drawList, at, at + size, Style.Shape, CornersFor(Style.ButtonCorner * 0.7f), hovered ? Style.AccentHover : Style.AccentSoft, Style.AccentLine, Px(1f));
-        drawList.AddText(at + new Vector2(Px(Style.SpaceUnit * 2f), (size.Y - lineHeight) * 0.5f), hovered ? Style.Accent.Text : Style.AccentText, shown);
+        SafeText.Draw(drawList, at + new Vector2(Px(Style.SpaceUnit * 2f), (size.Y - lineHeight) * 0.5f), hovered ? Style.Accent.Text : Style.AccentText, shown);
         ImGui.PopClipRect();
         ImGui.SetCursorScreenPos(after);
         return clicked;
@@ -524,8 +524,8 @@ public sealed partial class ArFrame
         if (label is not null)
         {
             using var font = Font(FontRole.Numeric);
-            labelWidth = ImGui.CalcTextSize(label).X + Px(Style.SpaceUnit * 2f);
-            drawList.AddText(new Vector2(cellMax.X - tableCellPad - labelWidth + Px(Style.SpaceUnit * 2f), cellMin.Y + ((cellMax.Y - cellMin.Y - ImGui.GetTextLineHeight()) * 0.5f)), tableRowDimmed ? Style.TextFaint : Style.TextSecondary, label);
+            labelWidth = SafeText.Size(label).X + Px(Style.SpaceUnit * 2f);
+            SafeText.Draw(drawList, new Vector2(cellMax.X - tableCellPad - labelWidth + Px(Style.SpaceUnit * 2f), cellMin.Y + ((cellMax.Y - cellMin.Y - ImGui.GetTextLineHeight()) * 0.5f)), tableRowDimmed ? Style.TextFaint : Style.TextSecondary, label);
         }
 
         var barMin = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y) * 0.5f) - Px(2f));

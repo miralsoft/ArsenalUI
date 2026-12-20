@@ -286,7 +286,7 @@ public sealed partial class ArFrame
         var fontSize = ImGui.GetFontSize() * 0.85f * fontScale;
         if (marks.Corner is { } corner)
         {
-            var textSize = ImGui.CalcTextSize(corner) * (fontSize / ImGui.GetFontSize());
+            var textSize = SafeText.Size(corner) * (fontSize / ImGui.GetFontSize());
             var at = max - textSize - new Vector2(Px(2f), Px(1f));
             for (var dx = -1; dx <= 1; dx++)
             {
@@ -294,12 +294,12 @@ public sealed partial class ArFrame
                 {
                     if (dx != 0 || dy != 0)
                     {
-                        drawList.AddText(font, fontSize, at + new Vector2(dx, dy), 0xE0000000u, corner);
+                        SafeText.Draw(drawList, font, fontSize, at + new Vector2(dx, dy), 0xE0000000u, corner);
                     }
                 }
             }
 
-            drawList.AddText(font, fontSize, at, marks.Unavailable ? Style.TextMuted : Style.Title, corner);
+            SafeText.Draw(drawList, font, fontSize, at, marks.Unavailable ? Style.TextMuted : Style.Title, corner);
         }
 
         if (marks.Favourite)
@@ -459,7 +459,7 @@ public sealed partial class ArFrame
         float labelWidth;
         using (Font(FontRole.Small))
         {
-            labelWidth = ImGui.CalcTextSize("00:00").X + Px(Style.SpaceUnit * 2f);
+            labelWidth = SafeText.Size("00:00").X + Px(Style.SpaceUnit * 2f);
         }
 
         var width = AvailableWidth();
@@ -476,8 +476,8 @@ public sealed partial class ArFrame
         {
             for (var d = 0; d < dayCount; d++)
             {
-                var size = ImGui.CalcTextSize(days[d]);
-                drawList.AddText(new Vector2(gridMin.X + (d * cellWidth) + ((cellWidth - size.X) * 0.5f), min.Y), Style.TextSecondary, days[d]);
+                var size = SafeText.Size(days[d]);
+                SafeText.Draw(drawList, new Vector2(gridMin.X + (d * cellWidth) + ((cellWidth - size.X) * 0.5f), min.Y), Style.TextSecondary, days[d]);
             }
 
             Span<char> time = stackalloc char[5];
@@ -487,7 +487,7 @@ public sealed partial class ArFrame
                 Two(time, 0, halfHour / 2);
                 time[2] = ':';
                 Two(time, 3, halfHour % 2 * 30);
-                drawList.AddText(new Vector2(min.X, gridMin.Y + (r * cellHeight) - (ImGui.GetTextLineHeight() * 0.5f)), Style.TextMuted, time);
+                SafeText.Draw(drawList, new Vector2(min.X, gridMin.Y + (r * cellHeight) - (ImGui.GetTextLineHeight() * 0.5f)), Style.TextMuted, time);
             }
         }
 
@@ -595,8 +595,8 @@ public sealed partial class ArFrame
             {
                 (i + 1).TryFormat(text, out var n, provider: CultureInfo.InvariantCulture);
                 using var font = Font(FontRole.Small);
-                var size = ImGui.CalcTextSize(text[..n]);
-                drawList.AddText(center - (size * 0.5f), Style.TextSecondary, text[..n]);
+                var size = SafeText.Size(text[..n]);
+                SafeText.Draw(drawList, center - (size * 0.5f), Style.TextSecondary, text[..n]);
             }
 
             var x = min.X + circle + Px(Style.SpaceUnit * 3f);
@@ -609,7 +609,7 @@ public sealed partial class ArFrame
             // The right side, the counts and the link, measured first: where it would leave the
             // text too narrow, it goes to a line of its own under the text, flush right.
             var linkWidth = step.ActionLabel is { } actionLabel && !gone
-                ? (lineHeight * 0.8f) + Px(Style.SpaceUnit * 1.5f) + ImGui.CalcTextSize(actionLabel).X
+                ? (lineHeight * 0.8f) + Px(Style.SpaceUnit * 1.5f) + SafeText.Size(actionLabel).X
                 : 0f;
             var countsWidth = SourceCountsWidth(step, text);
             var rightWidth = (linkWidth > 0f ? linkWidth + Px(Style.Gap) : 0f) + countsWidth;
@@ -622,7 +622,7 @@ public sealed partial class ArFrame
             if (gone)
             {
                 // Struck through as well as greyed and crossed: no longer possible, by shape too.
-                var firstLine = MathF.Min(textWidth, ImGui.CalcTextSize(step.Text).X);
+                var firstLine = MathF.Min(textWidth, SafeText.Size(step.Text).X);
                 drawList.AddLine(textAt + new Vector2(0f, lineHeight * 0.55f), textAt + new Vector2(firstLine, lineHeight * 0.55f), Style.TextMuted, Px(1f));
             }
 
@@ -742,7 +742,7 @@ public sealed partial class ArFrame
                 {
                     using (Font(FontRole.Display))
                     {
-                        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.HouseText), code);
+                        SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.HouseText), code);
                     }
 
                     if (Button(host.Texts.Copy, ButtonKind.Tonal))
@@ -764,13 +764,13 @@ public sealed partial class ArFrame
                 Spinner(16f);
                 ImGui.SameLine();
                 ImGui.AlignTextToFramePadding();
-                ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), host.Texts.AccountWaiting);
+                SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), host.Texts.AccountWaiting);
                 if (state.CodeExpires is { } expires)
                 {
                     ImGui.SameLine();
                     Span<char> text = stackalloc char[16];
                     var written = Core.Time.Durations.Format(expires - DateTimeOffset.Now, text);
-                    ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextFaint), text[..written]);
+                    SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextFaint), text[..written]);
                 }
 
                 if (Button(host.Texts.Cancel, ButtonKind.Text))
@@ -885,7 +885,7 @@ public sealed partial class ArFrame
 
         // One width for both texts, so arming changes what the button says, not its size; the short
         // question keeps a rare action at its own width, the full hint stands in its tooltip.
-        var width = MathF.Max(ImGui.CalcTextSize(Label.Visible(label)).X, ImGui.CalcTextSize(host.Texts.ArmShort).X) + (Px(Style.ButtonPaddingX) * 2f);
+        var width = MathF.Max(SafeText.Size(Label.Visible(label)).X, SafeText.Size(host.Texts.ArmShort).X) + (Px(Style.ButtonPaddingX) * 2f);
         var clicked = ButtonCore(armed ? armedLabel : label, kind, enabled, 0f, out var min, out var max, width);
         if (armed)
         {

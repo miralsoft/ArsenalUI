@@ -20,7 +20,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
 
         var text = Label.Visible(label);
-        var textSize = ImGui.CalcTextSize(text);
+        var textSize = SafeText.Size(text);
         var height = MathF.Max(ControlHeight, textSize.Y + Px(Style.SpaceUnit));
         var padX = Px(Style.SpaceUnit * 3f);
         var mark = textSize.Y * 0.8f;
@@ -55,7 +55,7 @@ public sealed partial class ArFrame
             x += markSpace;
         }
 
-        drawList.AddText(new Vector2(x, textY), selected ? Style.AccentText : Style.TextSecondary, text);
+        SafeText.Draw(drawList, new Vector2(x, textY), selected ? Style.AccentText : Style.TextSecondary, text);
         return changed;
     }
 }

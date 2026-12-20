@@ -15,7 +15,7 @@ public sealed partial class ArFrame
     internal void ScaleText() => ImGui.SetWindowFontScale(host.TextScale);
 
     /// <summary>Pushes the font of a type role until the returned scope is disposed.</summary>
-    /// <example><code>using (ar.Font(FontRole.Small)) { ImGui.TextUnformatted("caption"); }</code></example>
+    /// <example><code>using (ar.Font(FontRole.Small)) { SafeText.Unformatted("caption"); }</code></example>
     public FontScope Font(FontRole role)
     {
         ThrowIfClosed();
@@ -121,12 +121,12 @@ public sealed partial class ArFrame
 
         // As tall as the row's controls with the text on their centre line, before or after them.
         var shown = Label.Visible(text);
-        var size = ImGui.CalcTextSize(shown);
+        var size = SafeText.Size(shown);
         ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
         var height = MathF.Max(ControlHeight, size.Y);
         ImGui.Dummy(new Vector2(size.X, height));
-        ImGui.GetWindowDrawList().AddText(min + new Vector2(0f, (height - size.Y) * 0.5f), color ?? Style.Text, shown);
+        SafeText.Draw(ImGui.GetWindowDrawList(), min + new Vector2(0f, (height - size.Y) * 0.5f), color ?? Style.Text, shown);
     }
 
     /// <summary>
@@ -135,11 +135,11 @@ public sealed partial class ArFrame
     /// </summary>
     private static void InlineText(ReadOnlySpan<char> text, uint color)
     {
-        var size = ImGui.CalcTextSize(text);
+        var size = SafeText.Size(text);
         CentreOnLine(size.Y);
         var min = ImGui.GetCursorScreenPos();
         ImGui.Dummy(size);
-        ImGui.GetWindowDrawList().AddText(min, color, text);
+        SafeText.Draw(ImGui.GetWindowDrawList(), min, color, text);
     }
 
     /// <summary>A small muted line, for captions and the labels above fields.</summary>
@@ -193,7 +193,7 @@ public sealed partial class ArFrame
             shown = buffer;
         }
 
-        var size = ImGui.CalcTextSize(shown);
+        var size = SafeText.Size(shown);
         var room = AvailableWidth();
         if (size.X > room && room > Px(40f))
         {
@@ -208,7 +208,7 @@ public sealed partial class ArFrame
         CentreOnLine(size.Y);
         var min = ImGui.GetCursorScreenPos();
         ImGui.Dummy(size);
-        ImGui.GetWindowDrawList().AddText(min, color, shown);
+        SafeText.Draw(ImGui.GetWindowDrawList(), min, color, shown);
         return size;
     }
 }

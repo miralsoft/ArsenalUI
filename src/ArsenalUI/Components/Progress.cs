@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -31,13 +32,13 @@ public sealed partial class ArFrame
             if (fraction.TryFormat(text, out var written, "P0", System.Globalization.CultureInfo.CurrentCulture))
             {
                 var share = text[..written];
-                var size = ImGui.CalcTextSize(share);
-                drawList.AddText(new Vector2(min.X + width - size.X, min.Y), Style.AccentText, share);
+                var size = SafeText.Size(share);
+                SafeText.Draw(drawList, new Vector2(min.X + width - size.X, min.Y), Style.AccentText, share);
             }
 
             if (label is not null)
             {
-                drawList.AddText(min, Style.TextMuted, label);
+                SafeText.Draw(drawList, min, Style.TextMuted, label);
             }
 
             ImGui.Dummy(new Vector2(width, ImGui.GetTextLineHeight() + Px(Style.SpaceUnit)));
@@ -180,8 +181,8 @@ public sealed partial class ArFrame
 
         using (Font(center is null && size >= Px(56f) ? FontRole.Numeric : size >= Px(56f) ? FontRole.Heading : FontRole.Small))
         {
-            var textSize = ImGui.CalcTextSize(shown);
-            drawList.AddText(mid - (textSize * 0.5f), Style.Title, shown);
+            var textSize = SafeText.Size(shown);
+            SafeText.Draw(drawList, mid - (textSize * 0.5f), Style.Title, shown);
         }
     }
 }

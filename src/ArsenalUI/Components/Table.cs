@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -249,7 +250,7 @@ public sealed partial class ArFrame
                 // A header wider than its column ends in "..." and shows in full on hover, rather than
                 // running into the next one.
                 var headerCut = Ellipsize(header, cellSize.X - (tableCellPad * 2f) - arrowSpace, fitBuffer, out header);
-                var textSize = ImGui.CalcTextSize(header);
+                var textSize = SafeText.Size(header);
                 if (headerCut && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(cellMin, cellMin + cellSize))
                 {
                     ShowTooltip(column.Header);
@@ -259,7 +260,7 @@ public sealed partial class ArFrame
                     ? cellMin.X + cellSize.X - tableCellPad - textSize.X - arrowSpace
                     : cellMin.X + tableCellPad;
                 var y = cellMin.Y + ((headerHeight - lineHeight) * 0.5f);
-                drawList.AddText(new Vector2(x, y), ink, header);
+                SafeText.Draw(drawList, new Vector2(x, y), ink, header);
 
                 if (sorted)
                 {
@@ -377,15 +378,15 @@ public sealed partial class ArFrame
         Span<char> buffer = stackalloc char[MaxStackText];
         var room = cellMax.X - cellMin.X - (tableCellPad * 2f);
         var cut = Ellipsize(text, room, buffer, out var shown);
-        var textSize = ImGui.CalcTextSize(shown);
+        var textSize = SafeText.Size(shown);
         if (column.Fit)
         {
-            TableNatural(cut ? ImGui.CalcTextSize(text).X : textSize.X);
+            TableNatural(cut ? SafeText.Size(text).X : textSize.X);
         }
 
         var x = column.AlignRight ? cellMax.X - tableCellPad - textSize.X : cellMin.X + tableCellPad;
         drawList.PushClipRect(cellMin, cellMax - new Vector2(tableCellPad * 0.5f, 0f), true);
-        drawList.AddText(new Vector2(x, cellMin.Y + ((tableRowNow - textSize.Y) * 0.5f)), tableRowDimmed ? Style.TextFaint : color ?? Style.Text, shown);
+        SafeText.Draw(drawList, new Vector2(x, cellMin.Y + ((tableRowNow - textSize.Y) * 0.5f)), tableRowDimmed ? Style.TextFaint : color ?? Style.Text, shown);
         drawList.PopClipRect();
         if (cut && full is not null && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(cellMin, cellMax))
         {
@@ -421,7 +422,7 @@ public sealed partial class ArFrame
                 cut = Ellipsize(piece, room, buffer, out piece);
             }
 
-            drawList.AddText(new Vector2(cellMin.X + tableCellPad, y), ink, piece);
+            SafeText.Draw(drawList, new Vector2(cellMin.X + tableCellPad, y), ink, piece);
             rest = rest[take..].TrimStart();
             y += lineHeight;
         }
@@ -435,7 +436,7 @@ public sealed partial class ArFrame
     /// <summary>How many characters of <paramref name="text"/> fit on one line of <paramref name="room"/>, broken at a space where there is one.</summary>
     private static int WrapAt(ReadOnlySpan<char> text, float room)
     {
-        if (ImGui.CalcTextSize(text).X <= room)
+        if (SafeText.Size(text).X <= room)
         {
             return text.Length;
         }
@@ -468,7 +469,7 @@ public sealed partial class ArFrame
         while (low < high)
         {
             var mid = (low + high + 1) / 2;
-            if (ImGui.CalcTextSize(text[..mid]).X <= room)
+            if (SafeText.Size(text[..mid]).X <= room)
             {
                 low = mid;
             }
@@ -488,13 +489,13 @@ public sealed partial class ArFrame
     private static bool Ellipsize(ReadOnlySpan<char> text, float room, Span<char> buffer, out ReadOnlySpan<char> shown)
     {
         shown = text;
-        if (ImGui.CalcTextSize(text).X <= room)
+        if (SafeText.Size(text).X <= room)
         {
             return false;
         }
 
         const string Dots = "...";
-        var keep = FitLength(text, MathF.Max(0f, room - ImGui.CalcTextSize(Dots).X));
+        var keep = FitLength(text, MathF.Max(0f, room - SafeText.Size(Dots).X));
         keep = Math.Min(keep, buffer.Length - Dots.Length);
         text[..keep].TrimEnd().CopyTo(buffer);
         var length = text[..keep].TrimEnd().Length;
@@ -676,7 +677,7 @@ public sealed partial class ArFrame
         var length = Math.Min(header.Length, MaxStackText);
         header.AsSpan(0, length).ToUpperInvariant(upper);
         var lineHeight = ImGui.GetTextLineHeight();
-        return ImGui.CalcTextSize(upper[..length]).X + (lineHeight * 0.32f) + Px(Style.SpaceUnit * 1.5f) + (pad * 2f);
+        return SafeText.Size(upper[..length]).X + (lineHeight * 0.32f) + Px(Style.SpaceUnit * 1.5f) + (pad * 2f);
     }
 
     /// <summary>

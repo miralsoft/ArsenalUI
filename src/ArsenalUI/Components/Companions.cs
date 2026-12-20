@@ -5,6 +5,7 @@ using ArsenalUI.Core.Text;
 using ArsenalUI.Core.Time;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -104,7 +105,7 @@ public sealed partial class ArFrame
                 x += lineHeight + Px(Style.SpaceUnit * 2f);
             }
 
-            drawList.AddText(new Vector2(x, textY), alarm.Enabled ? Style.Text : Style.TextMuted, alarm.Name);
+            SafeText.Draw(drawList, new Vector2(x, textY), alarm.Enabled ? Style.Text : Style.TextMuted, alarm.Name);
 
             // From the right: remove, sound, next time, Eorzea time.
             var right = min.X + width;
@@ -133,9 +134,9 @@ public sealed partial class ArFrame
                 }
 
                 var written = Durations.Format(until, text);
-                var size = ImGui.CalcTextSize(text[..written]);
+                var size = SafeText.Size(text[..written]);
                 var soon = alarm.Enabled && until.TotalSeconds < 60;
-                drawList.AddText(new Vector2(right - size.X, textY), soon ? Style.HouseText : alarm.Enabled ? Style.TextSecondary : Style.TextFaint, text[..written]);
+                SafeText.Draw(drawList, new Vector2(right - size.X, textY), soon ? Style.HouseText : alarm.Enabled ? Style.TextSecondary : Style.TextFaint, text[..written]);
                 right -= size.X + Px(Style.Gap);
 
                 text[0] = 'E';
@@ -144,8 +145,8 @@ public sealed partial class ArFrame
                 Two(text, 3, alarm.Hour);
                 text[5] = ':';
                 Two(text, 6, alarm.Minute);
-                size = ImGui.CalcTextSize(text[..8]);
-                drawList.AddText(new Vector2(right - size.X, textY), alarm.Enabled ? Style.Title : Style.TextMuted, text[..8]);
+                size = SafeText.Size(text[..8]);
+                SafeText.Draw(drawList, new Vector2(right - size.X, textY), alarm.Enabled ? Style.Title : Style.TextMuted, text[..8]);
             }
 
             drawList.AddLine(new Vector2(min.X, min.Y + rowHeight), new Vector2(min.X + width, min.Y + rowHeight), Style.Rule, Px(1f));
@@ -278,8 +279,8 @@ public sealed partial class ArFrame
         {
             ((int)MathF.Round(progress * 100f)).TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
             text[written++] = '%';
-            var size = ImGui.CalcTextSize(text[..written]);
-            drawList.AddText(center - (size * 0.5f), Style.Title, text[..written]);
+            var size = SafeText.Size(text[..written]);
+            SafeText.Draw(drawList, center - (size * 0.5f), Style.Title, text[..written]);
         }
 
         var x = min.X + pad + ring + Px(Style.SpaceUnit * 3f);
@@ -290,11 +291,11 @@ public sealed partial class ArFrame
             x += lineHeight + Px(Style.SpaceUnit * 2f);
         }
 
-        drawList.AddText(new Vector2(x, top), Style.Title, fate.Name);
+        SafeText.Draw(drawList, new Vector2(x, top), Style.Title, fate.Name);
         using (Font(FontRole.Small))
         {
             var written = Compose(text, host.Texts.LevelShort, fate.Level);
-            drawList.AddText(new Vector2(min.X + pad + ring + Px(Style.SpaceUnit * 3f), top + lineHeight + Px(4f)), Style.TextMuted, text[..written]);
+            SafeText.Draw(drawList, new Vector2(min.X + pad + ring + Px(Style.SpaceUnit * 3f), top + lineHeight + Px(4f)), Style.TextMuted, text[..written]);
         }
 
         // From the right: the time left on the first line, bonus and distance on the second.
@@ -303,9 +304,9 @@ public sealed partial class ArFrame
         {
             using var font = Font(FontRole.Numeric);
             var written = Durations.Format(ends - DateTimeOffset.Now, text);
-            var size = ImGui.CalcTextSize(text[..written]);
+            var size = SafeText.Size(text[..written]);
             var urgent = (ends - DateTimeOffset.Now).TotalMinutes < 3;
-            drawList.AddText(new Vector2(right - size.X, top), urgent ? Style.Danger.Text : Style.TextSecondary, text[..written]);
+            SafeText.Draw(drawList, new Vector2(right - size.X, top), urgent ? Style.Danger.Text : Style.TextSecondary, text[..written]);
         }
 
         var secondY = top + lineHeight + Px(4f);
@@ -315,8 +316,8 @@ public sealed partial class ArFrame
             ((int)MathF.Round(distance)).TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
             text[written++] = ' ';
             text[written++] = 'y';
-            var size = ImGui.CalcTextSize(text[..written]);
-            drawList.AddText(new Vector2(right - size.X, secondY), Style.TextMuted, text[..written]);
+            var size = SafeText.Size(text[..written]);
+            SafeText.Draw(drawList, new Vector2(right - size.X, secondY), Style.TextMuted, text[..written]);
             right -= size.X + Px(Style.SpaceUnit * 3f);
         }
 
@@ -362,11 +363,11 @@ public sealed partial class ArFrame
         if (hovered)
         {
             BeginThemedTooltip(360f);
-            ImGui.TextUnformatted(fromName);
+            SafeText.Unformatted(fromName);
             ImGui.SameLine();
-            ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), "->");
+            SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), "->");
             ImGui.SameLine();
-            ImGui.TextUnformatted(toName);
+            SafeText.Unformatted(toName);
             EndThemedTooltip();
         }
     }

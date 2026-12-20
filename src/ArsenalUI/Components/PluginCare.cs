@@ -186,7 +186,7 @@ public sealed partial class ArFrame
             var textX = min.X + mark + Px(Style.SpaceUnit * 3f);
             ImGui.SetCursorScreenPos(new Vector2(textX, min.Y + Px(2f)));
             ImGui.BeginGroup();
-            ImGui.TextUnformatted(dependency.DisplayName);
+            SafeText.Unformatted(dependency.DisplayName);
             ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));
             var (label, badge) = state switch
             {
@@ -206,7 +206,7 @@ public sealed partial class ArFrame
             {
                 using var font = Font(FontRole.Small);
                 ImGui.PushTextWrapPos(min.X + width - ImGui.GetWindowPos().X + ImGui.GetScrollX());
-                ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), purpose);
+                SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), purpose);
                 ImGui.PopTextWrapPos();
             }
 
@@ -310,7 +310,7 @@ public sealed partial class ArFrame
 
         ImGui.SetCursorScreenPos(new Vector2(min.X + mark + Px(Style.SpaceUnit * 3f), min.Y + Px(2f)));
         ImGui.BeginGroup();
-        ImGui.TextUnformatted(check.Label);
+        SafeText.Unformatted(check.Label);
         ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));
         var (label, badge) = check.State switch
         {
@@ -329,7 +329,7 @@ public sealed partial class ArFrame
         {
             using var font = Font(FontRole.Small);
             ImGui.PushTextWrapPos(min.X + width - ImGui.GetWindowPos().X + ImGui.GetScrollX());
-            ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), help);
+            SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), help);
             ImGui.PopTextWrapPos();
         }
 
@@ -374,7 +374,7 @@ public sealed partial class ArFrame
         if (!enabled && reason is not null)
         {
             using var font = Font(FontRole.Small);
-            ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), reason);
+            SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), reason);
         }
 
         if (!enabled)

@@ -45,7 +45,7 @@ public sealed partial class ArFrame
 
         var padX = Px(Style.SpaceUnit * 3f);
         var textHeight = ImGui.GetTextLineHeight();
-        drawList.AddText(new Vector2(min.X + padX, min.Y + ((size.Y - textHeight) * 0.5f)), Style.Text, current);
+        SafeText.Draw(drawList, new Vector2(min.X + padX, min.Y + ((size.Y - textHeight) * 0.5f)), Style.Text, current);
         var chevron = size.Y * 0.36f;
         Glyphs.ChevronDown(drawList, new Vector2(max.X - padX - chevron, min.Y + ((size.Y - chevron) * 0.5f)), chevron, open ? Style.Accent.Fill : Style.TextMuted, MathF.Max(1f, Px(Style.LineWidth) * 1.5f));
 
@@ -86,7 +86,7 @@ public sealed partial class ArFrame
                     Glyphs.Check(popupList, new Vector2(rowMin.X + padX * 0.6f, rowMin.Y + ((rowHeight - mark) * 0.5f)), mark, Style.AccentText, MathF.Max(1f, Px(Style.LineWidth) * 1.5f));
                 }
 
-                popupList.AddText(new Vector2(rowMin.X + (padX * 0.6f) + mark + Px(Style.SpaceUnit * 2f), rowMin.Y + ((rowHeight - textHeight) * 0.5f)), chosen ? Style.AccentText : Style.Text, items[i]);
+                SafeText.Draw(popupList, new Vector2(rowMin.X + (padX * 0.6f) + mark + Px(Style.SpaceUnit * 2f), rowMin.Y + ((rowHeight - textHeight) * 0.5f)), chosen ? Style.AccentText : Style.Text, items[i]);
                 ImGui.PopID();
             }
 

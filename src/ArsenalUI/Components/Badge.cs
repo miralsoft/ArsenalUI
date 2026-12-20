@@ -52,7 +52,7 @@ public sealed partial class ArFrame
         }
 
 
-        var textSize = ImGui.CalcTextSize(text);
+        var textSize = SafeText.Size(text);
         var pad = Px(Style.SpaceUnit * 2f);
         var icon = textSize.Y * 0.85f;
         var gap = Px(Style.SpaceUnit * 1.5f);
@@ -77,7 +77,7 @@ public sealed partial class ArFrame
         var thickness = MathF.Max(1f, Px(Style.LineWidth) * 1.5f);
         Glyphs.State(drawList, state, iconMin, icon, colors.Text, thickness);
 
-        drawList.AddText(new Vector2(iconMin.X + icon + gap, min.Y + ((height - textSize.Y) * 0.5f)), colors.Text, text);
+        SafeText.Draw(drawList, new Vector2(iconMin.X + icon + gap, min.Y + ((height - textSize.Y) * 0.5f)), colors.Text, text);
     }
 }
 

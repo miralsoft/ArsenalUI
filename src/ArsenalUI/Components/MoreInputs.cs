@@ -76,7 +76,7 @@ public sealed partial class ArFrame
         using (Font(FontRole.Numeric))
         {
             var textHeight = ImGui.GetTextLineHeight();
-            drawList.AddText(new Vector2(swatchMin.X + (swatch * 1.6f) + Px(Style.SpaceUnit * 3f), min.Y + ((size.Y - textHeight) * 0.5f)), Style.Text, hex);
+            SafeText.Draw(drawList, new Vector2(swatchMin.X + (swatch * 1.6f) + Px(Style.SpaceUnit * 3f), min.Y + ((size.Y - textHeight) * 0.5f)), Style.Text, hex);
         }
 
         var changed = false;
@@ -219,12 +219,12 @@ public sealed partial class ArFrame
         if (listeningHotkey == id)
         {
             var textHeight = ImGui.GetTextLineHeight();
-            drawList.AddText(new Vector2(inner.X, min.Y + (((max.Y - min.Y) - textHeight) * 0.5f)), Style.AccentText, host.Texts.HotkeyListen);
+            SafeText.Draw(drawList, new Vector2(inner.X, min.Y + (((max.Y - min.Y) - textHeight) * 0.5f)), Style.AccentText, host.Texts.HotkeyListen);
         }
         else if (value.Key == ImGuiKey.None)
         {
             var textHeight = ImGui.GetTextLineHeight();
-            drawList.AddText(new Vector2(inner.X, min.Y + (((max.Y - min.Y) - textHeight) * 0.5f)), Style.TextMuted, host.Texts.HotkeyNone);
+            SafeText.Draw(drawList, new Vector2(inner.X, min.Y + (((max.Y - min.Y) - textHeight) * 0.5f)), Style.TextMuted, host.Texts.HotkeyNone);
         }
         else
         {
@@ -253,7 +253,7 @@ public sealed partial class ArFrame
             if (!first)
             {
                 ImGui.SameLine(0f, Px(Style.SpaceUnit));
-                ImGui.TextUnformatted("+");
+                SafeText.Unformatted("+");
                 ImGui.SameLine(0f, Px(Style.SpaceUnit));
             }
 
@@ -294,13 +294,13 @@ public sealed partial class ArFrame
         time.Minute.TryFormat(text[6..], out _, "00");
         using (Font(FontRole.Numeric))
         {
-            var size = ImGui.CalcTextSize(text);
+            var size = SafeText.Size(text);
             var min = ImGui.GetCursorScreenPos();
             var diamond = size.Y * 0.5f;
             ImGui.Dummy(new Vector2(diamond + Px(Style.SpaceUnit * 2f) + size.X, size.Y));
             var drawList = ImGui.GetWindowDrawList();
             Glyphs.Diamond(drawList, min + new Vector2(0f, (size.Y - diamond) * 0.5f), diamond, Style.House.Fill, filled: true, 1f);
-            drawList.AddText(min + new Vector2(diamond + Px(Style.SpaceUnit * 2f), 0f), Style.Title, text);
+            SafeText.Draw(drawList, min + new Vector2(diamond + Px(Style.SpaceUnit * 2f), 0f), Style.Title, text);
         }
 
         Tooltip(host.Texts.EorzeaTime);
@@ -371,8 +371,8 @@ public sealed partial class ArFrame
             for (var h = 0; h <= 24; h += 6)
             {
                 (h % 24).TryFormat(digits, out var written, "00");
-                var x = MathF.Min(min.X + (h * cell), min.X + width - ImGui.CalcTextSize(digits[..written]).X);
-                drawList.AddText(new Vector2(x, min.Y + cellHeight + Px(2f)), Style.TextMuted, digits[..written]);
+                var x = MathF.Min(min.X + (h * cell), min.X + width - SafeText.Size(digits[..written]).X);
+                SafeText.Draw(drawList, new Vector2(x, min.Y + cellHeight + Px(2f)), Style.TextMuted, digits[..written]);
             }
 
             ImGui.Dummy(new Vector2(width, ImGui.GetTextLineHeight() + Px(2f)));
@@ -386,7 +386,7 @@ public sealed partial class ArFrame
     private void DrawKeyCap(string text)
     {
         using var font = Font(FontRole.Small);
-        var size = ImGui.CalcTextSize(text);
+        var size = SafeText.Size(text);
         var pad = new Vector2(Px(Style.SpaceUnit * 2f), Px(Style.SpaceUnit));
         var min = ImGui.GetCursorScreenPos();
         var capSize = size + (pad * 2f) + new Vector2(0f, Px(2f));
@@ -394,7 +394,7 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         painter.Surface(drawList, min, min + capSize, Style.Shape, CornersFor(Style.BadgeCorner * 0.6f), Style.Popup, Style.Edge, Px(Style.LineWidth));
         drawList.AddLine(new Vector2(min.X + Px(2f), min.Y + capSize.Y - Px(1f)), new Vector2(min.X + capSize.X - Px(2f), min.Y + capSize.Y - Px(1f)), Style.Edge, Px(2f));
-        drawList.AddText(min + pad, Style.Text, text);
+        SafeText.Draw(drawList, min + pad, Style.Text, text);
     }
 
     private static string KeyName(ImGuiKey key) => key switch

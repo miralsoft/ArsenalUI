@@ -27,7 +27,7 @@ public sealed partial class ArFrame
 
 
         var text = Label.Visible(label);
-        var textSize = ImGui.CalcTextSize(text);
+        var textSize = SafeText.Size(text);
         var track = new Vector2(Px(Style.SwitchWidth), Px(Style.SwitchHeight));
         var gap = text.IsEmpty ? 0f : Px(Style.SpaceUnit * 2f);
         var height = MathF.Max(ControlHeight, textSize.Y);
@@ -78,7 +78,7 @@ public sealed partial class ArFrame
 
         if (!text.IsEmpty)
         {
-            drawList.AddText(new Vector2(trackMax.X + gap, min.Y + ((height - textSize.Y) * 0.5f)), Style.Text, text);
+            SafeText.Draw(drawList, new Vector2(trackMax.X + gap, min.Y + ((height - textSize.Y) * 0.5f)), Style.Text, text);
         }
 
         return changed;

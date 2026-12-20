@@ -426,7 +426,7 @@ public sealed partial class ArFrame
             if (showLabels)
             {
                 var x = rowMin.X + Px(Style.SpaceUnit * 3.5f) + (item.Icon is null ? 0f : lineHeight + Px(Style.SpaceUnit * 3f));
-                drawList.AddText(new Vector2(x, rowMin.Y + ((rowHeight - lineHeight) * 0.5f)), Core.Colors.PackedColor.Fade(ink, 1f - (fold * 2f)), item.Label);
+                SafeText.Draw(drawList, new Vector2(x, rowMin.Y + ((rowHeight - lineHeight) * 0.5f)), Core.Colors.PackedColor.Fade(ink, 1f - (fold * 2f)), item.Label);
             }
             else if (hovered)
             {
@@ -438,11 +438,11 @@ public sealed partial class ArFrame
                 using (Font(FontRole.Small))
                 {
                     var text = digits[..written];
-                    var size = ImGui.CalcTextSize(text);
+                    var size = SafeText.Size(text);
                     var at = showLabels
                         ? new Vector2(rowMin.X + rowSize.X - Px(Style.SpaceUnit * 3f) - size.X, rowMin.Y + ((rowHeight - size.Y) * 0.5f))
                         : new Vector2(rowMin.X + rowSize.X - size.X - Px(2f), rowMin.Y + Px(1f));
-                    drawList.AddText(at, selected ? Style.AccentText : Style.TextMuted, text);
+                    SafeText.Draw(drawList, at, selected ? Style.AccentText : Style.TextMuted, text);
                 }
             }
 
@@ -575,8 +575,8 @@ public sealed partial class ArFrame
         using var font = new FontScope(host.Fonts.Icons);
         Span<char> glyph = stackalloc char[1];
         glyph[0] = (char)(int)icon;
-        var size = ImGui.CalcTextSize(glyph);
-        drawList.AddText(center - (size * 0.5f), color, glyph);
+        var size = SafeText.Size(glyph);
+        SafeText.Draw(drawList, center - (size * 0.5f), color, glyph);
     }
 
     private static uint Faded(uint abgr, float alpha)

@@ -143,12 +143,12 @@ public sealed partial class ArFrame
                 x += mark + Px(Style.SpaceUnit * 1.5f);
             }
 
-            drawList.AddText(new Vector2(x, y), chosen ? Style.AccentText : Style.TextSecondary, name);
+            SafeText.Draw(drawList, new Vector2(x, y), chosen ? Style.AccentText : Style.TextSecondary, name);
             if (chosen)
             {
                 var inUse = host.Texts.PickerCurrent;
-                var width = ImGui.CalcTextSize(inUse).X;
-                drawList.AddText(new Vector2(max.X - width, y), Style.TextMuted, inUse);
+                var width = SafeText.Size(inUse).X;
+                SafeText.Draw(drawList, new Vector2(max.X - width, y), Style.TextMuted, inUse);
             }
         }
     }

@@ -819,3 +819,12 @@ Each entry: date, decision, short rationale.
   pages are lost), and catching around the whole window (the library could not tell what to close).
   Companion windows and overlays are not wrapped: their content is the plugin's code between begin
   and end. `ShowTitleText` added for the gallery at the owner's wish, saved in `WindowState`.
+- (2026-12-20) Game crash with preview 9 (owner): switching the gallery's title text off ended the
+  game. Cause: `Styled` drew the empty title from an empty `stackalloc` buffer, a span without a
+  pointer, which Dalamud's (Hexa-generated) bindings pass to ImGui as NULL; ImGui's `AddText` and
+  `CalcTextSize` then call `strlen(NULL)`. Empty cells from `string.Empty` never crashed because
+  their span has a pointer. Decided: every text call goes through `SafeText`, which passes an empty
+  text as `string.Empty` or draws nothing (566 calls changed), with a test that fails the build on
+  a direct call (UI-08). Rejected: try/catch around drawing as the protection: an access violation
+  in native code ends the process before any .NET handler runs; the error page (item 63) covers
+  managed exceptions only.

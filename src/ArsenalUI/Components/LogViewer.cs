@@ -140,7 +140,7 @@ public sealed partial class ArFrame
             float timeWidth;
             using (Font(FontRole.Numeric))
             {
-                timeWidth = ImGui.CalcTextSize("00:00:00").X + Px(Style.SpaceUnit * 4f);
+                timeWidth = SafeText.Size("00:00:00").X + Px(Style.SpaceUnit * 4f);
             }
 
             var inner = ImGui.GetContentRegionAvail().X;
@@ -204,7 +204,7 @@ public sealed partial class ArFrame
                 var ink = LevelColor(entry.Level);
                 using (Font(FontRole.Numeric))
                 {
-                    childList.AddText(at + new Vector2(Px(Style.SpaceUnit), 0f), Style.TextMuted, time);
+                    SafeText.Draw(childList, at + new Vector2(Px(Style.SpaceUnit), 0f), Style.TextMuted, time);
                 }
 
                 childList.AddRectFilled(at + new Vector2(timeWidth - Px(9f), lineHeight * 0.25f), at + new Vector2(timeWidth - Px(5f), lineHeight * 0.8f), ink);
@@ -214,10 +214,10 @@ public sealed partial class ArFrame
                     LogLevel.Info => Style.Text,
                     _ => ink,
                 };
-                childList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), at + new Vector2(timeWidth, 0f), textInk, entry.Text, options.Wrap ? textWrap : 0f);
+                SafeText.Draw(childList, ImGui.GetFont(), ImGui.GetFontSize(), at + new Vector2(timeWidth, 0f), textInk, entry.Text, options.Wrap ? textWrap : 0f);
                 if (!options.Wrap)
                 {
-                    widest = MathF.Max(widest, ImGui.CalcTextSize(entry.Text).X);
+                    widest = MathF.Max(widest, SafeText.Size(entry.Text).X);
                 }
             }
 
@@ -255,7 +255,7 @@ public sealed partial class ArFrame
 
         for (var i = 0; i < log.Count; i++)
         {
-            var height = wrap > 0f ? ImGui.CalcTextSize(log[i].Text, false, wrap).Y : lineHeight;
+            var height = wrap > 0f ? SafeText.Size(log[i].Text, false, wrap).Y : lineHeight;
             state.Heights[i] = MathF.Max(lineHeight, height) + 2f;
         }
 
@@ -374,7 +374,7 @@ public sealed partial class ArFrame
         var lineHeight = ImGui.GetTextLineHeight();
         var box = lineHeight * 0.75f;
         var pad = Px(Style.SpaceUnit * 2.5f);
-        var size = new Vector2(pad + box + Px(Style.SpaceUnit * 2f) + ImGui.CalcTextSize(name).X + pad, ControlHeight);
+        var size = new Vector2(pad + box + Px(Style.SpaceUnit * 2f) + SafeText.Size(name).X + pad, ControlHeight);
         ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
         ImGui.PushID(level);
@@ -397,7 +397,7 @@ public sealed partial class ArFrame
             painter.Stroke(drawList, boxMin, boxMin + new Vector2(box), Style.Shape, CornersFor(Style.BadgeCorner * 0.5f), Px(0.5f), Style.TextFaint, Px(1.2f));
         }
 
-        drawList.AddText(new Vector2(boxMin.X + box + Px(Style.SpaceUnit * 2f), min.Y + ((size.Y - lineHeight) * 0.5f)), on ? Style.Text : Style.TextMuted, name);
+        SafeText.Draw(drawList, new Vector2(boxMin.X + box + Px(Style.SpaceUnit * 2f), min.Y + ((size.Y - lineHeight) * 0.5f)), on ? Style.Text : Style.TextMuted, name);
         return clicked;
     }
 

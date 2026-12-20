@@ -5,6 +5,7 @@ using ArsenalUI.Core.Charts;
 using ArsenalUI.Core.Text;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -110,7 +111,7 @@ public sealed partial class ArFrame
         float extra;
         using (Font(FontRole.Numeric))
         {
-            extra = ImGui.CalcTextSize("00s").X + Px(Style.SpaceUnit * 2f);
+            extra = SafeText.Size("00s").X + Px(Style.SpaceUnit * 2f);
         }
 
         var clicked = ButtonCore(label, kind, !resting, extra, out var min, out var max);
@@ -127,8 +128,8 @@ public sealed partial class ArFrame
             text[written++] = 's';
             var drawList = ImGui.GetWindowDrawList();
             using var font = Font(FontRole.Numeric);
-            var size = ImGui.CalcTextSize(text[..written]);
-            drawList.AddText(new Vector2(max.X - Px(Style.ButtonPaddingX) - size.X, min.Y + ((max.Y - min.Y - size.Y) * 0.5f)), Style.TextMuted, text[..written]);
+            var size = SafeText.Size(text[..written]);
+            SafeText.Draw(drawList, new Vector2(max.X - Px(Style.ButtonPaddingX) - size.X, min.Y + ((max.Y - min.Y - size.Y) * 0.5f)), Style.TextMuted, text[..written]);
             var share = (float)Math.Clamp((until - Now) / seconds, 0.0, 1.0);
             drawList.AddRectFilled(new Vector2(min.X, max.Y - Px(2f)), new Vector2(min.X + ((max.X - min.X) * share), max.Y), Style.Accent.Fill);
         }
@@ -167,11 +168,11 @@ public sealed partial class ArFrame
         // As wide as the longest date the interface language writes, with room for the cross, so
         // the field neither runs over nor changes width when a date is set or cleared.
         Span<char> text = stackalloc char[48];
-        var widest = ImGui.CalcTextSize(host.Texts.NoDate).X;
+        var widest = SafeText.Size(host.Texts.NoDate).X;
         for (var month = 1; month <= 12; month++)
         {
             var sample = FormatLongDate(new DateOnly(2028, month, 28), text);
-            widest = MathF.Max(widest, ImGui.CalcTextSize(text[..sample]).X);
+            widest = MathF.Max(widest, SafeText.Size(text[..sample]).X);
         }
 
         var written = value is { } shownDate ? FormatLongDate(shownDate, text) : 0;
@@ -189,7 +190,7 @@ public sealed partial class ArFrame
         var textAt = min + new Vector2(Px(Style.SpaceUnit * 5f) + lineHeight, (height - lineHeight) * 0.5f);
         if (value is not null)
         {
-            drawList.AddText(textAt, Style.Text, text[..written]);
+            SafeText.Draw(drawList, textAt, Style.Text, text[..written]);
 
             ImGui.SetCursorScreenPos(min + new Vector2(fieldWidth - clearWidth, 0f));
             if (Clickable("##clear", new Vector2(clearWidth, height)))
@@ -207,7 +208,7 @@ public sealed partial class ArFrame
         }
         else
         {
-            drawList.AddText(textAt, Style.TextFaint, host.Texts.NoDate);
+            SafeText.Draw(drawList, textAt, Style.TextFaint, host.Texts.NoDate);
         }
 
         ImGui.SetNextWindowPos(min + new Vector2(0f, height + Px(4f)));
@@ -262,7 +263,7 @@ public sealed partial class ArFrame
         ImGui.SetCursorScreenPos(after);
 
         var label = text ?? host.Texts.Loading;
-        var size = ImGui.CalcTextSize(label);
+        var size = SafeText.Size(label);
         var side = Px(26f);
         var center = (min + max) * 0.5f;
         var spinnerCenter = center - new Vector2(0f, (size.Y * 0.5f) + Px(4f));
@@ -284,7 +285,7 @@ public sealed partial class ArFrame
             drawList.PathStroke(Style.Accent.Fill, ImDrawFlags.None, thickness);
         }
 
-        drawList.AddText(new Vector2(center.X - (size.X * 0.5f), spinnerCenter.Y + (side * 0.5f) + Px(4f)), Style.TextSecondary, label);
+        SafeText.Draw(drawList, new Vector2(center.X - (size.X * 0.5f), spinnerCenter.Y + (side * 0.5f) + Px(4f)), Style.TextSecondary, label);
     }
 
     /// <summary>
@@ -323,7 +324,7 @@ public sealed partial class ArFrame
             {
                 if (ticks[t].TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
                 {
-                    axisWidth = MathF.Max(axisWidth, ImGui.CalcTextSize(text[..written]).X);
+                    axisWidth = MathF.Max(axisWidth, SafeText.Size(text[..written]).X);
                 }
             }
         }
@@ -349,8 +350,8 @@ public sealed partial class ArFrame
                 drawList.AddLine(new Vector2(plotMin.X, y), new Vector2(plotMax.X, y), t == 0 ? Style.Edge : Style.Rule, Px(1f));
                 if (ticks[t].TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
                 {
-                    var size = ImGui.CalcTextSize(text[..written]);
-                    drawList.AddText(new Vector2(plotMin.X - Px(Style.SpaceUnit * 2f) - size.X, y - (smallHeight * 0.5f)), Style.TextMuted, text[..written]);
+                    var size = SafeText.Size(text[..written]);
+                    SafeText.Draw(drawList, new Vector2(plotMin.X - Px(Style.SpaceUnit * 2f) - size.X, y - (smallHeight * 0.5f)), Style.TextMuted, text[..written]);
                 }
             }
 
@@ -359,8 +360,8 @@ public sealed partial class ArFrame
                 var every = Math.Max(1, (int)MathF.Ceiling(Px(70f) / MathF.Max(1f, (plotMax.X - plotMin.X) / Math.Max(1, points - 1))));
                 for (var i = 0; i < Math.Min(points, labels.Count); i += every)
                 {
-                    var size = ImGui.CalcTextSize(labels[i]);
-                    drawList.AddText(new Vector2(Math.Clamp(X(i) - (size.X * 0.5f), plotMin.X - axisWidth, plotMax.X - size.X), plotMax.Y + Px(Style.SpaceUnit)), Style.TextMuted, labels[i]);
+                    var size = SafeText.Size(labels[i]);
+                    SafeText.Draw(drawList, new Vector2(Math.Clamp(X(i) - (size.X * 0.5f), plotMin.X - axisWidth, plotMax.X - size.X), plotMax.Y + Px(Style.SpaceUnit)), Style.TextMuted, labels[i]);
                 }
             }
         }
@@ -392,7 +393,7 @@ public sealed partial class ArFrame
             BeginThemedTooltip(360f);
             if (labels is not null && index < labels.Count)
             {
-                ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), labels[index]);
+                SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), labels[index]);
             }
 
             ChartTooltipLine(host.Texts.ChartHigh, high[index], format, text);
@@ -454,11 +455,11 @@ public sealed partial class ArFrame
 
     private void ChartTooltipLine(string label, float value, string format, Span<char> text)
     {
-        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextSecondary), label);
+        SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextSecondary), label);
         ImGui.SameLine();
         if (value.TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
         {
-            ImGui.TextUnformatted(text[..written]);
+            SafeText.Unformatted(text[..written]);
         }
     }
 
@@ -479,7 +480,7 @@ public sealed partial class ArFrame
             var open = ImGui.TreeNodeEx(node.Label, flags);
             ImGui.PopStyleColor();
             ImGui.SameLine();
-            ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextFaint), node.Summary);
+            SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextFaint), node.Summary);
             if (open)
             {
                 foreach (var child in children)
@@ -494,7 +495,7 @@ public sealed partial class ArFrame
         }
 
         ImGui.Indent(ImGui.GetTreeNodeToLabelSpacing());
-        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.HouseText), node.Label);
+        SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.HouseText), node.Label);
         ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));
         var ink = node.Kind switch
         {
@@ -502,7 +503,7 @@ public sealed partial class ArFrame
             JsonValueKind.Number => Style.AccentText,
             _ => Style.Wait.Text,
         };
-        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(ink), node.Summary);
+        SafeText.Colored(ImGui.ColorConvertU32ToFloat4(ink), node.Summary);
         ImGui.Unindent(ImGui.GetTreeNodeToLabelSpacing());
     }
 

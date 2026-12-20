@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -36,13 +37,13 @@ public sealed partial class ArFrame
 
         using (Font(FontRole.Heading))
         {
-            drawList.AddText(min + new Vector2(pad), Style.Title, host.Texts.ShortcutsTitle);
+            SafeText.Draw(drawList, min + new Vector2(pad), Style.Title, host.Texts.ShortcutsTitle);
         }
 
         using (Font(FontRole.Small))
         {
-            var hint = ImGui.CalcTextSize(host.Texts.ShortcutsHint);
-            drawList.AddText(new Vector2(panelMax.X - pad - hint.X, min.Y + pad + Px(3f)), Style.TextMuted, host.Texts.ShortcutsHint);
+            var hint = SafeText.Size(host.Texts.ShortcutsHint);
+            SafeText.Draw(drawList, new Vector2(panelMax.X - pad - hint.X, min.Y + pad + Px(3f)), Style.TextMuted, host.Texts.ShortcutsHint);
         }
 
         var y = min.Y + pad + (lineHeight * 2.4f);
@@ -62,7 +63,7 @@ public sealed partial class ArFrame
     {
         var lineHeight = ImGui.GetTextLineHeight();
         var textY = top + ((rowHeight - lineHeight) * 0.5f);
-        drawList.AddText(new Vector2(left, textY), Style.Text, title);
+        SafeText.Draw(drawList, new Vector2(left, textY), Style.Text, title);
         drawList.AddLine(new Vector2(left, top + rowHeight), new Vector2(right, top + rowHeight), Style.Rule, Px(1f));
 
         // Key caps from the right: the key, then the modifiers before it.
@@ -72,11 +73,11 @@ public sealed partial class ArFrame
         var capY = top + ((rowHeight - capHeight) * 0.5f);
         void Cap(string text)
         {
-            var size = ImGui.CalcTextSize(text);
+            var size = SafeText.Size(text);
             var capWidth = MathF.Max(capHeight, size.X + Px(10f));
             var capMin = new Vector2(x - capWidth, capY);
             painter.Surface(drawList, capMin, capMin + new Vector2(capWidth, capHeight), Style.Shape, CornersFor(Style.BadgeCorner * 0.5f), Style.Field, Style.Edge, Px(1f));
-            drawList.AddText(capMin + new Vector2((capWidth - size.X) * 0.5f, Px(2f)), Style.Text, text);
+            SafeText.Draw(drawList, capMin + new Vector2((capWidth - size.X) * 0.5f, Px(2f)), Style.Text, text);
             x = capMin.X - Px(Style.SpaceUnit);
         }
 

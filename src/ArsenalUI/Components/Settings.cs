@@ -2,6 +2,7 @@ using System.Numerics;
 using ArsenalUI.Core.Localization;
 using ArsenalUI.Core.Notes;
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -92,7 +93,7 @@ public sealed partial class ArFrame
         var textWidth = settingWidth * 0.58f;
         if (wideControl)
         {
-            var name = ImGui.CalcTextSize(Drawing.Label.Visible(label)).X + indent;
+            var name = SafeText.Size(Drawing.Label.Visible(label)).X + indent;
             if (help is not null)
             {
                 name += Px(Style.SpaceUnit * 2f) + ImGui.GetTextLineHeight();
@@ -108,7 +109,7 @@ public sealed partial class ArFrame
         var centre = description is null ? MathF.Max(0f, (ControlHeight - ImGui.GetTextLineHeight()) * 0.5f) : 0f;
         ImGui.SetCursorScreenPos(settingMin + new Vector2(indent, pad + centre));
         ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + textWidth - indent);
-        ImGui.TextUnformatted(Drawing.Label.Visible(label));
+        SafeText.Unformatted(Drawing.Label.Visible(label));
         if (help is not null)
         {
             ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));
@@ -120,7 +121,7 @@ public sealed partial class ArFrame
             using (Font(FontRole.Small))
             {
                 ImGui.PushStyleColor(ImGuiCol.Text, Style.TextMuted);
-                ImGui.TextUnformatted(description);
+                SafeText.Unformatted(description);
                 ImGui.PopStyleColor();
             }
         }
@@ -249,14 +250,14 @@ public sealed partial class ArFrame
         var text = host.Texts.New;
         Span<char> upper = stackalloc char[Math.Min(text.Length, MaxStackText)];
         text.AsSpan(0, upper.Length).ToUpperInvariant(upper);
-        var textSize = ImGui.CalcTextSize(upper);
+        var textSize = SafeText.Size(upper);
         var pad = new Vector2(Px(Style.SpaceUnit * 1.5f), Px(Style.SpaceUnit * 0.5f));
         var min = ImGui.GetCursorScreenPos();
         var size = textSize + (pad * 2f);
         ImGui.Dummy(size);
         var drawList = ImGui.GetWindowDrawList();
         painter.Fill(drawList, min, min + size, Style.Shape, CornersFor(Style.BadgeCorner * 0.6f), 0f, Style.House.Fill);
-        drawList.AddText(min + pad, Style.House.Text, upper);
+        SafeText.Draw(drawList, min + pad, Style.House.Text, upper);
     }
 
     /// <summary>
@@ -437,7 +438,7 @@ public sealed partial class ArFrame
         ImGui.SetCursorScreenPos(min + new Vector2(dot + Px(Style.SpaceUnit * 2.5f), 0f));
         ImGui.PushTextWrapPos(ReadableWrap());
         ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
-        ImGui.TextUnformatted(item);
+        SafeText.Unformatted(item);
         ImGui.PopStyleColor();
         ImGui.PopTextWrapPos();
         ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));

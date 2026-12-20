@@ -2,6 +2,7 @@ using System.Numerics;
 using ArsenalUI.Core.Search;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -270,11 +271,11 @@ public sealed partial class ArFrame
         var top = min.Y + Px(Style.SpaceUnit * 1.5f);
         DrawIcon(drawList, command.Icon ?? FontAwesomeIcon.ChevronRight, new Vector2(x + (lineHeight * 0.5f), top + (lineHeight * 0.5f)), selected ? Style.AccentText : Style.TextMuted);
         x += lineHeight + Px(Style.SpaceUnit * 3f);
-        drawList.AddText(new Vector2(x, top), selected ? Style.AccentText : Style.Text, command.Title);
+        SafeText.Draw(drawList, new Vector2(x, top), selected ? Style.AccentText : Style.Text, command.Title);
         if (command.Hint is not null)
         {
             using var font = Font(FontRole.Small);
-            drawList.AddText(new Vector2(x, top + lineHeight), Style.TextMuted, command.Hint);
+            SafeText.Draw(drawList, new Vector2(x, top + lineHeight), Style.TextMuted, command.Hint);
         }
 
         if (command.Shortcut is { } shortcut)
