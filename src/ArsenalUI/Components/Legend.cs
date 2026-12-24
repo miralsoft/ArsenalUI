@@ -120,7 +120,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(entries);
         ThrowIfClosed();
-        if (SuppressedBySearch || entries.Count == 0)
+        if (LeftOutBySearch() || entries.Count == 0)
         {
             return;
         }

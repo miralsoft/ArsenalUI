@@ -162,6 +162,7 @@ public sealed partial class ArFrame : IDisposable
         headingOrdinal = 0;
         besideOrdinal = 0;
         flowOrdinal = 0;
+        splitStage = 0;
         flowBlockTop = float.MinValue;
         tableContentRight = -1f;
         DropShortLines();
@@ -209,6 +210,8 @@ public sealed partial class ArFrame : IDisposable
     private struct CardState
     {
         public Vector2 Min;
+        public LineState Line;
+        public Drawing.ScopeMark Mark;
         public float Width;
         public uint Window;
         public bool Emphasis;

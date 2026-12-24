@@ -141,6 +141,7 @@ public sealed partial class ArFrame
     private readonly Dictionary<uint, float> tableRowGrown = [];
     private float tableCellPad;
     private bool tableInChild;
+    private Drawing.ScopeMark tableMark;
     private float[]? tableWeights;
 
     // The table drawn now, the widest cell of each of its columns so far, and by table the widths
@@ -300,6 +301,7 @@ public sealed partial class ArFrame
             LayoutColumns(columns, ImGui.GetCursorScreenPos().X, AvailableWidth());
         }
 
+        tableMark = Drawing.ScopeMark.Here();
         return new TableScope(this, sortChanged);
     }
 
@@ -529,6 +531,13 @@ public sealed partial class ArFrame
             return;
         }
 
+        if (!tableMark.Return())
+        {
+            tableColumns = null;
+            tableInChild = false;
+            return;
+        }
+
         // The last row's click area, still inside the body it was drawn in.
         TableRowDone();
         if (tableInChild)
@@ -750,9 +759,11 @@ public readonly struct TableCellScope : IDisposable
     private readonly ArFrame? frame;
     private readonly Vector2 after;
     private readonly uint key;
+    private readonly Drawing.ScopeMark mark;
 
-    internal TableCellScope(ArFrame frame, Vector2 after, uint key)
+    internal TableCellScope(ArFrame frame, Vector2 after, uint key, Drawing.ScopeMark mark)
     {
+        this.mark = mark;
         this.frame = frame;
         this.after = after;
         this.key = key;
@@ -763,7 +774,7 @@ public readonly struct TableCellScope : IDisposable
     {
         if (frame is not null)
         {
-            frame.EndTableContent(after, key);
+            frame.EndTableContent(after, key, mark);
         }
     }
 }

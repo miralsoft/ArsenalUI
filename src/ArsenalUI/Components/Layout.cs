@@ -8,8 +8,13 @@ namespace ArsenalUI;
 public readonly struct GridScope : IDisposable
 {
     private readonly bool open;
+    private readonly ScopeMark mark;
 
-    internal GridScope(bool open) => this.open = open;
+    internal GridScope(bool open)
+    {
+        this.open = open;
+        mark = ScopeMark.Here();
+    }
 
     /// <summary>Moves to the next cell; call it before drawing each cell's content.</summary>
     public void Cell()
@@ -23,7 +28,7 @@ public readonly struct GridScope : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        if (open)
+        if (open && mark.Return() && mark.Equals(ScopeMark.Here()))
         {
             ImGui.EndTable();
         }
@@ -52,6 +57,7 @@ public sealed partial class ArFrame
     private Vector2 splitMin;
     private Vector2 splitSize;
     private int splitStage;
+    private ScopeMark splitMark;
 
     /// <summary>
     /// A collapsible section: a heading row with a chevron that turns as it opens. Returns whether
@@ -64,7 +70,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(title);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             // While the settings are searched every section is open, so its rows can match, and
             // its heading stays away: the matching rows stand without empty headings between them.
@@ -172,6 +178,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
         ImGui.BeginChild(id, first, false, ImGuiWindowFlags.None);
         splitStage = 1;
+        splitMark = ScopeMark.Here();
         return new SplitScope(this);
     }
 
@@ -211,10 +218,17 @@ public sealed partial class ArFrame
         ImGui.SetCursorScreenPos(new Vector2(dividerX + Px(4f), splitMin.Y));
         ImGui.BeginChild("##second", new Vector2(splitMin.X + splitSize.X - dividerX - Px(4f), splitSize.Y), false, ImGuiWindowFlags.None);
         splitStage = 2;
+        splitMark = ScopeMark.Here();
     }
 
     internal void EndSplit()
     {
+        if (splitStage != 0 && !splitMark.Return())
+        {
+            splitStage = 0;
+            return;
+        }
+
         if (splitStage == 1)
         {
             SplitNext();
@@ -235,7 +249,7 @@ public sealed partial class ArFrame
     public void Divider(string? label = null)
     {
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return;
         }

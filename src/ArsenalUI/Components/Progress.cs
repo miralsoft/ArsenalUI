@@ -16,7 +16,7 @@ public sealed partial class ArFrame
     public void ProgressMeter(float fraction, string? label = null, int segments = 0)
     {
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return;
         }
@@ -87,7 +87,7 @@ public sealed partial class ArFrame
     public void ProgressBar(float fraction, string? value = null, string? widest = null)
     {
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return;
         }
@@ -139,7 +139,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return;
         }

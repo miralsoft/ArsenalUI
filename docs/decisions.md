@@ -853,3 +853,15 @@ Each entry: date, decision, short rationale.
   `GetCurrentWindow` marks a window as written to, and outside of every window that shows ImGui's
   "Debug" window. A test guards it. Rejected: only closing the line in `EndCompanion`, which leaves
   every other call a frame scope outside of a window can reach.
+- (2026-12-24) What the settings search leaves out undoes a `SameLine` before it by putting ImGui's
+  line back as it was after the item before (85). Rejected: `ImGui.NewLine`, which counts the gap
+  into the content's width and adds a line's distance; keeping every component after a heading,
+  which would leave captions and badges of settings that are not shown.
+- (2026-12-24) After a page error the stacks go back to levels noted right before the page (86), not
+  to ImGui's own note at the start of the child window, which includes the style variable and the
+  colour pushed only for beginning it. Rejected: popping these before the child begins, which
+  repairs this one case and still leaves fonts, widths and wrapping.
+- (2026-12-24) Every scope notes its window when it opens and ends what is still open inside it
+  before it pops (`ScopeMark`), because a `using` closes scopes during an exception, before the
+  error page can recover, and popping in the wrong window reads past an empty stack in native code.
+  Rejected: recovery in the error page alone, which comes too late.

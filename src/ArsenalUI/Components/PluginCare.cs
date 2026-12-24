@@ -80,9 +80,11 @@ public readonly struct DependentScope : IDisposable
     private readonly ArFrame? frame;
     private readonly bool disabled;
     private readonly float indent;
+    private readonly Drawing.ScopeMark mark;
 
-    internal DependentScope(ArFrame frame, bool disabled, float indent)
+    internal DependentScope(ArFrame frame, bool disabled, float indent, Drawing.ScopeMark mark)
     {
+        this.mark = mark;
         this.frame = frame;
         this.disabled = disabled;
         this.indent = indent;
@@ -91,6 +93,12 @@ public readonly struct DependentScope : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        if (frame is null)
+        {
+            return;
+        }
+
+        var there = mark.Return();
         if (disabled)
         {
             ImGui.EndDisabled();
@@ -98,8 +106,12 @@ public readonly struct DependentScope : IDisposable
 
         if (indent > 0f)
         {
-            ImGui.Unindent(indent);
-            frame?.LeaveDependent(indent);
+            if (there)
+            {
+                ImGui.Unindent(indent);
+            }
+
+            frame.LeaveDependent(indent);
         }
     }
 }
@@ -382,7 +394,7 @@ public sealed partial class ArFrame
             ImGui.BeginDisabled();
         }
 
-        return new DependentScope(this, !enabled, width);
+        return new DependentScope(this, !enabled, width, Drawing.ScopeMark.Here());
     }
 
     /// <summary>

@@ -1,4 +1,3 @@
-using System.Numerics;
 using Dalamud.Bindings.ImGui;
 
 namespace ArsenalUI;
@@ -7,18 +6,20 @@ namespace ArsenalUI;
 public readonly struct SettingsBlockScope : IDisposable
 {
     private readonly ArFrame? frame;
-    private readonly Vector2 min;
+    private readonly ArFrame.LineState line;
+    private readonly Drawing.ScopeMark mark;
     private readonly bool hidden;
 
-    internal SettingsBlockScope(ArFrame frame, Vector2 min, bool hidden)
+    internal SettingsBlockScope(ArFrame frame, in ArFrame.LineState line, Drawing.ScopeMark mark, bool hidden)
     {
         this.frame = frame;
-        this.min = min;
+        this.line = line;
+        this.mark = mark;
         this.hidden = hidden;
     }
 
     /// <inheritdoc />
-    public void Dispose() => frame?.EndSettingsBlock(min, hidden);
+    public void Dispose() => frame?.EndSettingsBlock(in line, mark, hidden);
 }
 
 public sealed partial class ArFrame
@@ -35,6 +36,8 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(keywords);
         ThrowIfClosed();
         var min = ImGui.GetCursorScreenPos();
+        var line = LineState.Here();
+        var mark = Drawing.ScopeMark.Here();
         var hidden = !SettingMatches(keywords, null);
         if (hidden)
         {
@@ -47,17 +50,23 @@ public sealed partial class ArFrame
 
         settingsBlockDepth++;
         ImGui.BeginGroup();
-        return new SettingsBlockScope(this, min, hidden);
+        return new SettingsBlockScope(this, in line, mark, hidden);
     }
 
-    internal void EndSettingsBlock(Vector2 min, bool hidden)
+    internal void EndSettingsBlock(in LineState line, Drawing.ScopeMark mark, bool hidden)
     {
-        ImGui.EndGroup();
         settingsBlockDepth = Math.Max(0, settingsBlockDepth - 1);
+        if (!mark.Return())
+        {
+            return;
+        }
+
+        ImGui.EndGroup();
         if (hidden)
         {
             ImGui.PopClipRect();
-            ImGui.SetCursorScreenPos(min);
+            line.Restore();
+            TakeBackSameLine();
         }
     }
 }

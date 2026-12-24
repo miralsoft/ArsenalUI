@@ -31,36 +31,33 @@ public sealed partial class ArFrame
     /// closes what the page left open (its own scopes, then ImGui's windows, groups, ids and style
     /// pushes down to the content area), keeps the error for that page and raises it once.
     /// </summary>
-    /// <returns>True when the page threw this frame and the content area was recovered.</returns>
-    private bool DrawPageGuarded(ArsenalWindow window)
+    private void DrawPageGuarded(ArsenalWindow window)
     {
         if (window.PageFailures.TryGetValue(window.Page, out var failed))
         {
             DrawErrorPage(window, failed);
-            return false;
+            return;
         }
 
-        var content = Drawing.CurrentWindow.Id();
+        var levels = Drawing.StackLevels.Here();
         var cardsBefore = cardDepth;
         var floorBefore = cardFloor;
         var blocksBefore = settingsBlockDepth;
         try
         {
             window.DrawContent(this);
-            return false;
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            RecoverAfterPageError(content, cardsBefore, floorBefore, blocksBefore);
+            RecoverAfterPageError(in levels, cardsBefore, floorBefore, blocksBefore);
             var failure = new PageFailure(window.Page, error);
             window.PageFailures[window.Page] = failure;
             window.RaisePageFailed(failure);
-            return true;
         }
     }
 
     /// <summary>Closes what a page left open when it threw: the library's scopes first, then ImGui's.</summary>
-    private void RecoverAfterPageError(uint content, int cardsBefore, int floorBefore, int blocksBefore)
+    private void RecoverAfterPageError(in Drawing.StackLevels levels, int cardsBefore, int floorBefore, int blocksBefore)
     {
         // The library's own scopes; a page with "using" has closed most of them already.
         tableContentRight = -1f;
@@ -78,31 +75,11 @@ public sealed partial class ArFrame
             EndCard();
         }
 
-        // ImGui's: every window the page began and did not end, then the content area's own stacks.
-        for (var guard = 0; guard < 32; guard++)
-        {
-            var current = Drawing.CurrentWindow.Read();
-            if (current.ID == content)
-            {
-                break;
-            }
-
-            ImGuiP.ErrorCheckEndWindowRecover(null);
-            if ((current.Flags & ImGuiWindowFlags.Popup) != 0)
-            {
-                ImGui.EndPopup();
-            }
-            else if ((current.Flags & ImGuiWindowFlags.ChildWindow) != 0)
-            {
-                ImGui.EndChild();
-            }
-            else
-            {
-                ImGui.End();
-            }
-        }
-
-        ImGuiP.ErrorCheckEndWindowRecover(null);
+        // ImGui's: every window the page began and did not end, then each stack back to where it stood.
+        levels.Restore();
+        splitStage = 0;
+        pendingFieldWidth = -1f;
+        settingsQuery = string.Empty;
         tooltipDepth = 0;
         menuDepth = 0;
         cardFloor = floorBefore;

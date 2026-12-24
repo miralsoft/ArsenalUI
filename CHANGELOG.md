@@ -232,6 +232,17 @@ under Changed).
 - `BeginCompanion`: as wide as the width given, the height of its content; before, the window followed its own wrapped text and stayed a few letters wide.
 - `InventoryLayout.All` places the bags row by row, 1 and 2 at the top, 3 and 4 below, as the
   game's expanded inventory; it put them two above each other per column (Complete Fishbook A-12).
+- Settings search: a component that is left out takes a `SameLine` before it back, so the next row
+  starts under the heading instead of beside it, without extra room, and nothing jumps; the "?"
+  right after a heading that stays is kept. Hidden rows, blocks and cards leave the line as it was.
+  A setting row is never the neighbour a heading takes its height from (Eorzea Arsenal 85).
+- A page that throws: afterwards every ImGui stack (style variables, colours, fonts, item flags,
+  groups, disabled, ids, item widths, wrapping, clipping) stands exactly where it stood before the
+  page, whatever the page left open or popped too often; before, one style variable stayed and Dalamud
+  reported "PushStyleVar/PopStyleVar Mismatch!" (Eorzea Arsenal 86).
+- An exception inside a child window or table begun within a card, a table cell or a flow block no
+  longer ends the process: the scopes popped their item width in the window still open inside them.
+  Every scope of the library now returns to its own window first.
 
 ## [1.2.0] - 2026-12-20 (published to nuget.org)
 

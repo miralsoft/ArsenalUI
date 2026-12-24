@@ -9,16 +9,18 @@ public readonly struct BesideScope : IDisposable
     private readonly ArFrame? frame;
     private readonly uint key;
     private readonly float shift;
+    private readonly Drawing.ScopeMark mark;
 
-    internal BesideScope(ArFrame frame, uint key, float shift)
+    internal BesideScope(ArFrame frame, uint key, float shift, Drawing.ScopeMark mark)
     {
+        this.mark = mark;
         this.frame = frame;
         this.key = key;
         this.shift = shift;
     }
 
     /// <inheritdoc />
-    public void Dispose() => frame?.EndBeside(key, shift);
+    public void Dispose() => frame?.EndBeside(key, shift, mark);
 }
 
 public sealed partial class ArFrame
@@ -73,11 +75,16 @@ public sealed partial class ArFrame
         // line is not centred on the item beside the block on its own.
         ImGui.Dummy(Vector2.Zero);
         ImGui.SetCursorScreenPos(new Vector2(cursor.X, cursor.Y + shift));
-        return new BesideScope(this, key, shift);
+        return new BesideScope(this, key, shift, Drawing.ScopeMark.Here());
     }
 
-    internal void EndBeside(uint key, float shift)
+    internal void EndBeside(uint key, float shift, Drawing.ScopeMark mark)
     {
+        if (!mark.Return())
+        {
+            return;
+        }
+
         ImGui.EndGroup();
         // Kept on whole pixels and only changed by a real change, so a block never moves by a
         // fraction of a pixel from one frame to the next.

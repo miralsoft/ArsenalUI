@@ -161,6 +161,16 @@ public sealed partial class ArFrame
         }
     }
 
+    /// <summary>Ends the line a short item began, here and now: what follows stands under it, whatever its place.</summary>
+    private void EndShortLine()
+    {
+        if (shortLine.Open && shortLine.WindowId == CurrentWindow.Id())
+        {
+            shortLine.Continues = false;
+            KeepShortLine();
+        }
+    }
+
     /// <summary>Forgets every open line, when a frame scope begins or a page threw.</summary>
     private void DropShortLines()
     {

@@ -567,14 +567,20 @@ public sealed partial class ArFrame
         cellNeed = 0f;
         cellMeasured = false;
         ImGui.BeginGroup();
-        return new TableCellScope(this, after, key);
+        return new TableCellScope(this, after, key, Drawing.ScopeMark.Here());
     }
 
     // The height of each content cell last frame, to centre it in its row.
     private readonly Dictionary<uint, float> cellContentHeights = [];
 
-    internal void EndTableContent(Vector2 after, uint key)
+    internal void EndTableContent(Vector2 after, uint key, Drawing.ScopeMark mark)
     {
+        if (!mark.Return())
+        {
+            tableContentRight = -1f;
+            return;
+        }
+
         ImGui.EndGroup();
         cellContentHeights[key] = ImGui.GetItemRectSize().Y;
         tableRowContent = MathF.Max(tableRowContent, ImGui.GetItemRectSize().Y + Px(6f));
