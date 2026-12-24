@@ -33,7 +33,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(id);
         ThrowIfClosed();
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 1.5f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 1.5f));
         ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(0f, Px(1f)));
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0f);
         ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);

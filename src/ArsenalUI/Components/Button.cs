@@ -79,6 +79,7 @@ public sealed partial class ArFrame
     /// </summary>
     private bool ButtonCore(string label, ButtonKind kind, bool enabled, float extraRight, out Vector2 min, out Vector2 max, float minWidth = 0f, FontAwesomeIcon? icon = null)
     {
+        enabled &= !InDisabled;
         scoped ReadOnlySpan<char> text = Label.Visible(label);
         var textSize = SafeText.Size(text);
         var height = MathF.Max(ControlHeight, textSize.Y + Px(Style.SpaceUnit));
@@ -99,8 +100,9 @@ public sealed partial class ArFrame
         // In a table cell: a button wider than the whole cell shows its icon only, or its label cut
         // with "...", the full label on hover; one that would pass the cell's edge beside the one
         // before it goes to the cell's next line.
+        CellItemNeeds(size.X);
         var cut = false;
-        if (tableContentRight > 0f && !text.IsEmpty)
+        if (InTableCell && !text.IsEmpty)
         {
             var cell = tableContentRight - tableContentLeft;
             if (size.X > cell + 0.5f)
@@ -134,11 +136,7 @@ public sealed partial class ArFrame
 
         var clicked = Clickable(label, size) && enabled;
         var hovered = enabled && ImGui.IsItemHovered();
-        if (cut && ImGui.IsItemHovered())
-        {
-            ShowTooltip(Label.Visible(label));
-        }
-
+        CellItemDrawn();
         var held = enabled && ImGui.IsItemActive();
         var hover = Animate(ImGui.GetID(label), hovered);
 
@@ -148,6 +146,11 @@ public sealed partial class ArFrame
         }
 
         max = min + size;
+        if (cut && ImGui.IsItemHovered())
+        {
+            ShowTooltip(Label.Visible(label));
+        }
+
         var press = held ? new Vector2(0f, Px(1f)) : Vector2.Zero;
         var (fill, edge, ink) = ButtonColors(kind, enabled, false);
         var (hoverFill, hoverEdge, hoverInk) = ButtonColors(kind, enabled, true);
@@ -188,7 +191,8 @@ public sealed partial class ArFrame
     {
         if (!enabled)
         {
-            return (0u, Style.Rule, Style.TextMuted);
+            // One disabled look, whether through the parameter or inside ImGui's BeginDisabled.
+            return (0u, style.Rule, style.TextMuted);
         }
 
         return kind switch

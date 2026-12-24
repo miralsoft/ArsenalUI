@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 using ArsenalUI.Core.Colors;
 using ArsenalUI.Core.Game;
@@ -434,7 +433,7 @@ public sealed partial class ArFrame
         }
         else
         {
-            SafeText.Draw(drawList, textPos, Style.Text, string.Format(CultureInfo.CurrentCulture, host.Texts.FiltersSelected, count));
+            SafeText.Draw(drawList, textPos, Style.Text, string.Format(InterfaceCulture(), host.Texts.FiltersSelected, count));
         }
 
         drawList.PopClipRect();
@@ -443,7 +442,7 @@ public sealed partial class ArFrame
         var changed = false;
         ImGui.SetNextWindowPos(new Vector2(min.X, max.Y + Px(Style.SpaceUnit)));
         ImGui.SetNextWindowSizeConstraints(new Vector2(size.X, 0f), new Vector2(MathF.Max(size.X, Px(320f)), Px(420f)));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 2.5f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 2.5f));
         if (ImGui.BeginPopup("##options"))
         {
             ScaleText();

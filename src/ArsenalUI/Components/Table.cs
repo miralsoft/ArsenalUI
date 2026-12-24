@@ -83,9 +83,9 @@ public readonly struct TableScope : IDisposable
     public void Cell(int value)
     {
         Span<char> digits = stackalloc char[12];
-        if (value.TryFormat(digits, out var written, provider: System.Globalization.CultureInfo.CurrentCulture))
+        if (frame is not null && value.TryFormat(digits, out var written, provider: frame.InterfaceCulture()))
         {
-            frame?.TableCell(digits[..written], null, numeric: true);
+            frame.TableCell(digits[..written], null, numeric: true);
         }
     }
 

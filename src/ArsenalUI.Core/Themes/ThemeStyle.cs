@@ -1,3 +1,4 @@
+using ArsenalUI.Core.Colors;
 using ArsenalUI.Core.Geometry;
 using ArsenalUI.Core.Motion;
 
@@ -15,10 +16,10 @@ public readonly record struct ColorPair(uint Fill, uint Text);
 /// </summary>
 public sealed class ThemeStyle
 {
-    private ThemeStyle(ResolvedTheme theme)
+    private ThemeStyle(ResolvedTheme theme, float alpha)
     {
         Theme = theme;
-        uint C(string key) => theme.Color(key).ToAbgr();
+        uint C(string key) => PackedColor.Fade(theme.Color(key).ToAbgr(), alpha);
         float N(string key) => theme.Number(key);
 
         Desk = C("surface.desk");
@@ -107,6 +108,12 @@ public sealed class ThemeStyle
         FontDisplay = theme.Text("font.display");
         FontNumeric = theme.Text("font.numeric");
     }
+
+    // How much of its colour a control keeps while it cannot be used, as ImGui's own controls do.
+    private const float DisabledAlpha = 0.5f;
+
+    /// <summary>The same theme with every colour faded, for controls that cannot be used; null on that one itself.</summary>
+    public ThemeStyle? Disabled { get; private init; }
 
     /// <summary>The resolved theme this style was read from.</summary>
     public ResolvedTheme Theme { get; }
@@ -340,6 +347,6 @@ public sealed class ThemeStyle
     public static ThemeStyle From(ResolvedTheme theme)
     {
         ArgumentNullException.ThrowIfNull(theme);
-        return new ThemeStyle(theme);
+        return new ThemeStyle(theme, 1f) { Disabled = new ThemeStyle(theme, DisabledAlpha) };
     }
 }

@@ -51,6 +51,7 @@ public sealed partial class ArFrame
         var iconSize = textSize.Y * 0.8f;
         var gap = Px(Style.SpaceUnit * 1.5f);
         var room = AvailableWidth() - iconSize - gap;
+        CellItemNeeds(iconSize + gap + textSize.X);
         if (textSize.X > room && room > Px(40f))
         {
             return WrappedLink(label, text, icon, tooltip, iconSize, gap, room);
@@ -62,6 +63,7 @@ public sealed partial class ArFrame
         ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
         var clicked = Clickable(label, size);
+        CellItemDrawn();
         min.Y += (size.Y - textSize.Y) * 0.5f;
         var hovered = ImGui.IsItemHovered();
         var hover = Animate(ImGui.GetID(label), hovered);
@@ -90,7 +92,7 @@ public sealed partial class ArFrame
     /// <summary>
     /// A link wider than the room left on its line: wrapped like the library's other text (at spaces
     /// and after hyphens, never at a no-break space), the lines after the first under the label's
-    /// first letter, the icon once before the first line, one hover and click area over all lines.
+    /// first letter, the icon once at the middle of all lines, one hover and click area over all lines.
     /// </summary>
     private bool WrappedLink(string label, ReadOnlySpan<char> text, FontAwesomeIcon icon, string? tooltip, float iconSize, float gap, float room)
     {
@@ -112,13 +114,15 @@ public sealed partial class ArFrame
         }
 
         var size = new Vector2(iconSize + gap + widest, lines * lineHeight);
+        CentreOnLine(size.Y);
         var min = ImGui.GetCursorScreenPos();
         var clicked = Clickable(label, size);
+        CellItemDrawn();
         var hovered = ImGui.IsItemHovered();
         var hover = Animate(ImGui.GetID(label), hovered);
         var drawList = ImGui.GetWindowDrawList();
         var ink = LinkInk;
-        DrawIconSized(drawList, icon, min + new Vector2(iconSize * 0.5f, lineHeight * 0.5f), ink, iconSize);
+        DrawIconSized(drawList, icon, min + new Vector2(iconSize * 0.5f, size.Y * 0.5f), ink, iconSize);
         rest = text;
         for (var i = 0; i < lines; i++)
         {

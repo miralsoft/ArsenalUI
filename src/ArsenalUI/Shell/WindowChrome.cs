@@ -433,7 +433,7 @@ public sealed partial class ArFrame
                 ShowTooltip(item.Label);
             }
 
-            if (item.Count is { } count && count.TryFormat(digits, out var written, provider: System.Globalization.CultureInfo.CurrentCulture))
+            if (item.Count is { } count && count.TryFormat(digits, out var written, provider: InterfaceCulture()))
             {
                 using (Font(FontRole.Small))
                 {
@@ -512,7 +512,7 @@ public sealed partial class ArFrame
         window.LastWidth = ImGui.GetWindowSize().X;
         ImGui.SetCursorScreenPos(min);
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.Gap * 1.5f), Px(Style.Gap * 1.25f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.Gap * 1.5f, Style.Gap * 1.25f));
         // Content wider than the view, a row of stage circles or a long table, gets a horizontal
         // scrollbar like the vertical one rather than scrolling sideways unseen.
         // Only where the content was clearly wider last frame: a few pixels over, as when the

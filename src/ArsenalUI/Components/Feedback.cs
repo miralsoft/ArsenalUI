@@ -193,7 +193,7 @@ public sealed partial class ArFrame
         {
             ImGui.SetNextWindowFocus();
         }
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 6f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 6f));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
         ImGui.PushStyleColor(ImGuiCol.WindowBg, 0u);
         const ImGuiWindowFlags flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoMove;
@@ -289,14 +289,14 @@ public sealed partial class ArFrame
 
     /// <summary>
     /// Opens a tooltip in the theme's look: its own frame in the theme's shape and popup colour, the
-    /// theme's padding, text wrapped at <paramref name="maxWidth"/>. Cards open under it do not limit
-    /// its width. Close with <see cref="EndThemedTooltip"/>.
+    /// theme's padding, text wrapped at <paramref name="maxWidth"/>. The card, table cell or setting row it
+    /// was opened from does not limit its width. Close with <see cref="EndThemedTooltip"/>.
     /// </summary>
     private void BeginThemedTooltip(float maxWidth)
     {
         ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
         ImGui.PushStyleColor(ImGuiCol.Border, 0u);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3.5f), Px(Style.SpaceUnit * 2.5f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 3.5f, Style.SpaceUnit * 2.5f));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
         ImGui.BeginTooltip();
         ScaleText();
@@ -321,6 +321,10 @@ public sealed partial class ArFrame
 
         tooltipFloors[tooltipDepth++ & 7] = cardFloor;
         cardFloor = cardDepth;
+
+        // Every text in it wraps at the same place, ImGui's and the library's, from the first frame on:
+        // the tooltip's own size follows its content and would make it narrower every frame.
+        OpenRoom(ImGui.GetCursorScreenPos().X, ImGui.GetWindowPos().X + Px(maxWidth));
         ImGui.PushTextWrapPos(Px(maxWidth));
         ImGui.PushItemWidth(Px(maxWidth));
     }
@@ -330,6 +334,7 @@ public sealed partial class ArFrame
     {
         ImGui.PopItemWidth();
         ImGui.PopTextWrapPos();
+        CloseRoom();
         cardFloor = tooltipFloors[--tooltipDepth & 7];
         ImGui.EndTooltip();
         ImGui.PopStyleVar(2);

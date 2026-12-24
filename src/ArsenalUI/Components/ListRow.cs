@@ -72,7 +72,7 @@ public sealed partial class ArFrame
         Span<char> digits = stackalloc char[12];
         var countLength = 0;
         Vector2 countSize = default;
-        if (entry.Count is { } count && count.TryFormat(digits, out countLength, provider: System.Globalization.CultureInfo.CurrentCulture))
+        if (entry.Count is { } count && count.TryFormat(digits, out countLength, provider: InterfaceCulture()))
         {
             using var small = Font(FontRole.Small);
             countSize = SafeText.Size(digits[..countLength]) + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit));

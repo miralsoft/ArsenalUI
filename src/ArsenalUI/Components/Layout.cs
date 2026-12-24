@@ -241,14 +241,19 @@ public sealed partial class ArFrame
         }
 
         var min = ImGui.GetCursorScreenPos();
-        var width = AvailableWidth();
+
+        // In a tooltip a line is as wide as the content around it and does not widen it.
+        var narrow = tooltipDepth > 0;
+        var width = narrow
+            ? MathF.Max(1f, ImGui.GetWindowPos().X + ImGui.GetWindowSize().X - ImGui.GetStyle().WindowPadding.X - min.X)
+            : AvailableWidth();
         var drawList = ImGui.GetWindowDrawList();
         var line = Px(Style.LineWidth);
         if (label is null)
         {
             var y = min.Y + Px(Style.SpaceUnit * 2f);
             drawList.AddLine(new Vector2(min.X, y), new Vector2(min.X + width, y), Style.Rule, line);
-            ImGui.Dummy(new Vector2(width, Px(Style.SpaceUnit * 4f)));
+            ImGui.Dummy(new Vector2(narrow ? 1f : width, Px(Style.SpaceUnit * 4f)));
             return;
         }
 
@@ -262,7 +267,7 @@ public sealed partial class ArFrame
         drawList.AddLine(new Vector2(min.X, mid), new Vector2(textX - gap, mid), Style.Rule, line);
         drawList.AddLine(new Vector2(textX + size.X + gap, mid), new Vector2(min.X + width, mid), Style.Rule, line);
         SafeText.Draw(drawList, new Vector2(textX, mid - (size.Y * 0.5f)), Style.TextMuted, upper);
-        ImGui.Dummy(new Vector2(width, size.Y + Px(Style.SpaceUnit * 2f)));
+        ImGui.Dummy(new Vector2(narrow ? size.X + (gap * 2f) : width, size.Y + Px(Style.SpaceUnit * 2f)));
     }
 
     /// <summary>

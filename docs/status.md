@@ -31,7 +31,10 @@ card and the gallery's narrow demos reworked, packed as `1.3.0-preview.12` (the 
 label level on one line, packed as `1.3.0-preview.13`. Then 64 and 65 (search empty state, the setting name's "?"), packed
 as `1.3.0-preview.14`. Then 66 (calendar dims the past) and 67 (wrapping flow blocks widened the
 content), packed as `1.3.0-preview.15`. Then 68 (a badge on the line's centre), packed as `1.3.0-preview.16`.
-The next pack is `preview.17`.
+Then 69 to 81 (found taking the help pictures: centre lines, flow blocks, field
+labels, tooltips, fitted columns, disabled look, numbers in the host's language), packed as
+`1.3.0-preview.17`; checked outside the game, not seen in game yet.
+The next pack is `preview.18`.
 
 Next: the owner checks "New in 1.3" in game; corrections on new feature branches; then version
 1.3.0, release notes, merge into `main`, tag and publish on the owner's go.

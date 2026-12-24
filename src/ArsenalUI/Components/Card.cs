@@ -59,7 +59,7 @@ public sealed partial class ArFrame
             drawList.ChannelsSetCurrent(1);
         }
 
-        cards[cardDepth++] = new CardState { Min = min, Width = width, Emphasis = emphasis, Split = split, Hidden = hidden, Key = key, ShownAtStart = settingsShown };
+        cards[cardDepth++] = new CardState { Min = min, Width = width, Window = WindowId(), Emphasis = emphasis, Split = split, Hidden = hidden, Key = key, ShownAtStart = settingsShown };
 
         var padding = Px(Style.CardPadding);
         ImGui.SetCursorScreenPos(min + new Vector2(padding));

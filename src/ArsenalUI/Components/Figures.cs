@@ -42,19 +42,8 @@ public sealed partial class ArFrame
         return written + n;
     }
 
-    /// <summary>The culture of the interface language, for grouping numbers as its readers do.</summary>
-    internal CultureInfo InterfaceCulture()
-    {
-        try
-        {
-            // Cached by the runtime after the first call for a name.
-            return CultureInfo.GetCultureInfo(host.Texts.Language);
-        }
-        catch (CultureNotFoundException)
-        {
-            return CultureInfo.InvariantCulture;
-        }
-    }
+    /// <summary>The culture of the interface language: every number is written as its readers write it.</summary>
+    internal CultureInfo InterfaceCulture() => host.Texts.Culture;
 
     /// <summary>Text with figures held by a dummy, centred on the item before it on the line.</summary>
     internal void InlineFigures(ReadOnlySpan<char> text, uint color)

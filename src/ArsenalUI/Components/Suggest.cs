@@ -249,7 +249,7 @@ public sealed partial class ArFrame
         string? picked = null;
         ImGui.SetNextWindowPos(at);
         ImGui.SetNextWindowSize(new Vector2(width, 0f));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 1.5f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 1.5f));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, Px(Style.LineWidth));
         ImGui.PushStyleColor(ImGuiCol.WindowBg, Style.Popup);
         ImGui.PushStyleColor(ImGuiCol.Border, Style.AccentLine);

@@ -37,7 +37,7 @@ public sealed partial class ArFrame
 
         // The value on the right of the label row, formatted into a stack buffer (UI-05).
         Span<char> text = stackalloc char[32];
-        if (!value.TryFormat(text, out var written, format, System.Globalization.CultureInfo.CurrentCulture))
+        if (!value.TryFormat(text, out var written, format, InterfaceCulture()))
         {
             written = 0;
         }
@@ -48,7 +48,7 @@ public sealed partial class ArFrame
             using var font = Font(FontRole.Numeric);
             var valueText = text[..written];
             var valueSize = SafeText.Size(valueText);
-            SafeText.Draw(ImGui.GetWindowDrawList(), new Vector2(rowStart.X + width - valueSize.X, rowStart.Y), Style.AccentText, valueText);
+            SafeText.Draw(ImGui.GetWindowDrawList(), new Vector2(rowStart.X + width - valueSize.X, fieldLabelTop), Style.AccentText, valueText);
         }
 
         var height = Px(Style.FieldHeight) * 0.7f;
@@ -60,7 +60,7 @@ public sealed partial class ArFrame
         {
             using var font = Font(FontRole.Numeric);
             Span<char> largest = stackalloc char[32];
-            var largestWidth = max.TryFormat(largest, out var largestWritten, format, System.Globalization.CultureInfo.CurrentCulture)
+            var largestWidth = max.TryFormat(largest, out var largestWritten, format, InterfaceCulture())
                 ? SafeText.Size(largest[..largestWritten]).X
                 : 0f;
             valueColumn = MathF.Max(largestWidth, SafeText.Size(text[..written]).X) + Px(Style.SpaceUnit * 3f);

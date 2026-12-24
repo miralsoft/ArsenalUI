@@ -42,6 +42,7 @@ public sealed partial class ArFrame
 
         var content = ImGuiP.GetCurrentWindow().ID;
         var cardsBefore = cardDepth;
+        var floorBefore = cardFloor;
         var blocksBefore = settingsBlockDepth;
         try
         {
@@ -50,7 +51,7 @@ public sealed partial class ArFrame
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            RecoverAfterPageError(content, cardsBefore, blocksBefore);
+            RecoverAfterPageError(content, cardsBefore, floorBefore, blocksBefore);
             var failure = new PageFailure(window.Page, error);
             window.PageFailures[window.Page] = failure;
             window.RaisePageFailed(failure);
@@ -59,13 +60,16 @@ public sealed partial class ArFrame
     }
 
     /// <summary>Closes what a page left open when it threw: the library's scopes first, then ImGui's.</summary>
-    private void RecoverAfterPageError(uint content, int cardsBefore, int blocksBefore)
+    private void RecoverAfterPageError(uint content, int cardsBefore, int floorBefore, int blocksBefore)
     {
         // The library's own scopes; a page with "using" has closed most of them already.
         tableContentRight = -1f;
         flowAutoWidth = false;
         flowOpen = false;
         sameWidthOpen = false;
+        flowBlockTop = float.MinValue;
+        roomDepth = 0;
+        shortOpen = false;
         settingsBlockDepth = blocksBefore;
         EndTable();
         EndSettingRow();
@@ -101,6 +105,7 @@ public sealed partial class ArFrame
         ImGuiP.ErrorCheckEndWindowRecover(null);
         tooltipDepth = 0;
         menuDepth = 0;
+        cardFloor = floorBefore;
     }
 
     /// <summary>

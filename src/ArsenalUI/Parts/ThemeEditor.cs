@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 using ArsenalUI.Core.Colors;
 using ArsenalUI.Core.Themes;
@@ -48,7 +47,7 @@ public sealed class ThemeEditor
 
         ar.SearchField("##editor-search", ref search, texts.EditorSearch);
         ImGui.Dummy(new Vector2(0f, ar.Px(8f)));
-        ar.Caption(string.Format(CultureInfo.CurrentCulture, texts.EditorChanged, edit.Count));
+        ar.Caption(string.Format(ar.InterfaceCulture(), texts.EditorChanged, edit.Count));
         ImGui.SameLine(0f, ar.Px(16f));
         if (ar.Button(texts.EditorExport, ButtonKind.Tonal))
         {

@@ -246,7 +246,7 @@ public sealed partial class ArFrame
     {
         if (!stageRunHints.TryGetValue((host.Texts.Language, done), out var text))
         {
-            text = string.Format(CultureInfo.CurrentCulture, host.Texts.StagesCollapsed, done);
+            text = string.Format(InterfaceCulture(), host.Texts.StagesCollapsed, done);
             stageRunHints[(host.Texts.Language, done)] = text;
         }
 
