@@ -16,6 +16,14 @@ public sealed partial class ArFrame
         return clicked;
     }
 
+    /// <summary>Whether the item before stands left of the cursor on its row, on the same line or in the cell before.</summary>
+    private static bool ItemLeftOfCursor()
+    {
+        var cursor = ImGui.GetCursorScreenPos();
+        var before = ImGui.GetItemRectMin();
+        return ImGui.GetItemRectMax().X <= cursor.X + 0.5f && before.Y >= cursor.Y - 0.5f && before.Y < cursor.Y + ImGui.GetFrameHeight();
+    }
+
     /// <summary>
     /// Moves the cursor down so an item of <paramref name="height"/> placed next to a taller item
     /// on the same line sits on that item's centre line rather than at its top.
@@ -27,9 +35,8 @@ public sealed partial class ArFrame
         var cursor = ImGui.GetCursorScreenPos();
         var before = ImGui.GetItemRectMin();
         var beforeMax = ImGui.GetItemRectMax();
-        var sameLine = beforeMax.X <= cursor.X + 0.5f && before.Y >= cursor.Y - 0.5f && before.Y < cursor.Y + ImGui.GetFrameHeight();
         var top = ((before.Y + beforeMax.Y) * 0.5f) - (height * 0.5f);
-        if (sameLine && top > cursor.Y + 0.5f)
+        if (ItemLeftOfCursor() && top > cursor.Y + 0.5f)
         {
             ImGui.SetCursorScreenPos(new Vector2(cursor.X, top));
         }

@@ -129,7 +129,7 @@ public sealed partial class ArFrame
 
     private static void LabelAbove(float space)
     {
-        if (space > 0f && ImGuiP.GetCurrentWindow().DC.IsSameLine == 0)
+        if (space > 0f && !Drawing.CurrentWindow.OnSameLine())
         {
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() + space);
         }

@@ -33,8 +33,11 @@ as `1.3.0-preview.14`. Then 66 (calendar dims the past) and 67 (wrapping flow bl
 content), packed as `1.3.0-preview.15`. Then 68 (a badge on the line's centre), packed as `1.3.0-preview.16`.
 Then 69 to 81 (found taking the help pictures: centre lines, flow blocks, field
 labels, tooltips, fitted columns, disabled look, numbers in the host's language), packed as
-`1.3.0-preview.17`; checked outside the game, not seen in game yet.
-The next pack is `preview.18`.
+`1.3.0-preview.17`; seen in game by the owner, which gave 82 to 84.
+Then 82 to 84 from the look in game at preview 17
+(ImGui's "Debug" window beside a companion, labels in plain table cells, a badge after a heading),
+packed as `1.3.0-preview.18`; checked outside the game, not seen in game yet.
+The next pack is `preview.19`.
 
 Next: the owner checks "New in 1.3" in game; corrections on new feature branches; then version
 1.3.0, release notes, merge into `main`, tag and publish on the owner's go.

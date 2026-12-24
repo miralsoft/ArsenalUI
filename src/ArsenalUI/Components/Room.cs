@@ -30,7 +30,7 @@ public sealed partial class ArFrame
     private uint settingWindow;
 
     /// <summary>The ImGui id of the window drawn into now.</summary>
-    private static uint WindowId() => ImGuiP.GetCurrentWindow().ID;
+    private static uint WindowId() => Drawing.CurrentWindow.Id();
 
     /// <summary>Gives what follows the room from <paramref name="left"/> to <paramref name="right"/> in this window; close with <see cref="CloseRoom"/>.</summary>
     private void OpenRoom(float left, float right)
@@ -136,7 +136,7 @@ public sealed partial class ArFrame
         }
 
         var x = ImGui.GetCursorScreenPos().X;
-        if (ImGuiP.GetCurrentWindow().DC.IsSameLine == 0)
+        if (!Drawing.CurrentWindow.OnSameLine())
         {
             cellLine = x - tableContentLeft + full;
         }

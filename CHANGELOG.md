@@ -84,9 +84,10 @@ under Changed).
 
 ### Changed
 
-- `Spinner`, `ItemLabel`, `IconLabel`, `JobIcons`, `GameIcon`, `Caption`, `Symbol` and `StateLine`
+- `Heading`, `Spinner`, `ItemLabel`, `IconLabel`, `JobIcons`, `GameIcon`, `Caption`, `Symbol` and `StateLine`
   share one centre line with the controls, badges and text beside them, in either order; a list of
-  nothing but labels stays as tight as before.
+  nothing but labels stays as tight as before. First in a cell of a plain ImGui table they take the
+  centre line of the item in the cell before.
 - `FlowBlock` lays a block out the same way wherever it stands, so the same window width and
   content always give the same lines; a block is no longer cut to fit beside another.
 - A field's label stands 4 pixels from its own field, the room saved above it. Same for the label
