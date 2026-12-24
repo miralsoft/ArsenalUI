@@ -60,7 +60,7 @@ public sealed partial class ArFrame
         var changed = false;
         ImGui.SetNextWindowPos(min + new Vector2(0f, side + Px(4f)));
         ImGui.PushStyleColor(ImGuiCol.PopupBg, Style.Popup);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 3f));
         if (ImGui.BeginPopup("##icons"))
         {
             ScaleText();

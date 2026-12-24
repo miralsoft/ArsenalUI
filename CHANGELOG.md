@@ -77,8 +77,30 @@ under Changed).
 - `InventorySlot.Collectable`, drawn in the slot's corner as the game marks a collectable.
 - Dimming in percent on `InventoryGridOptions` (with a new `InventoryGrid` overload),
   `ItemLocationOptions` and `InventoryOptions`; `InventoryDimming.Default` (75) keeps today's look.
+- `GearCompareOptions.SlotName`: the plugin's own names for the slots; the slot column grows with
+  the longest one.
+- `SettingAction(label, kind, enabled)`.
+- `ThemeStyle.Disabled`: the theme with every colour faded, for controls that cannot be used.
 
 ### Changed
+
+- `Spinner`, `ItemLabel`, `IconLabel`, `JobIcons`, `GameIcon`, `Caption`, `Symbol` and `StateLine`
+  share one centre line with the controls, badges and text beside them, in either order; a list of
+  nothing but labels stays as tight as before.
+- `FlowBlock` lays a block out the same way wherever it stands, so the same window width and
+  content always give the same lines; a block is no longer cut to fit beside another.
+- A field's label stands 4 pixels from its own field, the room saved above it. Same for the label
+  of a `FlowBlock`.
+- Components inside ImGui's `BeginDisabled` look disabled, and so do the rows of `DependsOn(false)`.
+- Every number the library formats follows the host's language instead of the system's, and the
+  word in a range is translated.
+- `GearCompare` and the gear lists tell the two rings apart, "Ring (left)" and "Ring (right)".
+- A popover is as high as its content and scrolls only where the screen is too short.
+- Text in a rich tooltip wraps at its `maxWidth` from the first frame on, wherever it was opened.
+- A fitted table column learns the full width of buttons, chips, links and state lines that were
+  cut or wrapped in it, so it grows as soon as there is room.
+- Mitigation timeline: actions at the very start and end are whole; in the vertical one the bars
+  stand right beside their icon. The icon of a wrapped link stands at the middle of its lines.
 
 - `Link` wraps within the room left on its line like other text, its lines under its first letter,
   the icon once, one hover and click area over all lines.

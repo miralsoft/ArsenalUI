@@ -201,7 +201,6 @@ public sealed partial class ArFrame
         var size = new Vector2(width, icon + Px(4f));
         var min = ImGui.GetCursorScreenPos();
         var clicked = Clickable(label, size);
-        TableNatural(size.X);
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
         if (hovered || selected)
@@ -445,6 +444,8 @@ public sealed partial class ArFrame
         var after = ImGui.GetCursorScreenPos();
         var lineHeight = ImGui.GetTextLineHeight();
 
+        TableNatural(SafeText.Size(Label.Visible(label)).X + Px(Style.SpaceUnit * 4f));
+
         // A label wider than the cell is cut with "..." and shown in full on hover.
         Span<char> buffer = stackalloc char[MaxStackText];
         var room = cellMax.X - cellMin.X - (tableCellPad * 2f) - Px(Style.SpaceUnit * 4f);
@@ -483,6 +484,7 @@ public sealed partial class ArFrame
         ImGui.SetCursorScreenPos(at);
         ImGui.PushID(TableCellId());
         var clicked = Clickable("##cell-check", new Vector2(side));
+        TableNatural(side);
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         if (clicked)
@@ -560,6 +562,10 @@ public sealed partial class ArFrame
         ImGui.PushClipRect(cellMin, cellMax, true);
         tableContentLeft = cellMin.X + tableCellPad;
         tableContentRight = cellMax.X - tableCellPad;
+        tableContentWindow = WindowId();
+        tableContentTop = top;
+        cellNeed = 0f;
+        cellMeasured = false;
         ImGui.BeginGroup();
         return new TableCellScope(this, after, key);
     }
@@ -574,7 +580,7 @@ public sealed partial class ArFrame
         tableRowContent = MathF.Max(tableRowContent, ImGui.GetItemRectSize().Y + Px(6f));
         tableContentRight = -1f;
         ImGui.PopClipRect();
-        TableNatural(ImGui.GetItemRectSize().X);
+        TableNatural(MathF.Max(ImGui.GetItemRectSize().X, cellNeed));
         ImGui.PopItemWidth();
         ImGui.PopID();
         ImGui.SetCursorScreenPos(after);

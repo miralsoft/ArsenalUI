@@ -46,9 +46,7 @@ public sealed partial class ArFrame
     {
         ThrowIfClosed();
         var side = Px(size);
-        CentreOnLine(side);
-        var min = ImGui.GetCursorScreenPos();
-        ImGui.Dummy(new Vector2(side));
+        var min = ShortBox(new Vector2(side));
         var max = min + new Vector2(side);
         var drawList = ImGui.GetWindowDrawList();
         var corners = CornersFor(Style.BadgeCorner);
@@ -201,7 +199,7 @@ public sealed partial class ArFrame
             painter.Fill(drawList, a, b, Style.Shape, new Core.Geometry.Corners(cut, cut, 0f, 0f), 0f, hovered ? Style.AccentHover : Style.Accent.Fill);
             if (hovered)
             {
-                if (values[i].TryFormat(text, out var written, "0.##", System.Globalization.CultureInfo.CurrentCulture))
+                if (values[i].TryFormat(text, out var written, "0.##", InterfaceCulture()))
                 {
                     using var font = Font(FontRole.Numeric);
                     var size = SafeText.Size(text[..written]);
@@ -257,7 +255,7 @@ public sealed partial class ArFrame
         }
 
         Span<char> text = stackalloc char[16];
-        if (fraction.TryFormat(text, out var written, "P0", System.Globalization.CultureInfo.CurrentCulture))
+        if (fraction.TryFormat(text, out var written, "P0", InterfaceCulture()))
         {
             using var font = Font(FontRole.Display);
             var textSize = SafeText.Size(text[..written]);
@@ -478,8 +476,7 @@ public sealed partial class ArFrame
     {
         ThrowIfClosed();
         var side = Px(size);
-        var min = ImGui.GetCursorScreenPos();
-        ImGui.Dummy(new Vector2(side));
+        var min = ShortBox(new Vector2(side));
         var drawList = ImGui.GetWindowDrawList();
         var center = min + new Vector2(side * 0.5f);
         if (ReducedMotion)

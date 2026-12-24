@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 using ArsenalUI.Core.Charts;
 using ArsenalUI.Core.Text;
@@ -180,7 +179,7 @@ public sealed partial class ArFrame
         {
             for (var t = 0; t < tickCount; t++)
             {
-                if (ticks[t].TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
+                if (ticks[t].TryFormat(text, out var written, format, InterfaceCulture()))
                 {
                     axisWidth = MathF.Max(axisWidth, SafeText.Size(text[..written]).X);
                 }
@@ -203,7 +202,7 @@ public sealed partial class ArFrame
             {
                 var y = Y(ticks[t]);
                 drawList.AddLine(new Vector2(plotMin.X, y), new Vector2(plotMax.X, y), t == 0 ? Style.Edge : Style.Rule, Px(1f));
-                if (ticks[t].TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
+                if (ticks[t].TryFormat(text, out var written, format, InterfaceCulture()))
                 {
                     var size = SafeText.Size(text[..written]);
                     SafeText.Draw(drawList, new Vector2(plotMin.X - Px(Style.SpaceUnit * 2f) - size.X, y - (smallHeight * 0.5f)), Style.TextMuted, text[..written]);
@@ -247,7 +246,7 @@ public sealed partial class ArFrame
             SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), categories[hoveredGroup]);
             for (var s = 0; s < series.Count; s++)
             {
-                if (hoveredGroup < series[s].Values.Count && series[s].Values[hoveredGroup].TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
+                if (hoveredGroup < series[s].Values.Count && series[s].Values[hoveredGroup].TryFormat(text, out var written, format, InterfaceCulture()))
                 {
                     SafeText.Colored(ImGui.ColorConvertU32ToFloat4(SliceColor(s)), series[s].Name);
                     ImGui.SameLine();
@@ -294,7 +293,7 @@ public sealed partial class ArFrame
             var barLeft = min.X + labelWidth;
             var barRight = barLeft + ((width - labelWidth - valueWidth) * MathF.Max(0f, values[i]) / high);
             drawList.AddRectFilled(new Vector2(barLeft, top + (rowHeight * 0.2f)), new Vector2(MathF.Max(barLeft + Px(2f), barRight), top + (rowHeight * 0.8f)), i == 0 ? Style.House.Fill : Style.Accent.Fill, Px(2f));
-            if (values[i].TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
+            if (values[i].TryFormat(text, out var written, format, InterfaceCulture()))
             {
                 using var font = Font(FontRole.Numeric);
                 SafeText.Draw(drawList, new Vector2(barRight + Px(Style.SpaceUnit * 2f), top + ((rowHeight - lineHeight) * 0.5f)), Style.Title, text[..written]);

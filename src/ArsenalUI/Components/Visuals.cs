@@ -120,7 +120,7 @@ public sealed partial class ArFrame
         {
             Span<char> text = stackalloc char[16];
             scoped ReadOnlySpan<char> shown = center;
-            if (hovered >= 0 && (values[hovered] / total).TryFormat(text, out var written, "P0", CultureInfo.CurrentCulture))
+            if (hovered >= 0 && (values[hovered] / total).TryFormat(text, out var written, "P0", InterfaceCulture()))
             {
                 shown = text[..written];
             }
@@ -144,7 +144,7 @@ public sealed partial class ArFrame
             painter.Fill(drawList, new Vector2(legendX, y + ((lineHeight - mark) * 0.5f)), new Vector2(legendX + mark, y + ((lineHeight + mark) * 0.5f)), Style.Shape, CornersFor(Style.BadgeCorner * 0.4f), 0f, SliceColor(i));
             SafeText.Draw(drawList, new Vector2(legendX + lineHeight, y), i == hovered ? Style.Title : Style.TextSecondary, labels[i]);
             var share = total > 0f ? MathF.Max(0f, values[i]) / total : 0f;
-            if (share.TryFormat(percent, out var written, "P0", CultureInfo.CurrentCulture))
+            if (share.TryFormat(percent, out var written, "P0", InterfaceCulture()))
             {
                 using var font = Font(FontRole.Numeric);
                 var w = SafeText.Size(percent[..written]).X;
@@ -445,7 +445,7 @@ public sealed partial class ArFrame
             delta[written++] = '+';
         }
 
-        change.TryFormat(delta[written..], out var w, "0.##", CultureInfo.CurrentCulture);
+        change.TryFormat(delta[written..], out var w, "0.##", InterfaceCulture());
         written += w;
 
         using var font = Font(FontRole.Numeric);

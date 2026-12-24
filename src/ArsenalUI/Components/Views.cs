@@ -131,7 +131,7 @@ public sealed partial class ArFrame
         SafeText.Draw(drawList, saveMin + new Vector2(Px(Style.SpaceUnit * 4f) + lineHeight * 0.8f, (saveSize.Y - lineHeight) * 0.5f), Style.TextSecondary, label);
 
         ImGui.PushStyleColor(ImGuiCol.PopupBg, Style.Popup);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 3f));
         if (ImGui.BeginPopup("##save-view"))
         {
             ScaleText();

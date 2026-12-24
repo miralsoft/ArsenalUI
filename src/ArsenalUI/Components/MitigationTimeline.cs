@@ -195,13 +195,17 @@ public sealed partial class ArFrame
         {
             var origin = ImGui.GetCursorScreenPos();
             var span = (end - start) * scale;
-            var right = origin.X + Px(6f) + span;
-            ImGui.Dummy(new Vector2(span + Px(24f), height - scrollbar - Px(4f)));
+
+            // Room for half an icon before the start and after the end, so an action there is whole.
+            var iconSide = lineHeight + Px(2f);
+            var lead = (iconSide * 0.5f) + Px(3f);
+            var right = origin.X + lead + span;
+            ImGui.Dummy(new Vector2(lead + span + MathF.Max(lead, Px(18f)), height - scrollbar - Px(4f)));
             var list = ImGui.GetWindowDrawList();
             var mouse = ImGui.GetIO().MousePos;
             var hovered = ImGui.IsWindowHovered();
             var bottom = origin.Y + header + (lanes.Count * laneHeight);
-            float X(float seconds) => origin.X + Px(6f) + ((seconds - start) * scale);
+            float X(float seconds) => origin.X + lead + ((seconds - start) * scale);
 
             if (options.Phases is { } phases)
             {
@@ -277,7 +281,6 @@ public sealed partial class ArFrame
                     var barY = top + laneHeight - Px(7f);
                     list.AddRectFilled(new Vector2(x, barY), new Vector2(X(action.Time + action.Cooldown), barY + Px(3f)), PackedColor.Fade(Style.TextFaint, 0.3f), Px(1.5f));
                     list.AddRectFilled(new Vector2(x, barY), new Vector2(X(action.Time + action.Duration), barY + Px(3f)), tooEarly ? Style.Danger.Fill : Style.House.Fill, Px(1.5f));
-                    var iconSide = lineHeight + Px(2f);
                     ActionIcon(list, action, tooEarly, new Vector2(x - (iconSide * 0.5f), top + Px(2f)), iconSide, hovered, mouse, time);
                 }
             }
@@ -365,13 +368,18 @@ public sealed partial class ArFrame
         {
             var origin = ImGui.GetCursorScreenPos();
             var span = (end - start) * scale;
-            var bottom = origin.Y + Px(6f) + span;
-            ImGui.Dummy(new Vector2(1f, span + Px(24f)));
+
+            // Room for half an icon, and for a name above its line, before the start; half an icon after the end.
+            var iconSide = lineHeight + Px(2f);
+            var half = (iconSide * 0.5f) + Px(3f);
+            var lead = MathF.Max(half, smallHeight + Px(3f));
+            var bottom = origin.Y + lead + span;
+            ImGui.Dummy(new Vector2(1f, lead + span + MathF.Max(half, Px(18f))));
             var list = ImGui.GetWindowDrawList();
             var mouse = ImGui.GetIO().MousePos;
             var hovered = ImGui.IsWindowHovered();
             var right = origin.X + lanesLeft + (lanes.Count * laneWidth);
-            float Y(float seconds) => origin.Y + Px(6f) + ((seconds - start) * scale);
+            float Y(float seconds) => origin.Y + lead + ((seconds - start) * scale);
 
             if (options.Phases is { } phases)
             {
@@ -436,10 +444,11 @@ public sealed partial class ArFrame
                     var action = actions[a];
                     var tooEarly = UsedTooEarly(actions, a);
                     var y = Y(action.Time);
-                    var barX = left + laneWidth - Px(8f);
+
+                    // The bars right beside the icon they belong to, however wide the lane is.
+                    var barX = left + Px(4f) + iconSide + Px(3f);
                     list.AddRectFilled(new Vector2(barX, y), new Vector2(barX + Px(3f), Y(action.Time + action.Cooldown)), PackedColor.Fade(Style.TextFaint, 0.3f), Px(1.5f));
                     list.AddRectFilled(new Vector2(barX, y), new Vector2(barX + Px(3f), Y(action.Time + action.Duration)), tooEarly ? Style.Danger.Fill : Style.House.Fill, Px(1.5f));
-                    var iconSide = lineHeight + Px(2f);
                     ActionIcon(list, action, tooEarly, new Vector2(left + Px(4f), y - (iconSide * 0.5f)), iconSide, hovered, mouse, time);
                 }
             }

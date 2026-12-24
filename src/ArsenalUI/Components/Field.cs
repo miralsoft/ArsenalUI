@@ -121,13 +121,34 @@ public sealed partial class ArFrame
     private float pendingFieldWidth = -1f;
     private Vector2 pendingFieldAt;
 
+    // Where the label drawn last starts, for a value on the same row.
+    private float fieldLabelTop;
+
+    /// <summary>The space between a label and its own field: the theme's tight step, less than between two fields.</summary>
+    private float LabelGap => MathF.Min(Px(Style.SpaceTight), ImGui.GetStyle().ItemSpacing.Y);
+
+    private static void LabelAbove(float space)
+    {
+        if (space > 0f && ImGuiP.GetCurrentWindow().DC.IsSameLine == 0)
+        {
+            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + space);
+        }
+    }
+
+    private void LabelBelow() => ImGui.SetCursorPosY(ImGui.GetCursorPosY() - ImGui.GetStyle().ItemSpacing.Y + LabelGap);
+
     private void FieldLabel(string label)
     {
         pendingFieldWidth = ImGui.CalcItemWidth();
         if (!Label.Visible(label).IsEmpty)
         {
+            // The room a label takes stands above it, so it reads as its own field's and not as a line
+            // under the field before; none where the field is the first thing in its card or window.
+            var spacing = ImGui.GetStyle().ItemSpacing.Y;
+            LabelAbove(AtTop() ? 0f : (spacing * 2f) + Px(Style.SpaceUnit * 0.5f) - LabelGap);
+            fieldLabelTop = ImGui.GetCursorScreenPos().Y;
             Caption(label);
-            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 0.5f)));
+            LabelBelow();
         }
 
         pendingFieldAt = ImGui.GetCursorScreenPos();

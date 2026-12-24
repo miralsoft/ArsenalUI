@@ -79,14 +79,25 @@ public sealed partial class ArFrame
     /// <summary>The wrap position for running text from the cursor: the available width, at most a readable line.</summary>
     internal float ReadableWrap() => ImGui.GetCursorPosX() + MathF.Min(AvailableWidth(), ReadableLine);
 
+    /// <summary>Whether the next thing drawn opens its window, card, table cell, setting row or flow block.</summary>
+    private bool AtTop()
+    {
+        var y = ImGui.GetCursorScreenPos().Y;
+        if (settingOpen || MathF.Abs(y - flowBlockTop) < 1f || (InTableCell && MathF.Abs(y - tableContentTop) < 1f))
+        {
+            return true;
+        }
+
+        var top = CardLimits(WindowId(), 0)
+            ? cards[cardDepth - 1].Min.Y + Px(Style.CardPadding)
+            : ImGui.GetWindowPos().Y + ImGui.GetCursorStartPos().Y - ImGui.GetScrollY();
+        return y <= top + Px(2f);
+    }
+
     /// <summary>The section step before a heading, unless the heading opens its window or card.</summary>
     private void SpaceBeforeSection()
     {
-        var y = ImGui.GetCursorScreenPos().Y;
-        var top = cardDepth > cardFloor
-            ? cards[cardDepth - 1].Min.Y + Px(Style.CardPadding)
-            : ImGui.GetWindowPos().Y + ImGui.GetCursorStartPos().Y - ImGui.GetScrollY();
-        if (y > top + Px(2f))
+        if (!AtTop())
         {
             Space(Spacing.Section);
         }
@@ -154,7 +165,16 @@ public sealed partial class ArFrame
 
         using (Font(FontRole.Small))
         {
-            Styled(Label.Visible(text), Style.TextMuted, upper: false);
+            var shown = Label.Visible(text);
+            var size = SafeText.Size(shown);
+            if (size.X > AvailableWidth())
+            {
+                Styled(shown, Style.TextMuted, upper: false);
+                return;
+            }
+
+            // On the centre of what stands beside it, also when the caption comes first.
+            SafeText.Draw(ImGui.GetWindowDrawList(), ShortBox(size), Style.TextMuted, shown);
         }
     }
 

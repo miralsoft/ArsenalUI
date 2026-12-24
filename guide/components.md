@@ -396,3 +396,5 @@ for anything ArsenalUI has no component for, and they will not match the compone
 | `using (ar.SameWidth("actions")) { ar.Button(...); ... }` | Buttons under each other at the widest one's width. |
 | `ar.StageTrack(id, stages, new StageTrackOptions { Collapse = true, CollapseFrom = 3 })` | A track that keeps to its room: shorter lines, done stages collapsed, smaller stages, then its own scrollbar. |
 | `ar.Calendar(id, ref day, marks, new CalendarOptions { DimPast = true })` | The days before today muted, still clickable. |
+| `new GearCompareOptions { SlotName = slot => MyNames[slot] }` | The plugin's own slot names; null for the library's. |
+| `ar.SettingAction("Sync again", enabled: false)` | An action that cannot be used now; components inside `ImGui.BeginDisabled` look disabled as well. |

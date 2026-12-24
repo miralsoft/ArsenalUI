@@ -55,7 +55,7 @@ public sealed partial class ArFrame
         // entry is cut when the list scrolls; otherwise as wide as the field.
         var listWidth = MathF.Max(size.X, WidestEntry(label, items) + (Px(Style.SpaceUnit * 3f) * 1.6f) + (ImGui.GetTextLineHeight() * 0.8f) + Px(Style.SpaceUnit * 2f) + (Px(Style.SpaceUnit * 1.5f) * 2f) + ImGui.GetStyle().ScrollbarSize + Px(2f));
         ImGui.SetNextWindowSizeConstraints(new Vector2(listWidth, 0f), new Vector2(listWidth, Px(320f)));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 1.5f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 1.5f));
         if (ImGui.BeginPopup("##list"))
         {
             ScaleText();

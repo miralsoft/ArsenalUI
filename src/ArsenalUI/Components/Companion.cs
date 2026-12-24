@@ -43,7 +43,7 @@ public sealed partial class ArFrame
 
         // A fixed width and a height that fits: an auto-sized width would follow its own wrapped
         // text, which wraps at the window's width, and stay as narrow as it first appeared.
-        var padding = new Vector2(Px(Style.SpaceUnit * 3.5f), Px(Style.SpaceUnit * 2.5f));
+        var padding = WindowPad(Style.SpaceUnit * 3.5f, Style.SpaceUnit * 2.5f);
         var windowWidth = outerWidth ? Px(width) : Px(width) + (padding.X * 2f);
         ImGui.SetNextWindowSize(new Vector2(windowWidth, 0f), ImGuiCond.Always);
 

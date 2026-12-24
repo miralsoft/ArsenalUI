@@ -197,7 +197,7 @@ public sealed partial class ArFrame
 
         var markerX = X(secondsSinceCast);
         drawList.AddTriangleFilled(new Vector2(markerX - Px(5f), lineY - Px(12f)), new Vector2(markerX + Px(5f), lineY - Px(12f)), new Vector2(markerX, lineY - Px(4f)), Style.Title);
-        secondsSinceCast.TryFormat(text, out var written, "0.0", CultureInfo.CurrentCulture);
+        secondsSinceCast.TryFormat(text, out var written, "0.0", InterfaceCulture());
         text[written++] = ' ';
         text[written++] = 's';
         using (Font(FontRole.Numeric))
@@ -487,14 +487,14 @@ public sealed partial class ArFrame
     }
 
     // "Inventory 2, slot 13 (row 3, column 3)" per bag and slot, made once rather than per frame.
-    private readonly Dictionary<(string Bag, int Slot, int Columns), string> itemPlaceTexts = [];
+    private readonly Dictionary<(string Language, string Bag, int Slot, int Columns), string> itemPlaceTexts = [];
 
     private string ItemPlaceText(string bagName, int slot, int columns)
     {
-        if (!itemPlaceTexts.TryGetValue((bagName, slot, columns), out var text))
+        if (!itemPlaceTexts.TryGetValue((host.Texts.Language, bagName, slot, columns), out var text))
         {
-            text = string.Format(CultureInfo.CurrentCulture, host.Texts.ItemPlace, bagName, slot + 1, (slot / columns) + 1, (slot % columns) + 1);
-            itemPlaceTexts[(bagName, slot, columns)] = text;
+            text = string.Format(InterfaceCulture(), host.Texts.ItemPlace, bagName, slot + 1, (slot / columns) + 1, (slot % columns) + 1);
+            itemPlaceTexts[(host.Texts.Language, bagName, slot, columns)] = text;
         }
 
         return text;

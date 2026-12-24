@@ -33,7 +33,8 @@ public sealed partial class ArFrame
     public void EndPopover()
     {
         ThrowIfClosed();
-        popoverSizes[popoverKey] = ImGui.GetWindowSize();
+        // The height it wants, not the one it was cut to: what scrolls below its element may fit above.
+        popoverSizes[popoverKey] = ImGui.GetWindowSize() + new Vector2(0f, ImGui.GetScrollMaxY());
         if (ImGui.GetScrollMaxY() > 0f)
         {
             PopoverScrollbar();
@@ -148,7 +149,7 @@ public sealed partial class ArFrame
 
     private void PopoverStyle()
     {
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 4f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 4f));
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0f);
         ImGui.PushStyleColor(ImGuiCol.Border, 0u);
         ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);

@@ -1,4 +1,5 @@
 using System.Numerics;
+using ArsenalUI.Drawing;
 using Dalamud.Bindings.ImGui;
 
 namespace ArsenalUI;
@@ -29,12 +30,12 @@ public sealed partial class ArFrame
         // the line, such as a game icon.
         var wrap = MathF.Max(Px(40f), MathF.Min(AvailableWidth(), ReadableLine) - mark - gap);
         var textSize = WrappedSize(text, wrap);
-        CentreOnLine(MathF.Max(lineHeight, textSize.Y));
-        var min = ImGui.GetCursorScreenPos();
+        CellItemNeeds(mark + gap + MathF.Min(SafeText.Size(text).X, ReadableLine));
+        var min = ShortBox(new Vector2(mark + gap + textSize.X, MathF.Max(lineHeight, textSize.Y)));
+        CellItemDrawn();
         var drawList = ImGui.GetWindowDrawList();
         StateMark(drawList, state, min + new Vector2(0f, (lineHeight - mark) * 0.5f), mark);
 
-        ImGui.Dummy(new Vector2(mark + gap + textSize.X, MathF.Max(lineHeight, textSize.Y)));
         DrawWrapped(drawList, min + new Vector2(mark + gap, 0f), Style.Text, text, wrap, text);
     }
 }

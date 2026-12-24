@@ -16,9 +16,7 @@ public sealed partial class ArFrame
     {
         ThrowIfClosed();
         var side = ImGui.GetTextLineHeight();
-        CentreOnLine(side);
-        var min = ImGui.GetCursorScreenPos();
-        ImGui.Dummy(new Vector2(side));
+        var min = ShortBox(new Vector2(side));
         DrawIcon(ImGui.GetWindowDrawList(), icon, min + new Vector2(side * 0.5f), color ?? Style.TextMuted);
     }
 }

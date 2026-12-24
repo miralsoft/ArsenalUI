@@ -835,3 +835,17 @@ Each entry: date, decision, short rationale.
   scrollbar, tables bounded by the room they have, and `Beside` on whole pixels. The gallery's
   narrow-column demos now stand in a real narrow table column with the explanation beside them,
   instead of an indented strip at the right edge that read as a layout fault.
+- (2026-12-24) Limits belong to the window they were opened in (Eorzea Arsenal's 78): card, cell and
+  setting row are ignored in any other window, and a tooltip or flow block opens a room of its own
+  (`Room.cs`). Rejected: clearing the limits when a tooltip begins, which has to be repeated for
+  every kind of window and restored on every way out.
+- (2026-12-24) A short item first on a line takes the height of what followed it last frame (70).
+  Rejected: always a control-high line, which makes lists of labels looser.
+- (2026-12-24) A flow block is measured in the flow's whole width (71). Rejected: forgetting the kept
+  width when the window changes, which still depends on what was shown before.
+- (2026-12-24) Disabled look through a second, faded `ThemeStyle` chosen by ImGui's own disabled flag
+  (80), so no component needs a parameter. Rejected: ImGui's style alpha, which the library's draw
+  lists do not go through.
+- (2026-12-24) Changes to drawing are checked outside the game first, with the real cimgui and Dalamud
+  replaced, before and after. The program lives outside the repository; it shows layout, not the
+  game's own behaviour, so the owner's look in game stays the last check.

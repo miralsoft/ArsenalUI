@@ -29,7 +29,7 @@ public sealed partial class ArFrame
         using (Font(FontRole.Numeric))
         {
             Span<char> text = stackalloc char[16];
-            if (fraction.TryFormat(text, out var written, "P0", System.Globalization.CultureInfo.CurrentCulture))
+            if (fraction.TryFormat(text, out var written, "P0", InterfaceCulture()))
             {
                 var share = text[..written];
                 var size = SafeText.Size(share);
@@ -98,13 +98,13 @@ public sealed partial class ArFrame
         Span<char> share = stackalloc char[16];
         Span<char> full = stackalloc char[16];
         scoped ReadOnlySpan<char> shown = value;
-        if (value is null && fraction.TryFormat(share, out var written, "P0", System.Globalization.CultureInfo.CurrentCulture))
+        if (value is null && fraction.TryFormat(share, out var written, "P0", InterfaceCulture()))
         {
             shown = share[..written];
         }
 
         scoped ReadOnlySpan<char> reserve = widest;
-        if (widest is null && 1f.TryFormat(full, out var fullWritten, "P0", System.Globalization.CultureInfo.CurrentCulture))
+        if (widest is null && 1f.TryFormat(full, out var fullWritten, "P0", InterfaceCulture()))
         {
             reserve = full[..fullWritten];
         }
@@ -174,7 +174,7 @@ public sealed partial class ArFrame
 
         Span<char> text = stackalloc char[16];
         scoped ReadOnlySpan<char> shown = center;
-        if (center is null && fraction.TryFormat(text, out var written, "P0", System.Globalization.CultureInfo.CurrentCulture))
+        if (center is null && fraction.TryFormat(text, out var written, "P0", InterfaceCulture()))
         {
             shown = text[..written];
         }

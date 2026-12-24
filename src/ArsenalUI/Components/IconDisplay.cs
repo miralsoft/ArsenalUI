@@ -84,8 +84,7 @@ public sealed partial class ArFrame
             moreWidth = SafeText.Size(more[..moreWritten]).X + Px(Style.SpaceUnit * 2f);
         }
 
-        var min = ImGui.GetCursorScreenPos();
-        ImGui.Dummy(new Vector2((shown * (side + gap)) + moreWidth, side));
+        var min = ShortBox(new Vector2((shown * (side + gap)) + moreWidth, side));
         var drawList = ImGui.GetWindowDrawList();
         for (var i = 0; i < shown; i++)
         {
@@ -179,8 +178,7 @@ public sealed partial class ArFrame
         }
 
         var gap = Px(Style.SpaceUnit * 2f);
-        var min = ImGui.GetCursorScreenPos();
-        ImGui.Dummy(new Vector2(icon + gap + nameSize.X + (hq > 0 ? hq + Px(Style.SpaceUnit) : 0f) + qtyWidth, icon));
+        var min = ShortBox(new Vector2(icon + gap + nameSize.X + (hq > 0 ? hq + Px(Style.SpaceUnit) : 0f) + qtyWidth, icon));
         var drawList = ImGui.GetWindowDrawList();
         DrawGameIcon(drawList, iconId, min, icon, null);
         var x = min.X + icon + gap;
@@ -213,8 +211,7 @@ public sealed partial class ArFrame
         var side = gameIcon is null ? lineHeight : lineHeight + Px(Style.SpaceUnit);
         var textSize = SafeText.Size(text);
         var gap = Px(Style.SpaceUnit * 2f);
-        var min = ImGui.GetCursorScreenPos();
-        ImGui.Dummy(new Vector2(side + gap + textSize.X, side));
+        var min = ShortBox(new Vector2(side + gap + textSize.X, side));
         var drawList = ImGui.GetWindowDrawList();
         if (gameIcon is { } id)
         {

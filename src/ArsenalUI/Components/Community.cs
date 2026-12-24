@@ -663,7 +663,7 @@ public sealed partial class ArFrame
         var textY = min.Y + ((rowHeight - lineHeight) * 0.5f);
         SafeText.Draw(drawList, new Vector2(min.X + star + Px(Style.SpaceUnit * 2f), textY), hovered ? Style.Title : Style.Text, entry.Name);
         Span<char> cost = stackalloc char[16];
-        entry.Cost.TryFormat(cost, out var written, "N0", CultureInfo.CurrentCulture);
+        entry.Cost.TryFormat(cost, out var written, "N0", InterfaceCulture());
         using (Font(FontRole.Numeric))
         {
             var size = SafeText.Size(cost[..written]);

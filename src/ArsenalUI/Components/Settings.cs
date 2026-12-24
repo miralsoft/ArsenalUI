@@ -63,6 +63,7 @@ public sealed partial class ArFrame
         }
 
         settingOpen = true;
+        settingWindow = WindowId();
 
         // A child row starts in its parent's column; only its name is indented.
         var indent = dependentIndent;
@@ -149,20 +150,23 @@ public sealed partial class ArFrame
     /// An action that belongs to the setting of the open row, for example "Test" next to a sound
     /// choice, drawn on the row beside its control rather than below the rule.
     /// </summary>
+    /// <param name="label">The action.</param>
+    /// <param name="kind">Its look.</param>
+    /// <param name="enabled">Whether it can be clicked; off, it looks as a disabled <see cref="Button(string, ButtonKind, bool)"/> does.</param>
     /// <returns>True on the frame it is clicked.</returns>
-    public bool SettingAction(string label, ButtonKind kind = ButtonKind.Tonal)
+    public bool SettingAction(string label, ButtonKind kind = ButtonKind.Tonal, bool enabled = true)
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
         if (!settingOpen)
         {
-            return Button(label, kind);
+            return Button(label, kind, enabled);
         }
 
         // The toolbar's group gap, so the action stands apart from the control it belongs to.
         var gap = Px(Style.SpaceSection);
         ImGui.SameLine(0f, gap);
-        var clicked = Button(label, kind);
+        var clicked = Button(label, kind, enabled);
         settingActions[settingKey] = ImGui.GetItemRectSize().X + gap;
         return clicked;
     }

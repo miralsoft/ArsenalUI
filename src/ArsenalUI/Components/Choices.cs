@@ -114,12 +114,15 @@ public sealed partial class ArFrame
         FieldLabel(label);
         Span<char> text = stackalloc char[48];
         var written = 0;
-        if (low.TryFormat(text, out var a, format, System.Globalization.CultureInfo.CurrentCulture))
+        if (low.TryFormat(text, out var a, format, InterfaceCulture()))
         {
             written = a;
-            " to ".AsSpan().CopyTo(text[written..]);
-            written += 4;
-            if (high.TryFormat(text[written..], out var b, format, System.Globalization.CultureInfo.CurrentCulture))
+            var to = host.Texts.RangeTo.AsSpan(0, Math.Min(host.Texts.RangeTo.Length, 8));
+            text[written++] = ' ';
+            to.CopyTo(text[written..]);
+            written += to.Length;
+            text[written++] = ' ';
+            if (high.TryFormat(text[written..], out var b, format, InterfaceCulture()))
             {
                 written += b;
             }
@@ -128,7 +131,7 @@ public sealed partial class ArFrame
         using (Font(FontRole.Numeric))
         {
             var valueSize = SafeText.Size(text[..written]);
-            SafeText.Draw(ImGui.GetWindowDrawList(), new Vector2(rowStart.X + width - valueSize.X, rowStart.Y), Style.AccentText, text[..written]);
+            SafeText.Draw(ImGui.GetWindowDrawList(), new Vector2(rowStart.X + width - valueSize.X, fieldLabelTop), Style.AccentText, text[..written]);
         }
 
         var height = Px(Style.FieldHeight) * 0.7f;

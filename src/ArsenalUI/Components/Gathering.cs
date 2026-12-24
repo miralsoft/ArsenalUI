@@ -209,11 +209,11 @@ public sealed partial class ArFrame
                 var written = 0;
                 if (owned >= 0)
                 {
-                    owned.TryFormat(buffer, out written, "N0", CultureInfo.CurrentCulture);
+                    owned.TryFormat(buffer, out written, "N0", InterfaceCulture());
                     buffer[written++] = '/';
                 }
 
-                node.Needed.TryFormat(buffer[written..], out var w, "N0", CultureInfo.CurrentCulture);
+                node.Needed.TryFormat(buffer[written..], out var w, "N0", InterfaceCulture());
                 written += w;
                 var enough = owned >= node.Needed;
                 var size = SafeText.Size(buffer[..written]);
@@ -274,11 +274,11 @@ public sealed partial class ArFrame
         }
 
         Span<char> text = stackalloc char[32];
-        owned.TryFormat(text, out var written, "N0", CultureInfo.CurrentCulture);
+        owned.TryFormat(text, out var written, "N0", InterfaceCulture());
         text[written++] = ' ';
         text[written++] = '/';
         text[written++] = ' ';
-        entries.Count.TryFormat(text[written..], out var w, "N0", CultureInfo.CurrentCulture);
+        entries.Count.TryFormat(text[written..], out var w, "N0", InterfaceCulture());
         written += w;
         using (Font(FontRole.Numeric))
         {
@@ -555,11 +555,11 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         SafeText.Draw(drawList, min, Style.HouseText, name);
         Span<char> text = stackalloc char[24];
-        current.TryFormat(text, out var written, "N0", CultureInfo.CurrentCulture);
+        current.TryFormat(text, out var written, "N0", InterfaceCulture());
         text[written++] = ' ';
         text[written++] = '/';
         text[written++] = ' ';
-        max.TryFormat(text[written..], out var w, "N0", CultureInfo.CurrentCulture);
+        max.TryFormat(text[written..], out var w, "N0", InterfaceCulture());
         written += w;
         using (Font(FontRole.Numeric))
         {

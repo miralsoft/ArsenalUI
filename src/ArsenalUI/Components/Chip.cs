@@ -27,12 +27,15 @@ public sealed partial class ArFrame
         var markSpace = selected ? mark + Px(Style.SpaceUnit) : 0f;
         var size = new Vector2((padX * 2f) + markSpace + textSize.X, height);
 
+        CellItemNeeds(size.X);
+
         // A row of chips wraps onto the next line where the next one would pass the edge.
         WrapIfNeeded(size.X);
         ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
 
         var changed = Clickable(label, size);
+        CellItemDrawn();
         if (changed)
         {
             selected = !selected;

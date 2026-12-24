@@ -197,12 +197,12 @@ public sealed partial class ArFrame
         var lineHeight = ImGui.GetTextLineHeight();
         var icon = lineHeight + Px(Style.SpaceUnit);
         Span<char> text = stackalloc char[48];
-        amount.TryFormat(text, out var written, "N0", CultureInfo.CurrentCulture);
+        amount.TryFormat(text, out var written, "N0", InterfaceCulture());
         if (max is { } cap)
         {
             " / ".AsSpan().CopyTo(text[written..]);
             written += 3;
-            cap.TryFormat(text[written..], out var c, "N0", CultureInfo.CurrentCulture);
+            cap.TryFormat(text[written..], out var c, "N0", InterfaceCulture());
             written += c;
         }
 
@@ -382,7 +382,7 @@ public sealed partial class ArFrame
 
         Span<char> duration = stackalloc char[16];
         var written = Durations.Format(active ? end - now : start - now, duration);
-        var status = ended ? host.Texts.TimeEnded : string.Format(CultureInfo.CurrentCulture, active ? host.Texts.TimeLeft : host.Texts.TimeIn, duration[..written].ToString());
+        var status = ended ? host.Texts.TimeEnded : string.Format(InterfaceCulture(), active ? host.Texts.TimeLeft : host.Texts.TimeIn, duration[..written].ToString());
         using (Font(FontRole.Numeric))
         {
             var size = SafeText.Size(status);

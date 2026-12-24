@@ -29,6 +29,9 @@ public readonly struct GearCompareOptions
     /// <summary>Called with the slot of a clicked row; null leaves the rows quiet, without highlight and hand.</summary>
     public Action<GearSlot>? OnClick { get; init; }
 
+    /// <summary>What a slot is called, for a plugin with its own names; null for the library's.</summary>
+    public Func<GearSlot, string>? SlotName { get; init; }
+
     /// <summary>Whether the off-hand row stands when both sets have nothing there, for jobs that carry one.</summary>
     public bool ShowEmptyOffHand { get; init; }
 }
@@ -53,7 +56,7 @@ public sealed partial class ArFrame
     /// <param name="match">How a slot compares, or null to compare by icon and name.</param>
     /// <returns>The slot whose row was clicked this frame, or null.</returns>
     public GearSlot? GearCompare(string id, IReadOnlyList<GearPiece?> current, IReadOnlyList<GearPiece?> target, Func<GearSlot, GearMatch>? match = null) =>
-        GearCompareCore(id, current, target, match, interactive: true, showEmptyOffHand: false);
+        GearCompareCore(id, current, target, match, interactive: true, showEmptyOffHand: false, slotNames: null);
 
     /// <summary>
     /// Two gear sets side by side, as <see cref="GearCompare(string, IReadOnlyList{GearPiece}, IReadOnlyList{GearPiece}, Func{GearSlot, GearMatch})"/>,
@@ -67,14 +70,14 @@ public sealed partial class ArFrame
     /// <param name="options">How slots compare, the click and the off-hand row.</param>
     public void GearCompare(string id, IReadOnlyList<GearPiece?> current, IReadOnlyList<GearPiece?> target, GearCompareOptions options)
     {
-        var clicked = GearCompareCore(id, current, target, options.Match, options.OnClick is not null, options.ShowEmptyOffHand);
+        var clicked = GearCompareCore(id, current, target, options.Match, options.OnClick is not null, options.ShowEmptyOffHand, options.SlotName);
         if (clicked is { } slot)
         {
             options.OnClick?.Invoke(slot);
         }
     }
 
-    private GearSlot? GearCompareCore(string id, IReadOnlyList<GearPiece?> current, IReadOnlyList<GearPiece?> target, Func<GearSlot, GearMatch>? match, bool interactive, bool showEmptyOffHand)
+    private GearSlot? GearCompareCore(string id, IReadOnlyList<GearPiece?> current, IReadOnlyList<GearPiece?> target, Func<GearSlot, GearMatch>? match, bool interactive, bool showEmptyOffHand, Func<GearSlot, string>? slotNames)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(current);
@@ -84,11 +87,11 @@ public sealed partial class ArFrame
         var lineHeight = ImGui.GetTextLineHeight();
         var icon = lineHeight * 1.6f;
         var rowHeight = icon + Px(Style.SpaceUnit * 2f);
-        var slotColumn = Px(90f);
-
+        var slotColumn = SlotColumn(slotNames, width * 0.3f);
         var markColumn = lineHeight * 2f;
         var pieceColumn = (width - slotColumn - markColumn) * 0.5f;
         GearSlot? clicked = null;
+        Span<char> slotText = stackalloc char[MaxStackText];
         ImGui.PushID(id);
         for (var r = 0; r < CompareSlots.Length; r++)
         {
@@ -128,7 +131,8 @@ public sealed partial class ArFrame
 
             using (Font(FontRole.Small))
             {
-                SafeText.Draw(drawList, new Vector2(min.X + Px(Style.SpaceUnit * 2f), min.Y + ((rowHeight - ImGui.GetTextLineHeight()) * 0.5f)), Style.TextMuted, host.Texts.GearSlots[(int)slot]);
+                Ellipsize(SlotName(slot, slotNames), slotColumn - Px(Style.SpaceUnit * 4f), slotText, out var shownSlot);
+                SafeText.Draw(drawList, new Vector2(min.X + Px(Style.SpaceUnit * 2f), min.Y + ((rowHeight - ImGui.GetTextLineHeight()) * 0.5f)), Style.TextMuted, shownSlot);
             }
 
             var middle = min.Y + (rowHeight * 0.5f);
@@ -158,6 +162,21 @@ public sealed partial class ArFrame
 
         ImGui.PopID();
         return clicked;
+    }
+
+    private string SlotName(GearSlot slot, Func<GearSlot, string>? names) => names?.Invoke(slot) ?? host.Texts.GearSlots[(int)slot];
+
+    /// <summary>The slot column as wide as its longest name, at least as wide as ever, at most <paramref name="most"/>.</summary>
+    private float SlotColumn(Func<GearSlot, string>? names, float most)
+    {
+        using var font = Font(FontRole.Small);
+        var widest = 0f;
+        foreach (var slot in CompareSlots)
+        {
+            widest = MathF.Max(widest, SafeText.Size(SlotName(slot, names)).X);
+        }
+
+        return MathF.Max(Px(90f), MathF.Min(widest + Px(Style.SpaceUnit * 4f), most));
     }
 
     private static GearMatch DefaultMatch(GearPiece? left, GearPiece? right)

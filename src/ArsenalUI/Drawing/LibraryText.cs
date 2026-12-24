@@ -12,6 +12,7 @@ internal sealed class LibraryText
     public LibraryText(TextCatalog catalog, string hostLanguage)
     {
         Catalog = catalog;
+        Culture = CultureOf(catalog.Language);
         Close = catalog["window.close"];
         Options = catalog["window.options"];
         Pin = catalog["window.pin"];
@@ -58,6 +59,7 @@ internal sealed class LibraryText
         LogClear = catalog["log.clear"];
         PickerSearch = catalog["picker.search"];
         ItemPlace = catalog["item.place"];
+        RangeTo = catalog["range.to"];
         StagesCollapsed = catalog["stages.collapsed"];
         ErrorPageTitle = catalog["error.title"];
         ErrorPageSafe = catalog["error.safe"];
@@ -217,7 +219,7 @@ internal sealed class LibraryText
         var hostName = catalog.Keys.Contains($"language.{hostLanguage}") ? catalog[$"language.{hostLanguage}"] : hostLanguage;
         LanguageChoices =
         [
-            string.Format(CultureInfo.CurrentCulture, catalog["language.automatic"], hostName),
+            string.Format(Culture, catalog["language.automatic"], hostName),
             .. TextCatalog.Languages.Select(code => catalog[$"language.{code}"]),
         ];
     }
@@ -319,6 +321,8 @@ internal sealed class LibraryText
 
     /// <summary>A format with the bag, the slot, its row and its column.</summary>
     public string ItemPlace { get; }
+
+    public string RangeTo { get; }
 
     public string StagesCollapsed { get; }
 
@@ -561,6 +565,21 @@ internal sealed class LibraryText
 
     /// <summary>The language of these words, "en" or "de".</summary>
     public string Language { get; }
+
+    /// <summary>The culture of the language, for every number written in it.</summary>
+    public CultureInfo Culture { get; }
+
+    private static CultureInfo CultureOf(string language)
+    {
+        try
+        {
+            return CultureInfo.GetCultureInfo(language);
+        }
+        catch (CultureNotFoundException)
+        {
+            return CultureInfo.InvariantCulture;
+        }
+    }
 
     /// <summary>The role names in the order of <c>JobRole</c>.</summary>
     public string[] RoleNames { get; }

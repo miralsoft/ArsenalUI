@@ -84,7 +84,7 @@ public sealed partial class ArFrame
             var ink = up ? Style.Danger.Text : Style.AccentText;
             var written = 0;
             text[written++] = up ? '+' : '-';
-            MathF.Abs(trendPercent).TryFormat(text[written..], out var w, "0.#", CultureInfo.CurrentCulture);
+            MathF.Abs(trendPercent).TryFormat(text[written..], out var w, "0.#", InterfaceCulture());
             written += w;
             text[written++] = '%';
             using (Font(FontRole.Small))
@@ -415,7 +415,7 @@ public sealed partial class ArFrame
                 ImGui.SameLine(0f, Px(Style.Gap));
             }
 
-            values[i].TryFormat(text, out var written, "N0", CultureInfo.CurrentCulture);
+            values[i].TryFormat(text, out var written, "N0", InterfaceCulture());
             var labelWidth = SafeText.Size(labels[i]).X;
             var numberWidth = SafeText.Size(text[..written]).X;
             var at = ImGui.GetCursorScreenPos();
@@ -452,7 +452,7 @@ public sealed partial class ArFrame
         var counting = !ReducedMotion && Now - state.Start < Seconds;
         var shown = counting ? state.From + ((state.To - state.From) * Easing.Progress(Now, state.Start, Seconds)) : value;
         Span<char> text = stackalloc char[32];
-        if (shown.TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
+        if (shown.TryFormat(text, out var written, format, InterfaceCulture()))
         {
             using var font = Font(role);
             SafeText.Colored(ImGui.ColorConvertU32ToFloat4(counting ? Style.HouseText : Style.Title), text[..written]);
@@ -725,7 +725,7 @@ public sealed partial class ArFrame
 
     private float Price(ImDrawListPtr drawList, long value, bool hq, float x, float y, float lineHeight, Span<char> text)
     {
-        value.TryFormat(text, out var written, "N0", CultureInfo.CurrentCulture);
+        value.TryFormat(text, out var written, "N0", InterfaceCulture());
         var size = SafeText.Size(text[..written]);
         x -= size.X;
         SafeText.Draw(drawList, new Vector2(x, y), hq ? Style.HouseText : Style.Title, text[..written]);

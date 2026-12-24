@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 using ArsenalUI.Core.Colors;
 using ArsenalUI.Drawing;
@@ -36,7 +35,7 @@ public sealed partial class ArFrame
 
         var pad = Px(Style.SpaceUnit * 3f);
         var lineHeight = ImGui.GetTextLineHeight();
-        var label = string.Format(CultureInfo.CurrentCulture, host.Texts.FiltersSelected, window.BulkCount);
+        var label = string.Format(InterfaceCulture(), host.Texts.FiltersSelected, window.BulkCount);
         using (Font(FontRole.Numeric))
         {
             SafeText.Draw(drawList, min + new Vector2(pad, (height - lineHeight) * 0.5f), Style.AccentText, label);

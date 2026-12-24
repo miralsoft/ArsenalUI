@@ -85,7 +85,7 @@ public sealed partial class ArFrame
         var inner = width - Px(Style.SpaceUnit * 6f);
         ImGui.SetNextWindowPos(new Vector2(pos.X + (size.X * 0.5f), pos.Y + Px(Style.TitleBarHeight) + Px(24f)), ImGuiCond.Always, new Vector2(0.5f, 0f));
         ImGui.SetNextWindowSize(new Vector2(width, 0f));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 3f));
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0f);
         ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
         if (ImGui.BeginPopup("##palette", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize))

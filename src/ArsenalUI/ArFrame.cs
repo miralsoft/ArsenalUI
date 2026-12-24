@@ -38,11 +38,20 @@ public sealed partial class ArFrame : IDisposable
     internal ArFrame(ArsenalUi host)
     {
         this.host = host;
-        Style = host.Style;
+        style = host.Style;
     }
 
-    /// <summary>The active theme for this frame.</summary>
-    public ThemeStyle Style { get; private set; }
+    /// <summary>
+    /// The active theme for this frame; inside ImGui's <c>BeginDisabled</c> its faded form, so every
+    /// component there looks as disabled as it is. A tooltip that says why keeps the full colours.
+    /// </summary>
+    public ThemeStyle Style => tooltipDepth == 0 && open && InDisabled ? style.Disabled ?? style : style;
+
+    private ThemeStyle style;
+    private ImGuiContextPtr context;
+
+    /// <summary>Whether what is drawn now stands inside ImGui's <c>BeginDisabled</c>.</summary>
+    private bool InDisabled => (context.CurrentItemFlags & ImGuiItemFlags.Disabled) != 0;
 
     /// <summary>Dalamud's global interface scale; every theme size is multiplied by it.</summary>
     public float Scale { get; private set; } = 1f;
@@ -55,6 +64,14 @@ public sealed partial class ArFrame : IDisposable
 
     /// <summary>The consuming plugin's internal name.</summary>
     public string PluginId => host.PluginId;
+
+    /// <summary>
+    /// The padding of a window that fits its content, in whole pixels: ImGui cuts such a window to
+    /// whole pixels, and a fraction of padding would then stand over and bring up a scrollbar.
+    /// </summary>
+    internal Vector2 WindowPad(float x, float y) => new(MathF.Round(Px(x)), MathF.Round(Px(y)));
+
+    internal Vector2 WindowPad(float all) => WindowPad(all, all);
 
     /// <summary>A theme size in unscaled pixels, scaled for this frame.</summary>
     public float Px(float unscaled) => unscaled * Scale;
@@ -69,29 +86,6 @@ public sealed partial class ArFrame : IDisposable
     // The edges of the table cell whose content is drawn now; -1 outside one.
     private float tableContentLeft;
     private float tableContentRight = -1f;
-
-    /// <summary>The right edge content may reach here: the window's, the open card's inner edge or the setting row's.</summary>
-    internal float RightEdge()
-    {
-        var right = ImGui.GetCursorScreenPos().X + ImGui.GetContentRegionAvail().X;
-        if (cardDepth > cardFloor)
-        {
-            var card = cards[cardDepth - 1];
-            right = MathF.Min(right, card.Min.X + card.Width - Px(Style.CardPadding));
-        }
-
-        if (tableContentRight > 0f)
-        {
-            right = MathF.Min(right, tableContentRight);
-        }
-
-        if (settingOpen)
-        {
-            right = MathF.Min(right, settingMin.X + settingWidth);
-        }
-
-        return right;
-    }
 
     /// <summary>
     /// The fill of a row under the pointer: the card colour on the page, and inside a card, whose
@@ -108,23 +102,6 @@ public sealed partial class ArFrame : IDisposable
         {
             ImGui.NewLine();
         }
-    }
-
-    /// <summary>Where a line starts here: the window's content, the open card's inner edge or the table cell's.</summary>
-    internal float LineStart()
-    {
-        var lineStart = ImGui.GetWindowPos().X + ImGui.GetCursorStartPos().X - ImGui.GetScrollX();
-        if (cardDepth > cardFloor)
-        {
-            lineStart = cards[cardDepth - 1].Min.X + Px(Style.CardPadding);
-        }
-
-        if (tableContentRight > 0f)
-        {
-            lineStart = tableContentLeft;
-        }
-
-        return lineStart;
     }
 
     /// <inheritdoc />
@@ -145,6 +122,7 @@ public sealed partial class ArFrame : IDisposable
         }
 
         CloseSearchHeading();
+        CloseShortLine();
 
         if (metricPushes > 0)
         {
@@ -169,7 +147,8 @@ public sealed partial class ArFrame : IDisposable
 
         startTimestamp = Stopwatch.GetTimestamp();
         open = true;
-        Style = style;
+        this.style = style;
+        context = ImGui.GetCurrentContext();
         Scale = ImGuiHelpers.GlobalScale * host.TextScale;
         Now = ImGui.GetTime();
         settingsQuery = string.Empty;
@@ -178,9 +157,14 @@ public sealed partial class ArFrame : IDisposable
         ReducedMotion = reducedMotion;
         cardDepth = 0;
         cardFloor = 0;
+        roomDepth = 0;
         cardOrdinal = 0;
         headingOrdinal = 0;
         besideOrdinal = 0;
+        flowOrdinal = 0;
+        flowBlockTop = float.MinValue;
+        tableContentRight = -1f;
+        shortOpen = false;
         openHeading = -1;
         settingsBlockDepth = 0;
         dependentIndent = 0f;
@@ -212,6 +196,9 @@ public sealed partial class ArFrame : IDisposable
         {
             throw new InvalidOperationException("Components are drawn inside a frame scope: using var ar = ui.BeginFrame();");
         }
+
+        // Every component passes here first, with the cursor still on the line it was called on.
+        NoteShortLine();
     }
 
     /// <summary>The corners a component of this theme gets: two diagonal facets for a cut, all four otherwise.</summary>
@@ -223,6 +210,7 @@ public sealed partial class ArFrame : IDisposable
     {
         public Vector2 Min;
         public float Width;
+        public uint Window;
         public bool Emphasis;
         public bool Split;
         public bool Hidden;

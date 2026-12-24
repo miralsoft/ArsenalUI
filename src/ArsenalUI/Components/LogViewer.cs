@@ -133,7 +133,7 @@ public sealed partial class ArFrame
         var boxMin = ImGui.GetCursorScreenPos();
         painter.Surface(drawList, boxMin, boxMin + new Vector2(width, viewHeight), Style.Shape, CornersFor(Style.FieldCorner), Style.Field, Style.Edge, Px(1f));
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 2f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 2f));
         var flags = ImGuiWindowFlags.AlwaysUseWindowPadding | (options.Wrap ? ImGuiWindowFlags.None : ImGuiWindowFlags.HorizontalScrollbar);
         if (ImGui.BeginChild("##lines", new Vector2(width, viewHeight), false, flags))
         {

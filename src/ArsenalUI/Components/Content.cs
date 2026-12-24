@@ -78,7 +78,7 @@ public sealed partial class ArFrame
         {
             for (var t = 0; t < tickCount; t++)
             {
-                if (ticks[t].TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
+                if (ticks[t].TryFormat(text, out var written, format, InterfaceCulture()))
                 {
                     axisWidth = MathF.Max(axisWidth, SafeText.Size(text[..written]).X);
                 }
@@ -104,7 +104,7 @@ public sealed partial class ArFrame
             {
                 var y = Y(ticks[t]);
                 drawList.AddLine(new Vector2(plotMin.X, y), new Vector2(plotMax.X, y), t == 0 ? Style.Edge : Style.Rule, Px(1f));
-                if (ticks[t].TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
+                if (ticks[t].TryFormat(text, out var written, format, InterfaceCulture()))
                 {
                     var size = SafeText.Size(text[..written]);
                     SafeText.Draw(drawList, new Vector2(plotMin.X - Px(Style.SpaceUnit * 2f) - size.X, y - (smallHeight * 0.5f)), Style.TextMuted, text[..written]);
@@ -173,7 +173,7 @@ public sealed partial class ArFrame
 
             for (var s = 0; s < series.Count; s++)
             {
-                if (index < series[s].Values.Count && series[s].Values[index].TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
+                if (index < series[s].Values.Count && series[s].Values[index].TryFormat(text, out var written, format, InterfaceCulture()))
                 {
                     SafeText.Colored(ImGui.ColorConvertU32ToFloat4(SliceColor(s)), series[s].Name);
                     ImGui.SameLine();

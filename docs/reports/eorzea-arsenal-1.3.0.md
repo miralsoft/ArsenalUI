@@ -203,3 +203,27 @@ Packed as `1.3.0-preview.16`.
 | Item | Answer | Public API |
 | --- | --- | --- |
 | 68 A compact badge first on a line | Done as for item 11: `Badge` takes a line as high as a control and stands on its centre, so `[Vergangen]  Deine Antwort: Ja  (?)` shares one centre line whether or not a control comes before. `CellBadge` keeps the badge centred in its row. | automatic |
+
+## After preview 16 (items 69 to 81)
+
+Packed as `1.3.0-preview.17`. The causes named in the prompt were checked and held, with additions
+where noted. Every item was drawn before and after with the library's own code in a test program
+outside the game (real ImGui, Dalamud replaced), together with all gallery pages at scale 1.00 and
+1.17. Nothing of it has been seen in the game yet. Gallery: "New in 1.3", card "From the help
+pictures".
+
+| Item | Answer | Public API |
+| --- | --- | --- |
+| 69 Spinner above its text | Done: beside other items it stands on their centre line, before or after them. Alone it takes its own height as before. | automatic |
+| 70 ItemLabel, IconLabel, JobIcons, GameIcon, Caption | Done, each checked with a badge, a row text and a button in both orders. After an item they centre on it; first on a line they take the height of the tallest item that followed them last frame, so the line settles in its second frame. A list of nothing but labels is as tight as before. `Symbol` and `StateLine` do the same. Not changed: `Checkbox` first on a line before a taller field still stands at the line's top. | automatic |
+| 71 FlowBlock's kept width | Done. Cause confirmed: a combo beside another block was cut to the rest of the line, and that cut width was kept. A block sized by its content is now laid out in the flow's whole width wherever it stands, so the width kept is what it needs; one with a width given gets the rest of the line, as before. Checked by narrowing and widening to the same width from both sides: one layout. Consequence: a block that used to be squeezed in beside another now goes to the next line. | automatic |
+| 72 A field's label | Done: 4 pixels to its own field (was 18), the room saved stands above the label, except where the field is the first thing in its card, window, cell or block. Heights are the same, a first field is a little lower. Text, multi-line, combo, picker, slider, range, date and the label of a `FlowBlock`. | automatic |
+| 73 Slot names | Done. The slot column grows with the longest name, up to 30 percent of the width, then cuts it. The library's own rings read "Ring (left)" and "Ring (right)", "Ring (links)" and "Ring (rechts)". | `new GearCompareOptions { SlotName = slot => ... }` |
+| 74 Popover scrollbar | Done, two causes: ImGui rounds a fitted window down to whole pixels while the scaled padding had a fraction, which left less than a pixel to scroll at every text scale but 1; and a popover that was cut remembered the cut height, so it never moved to the side with room. Of 648 combinations of scale, place and content, 588 scrolled before; now 9 do, all where neither side has room for the content. | automatic |
+| 75 Icon of a wrapped link | Done: at the middle of all lines, and the link as a whole on the line's centre. | automatic |
+| 76 Action at 0:00 | Done: both timelines begin and end with room for half an icon, so the first and the last action are whole with their hover area. | automatic |
+| 77 Bars far from their icon | Done: right beside the icon, whatever the lane's width; lanes do not touch, checked with eight of them. | automatic |
+| 78 Text in a rich tooltip | Done: a tooltip gives its content `maxWidth` from its first frame on. Card, cell and setting row now limit only the window they were opened in, so they do not reach into a tooltip, popover or menu and are in force again after it. Short content still makes a small tooltip; a `Divider` in one is as wide as the content. | automatic |
+| 79 Cut button in a Fit column | Done: a cell notes what its content needs on one line, several buttons at their full widths with the gaps, whether or not they were cut or wrapped; also chips, links, state lines and `CellButton`, whose width was not noted at all. The icon-only form appears only where the table is too narrow. | automatic |
+| 80 SettingAction disabled | Done, and the general case as well: inside `ImGui.BeginDisabled` every component of the library draws with its colours at half strength, and a button takes the look of `enabled: false`. Not covered: pictures (game icons, textures) and text the plugin draws itself keep their strength. `DependsOn(false)` uses the same mechanism, so its rows now look disabled too. | `ar.SettingAction(label, kind, enabled: false)` |
+| 81 Numbers in the host's language | Done for every number the library formats: sliders, ranges, percentages, counts, prices, the cast time, charts, the theme editor. The word between two values of a range is translated as well ("1,50 bis 2,25"). The time of day in the notification list still follows the system's 12 or 24 hour setting on purpose. | automatic |
