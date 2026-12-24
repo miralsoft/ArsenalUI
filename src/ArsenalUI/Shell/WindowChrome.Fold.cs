@@ -46,10 +46,10 @@ public sealed partial class ArFrame
         TitleMark(window, drawList, new Vector2(pos.X + pad, pos.Y + ((barHeight - diamond) * 0.5f)), diamond, line);
         using (Font(FontRole.Heading))
         {
-            var size = Measure(window.Title, TitleUpper(window));
+            var size = Measure(ShownTitle(window), TitleUpper(window));
             ImGui.SetCursorScreenPos(new Vector2(pos.X + pad + diamond + Px(Style.SpaceUnit * 2.5f), pos.Y + ((barHeight - size.Y) * 0.5f)));
             ImGui.PushClipRect(pos, max, true);
-            Styled(window.Title, Style.Title, TitleUpper(window));
+            Styled(ShownTitle(window), Style.Title, TitleUpper(window));
             ImGui.PopClipRect();
         }
 
@@ -79,7 +79,7 @@ public sealed partial class ArFrame
         Vector2 titleSize;
         using (Font(FontRole.Heading))
         {
-            titleSize = Measure(window.Title, TitleUpper(window));
+            titleSize = Measure(ShownTitle(window), TitleUpper(window));
         }
 
         return new Vector2(pad + TitleMarkSize(window, Px(10f)) + Px(Style.SpaceUnit * 2.5f) + titleSize.X + pad + status + buttons + (pad * 0.5f), height);

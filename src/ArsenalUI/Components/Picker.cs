@@ -49,7 +49,7 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(items);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return false;
         }
@@ -62,7 +62,7 @@ public sealed partial class ArFrame
         }
 
         FieldLabel(id);
-        var (min, max) = FieldRect();
+        var (min, max) = FieldRect(PickerContent(id, items));
         var size = max - min;
         ImGui.PushID(id);
         var clicked = Clickable("##field", size);
@@ -85,7 +85,7 @@ public sealed partial class ArFrame
         {
             var current = items[index];
             x += PickerLead(drawList, current, new Vector2(x, min.Y + ((size.Y - lineHeight) * 0.5f)), lineHeight);
-            drawList.AddText(new Vector2(x, min.Y + ((size.Y - lineHeight) * 0.5f)), Style.Text, current.Label);
+            SafeText.Draw(drawList, new Vector2(x, min.Y + ((size.Y - lineHeight) * 0.5f)), Style.Text, current.Label);
         }
 
         var chevron = size.Y * 0.36f;
@@ -253,7 +253,7 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (cursor || hovered || chosen)
         {
-            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, chosen ? Style.AccentSoft : Style.Card);
+            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, chosen ? Style.AccentSoft : RowHover);
         }
 
         if (cursor)
@@ -267,11 +267,11 @@ public sealed partial class ArFrame
         x += PickerLead(drawList, item, new Vector2(x, min.Y + Px(Style.SpaceUnit)), lead);
         var block = lineHeight + (item.Subtitle is null ? 0f : lineHeight * 0.9f);
         var top = min.Y + ((height - block) * 0.5f);
-        drawList.AddText(new Vector2(x, top), chosen ? Style.AccentText : Style.Text, item.Label);
+        SafeText.Draw(drawList, new Vector2(x, top), chosen ? Style.AccentText : Style.Text, item.Label);
         if (item.Subtitle is not null)
         {
             using var small = Font(FontRole.Small);
-            drawList.AddText(new Vector2(x, top + lineHeight), Style.TextMuted, item.Subtitle);
+            SafeText.Draw(drawList, new Vector2(x, top + lineHeight), Style.TextMuted, item.Subtitle);
         }
 
         return clicked;

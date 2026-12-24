@@ -59,7 +59,7 @@ public sealed partial class ArFrame
             drawList.ChannelsSetCurrent(1);
         }
 
-        cards[cardDepth++] = new CardState { Min = min, Width = width, Emphasis = emphasis, Split = split, Hidden = hidden, Key = key, ShownAtStart = settingsShown };
+        cards[cardDepth++] = new CardState { Min = min, Line = LineState.Here(), Mark = Drawing.ScopeMark.Here(), Width = width, Window = WindowId(), Emphasis = emphasis, Split = split, Hidden = hidden, Key = key, ShownAtStart = settingsShown };
 
         var padding = Px(Style.CardPadding);
         ImGui.SetCursorScreenPos(min + new Vector2(padding));
@@ -85,6 +85,18 @@ public sealed partial class ArFrame
         }
 
         var card = cards[--cardDepth];
+        if (openHeadingDepth > cardDepth)
+        {
+            // A heading inside this card ends with it.
+            CloseSearchHeading();
+        }
+
+        // Closed by an exception with a window open inside it: that window first.
+        if (!card.Mark.Return())
+        {
+            return;
+        }
+
         ImGui.PopItemWidth();
         ImGui.EndGroup();
         if (settingsQuery.Length > 0)
@@ -95,10 +107,10 @@ public sealed partial class ArFrame
         if (card.Hidden)
         {
             ImGui.PopClipRect();
-            ImGui.SetCursorScreenPos(card.Min);
+            card.Line.Restore();
+            TakeBackSameLine();
             return;
         }
-
 
         var padding = Px(Style.CardPadding);
         var contentMax = ImGui.GetItemRectMax();

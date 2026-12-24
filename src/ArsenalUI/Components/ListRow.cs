@@ -66,30 +66,32 @@ public sealed partial class ArFrame
         Vector2 trailingSize = default;
         if (entry.Trailing is not null)
         {
-            using var figures = Font(FontRole.Numeric);
-            trailingSize = ImGui.CalcTextSize(entry.Trailing);
+            trailingSize = FiguresSize(entry.Trailing);
         }
 
         Span<char> digits = stackalloc char[12];
         var countLength = 0;
         Vector2 countSize = default;
-        if (entry.Count is { } count && count.TryFormat(digits, out countLength, provider: System.Globalization.CultureInfo.CurrentCulture))
+        if (entry.Count is { } count && count.TryFormat(digits, out countLength, provider: InterfaceCulture()))
         {
             using var small = Font(FontRole.Small);
-            countSize = ImGui.CalcTextSize(digits[..countLength]) + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit));
+            countSize = SafeText.Size(digits[..countLength]) + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit));
         }
 
-        var chevron = entry.Opens ? lineHeight * 0.6f : 0f;
+        var chevron = entry.Opens ? lineHeight * 0.8f : 0f;
         var right = (trailingSize.X > 0f ? trailingSize.X + gap : 0f) + (countSize.X > 0f ? countSize.X + gap : 0f) + (chevron > 0f ? chevron + gap : 0f);
         var textX = pad + (lead > 0f ? lead + gap : 0f);
-        var wrap = MathF.Max(Px(40f), width - textX - right - pad);
+        // The right side stays within reach of the text: on a wide page it stands a readable line
+        // after the text's start instead of at the far edge, where a chevron gets lost.
+        var reach = MathF.Min(width, textX + ReadableLine + right + pad);
+        var wrap = MathF.Max(Px(40f), reach - textX - right - pad);
 
-        var titleSize = ImGui.CalcTextSize(title, false, wrap);
+        var titleSize = WrappedSize(title, wrap);
         Vector2 subtitleSize = default;
         if (entry.Subtitle is not null)
         {
             using var small = Font(FontRole.Small);
-            subtitleSize = ImGui.CalcTextSize(entry.Subtitle, false, wrap);
+            subtitleSize = WrappedSize(entry.Subtitle, wrap);
         }
 
         var block = titleSize.Y + subtitleSize.Y;
@@ -115,7 +117,7 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (lit > 0f)
         {
-            painter.Fill(drawList, min, max, Style.Shape, CornersFor(Style.ChipCorner), 0f, PackedColor.Fade(entry.Selected ? Style.AccentSoft : Style.Card, lit));
+            painter.Fill(drawList, min, max, Style.Shape, CornersFor(Style.ChipCorner), 0f, PackedColor.Fade(entry.Selected ? Style.AccentSoft : RowHover, lit));
         }
 
         if (entry.Selected)
@@ -145,23 +147,27 @@ public sealed partial class ArFrame
 
         // The text block centred on the row, and so on a large icon.
         var top = middle - (block * 0.5f);
-        drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(min.X + textX, top), entry.Selected ? Style.AccentText : Style.Text, title, wrap);
+        DrawWrapped(drawList, new Vector2(min.X + textX, top), entry.Selected ? Style.AccentText : Style.Text, title, wrap);
         if (entry.Subtitle is not null)
         {
             using var small = Font(FontRole.Small);
-            drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(min.X + textX, top + titleSize.Y), Style.TextMuted, entry.Subtitle, wrap);
+            DrawWrapped(drawList, new Vector2(min.X + textX, top + titleSize.Y), Style.TextMuted, entry.Subtitle, wrap);
         }
 
-        var edge = max.X - pad;
+        var edge = min.X + reach - pad;
         if (chevron > 0f)
         {
-            var c = new Vector2(edge - (chevron * 0.5f), middle);
-            var w = chevron * 0.3f;
-            var ink = hovered ? Style.AccentText : Style.TextMuted;
-            var stroke = MathF.Max(1f, Px(Style.LineWidth) * 1.5f);
+            // At the row's right end, where the lit area ends; larger than a text mark and stronger
+            // on hover, moving a little towards where it leads. Trailing text and the count stay
+            // within reach of the text.
+            var rowEnd = min.X + width - pad;
+            var c = new Vector2(rowEnd - (chevron * 0.5f) + (lit * Px(2f)), middle);
+            var w = chevron * 0.4f;
+            var ink = hovered ? Style.AccentText : Style.TextSecondary;
+            var stroke = MathF.Max(1f, Px(Style.LineWidth) * (hovered ? 2.2f : 1.7f));
             drawList.AddLine(c + new Vector2(-w * 0.5f, -w), c + new Vector2(w * 0.5f, 0f), ink, stroke);
             drawList.AddLine(c + new Vector2(w * 0.5f, 0f), c + new Vector2(-w * 0.5f, w), ink, stroke);
-            edge -= chevron + gap;
+            edge = MathF.Min(edge, rowEnd - chevron - gap);
         }
 
         if (countSize.X > 0f)
@@ -170,15 +176,14 @@ public sealed partial class ArFrame
             var badgeMin = new Vector2(edge - countSize.X, middle - (countSize.Y * 0.5f));
             painter.Fill(drawList, badgeMin, badgeMin + countSize, Style.Shape, CornersFor(Style.BadgeCorner), 0f, Style.Field);
             var text = digits[..countLength];
-            var textSize = ImGui.CalcTextSize(text);
-            drawList.AddText(badgeMin + ((countSize - textSize) * 0.5f), Style.TextSecondary, text);
+            var textSize = SafeText.Size(text);
+            SafeText.Draw(drawList, badgeMin + ((countSize - textSize) * 0.5f), Style.TextSecondary, text);
             edge -= countSize.X + gap;
         }
 
         if (entry.Trailing is not null)
         {
-            using var figures = Font(FontRole.Numeric);
-            drawList.AddText(new Vector2(edge - trailingSize.X, middle - (trailingSize.Y * 0.5f)), Style.TextSecondary, entry.Trailing);
+            DrawFigures(drawList, new Vector2(edge - trailingSize.X, middle - (trailingSize.Y * 0.5f)), Style.TextSecondary, entry.Trailing);
         }
 
         return clicked;

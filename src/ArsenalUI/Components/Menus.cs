@@ -33,12 +33,13 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(id);
         ThrowIfClosed();
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 1.5f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 1.5f));
         ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(0f, Px(1f)));
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0f);
         ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
         if (ImGui.BeginPopup(id))
         {
+            ScaleText();
             MenuFrame();
             menuDepth++;
             return true;
@@ -82,7 +83,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
-        var (min, max, hovered) = MenuRow(label, icon, null, false, enabled, out _);
+        var (min, max, hovered) = MenuRow(label, icon, null, false, enabled, out _, Px(Style.SpaceUnit * 6f));
         var c = new Vector2(max.X - Px(Style.SpaceUnit * 4f), (min.Y + max.Y) * 0.5f);
         var w = Px(3.5f);
         var ink = !enabled ? Style.TextFaint : hovered ? Style.AccentText : Style.TextMuted;
@@ -101,6 +102,7 @@ public sealed partial class ArFrame
         var elsewhere = ImGui.IsWindowHovered() && !hovered;
         if (elsewhere && ImGui.BeginPopup(label))
         {
+            ScaleText();
             ImGui.CloseCurrentPopup();
             ImGui.EndPopup();
             return false;
@@ -134,9 +136,19 @@ public sealed partial class ArFrame
                 x += lineHeight + Px(Style.SpaceUnit * 2f);
             }
 
-            Span<char> upper = stackalloc char[Math.Min(title.Length, MaxStackText)];
-            title.AsSpan(0, upper.Length).ToUpperInvariant(upper);
-            drawList.AddText(new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), Style.TextMuted, upper);
+            // One line: the first line of the title, cut with "..." where the menu is narrower.
+            var first = title.AsSpan();
+            var newline = first.IndexOfAny('\r', '\n');
+            if (newline >= 0)
+            {
+                first = first[..newline];
+            }
+
+            Span<char> upper = stackalloc char[Math.Min(first.Length, MaxStackText)];
+            first[..upper.Length].ToUpperInvariant(upper);
+            Span<char> cut = stackalloc char[MaxStackText];
+            Ellipsize(upper, MathF.Max(Px(20f), min.X + width - Px(Style.SpaceUnit * 3f) - x), cut, out var shown);
+            SafeText.Draw(drawList, new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), Style.TextMuted, shown);
         }
 
         MenuSeparator();
@@ -166,7 +178,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
-        var (min, max, hovered) = MenuRow(label, icon, null, false, enabled, out var clicked);
+        var (min, max, hovered) = MenuRow(label, icon, null, false, enabled, out var clicked, (ImGui.GetTextLineHeight() * 0.8f) + Px(Style.SpaceUnit * 4f));
         var box = ImGui.GetTextLineHeight() * 0.8f;
         var boxMin = new Vector2(max.X - Px(Style.SpaceUnit * 3f) - box, ((min.Y + max.Y) * 0.5f) - (box * 0.5f));
         var drawList = ImGui.GetWindowDrawList();
@@ -210,12 +222,22 @@ public sealed partial class ArFrame
     /// One row of a menu: hover fill with the accent bar on the left like the navigation rail, the
     /// icon, the text and an optional shortcut on the right; the hand cursor where it can be chosen.
     /// </summary>
-    private (Vector2 Min, Vector2 Max, bool Hovered) MenuRow(string label, FontAwesomeIcon? icon, string? shortcut, bool danger, bool enabled, out bool clicked)
+    private (Vector2 Min, Vector2 Max, bool Hovered) MenuRow(string label, FontAwesomeIcon? icon, string? shortcut, bool danger, bool enabled, out bool clicked, float trailing = 0f)
     {
         var text = Label.Visible(label);
         var lineHeight = ImGui.GetTextLineHeight();
         var height = lineHeight + Px(Style.SpaceUnit * 3f);
-        var width = MathF.Max(Px(220f), AvailableWidth());
+
+        // As wide as the menu, and the menu as wide as its longest entry: icon, text, a shortcut,
+        // a check box or a submenu arrow, never cut.
+        var natural = Px(Style.SpaceUnit * 6f) + lineHeight + Px(Style.SpaceUnit * 3f) + SafeText.Size(text).X + trailing;
+        if (shortcut is not null)
+        {
+            using var small = Font(FontRole.Small);
+            natural += SafeText.Size(shortcut).X + Px(Style.SpaceUnit * 4f);
+        }
+
+        var width = MathF.Max(MathF.Max(Px(220f), AvailableWidth()), natural);
         var min = ImGui.GetCursorScreenPos();
         var max = min + new Vector2(width, height);
         if (!enabled)
@@ -245,12 +267,12 @@ public sealed partial class ArFrame
         }
 
         x += lineHeight + Px(Style.SpaceUnit * 3f);
-        drawList.AddText(new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), ink, text);
+        SafeText.Draw(drawList, new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), ink, text);
         if (shortcut is not null)
         {
             using var font = Font(FontRole.Small);
-            var size = ImGui.CalcTextSize(shortcut);
-            drawList.AddText(new Vector2(max.X - size.X - Px(Style.SpaceUnit * 3f), min.Y + ((height - size.Y) * 0.5f)), Style.TextMuted, shortcut);
+            var size = SafeText.Size(shortcut);
+            SafeText.Draw(drawList, new Vector2(max.X - size.X - Px(Style.SpaceUnit * 3f), min.Y + ((height - size.Y) * 0.5f)), Style.TextMuted, shortcut);
         }
 
         return (min, max, hovered);

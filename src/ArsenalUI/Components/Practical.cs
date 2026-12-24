@@ -44,7 +44,7 @@ public enum GameBlock
     InDuty,
 }
 
-/// <summary>A kind of data an online plugin may share, for <see cref="ArFrame.ConsentPanel"/>.</summary>
+/// <summary>A kind of data an online plugin may share, for <see cref="ArFrame.ConsentPanel(string, IReadOnlyList{ConsentItem})"/>.</summary>
 public sealed class ConsentItem
 {
     /// <summary>A kind of data with a title and what it is for.</summary>
@@ -75,7 +75,6 @@ public sealed partial class ArFrame
 {
     private readonly Dictionary<string, bool> pendingSaves = new(StringComparer.Ordinal);
     private readonly Dictionary<uint, bool> consentPreviews = [];
-    private int tableCellIds;
 
     /// <summary>
     /// For saving settings: true once, when something changed and the player has let go of every
@@ -116,7 +115,8 @@ public sealed partial class ArFrame
         }
 
         written += FormatRelative(RelativeTime.Between(moment, DateTimeOffset.Now), text[written..]);
-        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), text[..written]);
+        var at = LineBox(SafeText.Size(text[..written]));
+        SafeText.Draw(ImGui.GetWindowDrawList(), at, Style.TextMuted, text[..written]);
         if (ImGui.IsItemHovered())
         {
             ShowTooltip(moment.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
@@ -143,7 +143,7 @@ public sealed partial class ArFrame
             if (showReason)
             {
                 using var font = Font(FontRole.Small);
-                ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.Wait.Text), blockedReason);
+                SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.Wait.Text), blockedReason);
             }
         }
 
@@ -197,7 +197,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var lineHeight = ImGui.GetTextLineHeight();
         var icon = lineHeight + Px(6f);
-        var width = MathF.Max(Px(180f), ImGui.CalcTextSize(label).X + icon + Px(Style.SpaceUnit * 8f));
+        var width = MathF.Max(Px(180f), SafeText.Size(label).X + icon + Px(Style.SpaceUnit * 8f));
         var size = new Vector2(width, icon + Px(4f));
         var min = ImGui.GetCursorScreenPos();
         var clicked = Clickable(label, size);
@@ -205,7 +205,7 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (hovered || selected)
         {
-            painter.Fill(drawList, min, min + size, Style.Shape, CornersFor(Style.BadgeCorner), 0f, selected ? Style.AccentSoft : Style.Card);
+            painter.Fill(drawList, min, min + size, Style.Shape, CornersFor(Style.BadgeCorner), 0f, selected ? Style.AccentSoft : RowHover);
         }
 
         if (selected)
@@ -214,7 +214,7 @@ public sealed partial class ArFrame
         }
 
         DrawGameIcon(drawList, gameIcon, min + new Vector2(Px(4f), Px(2f)), icon, null);
-        drawList.AddText(min + new Vector2(icon + Px(Style.SpaceUnit * 3f), (size.Y - lineHeight) * 0.5f), selected ? Style.AccentText : Style.Text, label);
+        SafeText.Draw(drawList, min + new Vector2(icon + Px(Style.SpaceUnit * 3f), (size.Y - lineHeight) * 0.5f), selected ? Style.AccentText : Style.Text, label);
         if (clicked)
         {
             ImGui.CloseCurrentPopup();
@@ -243,7 +243,7 @@ public sealed partial class ArFrame
             var differs = items.Count != defaults.Count || items.Where((item, i) => !EqualityComparer<T>.Default.Equals(item, defaults[i])).Any();
             using (Font(FontRole.Small))
             {
-                ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.HouseText), title);
+                SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.HouseText), title);
             }
 
             if (differs)
@@ -302,15 +302,33 @@ public sealed partial class ArFrame
     /// <summary>
     /// What an online plugin may share, each kind with a switch, what it is for, and on request an
     /// example of what is sent; required kinds are marked and cannot be switched off. A line on top
-    /// counts what is shared.
+    /// counts what is shared. Each description stands behind a "?" after its name, as on settings rows.
     /// </summary>
     /// <returns>True on the frame a choice changed.</returns>
-    public bool ConsentPanel(string id, IReadOnlyList<ConsentItem> items)
+    public bool ConsentPanel(string id, IReadOnlyList<ConsentItem> items) => ConsentPanel(id, items, descriptionsAsHelp: true);
+
+    /// <summary>
+    /// <see cref="ConsentPanel(string, IReadOnlyList{ConsentItem})"/>, with the choice where the
+    /// descriptions stand: behind a "?" after each name, or as a line under it.
+    /// </summary>
+    /// <param name="id">An identifier unique within the window.</param>
+    /// <param name="items">The kinds of data.</param>
+    /// <param name="descriptionsAsHelp">True for the "?", false for a line under the name.</param>
+    /// <returns>True on the frame a choice changed.</returns>
+    public bool ConsentPanel(string id, IReadOnlyList<ConsentItem> items, bool descriptionsAsHelp)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(items);
         ThrowIfClosed();
-        var shared = items.Count(i => i.Enabled || i.Required);
+        var shared = 0;
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (items[i].Enabled || items[i].Required)
+            {
+                shared++;
+            }
+        }
+
         Span<char> text = stackalloc char[64];
         shared.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
         text[written++] = ' ';
@@ -323,7 +341,7 @@ public sealed partial class ArFrame
         var tail = host.Texts.ConsentShared.AsSpan(0, Math.Min(host.Texts.ConsentShared.Length, text.Length - written));
         tail.CopyTo(text[written..]);
         written += tail.Length;
-        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextSecondary), text[..written]);
+        SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextSecondary), text[..written]);
 
         var changed = false;
         ImGui.PushID(id);
@@ -331,7 +349,7 @@ public sealed partial class ArFrame
         {
             var item = items[i];
             ImGui.PushID(i);
-            using (SettingRow(item.Title, item.Description))
+            using (descriptionsAsHelp ? SettingRow(item.Title, null, item.Description) : SettingRow(item.Title, item.Description))
             {
                 if (item.Required)
                 {
@@ -363,10 +381,10 @@ public sealed partial class ArFrame
                 using var font = Font(FontRole.Numeric);
                 var min = ImGui.GetCursorScreenPos();
                 var width = AvailableWidth();
-                var size = ImGui.CalcTextSize(preview, false, width - Px(Style.SpaceUnit * 6f));
+                var size = WrappedSize(preview, width - Px(Style.SpaceUnit * 6f));
                 var box = new Vector2(width, size.Y + Px(Style.SpaceUnit * 4f));
                 painter.Surface(ImGui.GetWindowDrawList(), min, min + box, Style.Shape, CornersFor(Style.FieldCorner), Style.Field, Style.Edge, Px(1f));
-                ImGui.GetWindowDrawList().AddText(ImGui.GetFont(), ImGui.GetFontSize(), min + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit * 2f)), Style.TextSecondary, preview, width - Px(Style.SpaceUnit * 6f));
+                DrawWrapped(ImGui.GetWindowDrawList(), min + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit * 2f)), Style.TextSecondary, preview, width - Px(Style.SpaceUnit * 6f));
                 ImGui.Dummy(box);
             }
 
@@ -388,8 +406,9 @@ public sealed partial class ArFrame
         var at = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y - side) * 0.5f));
         var after = ImGui.GetCursorScreenPos();
         ImGui.SetCursorScreenPos(at);
-        ImGui.PushID(++tableCellIds);
+        ImGui.PushID(TableCellId());
         var clicked = Clickable("##cell-icon", new Vector2(side));
+        TableNatural(side);
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         var drawList = ImGui.GetWindowDrawList();
@@ -424,16 +443,30 @@ public sealed partial class ArFrame
 
         var after = ImGui.GetCursorScreenPos();
         var lineHeight = ImGui.GetTextLineHeight();
-        var size = new Vector2(ImGui.CalcTextSize(label).X + Px(Style.SpaceUnit * 4f), lineHeight + Px(Style.SpaceUnit * 1.5f));
+
+        TableNatural(SafeText.Size(Label.Visible(label)).X + Px(Style.SpaceUnit * 4f));
+
+        // A label wider than the cell is cut with "..." and shown in full on hover.
+        Span<char> buffer = stackalloc char[MaxStackText];
+        var room = cellMax.X - cellMin.X - (tableCellPad * 2f) - Px(Style.SpaceUnit * 4f);
+        var cut = Ellipsize(Label.Visible(label), MathF.Max(Px(8f), room), buffer, out var shown);
+        var size = new Vector2(SafeText.Size(shown).X + Px(Style.SpaceUnit * 4f), lineHeight + Px(Style.SpaceUnit * 1.5f));
         var at = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y - size.Y) * 0.5f));
+        ImGui.PushClipRect(cellMin, cellMax, true);
         ImGui.SetCursorScreenPos(at);
-        ImGui.PushID(++tableCellIds);
+        ImGui.PushID(TableCellId());
         var clicked = Clickable(label, size);
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         var drawList = ImGui.GetWindowDrawList();
+        if (cut && hovered)
+        {
+            ShowTooltip(Label.Visible(label));
+        }
+
         painter.Surface(drawList, at, at + size, Style.Shape, CornersFor(Style.ButtonCorner * 0.7f), hovered ? Style.AccentHover : Style.AccentSoft, Style.AccentLine, Px(1f));
-        drawList.AddText(at + new Vector2(Px(Style.SpaceUnit * 2f), (size.Y - lineHeight) * 0.5f), hovered ? Style.Accent.Text : Style.AccentText, Label.Visible(label));
+        SafeText.Draw(drawList, at + new Vector2(Px(Style.SpaceUnit * 2f), (size.Y - lineHeight) * 0.5f), hovered ? Style.Accent.Text : Style.AccentText, shown);
+        ImGui.PopClipRect();
         ImGui.SetCursorScreenPos(after);
         return clicked;
     }
@@ -449,8 +482,9 @@ public sealed partial class ArFrame
         var side = ImGui.GetTextLineHeight();
         var at = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y - side) * 0.5f));
         ImGui.SetCursorScreenPos(at);
-        ImGui.PushID(++tableCellIds);
+        ImGui.PushID(TableCellId());
         var clicked = Clickable("##cell-check", new Vector2(side));
+        TableNatural(side);
         var hovered = ImGui.IsItemHovered();
         ImGui.PopID();
         if (clicked)
@@ -492,8 +526,8 @@ public sealed partial class ArFrame
         if (label is not null)
         {
             using var font = Font(FontRole.Numeric);
-            labelWidth = ImGui.CalcTextSize(label).X + Px(Style.SpaceUnit * 2f);
-            drawList.AddText(new Vector2(cellMax.X - tableCellPad - labelWidth + Px(Style.SpaceUnit * 2f), cellMin.Y + ((cellMax.Y - cellMin.Y - ImGui.GetTextLineHeight()) * 0.5f)), tableRowDimmed ? Style.TextFaint : Style.TextSecondary, label);
+            labelWidth = SafeText.Size(label).X + Px(Style.SpaceUnit * 2f);
+            SafeText.Draw(drawList, new Vector2(cellMax.X - tableCellPad - labelWidth + Px(Style.SpaceUnit * 2f), cellMin.Y + ((cellMax.Y - cellMin.Y - ImGui.GetTextLineHeight()) * 0.5f)), tableRowDimmed ? Style.TextFaint : Style.TextSecondary, label);
         }
 
         var barMin = new Vector2(cellMin.X + tableCellPad, cellMin.Y + ((cellMax.Y - cellMin.Y) * 0.5f) - Px(2f));
@@ -514,17 +548,45 @@ public sealed partial class ArFrame
             return default;
         }
 
+        // Centred in the row by the height the content had last frame, like the text cells beside it.
         var after = ImGui.GetCursorScreenPos();
-        ImGui.SetCursorScreenPos(new Vector2(cellMin.X + tableCellPad, cellMin.Y + Px(2f)));
-        ImGui.PushID(++tableCellIds);
+        ImGui.PushID(TableCellId());
+        var key = ImGui.GetID("##content");
+        var height = cellContentHeights.GetValueOrDefault(key, cellMax.Y - cellMin.Y - Px(4f));
+        var top = cellMin.Y + MathF.Max(Px(2f), MathF.Round((cellMax.Y - cellMin.Y - height) * 0.5f));
+        ImGui.SetCursorScreenPos(new Vector2(cellMin.X + tableCellPad, top));
         ImGui.PushItemWidth(cellMax.X - cellMin.X - (tableCellPad * 2f));
+
+        // Kept inside the cell: clipped to it, and its right edge the cell's, so buttons in it wrap
+        // onto another line of the cell (the row grows) rather than running past it.
+        ImGui.PushClipRect(cellMin, cellMax, true);
+        tableContentLeft = cellMin.X + tableCellPad;
+        tableContentRight = cellMax.X - tableCellPad;
+        tableContentWindow = WindowId();
+        tableContentTop = top;
+        cellNeed = 0f;
+        cellMeasured = false;
         ImGui.BeginGroup();
-        return new TableCellScope(this, after);
+        return new TableCellScope(this, after, key, Drawing.ScopeMark.Here());
     }
 
-    internal static void EndTableContent(Vector2 after)
+    // The height of each content cell last frame, to centre it in its row.
+    private readonly Dictionary<uint, float> cellContentHeights = [];
+
+    internal void EndTableContent(Vector2 after, uint key, Drawing.ScopeMark mark)
     {
+        if (!mark.Return())
+        {
+            tableContentRight = -1f;
+            return;
+        }
+
         ImGui.EndGroup();
+        cellContentHeights[key] = ImGui.GetItemRectSize().Y;
+        tableRowContent = MathF.Max(tableRowContent, ImGui.GetItemRectSize().Y + Px(6f));
+        tableContentRight = -1f;
+        ImGui.PopClipRect();
+        TableNatural(MathF.Max(ImGui.GetItemRectSize().X, cellNeed));
         ImGui.PopItemWidth();
         ImGui.PopID();
         ImGui.SetCursorScreenPos(after);

@@ -28,8 +28,12 @@ player close it, offer a way to open it again, for example a title bar button.
   hidden while the window is folded, where `DrawCompactStatus` takes over.
 - The navigation rail folds to icons with the button at its foot; labels become tooltips.
   `NavFolded` is part of `WindowState`.
-- Fill `Commands` with `PaletteCommand`s for a command palette: Ctrl+K or the search button in the
-  title bar opens it, the fuzzy search ranks the commands, Enter runs the first. A command's
+- A page that throws while it is drawn shows an error page in the content area instead of
+  Dalamud's error panel over the whole window: set `ReportProblem` to connect "Report a problem"
+  to the plugin's report window, and handle `PageFailed` to log the error once.
+- `ShowTitleText = false` leaves only the window's mark in the title bar.
+- Fill `Commands` with `PaletteCommand`s for a command palette: the search button in the title bar
+  opens it (no key: in the game Ctrl+K opens the game's own command window), the fuzzy search ranks the commands, Enter runs the first. A command's
   `Shortcut` runs it directly while the window has focus.
 
 ## Folding
@@ -114,3 +118,7 @@ launcher by default.
   command's shortcut at its right.
 - The content keeps its scrollbars inside the frame, clear of the bevel and the resize corner, and
   shows a horizontal one when it is wider than the window.
+- `window.Page = -1` shows a page without a rail entry, for example a log reached from the title
+  bar: no entry is lit and the rail stays where it is scrolled; `DrawContent` draws that page.
+- `new NavItem("Report a problem", icon) { Action = OpenReport }` is an entry that acts instead of
+  choosing a page; the page stays as it is.

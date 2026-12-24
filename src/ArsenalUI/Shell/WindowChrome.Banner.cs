@@ -63,7 +63,7 @@ public sealed partial class ArFrame
 
         if (banner.ActionLabel is { } label && banner.Action is { } action)
         {
-            var size = ImGui.CalcTextSize(label);
+            var size = SafeText.Size(label);
             var actionMin = new Vector2(textRight - size.X - Px(Style.SpaceUnit * 4f), min.Y);
             ImGui.SetCursorScreenPos(actionMin);
             if (Clickable("##banner-action", new Vector2(textRight - actionMin.X, height)))
@@ -72,7 +72,7 @@ public sealed partial class ArFrame
             }
 
             var actionHovered = ImGui.IsItemHovered();
-            drawList.AddText(new Vector2(actionMin.X + Px(Style.SpaceUnit * 2f), textY), ink, label);
+            SafeText.Draw(drawList, new Vector2(actionMin.X + Px(Style.SpaceUnit * 2f), textY), ink, label);
             if (actionHovered)
             {
                 drawList.AddLine(new Vector2(actionMin.X + Px(Style.SpaceUnit * 2f), textY + lineHeight), new Vector2(actionMin.X + Px(Style.SpaceUnit * 2f) + size.X, textY + lineHeight), ink, Px(1f));
@@ -82,7 +82,7 @@ public sealed partial class ArFrame
         }
 
         drawList.PushClipRect(min, new Vector2(textRight, max.Y), true);
-        drawList.AddText(new Vector2(iconMin.X + icon + Px(Style.SpaceUnit * 3f), textY), Style.Text, banner.Text);
+        SafeText.Draw(drawList, new Vector2(iconMin.X + icon + Px(Style.SpaceUnit * 3f), textY), Style.Text, banner.Text);
         drawList.PopClipRect();
         return max.Y + Px(1f);
     }

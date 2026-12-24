@@ -48,7 +48,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var gap = Px(Style.SpaceUnit * 2f);
         var pad = Px(Style.ButtonPaddingX) * 2f;
-        var total = ImGui.CalcTextSize(Label.Visible(primary)).X + ImGui.CalcTextSize(Label.Visible(secondary)).X + (pad * 2f) + gap;
+        var total = SafeText.Size(Label.Visible(primary)).X + SafeText.Size(Label.Visible(secondary)).X + (pad * 2f) + gap;
         var start = ImGui.GetCursorScreenPos();
         var left = MathF.Max(start.X, RightEdge() - total);
         ImGui.SetCursorScreenPos(new Vector2(left, start.Y));
@@ -83,9 +83,15 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
+        // A "?" right after a heading that stays, stays with it.
+        if (!AfterHeading() && LeftOutBySearch())
+        {
+            return;
+        }
 
         var lineHeight = ImGui.GetTextLineHeight();
         var size = lineHeight * 0.95f;
+        CentreOnLine(lineHeight);
         var min = ImGui.GetCursorScreenPos() + new Vector2(0f, (lineHeight - size) * 0.5f);
         ImGui.Dummy(new Vector2(size, lineHeight));
         var hovered = ImGui.IsItemHovered();
@@ -95,8 +101,8 @@ public sealed partial class ArFrame
         drawList.AddCircle(center, size * 0.45f, hovered ? Style.AccentText : Style.TextMuted, 24, Px(Style.LineWidth) * 1.2f);
         using (Font(FontRole.Small))
         {
-            var mark = ImGui.CalcTextSize("?");
-            drawList.AddText(center - (mark * 0.5f), hovered ? Style.AccentText : Style.TextMuted, "?");
+            var mark = SafeText.Size("?");
+            SafeText.Draw(drawList, center - (mark * 0.5f), hovered ? Style.AccentText : Style.TextMuted, "?");
         }
 
         if (hovered)
@@ -188,12 +194,13 @@ public sealed partial class ArFrame
         {
             ImGui.SetNextWindowFocus();
         }
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 6f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 6f));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
         ImGui.PushStyleColor(ImGuiCol.WindowBg, 0u);
         const ImGuiWindowFlags flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoMove;
         if (ImGui.Begin(name, flags))
         {
+            ScaleText();
             // Its frame in the theme's shape, edged in the danger colour for a destructive question.
             var pos = ImGui.GetWindowPos();
             var size = ImGui.GetWindowSize();
@@ -202,7 +209,7 @@ public sealed partial class ArFrame
             ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 2f)));
             ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + Px(360f));
             ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
-            ImGui.TextUnformatted(text);
+            SafeText.Unformatted(text);
             ImGui.PopStyleColor();
             ImGui.PopTextWrapPos();
             ImGui.Dummy(new Vector2(Px(360f), Px(Style.SpaceUnit * 5f)));
@@ -251,6 +258,7 @@ public sealed partial class ArFrame
             | (opening ? ImGuiWindowFlags.None : ImGuiWindowFlags.NoBringToFrontOnFocus);
         if (ImGui.Begin(veilName, flags))
         {
+            ScaleText();
             painter.Fill(ImGui.GetWindowDrawList(), min, max, Style.Shape, WindowCorners(), 0f, 0x8C000000u);
             // Takes the clicks meant for the window under it; a click here does nothing.
             ImGui.InvisibleButton("##veil", Vector2.Max(max - min, Vector2.One));
@@ -266,7 +274,7 @@ public sealed partial class ArFrame
     {
         BeginThemedTooltip(360f);
         ImGui.PushStyleColor(ImGuiCol.Text, Style.Text);
-        ImGui.TextUnformatted(text);
+        SafeText.Unformatted(text);
         ImGui.PopStyleColor();
         EndThemedTooltip();
     }
@@ -275,32 +283,49 @@ public sealed partial class ArFrame
     {
         BeginThemedTooltip(360f);
         ImGui.PushStyleColor(ImGuiCol.Text, Style.Text);
-        ImGui.TextUnformatted(text);
+        SafeText.Unformatted(text);
         ImGui.PopStyleColor();
         EndThemedTooltip();
     }
 
     /// <summary>
     /// Opens a tooltip in the theme's look: its own frame in the theme's shape and popup colour, the
-    /// theme's padding, text wrapped at <paramref name="maxWidth"/>. Cards open under it do not limit
-    /// its width. Close with <see cref="EndThemedTooltip"/>.
+    /// theme's padding, text wrapped at <paramref name="maxWidth"/>. The card, table cell or setting row it
+    /// was opened from does not limit its width. Close with <see cref="EndThemedTooltip"/>.
     /// </summary>
     private void BeginThemedTooltip(float maxWidth)
     {
         ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
         ImGui.PushStyleColor(ImGuiCol.Border, 0u);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3.5f), Px(Style.SpaceUnit * 2.5f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 3.5f, Style.SpaceUnit * 2.5f));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
         ImGui.BeginTooltip();
+        ScaleText();
 
         // The frame is drawn first, at the size ImGui fitted last frame; a tooltip is hidden on its
         // first frame while ImGui measures it, so the frame never shows at a wrong size.
-        var pos = ImGui.GetWindowPos();
-        var size = ImGui.GetWindowSize();
-        FloatingFrame(ImGui.GetWindowDrawList(), pos, pos + size);
+        // A second tooltip begun in the same frame goes into the same ImGui window, under the first
+        // one's text: the frame is drawn once, so it never covers that text, and a gap parts the two.
+        var frame = ImGui.GetFrameCount();
+        if (themedTooltipFrame == frame && tooltipDepth == 0)
+        {
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 2f)));
+        }
+        else
+        {
+            var pos = ImGui.GetWindowPos();
+            var size = ImGui.GetWindowSize();
+            FloatingFrame(ImGui.GetWindowDrawList(), pos, pos + size);
+        }
+
+        themedTooltipFrame = frame;
 
         tooltipFloors[tooltipDepth++ & 7] = cardFloor;
         cardFloor = cardDepth;
+
+        // Every text in it wraps at the same place, ImGui's and the library's, from the first frame on:
+        // the tooltip's own size follows its content and would make it narrower every frame.
+        OpenRoom(ImGui.GetCursorScreenPos().X, ImGui.GetWindowPos().X + Px(maxWidth));
         ImGui.PushTextWrapPos(Px(maxWidth));
         ImGui.PushItemWidth(Px(maxWidth));
     }
@@ -310,6 +335,7 @@ public sealed partial class ArFrame
     {
         ImGui.PopItemWidth();
         ImGui.PopTextWrapPos();
+        CloseRoom();
         cardFloor = tooltipFloors[--tooltipDepth & 7];
         ImGui.EndTooltip();
         ImGui.PopStyleVar(2);
@@ -318,4 +344,5 @@ public sealed partial class ArFrame
 
     private readonly int[] tooltipFloors = new int[8];
     private int tooltipDepth;
+    private int themedTooltipFrame = -1;
 }

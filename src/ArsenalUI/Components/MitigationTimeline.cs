@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using ArsenalUI.Core.Colors;
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -22,8 +23,19 @@ public readonly struct MitTimelineOptions
     /// <summary>The phases of the fight, in time order, each drawn as a band with its name; null for none.</summary>
     public IReadOnlyList<MitPhase>? Phases { get; init; }
 
-    /// <summary>The height of a vertical timeline's scrolling area in unscaled pixels.</summary>
+    /// <summary>
+    /// The height of a vertical timeline's scrolling area in unscaled pixels; 0 to fill the room
+    /// left in the window or card down to its bottom, never below 200 pixels.
+    /// </summary>
     public float Height { get; init; } = 420f;
+
+    /// <summary>
+    /// Whether the times of mechanics and actions count from the start of their phase
+    /// (<see cref="MitMechanic.Phase"/>, <see cref="MitAction.Phase"/>), as a server that times each
+    /// phase on its own sends them. The phases then stand one after the other on one timeline, and
+    /// its times read from each phase's start. Keep the lists between frames: they are converted once.
+    /// </summary>
+    public bool PhaseTimes { get; init; }
 }
 
 public sealed partial class ArFrame
@@ -32,6 +44,11 @@ public sealed partial class ArFrame
 
     // The label row of each mechanic, grown to the longest list drawn, never shrunk (UI-05).
     private int[] mitRows = new int[32];
+
+    // What the pointer is over in the timeline drawn now, shown as one tooltip at its end.
+    private MitMechanic? mitTipMechanic;
+    private MitAction? mitTipAction;
+    private bool mitTipEarly;
 
     /// <summary>
     /// A mitigation plan over time, horizontal, five pixels per second; see the overload with
@@ -59,6 +76,17 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(mechanics);
         ArgumentNullException.ThrowIfNull(lanes);
         ThrowIfClosed();
+        mitPhaseCount = 0;
+        if (options.PhaseTimes && options.Phases is { Count: > 0 } relative)
+        {
+            var converted = ToPullTimes(mechanics, lanes, relative);
+            mechanics = converted.Mechanics;
+            lanes = converted.Lanes;
+            options = options with { Phases = converted.Phases };
+            duration = MathF.Max(duration, converted.End);
+            mitPhaseCount = converted.Phases.Length;
+            mitPhaseStarts = converted.Starts;
+        }
 
         // Times before the pull move the start left, to the next ten seconds below the earliest.
         var start = 0f;
@@ -129,7 +157,7 @@ public sealed partial class ArFrame
                 var at = (mechanics[m].Time - start) * scale;
                 var row = PickLabelRow(rowEnds, at, gap);
                 mitRows[m] = row;
-                rowEnds[row] = MathF.Max(rowEnds[row], at + Px(3f) + ImGui.CalcTextSize(mechanics[m].Name).X);
+                rowEnds[row] = MathF.Max(rowEnds[row], at + Px(3f) + SafeText.Size(mechanics[m].Name).X);
                 rows = Math.Max(rows, row + 1);
             }
         }
@@ -158,7 +186,7 @@ public sealed partial class ArFrame
             }
 
             Ellipsize(lanes[l].Label, min.X + labelWidth - Px(6f) - x, name, out var shown);
-            drawList.AddText(new Vector2(x, top + ((laneHeight - lineHeight) * 0.5f)), Style.Text, shown);
+            SafeText.Draw(drawList, new Vector2(x, top + ((laneHeight - lineHeight) * 0.5f)), Style.Text, shown);
         }
 
         ImGui.SetCursorScreenPos(new Vector2(min.X + labelWidth, min.Y));
@@ -167,13 +195,17 @@ public sealed partial class ArFrame
         {
             var origin = ImGui.GetCursorScreenPos();
             var span = (end - start) * scale;
-            var right = origin.X + Px(6f) + span;
-            ImGui.Dummy(new Vector2(span + Px(24f), height - scrollbar - Px(4f)));
+
+            // Room for half an icon before the start and after the end, so an action there is whole.
+            var iconSide = lineHeight + Px(2f);
+            var lead = (iconSide * 0.5f) + Px(3f);
+            var right = origin.X + lead + span;
+            ImGui.Dummy(new Vector2(lead + span + MathF.Max(lead, Px(18f)), height - scrollbar - Px(4f)));
             var list = ImGui.GetWindowDrawList();
             var mouse = ImGui.GetIO().MousePos;
             var hovered = ImGui.IsWindowHovered();
             var bottom = origin.Y + header + (lanes.Count * laneHeight);
-            float X(float seconds) => origin.X + Px(6f) + ((seconds - start) * scale);
+            float X(float seconds) => origin.X + lead + ((seconds - start) * scale);
 
             if (options.Phases is { } phases)
             {
@@ -189,15 +221,19 @@ public sealed partial class ArFrame
             using (Font(FontRole.Small))
             {
                 // The time scale, every ten seconds, labelled every thirty, in its own row under the names.
-                for (var s = start; s <= end; s += 10f)
+                Span<float> ticks = stackalloc float[MitMaxTicks];
+                Span<bool> majors = stackalloc bool[MitMaxTicks];
+                var tickCount = MitTicks(start, end, ticks, majors);
+                for (var t = 0; t < tickCount; t++)
                 {
+                    var s = ticks[t];
                     var x = X(s);
-                    var major = ((int)s % 30) == 0;
+                    var major = majors[t];
                     list.AddLine(new Vector2(x, origin.Y + header - Px(4f)), new Vector2(x, bottom), major ? Style.Rule : PackedColor.Fade(Style.Rule, 0.4f), 1f);
                     if (major)
                     {
-                        var w = FormatSignedTime(s, time);
-                        list.AddText(new Vector2(x + Px(2f), origin.Y + timeTop), Style.TextMuted, time[..w]);
+                        var w = FormatSignedTime(LocalTime(s), time);
+                        SafeText.Draw(list, new Vector2(x + Px(2f), origin.Y + timeTop), Style.TextMuted, time[..w]);
                     }
                 }
 
@@ -223,11 +259,11 @@ public sealed partial class ArFrame
 
                     var cut = Ellipsize(mechanic.Name, MathF.Max(Px(12f), room), label, out var shown);
                     var at = new Vector2(x + Px(3f), labelY);
-                    list.AddText(at, ink, shown);
-                    var size = ImGui.CalcTextSize(shown);
+                    SafeText.Draw(list, at, ink, shown);
+                    var size = SafeText.Size(shown);
                     if (hovered && (cut || mechanic.Name.Length > 0) && mouse.X >= at.X - Px(3f) && mouse.X < at.X + size.X && mouse.Y >= at.Y && mouse.Y < at.Y + size.Y)
                     {
-                        MechanicTooltip(mechanic, time);
+                        mitTipMechanic = mechanic;
                     }
                 }
             }
@@ -245,10 +281,11 @@ public sealed partial class ArFrame
                     var barY = top + laneHeight - Px(7f);
                     list.AddRectFilled(new Vector2(x, barY), new Vector2(X(action.Time + action.Cooldown), barY + Px(3f)), PackedColor.Fade(Style.TextFaint, 0.3f), Px(1.5f));
                     list.AddRectFilled(new Vector2(x, barY), new Vector2(X(action.Time + action.Duration), barY + Px(3f)), tooEarly ? Style.Danger.Fill : Style.House.Fill, Px(1.5f));
-                    var iconSide = lineHeight + Px(2f);
                     ActionIcon(list, action, tooEarly, new Vector2(x - (iconSide * 0.5f), top + Px(2f)), iconSide, hovered, mouse, time);
                 }
             }
+
+            MitTooltip(time);
         }
 
         ImGui.EndChild();
@@ -289,12 +326,12 @@ public sealed partial class ArFrame
         float timeColumn;
         using (Font(FontRole.Small))
         {
-            timeColumn = ImGui.CalcTextSize("-00:00").X;
+            timeColumn = SafeText.Size("-00:00").X;
             if (options.Phases is { } named)
             {
                 for (var p = 0; p < named.Count; p++)
                 {
-                    timeColumn = MathF.Max(timeColumn, MathF.Min(ImGui.CalcTextSize(named[p].Name).X, Px(110f)));
+                    timeColumn = MathF.Max(timeColumn, MathF.Min(SafeText.Size(named[p].Name).X, Px(110f)));
                 }
             }
 
@@ -320,23 +357,29 @@ public sealed partial class ArFrame
             }
 
             Ellipsize(lanes[l].Label, left + laneWidth - Px(4f) - x, name, out var shown);
-            drawList.AddText(new Vector2(x, min.Y + Px(Style.SpaceUnit)), Style.Text, shown);
+            SafeText.Draw(drawList, new Vector2(x, min.Y + Px(Style.SpaceUnit)), Style.Text, shown);
         }
 
         drawList.AddLine(new Vector2(min.X, min.Y + headerHeight - Px(1f)), new Vector2(min.X + width, min.Y + headerHeight - Px(1f)), Style.Rule, 1f);
         ImGui.SetCursorScreenPos(min + new Vector2(0f, headerHeight));
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
-        if (ImGui.BeginChild("##timeline-down", new Vector2(width, Px(options.Height)), false, ImGuiWindowFlags.None))
+        var downHeight = options.Height > 0f ? Px(options.Height) : MathF.Max(Px(200f), ImGui.GetContentRegionAvail().Y);
+        if (ImGui.BeginChild("##timeline-down", new Vector2(width, downHeight), false, ImGuiWindowFlags.None))
         {
             var origin = ImGui.GetCursorScreenPos();
             var span = (end - start) * scale;
-            var bottom = origin.Y + Px(6f) + span;
-            ImGui.Dummy(new Vector2(1f, span + Px(24f)));
+
+            // Room for half an icon, and for a name above its line, before the start; half an icon after the end.
+            var iconSide = lineHeight + Px(2f);
+            var half = (iconSide * 0.5f) + Px(3f);
+            var lead = MathF.Max(half, smallHeight + Px(3f));
+            var bottom = origin.Y + lead + span;
+            ImGui.Dummy(new Vector2(1f, lead + span + MathF.Max(half, Px(18f))));
             var list = ImGui.GetWindowDrawList();
             var mouse = ImGui.GetIO().MousePos;
             var hovered = ImGui.IsWindowHovered();
             var right = origin.X + lanesLeft + (lanes.Count * laneWidth);
-            float Y(float seconds) => origin.Y + Px(6f) + ((seconds - start) * scale);
+            float Y(float seconds) => origin.Y + lead + ((seconds - start) * scale);
 
             if (options.Phases is { } phases)
             {
@@ -349,22 +392,26 @@ public sealed partial class ArFrame
                     PhaseBand(list, phases[p].Name, p, new Vector2(origin.X + timeColumn, from), new Vector2(right, to), vertical: true);
                     using var small = Font(FontRole.Small);
                     Ellipsize(phases[p].Name, timeColumn - Px(Style.SpaceUnit * 2f), label, out var phaseName);
-                    list.AddText(new Vector2(origin.X, from + (smallHeight * 0.6f)), Style.HouseText, phaseName);
+                    PhaseLabel(list, new Vector2(origin.X + Px(4f), from + (smallHeight * 0.6f)), phaseName);
                 }
             }
 
             Span<char> time = stackalloc char[10];
             using (Font(FontRole.Small))
             {
-                for (var s = start; s <= end; s += 10f)
+                Span<float> ticks = stackalloc float[MitMaxTicks];
+                Span<bool> majors = stackalloc bool[MitMaxTicks];
+                var tickCount = MitTicks(start, end, ticks, majors);
+                for (var t = 0; t < tickCount; t++)
                 {
+                    var s = ticks[t];
                     var y = Y(s);
-                    var major = ((int)s % 30) == 0;
+                    var major = majors[t];
                     list.AddLine(new Vector2(origin.X + timeColumn, y), new Vector2(right, y), major ? Style.Rule : PackedColor.Fade(Style.Rule, 0.4f), 1f);
                     if (major)
                     {
-                        var w = FormatSignedTime(s, time);
-                        list.AddText(new Vector2(origin.X, y - (smallHeight * 0.5f)), Style.TextMuted, time[..w]);
+                        var w = FormatSignedTime(LocalTime(s), time);
+                        SafeText.Draw(list, new Vector2(origin.X, y - (smallHeight * 0.5f)), Style.TextMuted, time[..w]);
                     }
                 }
 
@@ -377,12 +424,12 @@ public sealed partial class ArFrame
                     list.AddLine(new Vector2(columnLeft, y), new Vector2(right, y), ink, Px(mechanic.Heavy || mechanic.Kind != MechanicKind.Other ? 1.5f : 1f));
                     var cut = Ellipsize(mechanic.Name, labelColumn - Px(6f), label, out var shown);
                     var at = new Vector2(columnLeft + Px(2f), y - smallHeight - Px(1f));
-                    var size = ImGui.CalcTextSize(shown);
+                    var size = SafeText.Size(shown);
                     list.AddRectFilled(at - new Vector2(Px(2f), 0f), at + size + new Vector2(Px(2f), 0f), Style.Window);
-                    list.AddText(at, ink, shown);
+                    SafeText.Draw(list, at, ink, shown);
                     if (hovered && (cut || mechanic.Name.Length > 0) && mouse.X >= at.X && mouse.X < at.X + size.X && mouse.Y >= at.Y && mouse.Y < at.Y + size.Y)
                     {
-                        MechanicTooltip(mechanic, time);
+                        mitTipMechanic = mechanic;
                     }
                 }
             }
@@ -397,13 +444,16 @@ public sealed partial class ArFrame
                     var action = actions[a];
                     var tooEarly = UsedTooEarly(actions, a);
                     var y = Y(action.Time);
-                    var barX = left + laneWidth - Px(8f);
+
+                    // The bars right beside the icon they belong to, however wide the lane is.
+                    var barX = left + Px(4f) + iconSide + Px(3f);
                     list.AddRectFilled(new Vector2(barX, y), new Vector2(barX + Px(3f), Y(action.Time + action.Cooldown)), PackedColor.Fade(Style.TextFaint, 0.3f), Px(1.5f));
                     list.AddRectFilled(new Vector2(barX, y), new Vector2(barX + Px(3f), Y(action.Time + action.Duration)), tooEarly ? Style.Danger.Fill : Style.House.Fill, Px(1.5f));
-                    var iconSide = lineHeight + Px(2f);
                     ActionIcon(list, action, tooEarly, new Vector2(left + Px(4f), y - (iconSide * 0.5f)), iconSide, hovered, mouse, time);
                 }
             }
+
+            MitTooltip(time);
         }
 
         ImGui.EndChild();
@@ -438,13 +488,19 @@ public sealed partial class ArFrame
             list.AddRectFilled(min, max, PackedColor.Fade(Style.Card, 0.6f));
         }
 
+        // The boundary: a strong line in the house colour with a soft edge on the phase's side, so two
+        // phases one after the other never read as one.
+        var line = Px(3f);
+        var edge = PackedColor.Fade(Style.House.Fill, 0.25f);
         if (vertical)
         {
-            list.AddLine(min, new Vector2(max.X, min.Y), Style.House.Fill, Px(2f));
+            list.AddRectFilled(min, new Vector2(max.X, min.Y + Px(8f)), edge);
+            list.AddLine(min, new Vector2(max.X, min.Y), Style.House.Fill, line);
         }
         else
         {
-            list.AddLine(min, new Vector2(min.X, max.Y), Style.House.Fill, Px(2f));
+            list.AddRectFilled(min, new Vector2(min.X + Px(8f), max.Y), edge);
+            list.AddLine(min, new Vector2(min.X, max.Y), Style.House.Fill, line);
         }
 
         if (vertical)
@@ -457,8 +513,8 @@ public sealed partial class ArFrame
         Span<char> label = stackalloc char[MaxStackText];
         var room = max.X - min.X - Px(8f);
         Ellipsize(name, MathF.Max(Px(12f), room), label, out var shown);
-        var at = min + new Vector2(Px(4f), Px(2f));
-        list.AddText(at, Style.HouseText, shown);
+        var at = min + new Vector2(Px(6f), Px(2f));
+        PhaseLabel(list, at, shown);
     }
 
     private uint MechanicColor(MitMechanic mechanic) => mechanic.Kind switch
@@ -473,10 +529,10 @@ public sealed partial class ArFrame
     private void MechanicTooltip(MitMechanic mechanic, Span<char> time)
     {
         BeginThemedTooltip(360f);
-        ImGui.TextUnformatted(mechanic.Name);
-        var w = FormatSignedTime(mechanic.Time, time);
+        SafeText.Unformatted(mechanic.Name);
+        var w = FormatSignedTime(LocalTime(mechanic.Time), time);
         ImGui.PushStyleColor(ImGuiCol.Text, Style.TextMuted);
-        ImGui.TextUnformatted(time[..w]);
+        SafeText.Unformatted(time[..w]);
         ImGui.PopStyleColor();
         EndThemedTooltip();
     }
@@ -505,16 +561,42 @@ public sealed partial class ArFrame
 
         if (hovered && mouse.X >= iconMin.X && mouse.X < iconMin.X + iconSide && mouse.Y >= iconMin.Y && mouse.Y < iconMin.Y + iconSide)
         {
+            mitTipAction = action;
+            mitTipEarly = tooEarly;
+        }
+    }
+
+    // The one tooltip of the timeline this frame: the action under the pointer before a mechanic's
+    // name, so two never begin in one frame (ImGui puts both into one window).
+    private void MitTooltip(Span<char> time)
+    {
+        var mechanic = mitTipMechanic;
+        var action = mitTipAction;
+        var tooEarly = mitTipEarly;
+        mitTipMechanic = null;
+        mitTipAction = null;
+        mitTipEarly = false;
+        if (action is null)
+        {
+            if (mechanic is not null)
+            {
+                MechanicTooltip(mechanic, time);
+            }
+
+            return;
+        }
+
+        {
             BeginThemedTooltip(360f);
-            ImGui.TextUnformatted(action.Name);
-            var w = FormatSignedTime(action.Time, time);
+            SafeText.Unformatted(action.Name);
+            var w = FormatSignedTime(LocalTime(action.Time), time);
             ImGui.PushStyleColor(ImGuiCol.Text, Style.TextMuted);
-            ImGui.TextUnformatted(time[..w]);
+            SafeText.Unformatted(time[..w]);
             ImGui.PopStyleColor();
             if (tooEarly)
             {
                 ImGui.PushStyleColor(ImGuiCol.Text, Style.Danger.Text);
-                ImGui.TextUnformatted(host.Texts.MitTooEarly);
+                SafeText.Unformatted(host.Texts.MitTooEarly);
                 ImGui.PopStyleColor();
             }
 
@@ -538,5 +620,17 @@ public sealed partial class ArFrame
         into[written++] = ':';
         Two(into, written, whole % 60);
         return written + 2;
+    }
+}
+
+public sealed partial class ArFrame
+{
+    /// <summary>A phase's name as a header on a small plate in the house colour, so it reads as the start of something.</summary>
+    private void PhaseLabel(ImDrawListPtr list, Vector2 at, ReadOnlySpan<char> name)
+    {
+        var size = SafeText.Size(name);
+        var pad = new Vector2(Px(4f), Px(1f));
+        list.AddRectFilled(at - pad, at + size + pad, Style.House.Fill, Px(3f));
+        SafeText.Draw(list, at, Style.House.Text, name);
     }
 }

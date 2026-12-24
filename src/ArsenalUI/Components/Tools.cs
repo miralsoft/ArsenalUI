@@ -5,6 +5,7 @@ using ArsenalUI.Core.Charts;
 using ArsenalUI.Core.Text;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -110,7 +111,7 @@ public sealed partial class ArFrame
         float extra;
         using (Font(FontRole.Numeric))
         {
-            extra = ImGui.CalcTextSize("00s").X + Px(Style.SpaceUnit * 2f);
+            extra = SafeText.Size("00s").X + Px(Style.SpaceUnit * 2f);
         }
 
         var clicked = ButtonCore(label, kind, !resting, extra, out var min, out var max);
@@ -127,8 +128,8 @@ public sealed partial class ArFrame
             text[written++] = 's';
             var drawList = ImGui.GetWindowDrawList();
             using var font = Font(FontRole.Numeric);
-            var size = ImGui.CalcTextSize(text[..written]);
-            drawList.AddText(new Vector2(max.X - Px(Style.ButtonPaddingX) - size.X, min.Y + ((max.Y - min.Y - size.Y) * 0.5f)), Style.TextMuted, text[..written]);
+            var size = SafeText.Size(text[..written]);
+            SafeText.Draw(drawList, new Vector2(max.X - Px(Style.ButtonPaddingX) - size.X, min.Y + ((max.Y - min.Y - size.Y) * 0.5f)), Style.TextMuted, text[..written]);
             var share = (float)Math.Clamp((until - Now) / seconds, 0.0, 1.0);
             drawList.AddRectFilled(new Vector2(min.X, max.Y - Px(2f)), new Vector2(min.X + ((max.X - min.X) * share), max.Y), Style.Accent.Fill);
         }
@@ -141,35 +142,57 @@ public sealed partial class ArFrame
     /// it, and choosing a day closes it. A cross clears it.
     /// </summary>
     /// <returns>True on the frame the date changed.</returns>
-    public bool DateField(string label, ref DateOnly? value)
+    public bool DateField(string label, ref DateOnly? value) => DateField(label, ref value, 0f);
+
+    /// <summary>
+    /// <see cref="DateField(string, ref DateOnly?)"/> at a width of its own, so two dates and a note
+    /// can stand side by side, for example in a <see cref="Flow"/>.
+    /// </summary>
+    /// <param name="label">The label above the field; anything after "##" is not shown.</param>
+    /// <param name="value">The date, or null for none.</param>
+    /// <param name="width">The width in unscaled pixels; 0 for the available width, or inside a flow block the block's.</param>
+    /// <returns>True on the frame the date changed.</returns>
+    public bool DateField(string label, ref DateOnly? value, float width)
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
         FieldLabel(label);
         ImGui.PushID(label);
-        var width = AvailableWidth();
+        var fieldWidth = width > 0f ? MathF.Min(Px(width), AvailableWidth()) : flowOpen ? MathF.Min(ImGui.CalcItemWidth(), AvailableWidth()) : AvailableWidth();
         var height = Px(Style.FieldHeight);
         var lineHeight = ImGui.GetTextLineHeight();
         var min = ImGui.GetCursorScreenPos();
         var changed = false;
         var clearWidth = value is null ? 0f : height;
-        if (Clickable("##date", new Vector2(width - clearWidth, height)))
+
+        // As wide as the longest date the interface language writes, with room for the cross, so
+        // the field neither runs over nor changes width when a date is set or cleared.
+        Span<char> text = stackalloc char[48];
+        var widest = SafeText.Size(host.Texts.NoDate).X;
+        for (var month = 1; month <= 12; month++)
+        {
+            var sample = FormatLongDate(new DateOnly(2028, month, 28), text);
+            widest = MathF.Max(widest, SafeText.Size(text[..sample]).X);
+        }
+
+        var written = value is { } shownDate ? FormatLongDate(shownDate, text) : 0;
+        var needed = Px(Style.SpaceUnit * 8f) + lineHeight + widest + height;
+        fieldWidth = MathF.Min(MathF.Max(fieldWidth, needed), MathF.Max(fieldWidth, AvailableWidth()));
+        if (Clickable("##date", new Vector2(fieldWidth - clearWidth, height)))
         {
             ImGui.OpenPopup("##calendar");
         }
 
         var hovered = ImGui.IsItemHovered();
         var drawList = ImGui.GetWindowDrawList();
-        painter.Surface(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.FieldCorner), Style.Field, hovered ? Style.HouseText : Style.Edge, Px(1f));
+        painter.Surface(drawList, min, min + new Vector2(fieldWidth, height), Style.Shape, CornersFor(Style.FieldCorner), Style.Field, hovered ? Style.HouseText : Style.Edge, Px(1f));
         DrawIcon(drawList, FontAwesomeIcon.CalendarAlt, min + new Vector2(Px(Style.SpaceUnit * 3f) + (lineHeight * 0.5f), height * 0.5f), Style.TextMuted);
         var textAt = min + new Vector2(Px(Style.SpaceUnit * 5f) + lineHeight, (height - lineHeight) * 0.5f);
-        if (value is { } date)
+        if (value is not null)
         {
-            Span<char> text = stackalloc char[48];
-            var written = FormatLongDate(date, text);
-            drawList.AddText(textAt, Style.Text, text[..written]);
+            SafeText.Draw(drawList, textAt, Style.Text, text[..written]);
 
-            ImGui.SetCursorScreenPos(min + new Vector2(width - clearWidth, 0f));
+            ImGui.SetCursorScreenPos(min + new Vector2(fieldWidth - clearWidth, 0f));
             if (Clickable("##clear", new Vector2(clearWidth, height)))
             {
                 value = null;
@@ -177,7 +200,7 @@ public sealed partial class ArFrame
             }
 
             var clearHovered = ImGui.IsItemHovered();
-            var c = min + new Vector2(width - (clearWidth * 0.5f), height * 0.5f);
+            var c = min + new Vector2(fieldWidth - (clearWidth * 0.5f), height * 0.5f);
             var s = height * 0.14f;
             var ink = clearHovered ? Style.Text : Style.TextMuted;
             drawList.AddLine(c - new Vector2(s), c + new Vector2(s), ink, Px(1.5f));
@@ -185,16 +208,20 @@ public sealed partial class ArFrame
         }
         else
         {
-            drawList.AddText(textAt, Style.TextFaint, host.Texts.NoDate);
+            SafeText.Draw(drawList, textAt, Style.TextFaint, host.Texts.NoDate);
         }
 
         ImGui.SetNextWindowPos(min + new Vector2(0f, height + Px(4f)));
         ImGui.PushStyleColor(ImGuiCol.PopupBg, Style.Popup);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 3f));
         if (ImGui.BeginPopup("##calendar"))
         {
+            ScaleText();
             ImGui.Dummy(new Vector2(Px(300f), 0f));
-            if (Calendar("##days", ref value))
+            calendarPlain = true;
+            var picked = Calendar("##days", ref value);
+            calendarPlain = false;
+            if (picked)
             {
                 changed = true;
                 ImGui.CloseCurrentPopup();
@@ -206,7 +233,7 @@ public sealed partial class ArFrame
         ImGui.PopStyleVar();
         ImGui.PopStyleColor();
         ImGui.SetCursorScreenPos(min);
-        ImGui.Dummy(new Vector2(width, height));
+        ImGui.Dummy(new Vector2(fieldWidth, height));
         ImGui.PopID();
         return changed;
     }
@@ -236,7 +263,7 @@ public sealed partial class ArFrame
         ImGui.SetCursorScreenPos(after);
 
         var label = text ?? host.Texts.Loading;
-        var size = ImGui.CalcTextSize(label);
+        var size = SafeText.Size(label);
         var side = Px(26f);
         var center = (min + max) * 0.5f;
         var spinnerCenter = center - new Vector2(0f, (size.Y * 0.5f) + Px(4f));
@@ -258,7 +285,7 @@ public sealed partial class ArFrame
             drawList.PathStroke(Style.Accent.Fill, ImDrawFlags.None, thickness);
         }
 
-        drawList.AddText(new Vector2(center.X - (size.X * 0.5f), spinnerCenter.Y + (side * 0.5f) + Px(4f)), Style.TextSecondary, label);
+        SafeText.Draw(drawList, new Vector2(center.X - (size.X * 0.5f), spinnerCenter.Y + (side * 0.5f) + Px(4f)), Style.TextSecondary, label);
     }
 
     /// <summary>
@@ -295,9 +322,9 @@ public sealed partial class ArFrame
         {
             for (var t = 0; t < tickCount; t++)
             {
-                if (ticks[t].TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
+                if (ticks[t].TryFormat(text, out var written, format, InterfaceCulture()))
                 {
-                    axisWidth = MathF.Max(axisWidth, ImGui.CalcTextSize(text[..written]).X);
+                    axisWidth = MathF.Max(axisWidth, SafeText.Size(text[..written]).X);
                 }
             }
         }
@@ -321,10 +348,10 @@ public sealed partial class ArFrame
             {
                 var y = Y(ticks[t]);
                 drawList.AddLine(new Vector2(plotMin.X, y), new Vector2(plotMax.X, y), t == 0 ? Style.Edge : Style.Rule, Px(1f));
-                if (ticks[t].TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
+                if (ticks[t].TryFormat(text, out var written, format, InterfaceCulture()))
                 {
-                    var size = ImGui.CalcTextSize(text[..written]);
-                    drawList.AddText(new Vector2(plotMin.X - Px(Style.SpaceUnit * 2f) - size.X, y - (smallHeight * 0.5f)), Style.TextMuted, text[..written]);
+                    var size = SafeText.Size(text[..written]);
+                    SafeText.Draw(drawList, new Vector2(plotMin.X - Px(Style.SpaceUnit * 2f) - size.X, y - (smallHeight * 0.5f)), Style.TextMuted, text[..written]);
                 }
             }
 
@@ -333,8 +360,8 @@ public sealed partial class ArFrame
                 var every = Math.Max(1, (int)MathF.Ceiling(Px(70f) / MathF.Max(1f, (plotMax.X - plotMin.X) / Math.Max(1, points - 1))));
                 for (var i = 0; i < Math.Min(points, labels.Count); i += every)
                 {
-                    var size = ImGui.CalcTextSize(labels[i]);
-                    drawList.AddText(new Vector2(Math.Clamp(X(i) - (size.X * 0.5f), plotMin.X - axisWidth, plotMax.X - size.X), plotMax.Y + Px(Style.SpaceUnit)), Style.TextMuted, labels[i]);
+                    var size = SafeText.Size(labels[i]);
+                    SafeText.Draw(drawList, new Vector2(Math.Clamp(X(i) - (size.X * 0.5f), plotMin.X - axisWidth, plotMax.X - size.X), plotMax.Y + Px(Style.SpaceUnit)), Style.TextMuted, labels[i]);
                 }
             }
         }
@@ -366,7 +393,7 @@ public sealed partial class ArFrame
             BeginThemedTooltip(360f);
             if (labels is not null && index < labels.Count)
             {
-                ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), labels[index]);
+                SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), labels[index]);
             }
 
             ChartTooltipLine(host.Texts.ChartHigh, high[index], format, text);
@@ -428,11 +455,11 @@ public sealed partial class ArFrame
 
     private void ChartTooltipLine(string label, float value, string format, Span<char> text)
     {
-        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextSecondary), label);
+        SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextSecondary), label);
         ImGui.SameLine();
-        if (value.TryFormat(text, out var written, format, CultureInfo.CurrentCulture))
+        if (value.TryFormat(text, out var written, format, InterfaceCulture()))
         {
-            ImGui.TextUnformatted(text[..written]);
+            SafeText.Unformatted(text[..written]);
         }
     }
 
@@ -453,7 +480,7 @@ public sealed partial class ArFrame
             var open = ImGui.TreeNodeEx(node.Label, flags);
             ImGui.PopStyleColor();
             ImGui.SameLine();
-            ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextFaint), node.Summary);
+            SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextFaint), node.Summary);
             if (open)
             {
                 foreach (var child in children)
@@ -468,7 +495,7 @@ public sealed partial class ArFrame
         }
 
         ImGui.Indent(ImGui.GetTreeNodeToLabelSpacing());
-        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.HouseText), node.Label);
+        SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.HouseText), node.Label);
         ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));
         var ink = node.Kind switch
         {
@@ -476,7 +503,7 @@ public sealed partial class ArFrame
             JsonValueKind.Number => Style.AccentText,
             _ => Style.Wait.Text,
         };
-        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(ink), node.Summary);
+        SafeText.Colored(ImGui.ColorConvertU32ToFloat4(ink), node.Summary);
         ImGui.Unindent(ImGui.GetTreeNodeToLabelSpacing());
     }
 

@@ -2,6 +2,7 @@ using System.Numerics;
 using ArsenalUI.Core.Localization;
 using ArsenalUI.Core.Notes;
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -23,6 +24,8 @@ public sealed partial class ArFrame
     private float settingTextBottom;
     private bool settingOpen;
     private bool settingHidden;
+    private LineState settingLine;
+    private Drawing.ScopeMark settingMark;
 
     /// <summary>
     /// A row of a settings page: what the setting is and what it does on the left, its control on
@@ -36,12 +39,23 @@ public sealed partial class ArFrame
     /// <summary>
     /// A setting row with a help marker directly after its name, so the control column stays clean
     /// at the right edge. Inside <see cref="DependsOn(bool, string?)"/> the name is indented under
-    /// its parent while the control and the rule stay in the parent'"'"'s column.
+    /// its parent while the control and the rule stay in the parent's column.
     /// </summary>
     /// <param name="label">The setting's name.</param>
     /// <param name="description">One sentence on what it changes, or null.</param>
     /// <param name="help">A longer explanation behind a "?" after the name, or null.</param>
-    public SettingRowScope SettingRow(string label, string? description, string? help)
+    public SettingRowScope SettingRow(string label, string? description, string? help) => SettingRow(label, description, help, wideControl: false);
+
+    /// <summary>
+    /// A setting row whose control may take the row: with <paramref name="wideControl"/> the name
+    /// column is as wide as the name, and the control, for example a text field with a long value,
+    /// starts right after it and reaches to the row's end instead of standing far right.
+    /// </summary>
+    /// <param name="label">The setting's name.</param>
+    /// <param name="description">One sentence on what it changes, or null.</param>
+    /// <param name="help">A longer explanation behind a "?" after the name, or null.</param>
+    /// <param name="wideControl">Whether the control starts right after the name.</param>
+    public SettingRowScope SettingRow(string label, string? description, string? help, bool wideControl)
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
@@ -50,7 +64,12 @@ public sealed partial class ArFrame
             throw new InvalidOperationException("Setting rows do not nest.");
         }
 
+        settingLine = LineState.Here();
+
+        // A row is never the neighbour a heading or a label before it takes its height from.
+        EndShortLine();
         settingOpen = true;
+        settingWindow = WindowId();
 
         // A child row starts in its parent's column; only its name is indented.
         var indent = dependentIndent;
@@ -67,16 +86,43 @@ public sealed partial class ArFrame
             settingsShown++;
         }
 
+        // Measured at the parent's column, so a child row keeps its control and its rule there.
+        ImGui.SetCursorScreenPos(settingMin);
         settingWidth = ImGui.CalcItemWidth();
+        if (settingWidth < Px(120f))
+        {
+            // An item width left tiny by what came before (seen in a hidden card while searching):
+            // the room the row has instead, so the row lays out as it would without the search.
+            settingWidth = MathF.Max(settingWidth, AvailableWidth());
+        }
+
         var pad = Px(Style.SpaceUnit * 3f);
         var textWidth = settingWidth * 0.58f;
+        if (wideControl)
+        {
+            var name = SafeText.Size(Drawing.Label.Visible(label)).X + indent;
+            if (help is not null)
+            {
+                name += Px(Style.SpaceUnit * 2f) + ImGui.GetTextLineHeight();
+            }
+
+            // Never a minimum above the maximum, whatever the width: Math.Clamp would throw.
+            textWidth = Math.Clamp(name, MathF.Min(Px(120f), textWidth), textWidth);
+        }
+
         var controlLeft = settingMin.X + textWidth + Px(Style.Gap);
 
         // A name alone sits on the control's centre line; with a description the two stand as a block.
         var centre = description is null ? MathF.Max(0f, (ControlHeight - ImGui.GetTextLineHeight()) * 0.5f) : 0f;
         ImGui.SetCursorScreenPos(settingMin + new Vector2(indent, pad + centre));
-        ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + textWidth - indent);
-        ImGui.TextUnformatted(Drawing.Label.Visible(label));
+        // The name wraps short of its "?", so the marker after its last line stays in the name
+        // column and the control never covers it.
+        var columnEnd = ImGui.GetCursorPosX() + textWidth - indent;
+        var marker = help is null ? 0f : Px(Style.SpaceUnit * 2f) + ImGui.GetTextLineHeight();
+        ImGui.PushTextWrapPos(MathF.Max(ImGui.GetCursorPosX() + Px(40f), columnEnd - marker));
+        SafeText.Unformatted(Drawing.Label.Visible(label));
+        ImGui.PopTextWrapPos();
+        ImGui.PushTextWrapPos(columnEnd);
         if (help is not null)
         {
             ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));
@@ -88,7 +134,7 @@ public sealed partial class ArFrame
             using (Font(FontRole.Small))
             {
                 ImGui.PushStyleColor(ImGuiCol.Text, Style.TextMuted);
-                ImGui.TextUnformatted(description);
+                SafeText.Unformatted(description);
                 ImGui.PopStyleColor();
             }
         }
@@ -97,6 +143,7 @@ public sealed partial class ArFrame
         settingTextBottom = ImGui.GetCursorScreenPos().Y;
 
         ImGui.SetCursorScreenPos(new Vector2(controlLeft, settingMin.Y + pad));
+        settingMark = Drawing.ScopeMark.Here();
         ImGui.BeginGroup();
         // A row with an action keeps room for it at the right, measured when it was drawn last frame,
         // so the control before it ends short of it instead of pushing it past the edge.
@@ -110,19 +157,23 @@ public sealed partial class ArFrame
     /// An action that belongs to the setting of the open row, for example "Test" next to a sound
     /// choice, drawn on the row beside its control rather than below the rule.
     /// </summary>
+    /// <param name="label">The action.</param>
+    /// <param name="kind">Its look.</param>
+    /// <param name="enabled">Whether it can be clicked; off, it looks as a disabled <see cref="Button(string, ButtonKind, bool)"/> does.</param>
     /// <returns>True on the frame it is clicked.</returns>
-    public bool SettingAction(string label, ButtonKind kind = ButtonKind.Tonal)
+    public bool SettingAction(string label, ButtonKind kind = ButtonKind.Tonal, bool enabled = true)
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
         if (!settingOpen)
         {
-            return Button(label, kind);
+            return Button(label, kind, enabled);
         }
 
-        var gap = Px(Style.SpaceUnit * 2f);
+        // The toolbar's group gap, so the action stands apart from the control it belongs to.
+        var gap = Px(Style.SpaceSection);
         ImGui.SameLine(0f, gap);
-        var clicked = Button(label, kind);
+        var clicked = Button(label, kind, enabled);
         settingActions[settingKey] = ImGui.GetItemRectSize().X + gap;
         return clicked;
     }
@@ -139,7 +190,7 @@ public sealed partial class ArFrame
     public bool SettingTextField(string label, string? description, ref string value, string? hint = null, int maxLength = 256)
     {
         ArgumentNullException.ThrowIfNull(label);
-        using (SettingRow(label, description))
+        using (SettingRow(label, description, null, wideControl: true))
         {
             ImGui.PushID(label);
             var changed = TextField("##value", ref value, maxLength, hint);
@@ -160,13 +211,20 @@ public sealed partial class ArFrame
         }
 
         settingOpen = false;
+        if (!settingMark.Return())
+        {
+            settingHidden = false;
+            return;
+        }
+
         ImGui.PopItemWidth();
         ImGui.EndGroup();
         if (settingHidden)
         {
             ImGui.PopClipRect();
-            ImGui.SetCursorScreenPos(settingMin);
+            settingLine.Restore();
             settingHidden = false;
+            TakeBackSameLine();
             return;
         }
 
@@ -216,14 +274,14 @@ public sealed partial class ArFrame
         var text = host.Texts.New;
         Span<char> upper = stackalloc char[Math.Min(text.Length, MaxStackText)];
         text.AsSpan(0, upper.Length).ToUpperInvariant(upper);
-        var textSize = ImGui.CalcTextSize(upper);
+        var textSize = SafeText.Size(upper);
         var pad = new Vector2(Px(Style.SpaceUnit * 1.5f), Px(Style.SpaceUnit * 0.5f));
         var min = ImGui.GetCursorScreenPos();
         var size = textSize + (pad * 2f);
         ImGui.Dummy(size);
         var drawList = ImGui.GetWindowDrawList();
         painter.Fill(drawList, min, min + size, Style.Shape, CornersFor(Style.BadgeCorner * 0.6f), 0f, Style.House.Fill);
-        drawList.AddText(min + pad, Style.House.Text, upper);
+        SafeText.Draw(drawList, min + pad, Style.House.Text, upper);
     }
 
     /// <summary>
@@ -260,38 +318,133 @@ public sealed partial class ArFrame
                     NewBadge();
                 }
 
-                if (note.Summary is { } summary)
+                NoteBody(note, leading: true);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The "What's new" view with the older versions folded: the newest
+    /// <paramref name="openNewest"/> versions, and every version newer than
+    /// <paramref name="lastSeen"/>, stand open as cards; each older one is a row with its version and
+    /// date that opens to its notes, which then do not repeat version and date.
+    /// </summary>
+    /// <param name="notes">The release notes, newest first.</param>
+    /// <param name="lastSeen">The newest version the player has seen, or null.</param>
+    /// <param name="openNewest">How many of the newest versions stand open; at least one.</param>
+    public void WhatsNew(IReadOnlyList<ReleaseNote> notes, string? lastSeen, int openNewest)
+    {
+        ArgumentNullException.ThrowIfNull(notes);
+        ThrowIfClosed();
+        if (notes.Count == 0)
+        {
+            Paragraph(host.Texts.WhatsNewEmpty);
+            return;
+        }
+
+        for (var i = 0; i < notes.Count; i++)
+        {
+            var note = notes[i];
+            var unseen = ReleaseNote.IsNewer(note.Version, lastSeen);
+            if (i < Math.Max(1, openNewest) || unseen)
+            {
+                if (i > 0)
                 {
-                    ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
-                    Paragraph(summary, Style.Text);
+                    Gap();
                 }
 
-                ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
-                foreach (var item in note.Items)
+                using (Card(note.Version, emphasis: i == 0))
                 {
-                    NoteBullet(item);
-                }
-
-                // Grouped notes: a badge per kind, then its items.
-                foreach (var section in note.Sections)
-                {
-                    ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
-                    var (label, state) = section.Kind switch
+                    Caption(note.Date);
+                    if (unseen)
                     {
-                        ReleaseChange.Added => (host.Texts.NotesAdded, BadgeState.Ok),
-                        ReleaseChange.Changed => (host.Texts.NotesChanged, BadgeState.Wait),
-                        ReleaseChange.Fixed => (host.Texts.NotesFixed, BadgeState.Neutral),
-                        _ => (host.Texts.NotesRemoved, BadgeState.Danger),
-                    };
-                    Badge(label, state, compact: true);
-                    ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 0.5f)));
-                    foreach (var item in section.Items)
-                    {
-                        NoteBullet(item);
+                        ImGui.SameLine(0f, Px(Style.SpaceUnit * 2f));
+                        NewBadge();
                     }
+
+                    NoteBody(note, leading: true);
+                }
+
+                continue;
+            }
+
+            if (Section(FoldedNoteTitle(note), defaultOpen: false))
+            {
+                using (Card())
+                {
+                    NoteBody(note, leading: false);
                 }
             }
         }
+    }
+
+    // The heading of a folded note, "1.3.0 · 29.11.2026", made once per note, not per frame.
+    private readonly Dictionary<ReleaseNote, string> foldedNoteTitles = new(ReferenceEqualityComparer.Instance);
+
+    private string FoldedNoteTitle(ReleaseNote note)
+    {
+        if (!foldedNoteTitles.TryGetValue(note, out var title))
+        {
+            title = note.Date.Length > 0 ? note.Version + " \u00b7 " + note.Date : note.Version;
+            foldedNoteTitles[note] = title;
+        }
+
+        return title;
+    }
+
+    /// <summary>
+    /// The body of a release note: its summary, its items and its grouped sections. Without
+    /// <paramref name="leading"/> (a card with no heading, its version and date on the row that
+    /// opened it) it starts with its first part, with no space above it.
+    /// </summary>
+    private void NoteBody(ReleaseNote note, bool leading)
+    {
+        var spaced = leading;
+        if (note.Summary is { } summary)
+        {
+            NoteSpace(ref spaced);
+            Paragraph(summary, Style.Text);
+        }
+
+        if (note.Items.Count > 0)
+        {
+            NoteSpace(ref spaced);
+        }
+
+        foreach (var item in note.Items)
+        {
+            NoteBullet(item);
+        }
+
+        // Grouped notes: a badge per kind, then its items.
+        foreach (var section in note.Sections)
+        {
+            NoteSpace(ref spaced);
+            var (label, state) = section.Kind switch
+            {
+                ReleaseChange.Added => (host.Texts.NotesAdded, BadgeState.Ok),
+                ReleaseChange.Changed => (host.Texts.NotesChanged, BadgeState.Wait),
+                ReleaseChange.Fixed => (host.Texts.NotesFixed, BadgeState.Neutral),
+                _ => (host.Texts.NotesRemoved, BadgeState.Danger),
+            };
+            Badge(label, state, compact: true);
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 0.5f)));
+            foreach (var item in section.Items)
+            {
+                NoteBullet(item);
+            }
+        }
+    }
+
+    /// <summary>The space before a part of a note, left out before the first part of a card without a heading.</summary>
+    private void NoteSpace(ref bool spaced)
+    {
+        if (spaced)
+        {
+            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
+        }
+
+        spaced = true;
     }
 
     /// <summary>One line of a release note: a diamond in the house colour and the wrapped text.</summary>
@@ -309,7 +462,7 @@ public sealed partial class ArFrame
         ImGui.SetCursorScreenPos(min + new Vector2(dot + Px(Style.SpaceUnit * 2.5f), 0f));
         ImGui.PushTextWrapPos(ReadableWrap());
         ImGui.PushStyleColor(ImGuiCol.Text, Style.TextSecondary);
-        ImGui.TextUnformatted(item);
+        SafeText.Unformatted(item);
         ImGui.PopStyleColor();
         ImGui.PopTextWrapPos();
         ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));

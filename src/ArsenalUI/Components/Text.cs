@@ -8,8 +8,14 @@ public sealed partial class ArFrame
 {
     private const int MaxStackText = 256;
 
+    /// <summary>
+    /// Gives the window just begun, a popup, tooltip, menu or dialog, the text scale the plugin's
+    /// windows have: ImGui keeps the scale per window, so a popup would otherwise fall back to 1.
+    /// </summary>
+    internal void ScaleText() => ImGui.SetWindowFontScale(host.TextScale);
+
     /// <summary>Pushes the font of a type role until the returned scope is disposed.</summary>
-    /// <example><code>using (ar.Font(FontRole.Small)) { ImGui.TextUnformatted("caption"); }</code></example>
+    /// <example><code>using (ar.Font(FontRole.Small)) { SafeText.Unformatted("caption"); }</code></example>
     public FontScope Font(FontRole role)
     {
         ThrowIfClosed();
@@ -44,6 +50,11 @@ public sealed partial class ArFrame
     public void Space(Spacing size = Spacing.Item)
     {
         ThrowIfClosed();
+        if (LeftOutBySearch())
+        {
+            return;
+        }
+
         var step = size switch
         {
             Spacing.Tight => Style.SpaceTight,
@@ -68,14 +79,25 @@ public sealed partial class ArFrame
     /// <summary>The wrap position for running text from the cursor: the available width, at most a readable line.</summary>
     internal float ReadableWrap() => ImGui.GetCursorPosX() + MathF.Min(AvailableWidth(), ReadableLine);
 
+    /// <summary>Whether the next thing drawn opens its window, card, table cell, setting row or flow block.</summary>
+    private bool AtTop()
+    {
+        var y = ImGui.GetCursorScreenPos().Y;
+        if (settingOpen || MathF.Abs(y - flowBlockTop) < 1f || (InTableCell && MathF.Abs(y - tableContentTop) < 1f))
+        {
+            return true;
+        }
+
+        var top = CardLimits(WindowId(), 0)
+            ? cards[cardDepth - 1].Min.Y + Px(Style.CardPadding)
+            : ImGui.GetWindowPos().Y + ImGui.GetCursorStartPos().Y - ImGui.GetScrollY();
+        return y <= top + Px(2f);
+    }
+
     /// <summary>The section step before a heading, unless the heading opens its window or card.</summary>
     private void SpaceBeforeSection()
     {
-        var y = ImGui.GetCursorScreenPos().Y;
-        var top = cardDepth > cardFloor
-            ? cards[cardDepth - 1].Min.Y + Px(Style.CardPadding)
-            : ImGui.GetWindowPos().Y + ImGui.GetCursorStartPos().Y - ImGui.GetScrollY();
-        if (y > top + Px(2f))
+        if (!AtTop())
         {
             Space(Spacing.Section);
         }
@@ -85,6 +107,11 @@ public sealed partial class ArFrame
     public void Gap()
     {
         ThrowIfClosed();
+        if (LeftOutBySearch())
+        {
+            return;
+        }
+
         ImGui.Dummy(new Vector2(0f, Px(Style.Gap)));
     }
 
@@ -98,19 +125,19 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return;
         }
 
         // As tall as the row's controls with the text on their centre line, before or after them.
         var shown = Label.Visible(text);
-        var size = ImGui.CalcTextSize(shown);
+        var size = SafeText.Size(shown);
         ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
         var height = MathF.Max(ControlHeight, size.Y);
         ImGui.Dummy(new Vector2(size.X, height));
-        ImGui.GetWindowDrawList().AddText(min + new Vector2(0f, (height - size.Y) * 0.5f), color ?? Style.Text, shown);
+        SafeText.Draw(ImGui.GetWindowDrawList(), min + new Vector2(0f, (height - size.Y) * 0.5f), color ?? Style.Text, shown);
     }
 
     /// <summary>
@@ -119,11 +146,11 @@ public sealed partial class ArFrame
     /// </summary>
     private static void InlineText(ReadOnlySpan<char> text, uint color)
     {
-        var size = ImGui.CalcTextSize(text);
+        var size = SafeText.Size(text);
         CentreOnLine(size.Y);
         var min = ImGui.GetCursorScreenPos();
         ImGui.Dummy(size);
-        ImGui.GetWindowDrawList().AddText(min, color, text);
+        SafeText.Draw(ImGui.GetWindowDrawList(), min, color, text);
     }
 
     /// <summary>A small muted line, for captions and the labels above fields.</summary>
@@ -131,14 +158,23 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return;
         }
 
         using (Font(FontRole.Small))
         {
-            Styled(Label.Visible(text), Style.TextMuted, upper: false);
+            var shown = Label.Visible(text);
+            var size = SafeText.Size(shown);
+            if (size.X > AvailableWidth())
+            {
+                Styled(shown, Style.TextMuted, upper: false);
+                return;
+            }
+
+            // On the centre of what stands beside it, also when the caption comes first.
+            SafeText.Draw(ImGui.GetWindowDrawList(), ShortBox(size), Style.TextMuted, shown);
         }
     }
 
@@ -147,20 +183,24 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return;
         }
 
-        ImGui.PushStyleColor(ImGuiCol.Text, color ?? Style.TextSecondary);
-        ImGui.PushTextWrapPos(ReadableWrap());
-        ImGui.TextUnformatted(text);
-        ImGui.PopTextWrapPos();
-        ImGui.PopStyleColor();
+        // Drawn into the draw list and held by a dummy, so the block can be centred on a taller item
+        // before it on the line, such as a game icon.
+        var wrap = MathF.Max(Px(40f), MathF.Min(AvailableWidth(), ReadableLine));
+        var size = WrappedSize(text, wrap);
+        CentreOnLine(size.Y);
+        var min = ImGui.GetCursorScreenPos();
+        ImGui.Dummy(size);
+        DrawWrapped(ImGui.GetWindowDrawList(), min, color ?? Style.TextSecondary, text, wrap, text);
     }
 
     /// <summary>
-    /// Draws one line in the current font and claims its space; in capitals when asked, written
+    /// Draws one line in the current font and claims its space, wrapped where it would pass the
+    /// right edge of its window, card or row; in capitals when asked, written
     /// into a stack buffer so nothing is allocated.
     /// </summary>
     private Vector2 Styled(ReadOnlySpan<char> text, uint color, bool upper)
@@ -173,10 +213,22 @@ public sealed partial class ArFrame
             shown = buffer;
         }
 
-        var size = ImGui.CalcTextSize(shown);
+        var size = SafeText.Size(shown);
+        var room = AvailableWidth();
+        if (size.X > room && room > Px(40f))
+        {
+            // Wider than the window, card or row it stands in: wrapped at that edge, never past it.
+            var wrapped = WrappedSize(shown, room);
+            var at = ImGui.GetCursorScreenPos();
+            ImGui.Dummy(wrapped);
+            DrawWrapped(ImGui.GetWindowDrawList(), at, color, shown, room);
+            return wrapped;
+        }
+
+        CentreOnLine(size.Y);
         var min = ImGui.GetCursorScreenPos();
         ImGui.Dummy(size);
-        ImGui.GetWindowDrawList().AddText(min, color, shown);
+        SafeText.Draw(ImGui.GetWindowDrawList(), min, color, shown);
         return size;
     }
 }

@@ -8,8 +8,13 @@ namespace ArsenalUI;
 public readonly struct GridScope : IDisposable
 {
     private readonly bool open;
+    private readonly ScopeMark mark;
 
-    internal GridScope(bool open) => this.open = open;
+    internal GridScope(bool open)
+    {
+        this.open = open;
+        mark = ScopeMark.Here();
+    }
 
     /// <summary>Moves to the next cell; call it before drawing each cell's content.</summary>
     public void Cell()
@@ -23,7 +28,7 @@ public readonly struct GridScope : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        if (open)
+        if (open && mark.Return() && mark.Equals(ScopeMark.Here()))
         {
             ImGui.EndTable();
         }
@@ -52,6 +57,7 @@ public sealed partial class ArFrame
     private Vector2 splitMin;
     private Vector2 splitSize;
     private int splitStage;
+    private ScopeMark splitMark;
 
     /// <summary>
     /// A collapsible section: a heading row with a chevron that turns as it opens. Returns whether
@@ -64,7 +70,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(title);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             // While the settings are searched every section is open, so its rows can match, and
             // its heading stays away: the matching rows stand without empty headings between them.
@@ -99,33 +105,27 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (hovered)
         {
-            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner), 0f, Style.Card);
+            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner), 0f, RowHover);
         }
 
         // The chevron points right when closed and down when open, turning in between.
         var size = height * 0.28f;
         var c = min + new Vector2(Px(Style.SpaceUnit * 3f) + (size * 0.5f), height * 0.5f);
-        var angle = turn * MathF.PI * 0.5f;
-        Vector2 Rotate(Vector2 v) => new((v.X * MathF.Cos(angle)) - (v.Y * MathF.Sin(angle)), (v.X * MathF.Sin(angle)) + (v.Y * MathF.Cos(angle)));
-        var ink = hovered ? Style.Text : Style.TextSecondary;
-        var thickness = MathF.Max(1f, Px(Style.LineWidth) * 1.6f);
-        drawList.AddLine(c + Rotate(new Vector2(-size * 0.3f, -size * 0.6f)), c + Rotate(new Vector2(size * 0.4f, 0f)), ink, thickness);
-        drawList.AddLine(c + Rotate(new Vector2(size * 0.4f, 0f)), c + Rotate(new Vector2(-size * 0.3f, size * 0.6f)), ink, thickness);
+        FoldChevron(drawList, c, size, turn, hovered ? Style.Text : Style.TextSecondary);
 
+        Vector2 titleSize;
+        var titleLeft = c.X + size + Px(Style.SpaceUnit * 3f);
         using (Font(FontRole.Heading))
         {
             var lineHeight = ImGui.GetTextLineHeight();
-            ImGui.SetCursorScreenPos(new Vector2(c.X + size + Px(Style.SpaceUnit * 3f), min.Y + ((height - lineHeight) * 0.5f)));
-            Styled(Label.Visible(title), open ? Style.Title : Style.TextSecondary, Style.DisplayUpper);
+            ImGui.SetCursorScreenPos(new Vector2(titleLeft, min.Y + ((height - lineHeight) * 0.5f)));
+            titleSize = Styled(Label.Visible(title), open ? Style.Title : Style.TextSecondary, Style.DisplayUpper);
         }
 
         if (badge is not null)
         {
-            using (Font(FontRole.Small))
-            {
-                var badgeSize = ImGui.CalcTextSize(badge);
-                drawList.AddText(new Vector2(min.X + width - badgeSize.X - Px(Style.SpaceUnit * 3f), min.Y + ((height - badgeSize.Y) * 0.5f)), Style.TextMuted, badge);
-            }
+            // Right after the title, where it is read with it, not lost at the far right.
+            FoldBadge(drawList, new Vector2(titleLeft + titleSize.X + Px(Style.SpaceUnit * 3f), min.Y + (height * 0.5f)), badge);
         }
 
         drawList.AddLine(new Vector2(min.X, min.Y + height), new Vector2(min.X + width, min.Y + height), open ? Style.Rule : Core.Colors.PackedColor.Fade(Style.Rule, 0.5f), Px(Style.LineWidth));
@@ -178,6 +178,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
         ImGui.BeginChild(id, first, false, ImGuiWindowFlags.None);
         splitStage = 1;
+        splitMark = ScopeMark.Here();
         return new SplitScope(this);
     }
 
@@ -217,10 +218,17 @@ public sealed partial class ArFrame
         ImGui.SetCursorScreenPos(new Vector2(dividerX + Px(4f), splitMin.Y));
         ImGui.BeginChild("##second", new Vector2(splitMin.X + splitSize.X - dividerX - Px(4f), splitSize.Y), false, ImGuiWindowFlags.None);
         splitStage = 2;
+        splitMark = ScopeMark.Here();
     }
 
     internal void EndSplit()
     {
+        if (splitStage != 0 && !splitMark.Return())
+        {
+            splitStage = 0;
+            return;
+        }
+
         if (splitStage == 1)
         {
             SplitNext();
@@ -241,34 +249,39 @@ public sealed partial class ArFrame
     public void Divider(string? label = null)
     {
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return;
         }
 
         var min = ImGui.GetCursorScreenPos();
-        var width = AvailableWidth();
+
+        // In a tooltip a line is as wide as the content around it and does not widen it.
+        var narrow = tooltipDepth > 0;
+        var width = narrow
+            ? MathF.Max(1f, ImGui.GetWindowPos().X + ImGui.GetWindowSize().X - ImGui.GetStyle().WindowPadding.X - min.X)
+            : AvailableWidth();
         var drawList = ImGui.GetWindowDrawList();
         var line = Px(Style.LineWidth);
         if (label is null)
         {
             var y = min.Y + Px(Style.SpaceUnit * 2f);
             drawList.AddLine(new Vector2(min.X, y), new Vector2(min.X + width, y), Style.Rule, line);
-            ImGui.Dummy(new Vector2(width, Px(Style.SpaceUnit * 4f)));
+            ImGui.Dummy(new Vector2(narrow ? 1f : width, Px(Style.SpaceUnit * 4f)));
             return;
         }
 
         using var font = Font(FontRole.Small);
         Span<char> upper = stackalloc char[Math.Min(label.Length, MaxStackText)];
         label.AsSpan(0, upper.Length).ToUpperInvariant(upper);
-        var size = ImGui.CalcTextSize(upper);
+        var size = SafeText.Size(upper);
         var gap = Px(Style.SpaceUnit * 3f);
         var mid = min.Y + Px(Style.SpaceUnit) + (size.Y * 0.5f);
         var textX = min.X + ((width - size.X) * 0.5f);
         drawList.AddLine(new Vector2(min.X, mid), new Vector2(textX - gap, mid), Style.Rule, line);
         drawList.AddLine(new Vector2(textX + size.X + gap, mid), new Vector2(min.X + width, mid), Style.Rule, line);
-        drawList.AddText(new Vector2(textX, mid - (size.Y * 0.5f)), Style.TextMuted, upper);
-        ImGui.Dummy(new Vector2(width, size.Y + Px(Style.SpaceUnit * 2f)));
+        SafeText.Draw(drawList, new Vector2(textX, mid - (size.Y * 0.5f)), Style.TextMuted, upper);
+        ImGui.Dummy(new Vector2(narrow ? size.X + (gap * 2f) : width, size.Y + Px(Style.SpaceUnit * 2f)));
     }
 
     /// <summary>
@@ -300,7 +313,7 @@ public sealed partial class ArFrame
             }
 
             var last = i == path.Count - 1;
-            var size = ImGui.CalcTextSize(path[i]);
+            var size = SafeText.Size(path[i]);
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
             if (!last && Clickable("##crumb", size))
@@ -314,7 +327,7 @@ public sealed partial class ArFrame
 
             var hovered = !last && ImGui.IsItemHovered();
             ImGui.PopID();
-            drawList.AddText(min, last ? Style.Title : hovered ? Style.AccentText : Style.TextMuted, path[i]);
+            SafeText.Draw(drawList, min, last ? Style.Title : hovered ? Style.AccentText : Style.TextMuted, path[i]);
             if (hovered)
             {
                 drawList.AddLine(new Vector2(min.X, min.Y + size.Y), new Vector2(min.X + size.X, min.Y + size.Y), Style.AccentText, Px(Style.LineWidth));
@@ -412,8 +425,8 @@ public sealed partial class ArFrame
             {
                 (target + 1).TryFormat(digits, out var written);
                 using var font = Font(FontRole.Numeric);
-                var textSize = ImGui.CalcTextSize(digits[..written]);
-                drawList.AddText(center - (textSize * 0.5f), ink, digits[..written]);
+                var textSize = SafeText.Size(digits[..written]);
+                SafeText.Draw(drawList, center - (textSize * 0.5f), ink, digits[..written]);
             }
             else if (kind == 3)
             {
@@ -433,5 +446,32 @@ public sealed partial class ArFrame
 
             return pressed;
         }
+    }
+}
+
+public sealed partial class ArFrame
+{
+    /// <summary>The fold chevron of sections and tree nodes: right when closed, down when open, turning by <paramref name="turn"/>.</summary>
+    private void FoldChevron(ImDrawListPtr drawList, Vector2 centre, float size, float turn, uint ink)
+    {
+        var angle = turn * MathF.PI * 0.5f;
+        var cos = MathF.Cos(angle);
+        var sin = MathF.Sin(angle);
+        Vector2 Rotate(Vector2 v) => new((v.X * cos) - (v.Y * sin), (v.X * sin) + (v.Y * cos));
+        var thickness = MathF.Max(1f, Px(Style.LineWidth) * 1.6f);
+        drawList.AddLine(centre + Rotate(new Vector2(-size * 0.3f, -size * 0.6f)), centre + Rotate(new Vector2(size * 0.4f, 0f)), ink, thickness);
+        drawList.AddLine(centre + Rotate(new Vector2(size * 0.4f, 0f)), centre + Rotate(new Vector2(-size * 0.3f, size * 0.6f)), ink, thickness);
+    }
+
+    /// <summary>A count or short summary of a fold header, as a small badge whose left edge and vertical middle are <paramref name="leftMiddle"/>.</summary>
+    private void FoldBadge(ImDrawListPtr drawList, Vector2 leftMiddle, ReadOnlySpan<char> text)
+    {
+        using var font = Font(FontRole.Small);
+        var textSize = SafeText.Size(text);
+        var pad = new Vector2(Px(Style.SpaceUnit * 2f), Px(Style.SpaceUnit * 0.5f));
+        var min = new Vector2(leftMiddle.X, leftMiddle.Y - (textSize.Y * 0.5f) - pad.Y);
+        var max = min + textSize + (pad * 2f);
+        painter.Fill(drawList, min, max, Style.Shape, CornersFor(Style.BadgeCorner), 0f, Style.Field);
+        SafeText.Draw(drawList, min + pad, Style.TextSecondary, text);
     }
 }

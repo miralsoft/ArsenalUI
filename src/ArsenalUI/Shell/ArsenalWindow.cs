@@ -129,9 +129,19 @@ public abstract partial class ArsenalWindow : Window
     /// <inheritdoc />
     public sealed override void PreDraw()
     {
-        if (FitHeightToContent && FittedHeight > 0f && !IsCompact && Fold == FoldState.None)
+        if (FitToContent is { } fit && !IsCompact && Fold == FoldState.None)
         {
-            ImGui.SetNextWindowSize(new Vector2(LastWidth, FittedHeight));
+            // Fitted to what was drawn last frame, within the limits; taller content scrolls.
+            var scale = Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale * Ui.TextScale;
+            var screen = ImGui.GetMainViewport().WorkSize;
+            var width = fit.Width is { } w ? w * scale : LastWidth > 0f ? LastWidth : Size?.X * scale ?? 400f * scale;
+            var minimum = MathF.Min(fit.MinHeight * scale, screen.Y);
+            var height = Math.Clamp(FittedHeight > 0f ? FittedHeight : minimum, minimum, MathF.Max(minimum, screen.Y * Math.Clamp(fit.MaxScreenShare, 0.2f, 1f)));
+            FitSize(new Vector2(MathF.Min(width, screen.X), height));
+        }
+        else if (FitHeightToContent && FittedHeight > 0f && !IsCompact && Fold == FoldState.None)
+        {
+            FitSize(new Vector2(LastWidth, FittedHeight));
         }
 
         // The window's own background, border and padding are replaced by the shell, so they are
@@ -148,6 +158,15 @@ public abstract partial class ArsenalWindow : Window
         ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 0f);
         pushedVars = 3;
         PreDrawShell();
+    }
+
+    // Dalamud applies Size and SizeCondition after PreDraw, so a size set straight on ImGui here
+    // would be replaced by the window's own Size (often FirstUseEver, then never again). The
+    // fitted size goes through those properties instead; Dalamud scales Size by the global scale.
+    private void FitSize(Vector2 pixels)
+    {
+        Size = pixels / Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale;
+        SizeCondition = ImGuiCond.Always;
     }
 
     /// <inheritdoc />
@@ -221,7 +240,49 @@ public abstract partial class ArsenalWindow : Window
     /// </summary>
     public bool FitHeightToContent { get; set; }
 
+    /// <summary>
+    /// Whether the window fits its content, for a small dialog that should neither open too small
+    /// nor show a scrollbar: the height follows what is drawn, every frame, between the minimum and
+    /// the share of the screen given; content taller than that scrolls. The width is the one given,
+    /// or the window's own, which the player may still change. While it fits, the window sets its own
+    /// <c>Size</c> and <c>SizeCondition</c>. Null to size the window as usual.
+    /// </summary>
+    public ContentFit? FitToContent { get; set; }
+
     internal float FittedHeight { get; set; }
 
+    /// <summary>Raised once when a page throws while it is drawn: log it, offer a report. The page shows the error page until the player tries again.</summary>
+    public event EventHandler<PageFailedEventArgs>? PageFailed;
+
+    /// <summary>What "Report a problem" on the error page does, for example opening the plugin's report window; null hides the button.</summary>
+    public Action<PageFailure>? ReportProblem { get; set; }
+
+    /// <summary>The error page's title instead of the library's, or null.</summary>
+    public string? ErrorPageTitle { get; set; }
+
+    // The pages that threw, by page, until the player tries again.
+    internal Dictionary<int, PageFailure> PageFailures { get; } = [];
+
+    internal void RaisePageFailed(PageFailure failure) => PageFailed?.Invoke(this, new PageFailedEventArgs(failure));
+
+    // How far the content reached past the view sideways last frame, for its scrollbar.
+    internal float ContentOverflowX { get; set; }
+
+    // Whether the content area offers a sideways scrollbar, switched with a margin each way.
+    internal bool SidewaysScroll { get; set; }
+
     internal float LastWidth { get; set; }
+}
+
+/// <summary>How an <see cref="ArsenalWindow"/> fits its content: see <see cref="ArsenalWindow.FitToContent"/>.</summary>
+public sealed record ContentFit
+{
+    /// <summary>The smallest height in unscaled pixels.</summary>
+    public float MinHeight { get; init; } = 120f;
+
+    /// <summary>The largest share of the screen's height, from 0.2 to 1.</summary>
+    public float MaxScreenShare { get; init; } = 0.85f;
+
+    /// <summary>The width in unscaled pixels, or null for the window's own width.</summary>
+    public float? Width { get; init; }
 }

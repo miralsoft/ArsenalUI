@@ -3,6 +3,44 @@
 Purpose: the current state of the project. The shared handover channel between sessions and
 between different AIs. Update this at the end of every working session (M-08, R-02).
 
+## Release 1.3.0 (prepared, not released)
+
+Everything Eorzea Arsenal asked for 1.3.0 is built: the addendum (items 1 to 19) and its second
+review (items 20 to 32), in six groups merged one by one, and the two items added after it (33,
+the sourcing count form, and 34, a segmented control that can be cleared); plus Complete Fishbook's A-10 and the
+inventory in the game's look, corrected twice after the owner saw it in game. Gallery page "New
+in 1.3" shows every change; reports in `docs/reports/`, the changelog lists the changed defaults.
+The owner went through the gallery in game once more: ingredient and flow block lines, the date
+field width, calendar marks, the fitted window, and the companion window's order and width were
+corrected. Version 1.3.0 is set with the content of
+preview.19, release notes written, the release branch merged into `main`.
+
+Local preview packages in `..\local-feed`: `1.3.0-preview.1` (ArsenalUI, the state after items 33
+and 34). Eorzea Arsenal tested it and sent items 35 to 43, Complete Fishbook sent A-11; both answered
+and packed as `1.3.0-preview.2` (ArsenalUI). Then item 44 (legend from states) and A-12 (the
+expanded inventory row by row), packed as `1.3.0-preview.3`. Then Ctrl+K removed from the command palette (owner), packed as
+`1.3.0-preview.4`. Then Eorzea Arsenal's walk-through (items 45 to 56), packed as
+`1.3.0-preview.5`. Then table clicks (56, seen in game) and the combo list width (57), packed as
+`1.3.0-preview.6`. Then `Beside` with a stable height (58), packed as `1.3.0-preview.7`. Then Eorzea Arsenal's 59 to 61 and Complete Fishbook's A-13,
+packed as `1.3.0-preview.8`. Then 62 (links wrap), 63 (an error page for a page that throws) and
+`ShowTitleText` (owner, for the gallery), packed as `1.3.0-preview.9`. preview 9 crashed the game when the title text was switched off (an
+empty span reached ImGui as NULL); every text call now goes through `SafeText` (UI-08), packed as
+`1.3.0-preview.10`. The gallery got a setting for its server info bar entry (owner), packed as
+`1.3.0-preview.11`. Then a page that shook (the sideways scrollbar flipping), tables past their
+card and the gallery's narrow demos reworked, packed as `1.3.0-preview.12` (the shaking is gone, owner). Then flow blocks with and without a
+label level on one line, packed as `1.3.0-preview.13`. Then 64 and 65 (search empty state, the setting name's "?"), packed
+as `1.3.0-preview.14`. Then 66 (calendar dims the past) and 67 (wrapping flow blocks widened the
+content), packed as `1.3.0-preview.15`. Then 68 (a badge on the line's centre), packed as `1.3.0-preview.16`.
+Then 69 to 81 (found taking the help pictures: centre lines, flow blocks, field
+labels, tooltips, fitted columns, disabled look, numbers in the host's language), packed as
+`1.3.0-preview.17`; seen in game by the owner, which gave 82 to 84.
+Then 82 to 84 from the look in game at preview 17
+(ImGui's "Debug" window beside a companion, labels in plain table cells, a badge after a heading),
+packed as `1.3.0-preview.18`; checked outside the game, not seen in game yet.
+Then 85 and 86 from preview 18 in the plugin (rows beside their heading in the settings search,
+ImGui's stacks after a page error, and a crash found with it), packed as `1.3.0-preview.19`; confirmed
+in game (2026-12-24), Eorzea Arsenal has no open items left. No further preview of 1.3.0.
+
 ## Release 1.2.0
 
 Published on 2026-12-20: tag `v1.2.0`, release workflow green in about three minutes, both

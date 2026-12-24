@@ -24,6 +24,12 @@ public enum BadgeState
 
     /// <summary>Partly there, for example the right item with other materia: a half-filled diamond.</summary>
     Partly,
+
+    /// <summary>Owned but not in use, for example an item you have that is not equipped: a box.</summary>
+    Owned,
+
+    /// <summary>Already the best there is, nothing to do: a dash, in the neutral colours.</summary>
+    Best,
 }
 
 public sealed partial class ArFrame
@@ -40,13 +46,13 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return;
         }
 
 
-        var textSize = ImGui.CalcTextSize(text);
+        var textSize = SafeText.Size(text);
         var pad = Px(Style.SpaceUnit * 2f);
         var icon = textSize.Y * 0.85f;
         var gap = Px(Style.SpaceUnit * 1.5f);
@@ -57,48 +63,33 @@ public sealed partial class ArFrame
             width = MathF.Max(width, Px(Style.BadgeMinWidth));
         }
 
-        CentreOnLine(height);
-        var min = ImGui.GetCursorScreenPos();
+        // A line as high as a control, the badge on its centre: text, a "?" or a control beside it
+        // share one centre line whether the badge comes first or after them.
         var size = new Vector2(width, height);
-        ImGui.Dummy(size);
+        var min = LineBox(size);
 
-        var colors = state switch
-        {
-            BadgeState.Ok => Style.Ok,
-            BadgeState.Wait => Style.Wait,
-            BadgeState.Miss => Style.Miss,
-            BadgeState.Danger => Style.Danger,
-            BadgeState.Partly => Style.Wait,
-            _ => Style.Neutral,
-        };
+        var colors = StateColors(state);
 
         var drawList = ImGui.GetWindowDrawList();
         painter.Fill(drawList, min, min + size, Style.Shape, CornersFor(Style.BadgeCorner), 0f, colors.Fill);
 
         var iconMin = new Vector2(min.X + pad, min.Y + ((height - icon) * 0.5f));
         var thickness = MathF.Max(1f, Px(Style.LineWidth) * 1.5f);
-        switch (state)
-        {
-            case BadgeState.Ok:
-                Glyphs.Check(drawList, iconMin, icon, colors.Text, thickness);
-                break;
-            case BadgeState.Wait:
-                Glyphs.Clock(drawList, iconMin, icon, colors.Text, thickness);
-                break;
-            case BadgeState.Miss:
-                Glyphs.Cross(drawList, iconMin, icon, colors.Text, thickness);
-                break;
-            case BadgeState.Danger:
-                Glyphs.Exclamation(drawList, iconMin, icon, colors.Text, thickness);
-                break;
-            case BadgeState.Partly:
-                Glyphs.HalfDiamond(drawList, iconMin, icon, colors.Text, thickness);
-                break;
-            default:
-                Glyphs.Diamond(drawList, iconMin, icon, colors.Text, filled: false, thickness);
-                break;
-        }
+        Glyphs.State(drawList, state, iconMin, icon, colors.Text, thickness);
 
-        drawList.AddText(new Vector2(iconMin.X + icon + gap, min.Y + ((height - textSize.Y) * 0.5f)), colors.Text, text);
+        SafeText.Draw(drawList, new Vector2(iconMin.X + icon + gap, min.Y + ((height - textSize.Y) * 0.5f)), colors.Text, text);
     }
+}
+
+public sealed partial class ArFrame
+{
+    /// <summary>The colours of a state, the same in every component that shows one.</summary>
+    private Core.Themes.ColorPair StateColors(BadgeState state) => state switch
+    {
+        BadgeState.Ok or BadgeState.Owned => Style.Ok,
+        BadgeState.Wait or BadgeState.Partly => Style.Wait,
+        BadgeState.Miss => Style.Miss,
+        BadgeState.Danger => Style.Danger,
+        _ => Style.Neutral,
+    };
 }

@@ -107,10 +107,10 @@ public sealed partial class ArFrame
         using (Font(FontRole.Title))
         {
             ImGui.SetCursorScreenPos(new Vector2(x, pos.Y + ((height - ImGui.GetTextLineHeight()) * 0.5f)));
-            x += Styled(window.Title, Style.Title, TitleUpper(window)).X;
+            x += Styled(ShownTitle(window), Style.Title, TitleUpper(window)).X;
         }
 
-        if (window.Subtitle is { } subtitle)
+        if (window.ShowTitleText && window.Subtitle is { } subtitle)
         {
             using (Font(FontRole.Small))
             {
@@ -209,10 +209,7 @@ public sealed partial class ArFrame
             own.Click();
         }
 
-        if (hovered)
-        {
-            HoverTooltip(own.Tooltip);
-        }
+        // Its tooltip is shown once, by TitleBarButton.
 
         var color = own.Attention ? Style.HouseText : (hovered ? Style.Text : Style.TextMuted);
         DrawIcon(drawList, own.Icon, min + new Vector2(button * 0.5f), color);
@@ -391,7 +388,15 @@ public sealed partial class ArFrame
             var rowId = ImGui.GetID("##nav");
             if (Clickable("##nav", rowSize))
             {
-                window.Page = i;
+                // An action entry does its thing and leaves the chosen page as it is.
+                if (item.Action is { } action)
+                {
+                    action();
+                }
+                else
+                {
+                    window.Page = i;
+                }
             }
 
             var hovered = ImGui.IsItemHovered();
@@ -421,23 +426,23 @@ public sealed partial class ArFrame
             if (showLabels)
             {
                 var x = rowMin.X + Px(Style.SpaceUnit * 3.5f) + (item.Icon is null ? 0f : lineHeight + Px(Style.SpaceUnit * 3f));
-                drawList.AddText(new Vector2(x, rowMin.Y + ((rowHeight - lineHeight) * 0.5f)), Core.Colors.PackedColor.Fade(ink, 1f - (fold * 2f)), item.Label);
+                SafeText.Draw(drawList, new Vector2(x, rowMin.Y + ((rowHeight - lineHeight) * 0.5f)), Core.Colors.PackedColor.Fade(ink, 1f - (fold * 2f)), item.Label);
             }
             else if (hovered)
             {
                 ShowTooltip(item.Label);
             }
 
-            if (item.Count is { } count && count.TryFormat(digits, out var written, provider: System.Globalization.CultureInfo.CurrentCulture))
+            if (item.Count is { } count && count.TryFormat(digits, out var written, provider: InterfaceCulture()))
             {
                 using (Font(FontRole.Small))
                 {
                     var text = digits[..written];
-                    var size = ImGui.CalcTextSize(text);
+                    var size = SafeText.Size(text);
                     var at = showLabels
                         ? new Vector2(rowMin.X + rowSize.X - Px(Style.SpaceUnit * 3f) - size.X, rowMin.Y + ((rowHeight - size.Y) * 0.5f))
                         : new Vector2(rowMin.X + rowSize.X - size.X - Px(2f), rowMin.Y + Px(1f));
-                    drawList.AddText(at, selected ? Style.AccentText : Style.TextMuted, text);
+                    SafeText.Draw(drawList, at, selected ? Style.AccentText : Style.TextMuted, text);
                 }
             }
 
@@ -507,10 +512,24 @@ public sealed partial class ArFrame
         window.LastWidth = ImGui.GetWindowSize().X;
         ImGui.SetCursorScreenPos(min);
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.Gap * 1.5f), Px(Style.Gap * 1.25f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.Gap * 1.5f, Style.Gap * 1.25f));
         // Content wider than the view, a row of stage circles or a long table, gets a horizontal
         // scrollbar like the vertical one rather than scrolling sideways unseen.
-        var open = ImGui.BeginChild("##content", Vector2.Max(contentMax - min, Vector2.One), false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.HorizontalScrollbar);
+        // Only where the content was clearly wider last frame: a few pixels over, as when the
+        // vertical scrollbar takes its width, are clipped rather than scrolled sideways.
+        // With a margin each way, so the scrollbar does not switch on and off from frame to frame:
+        // its own height changes the view, and the page would jump by a few pixels each time.
+        if (window.ContentOverflowX > ImGui.GetStyle().ScrollbarSize + Px(2f))
+        {
+            window.SidewaysScroll = true;
+        }
+        else if (window.ContentOverflowX < 0.5f)
+        {
+            window.SidewaysScroll = false;
+        }
+
+        var sideways = window.SidewaysScroll;
+        var open = ImGui.BeginChild("##content", Vector2.Max(contentMax - min, Vector2.One), false, ImGuiWindowFlags.AlwaysUseWindowPadding | (sideways ? ImGuiWindowFlags.HorizontalScrollbar : ImGuiWindowFlags.None));
         ImGui.PopStyleVar();
         ImGui.PopStyleColor();
         if (open)
@@ -526,9 +545,12 @@ public sealed partial class ArFrame
                 : Core.Motion.Easing.Progress(Now, window.PageSwitchStart, MathF.Max(0.12f, Style.TransitionSeconds * 1.2f), Core.Motion.EasingKind.OutCubic);
             ImGui.PushStyleVar(ImGuiStyleVar.Alpha, MathF.Max(0.05f, fade));
             ImGui.PushItemWidth(-1f);
-            window.DrawContent(this);
+            // A page that throws gets the error page; every stack then stands as it does here.
+            DrawPageGuarded(window);
             ImGui.PopItemWidth();
             ImGui.PopStyleVar();
+
+            window.ContentOverflowX = ImGui.GetScrollMaxX();
 
             // The height the content used, for a window whose height follows it.
             window.FittedHeight = outerHeight - childHeight + ImGui.GetCursorPosY() + Px(Style.Gap * 1.25f);
@@ -561,8 +583,8 @@ public sealed partial class ArFrame
         using var font = new FontScope(host.Fonts.Icons);
         Span<char> glyph = stackalloc char[1];
         glyph[0] = (char)(int)icon;
-        var size = ImGui.CalcTextSize(glyph);
-        drawList.AddText(center - (size * 0.5f), color, glyph);
+        var size = SafeText.Size(glyph);
+        SafeText.Draw(drawList, center - (size * 0.5f), color, glyph);
     }
 
     private static uint Faded(uint abgr, float alpha)

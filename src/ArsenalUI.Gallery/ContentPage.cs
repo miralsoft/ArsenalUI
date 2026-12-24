@@ -18,7 +18,7 @@ internal sealed class ContentPage
         1. Pick a fish
         2. Follow the [guide](https://github.com)
 
-        > Tip: Ctrl+K opens the command palette.
+        > Tip: the search button in the title bar opens the command palette.
         ---
         Plain text after a rule.
         """;

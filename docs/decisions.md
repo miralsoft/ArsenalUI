@@ -654,3 +654,214 @@ Each entry: date, decision, short rationale.
   a speech bubble with a pointer everywhere, which does not fit tooltips that follow the pointer.
   A hover popover has no pointer: it overlaps its element by a pixel so the pointer never crosses
   a gap on its way in.
+- (2026-12-20) 1.3.0, owner: the addendum of Eorzea Arsenal and Complete Fishbook's A-10 together,
+  as a minor because three of the four bring new API (`guide/upgrading.md`); a 1.2.1 could have held
+  only the disconnect button and `Page = -1`.
+  - WhatsNew: an overload that folds the older notes rather than a changed default, so a plugin
+    showing all cards keeps that until it asks for folding. An unseen version always stands open.
+  - Rail: `Page = -1` was already drawable; what it needed was the scroll not to jump, and the
+    documentation that it is supported. An action entry is a `NavItem` with `Action`, so the rail's
+    order, groups and counts stay one list.
+  - Disconnect: the arm-to-confirm button in the danger kind; it already asked a second click, it
+    looked like a link.
+  - Where an item lies (A-10): `ItemLocation` with the bag, the slot as the game counts it, row and
+    column, and the bag at 44 pixels a slot. The 1.1.0 grid was tiny in a tooltip because it shrank
+    to the tooltip's own width; it now keeps its size there. Counts are clipped to their slot, the
+    marked slot has a thick accent frame and a glow. Missing icons in the owner's screenshot are not
+    a fault of the grid: without `ui.Textures` the library has no texture service and draws the
+    empty frame; the report asks the plugin to check that. Rejected for now: marking the slot in the
+    game's own inventory window, because it means reading the node trees of the normal, large and
+    expanded inventory layouts, each with its own addon; it would belong in `ArsenalUI.GameUi` and
+    waits for a plugin that needs more than the tooltip.
+- (2026-12-20) `Inventory` in 1.3.0, owner: the game's inventory as a component, one, two or all
+  bags as the game's settings offer, usable in a window and smaller in a dialog, with a menu per
+  item so a plugin can build an inventory of its own. Three sizes rather than a free pixel size, so
+  plugins look alike; the view (layout and bag) is a small object the plugin may save, as the
+  window state is. In a tooltip the bags stand two to a row and never shrink. Rejected for now: a
+  reader in `ArsenalUI.GameUi` that fills the bags from the game, because item names and icons come
+  from the game's data sheets (Lumina), which GameUi deliberately does not reference; the plugin
+  reads its inventory and hands the bags in, as it does for every other component.
+- (2026-12-20) The inventory looks like the game's, owner after seeing the first version: the
+  layouts, tabs, slot tiles, key items and crystal table follow the game so a player finds an item
+  where the game shows it; the theme gives only the colours. Crystals are a list of eighteen slots
+  in the game's order (fire, ice, wind, earth, lightning, water; shard, crystal, cluster), not a
+  type of their own, so the plugin fills them as it fills the bags. Rejected: one free-size grid
+  per bag in rows, which read as a spreadsheet and not as the inventory the player knows.
+- (2026-12-20) Popovers are placed by the size they had the frame before: below the element if
+  they fit, otherwise above if there is more room there, and never larger than that room, so
+  ImGui scrolls them. Rejected: the fixed limit of 420 by 480 pixels, which cut a two-bag inventory
+  off and left nothing to scroll.
+- (2026-12-20) Single-line text wraps at the content edge, owner: a caption ran past its card.
+  Done once in the shared line drawing, so every caption, label and heading does it rather than
+  each call site measuring. The popover's scrollbar is drawn again over its frame, because ImGui
+  draws it when the window begins and the frame painted afterwards hides it; rejected: a child
+  window inside the popover, which would need a fixed height and lose the popover's own sizing.
+- (2026-12-20) Key items and crystals on one raster, owner: the few rows of key items looked lost
+  beside the crystal table, and a table at full slot size looked too heavy. The key items are
+  filled with empty rows to a bag's height, as the game's own key item page is a full page, and
+  the crystal table keeps the slot rows with icons and counts at about three quarters of a slot.
+- (2026-12-20) Eorzea Arsenal's second review (`arsenalui-1-3-0.md`, items 4 to 32) all in 1.3.0,
+  owner: "alle Gruppen komplett", in six groups on their own branches. The choices:
+  - Centre line: short inline items (job badge, stage track, status dot, time) claim a line as
+    high as a control and centre on it, so they share a button's centre whichever comes first;
+    text and state lines centre on a taller item before them. Rejected: centring only on the item
+    before, which leaves a badge high when the button comes after it.
+  - Table content cells are centred by the height they had last frame, as other measured layouts
+    are; rejected: a channel split, which cards already use and ImGui does not nest.
+  - A child row measures its width at the parent's column, so the indent moves only the name.
+  - Counts: numbers and words are split into runs, numbers in the figure face, the rest in the
+    current face, for every value slot (list values, progress values, key values), so a plugin's
+    existing "1 von 3" reads right without a change; `Value(have, need)` writes it in the language.
+  - `FlowBlock`'s width is now that of its controls and defaults to the label's width; the block
+    takes its content's width from last frame. The old default of 200 pixels was the guess the
+    plugin complained about.
+  - `ArsenalWindow.FitToContent` with limits beside the older `FitHeightToContent`, which stays
+    for compact views; the width stays the window's, since controls fill whatever width they get
+    and so give no natural width to measure.
+  - The calendar's panel is sized by last frame for the same reason as table cells.
+  - One fold look: the section's chevron everywhere, counts as a badge right after the title.
+  - The list row's right side stays within a readable line of the text (40 em), for every row,
+    so values still line up in a column.
+  - `ArmButton` was as wide as "Zum Bestätigen erneut klicken": it now asks "Sicher?" in the width
+    of its label, with the full hint as tooltip. This was the heavy "Leeren" of the log.
+  - Two new states, `Owned` (a box) and `Best` (a dash), appended to `BadgeState` so existing
+    values keep their numbers; all state glyphs now come from one function.
+  - Picker text size: ImGui keeps the text scale per window and every popup is a window; all
+    popups, tooltips, menus and dialogs now set it when they begin.
+  - `GearCompare` keeps its old overload interactive (it returns the clicked slot, so a caller may
+    use it); the new options overload is quiet unless `OnClick` is given. Both leave out an empty
+    off-hand row.
+  - Phase times: the plan is converted once to pull times, cached weakly by the plugin's mechanics
+    list, and the axis shows times from each phase's start. A phase without a start follows the
+    one before by its `Length`, or by its last entry and ten seconds. Rejected: one timeline per
+    phase in the library, which is what the plugin does today and what it asked to stop.
+  - `BeginCompanion` is a window of its own with the floating frame, placed by the plugin every
+    frame and kept on the screen, not taking the pointer unless asked, so the game's tooltip under
+    it stays. Rejected: reusing `ArsenalOverlay`, which is for windows the player drags and locks.
+  - Process: the gallery sections for groups B and C did not land with their merges (a text edit
+    that silently matched nothing on CRLF files); added with group D. Every gallery edit is now
+    checked by counting what it inserted.
+- (2026-12-20) Before a release is published, its state is packed as a prerelease
+  (`<version>-preview.N`) into the local folder feed `..\local-feed` and tried in the plugins; owner
+  decision, asked for by Eorzea Arsenal. A new preview number for every pack, never reused (NuGet
+  caches by version). Rationale: the plugins can only test what they can restore, and publishing
+  versions to find out wastes version numbers on nuget.org, which cannot be deleted, only unlisted.
+  Rejected: publishing previews to nuget.org (public, permanent, and noise for other users);
+  referencing ArsenalUI by project path from the plugins (changes the plugins' build and does not
+  test the package as shipped: its contents, licence files and dependencies).
+- (2026-12-20) Eorzea Arsenal's findings from 1.3.0-preview.1 (items 35 to 43), answered on
+  `release/1.3.0`:
+  - Tooltips: the timeline shows one tooltip per frame, and a second themed tooltip in a frame
+    does not draw its frame again. Cause found: ImGui appends a second `BeginTooltip` of a frame to
+    the same window. Rejected: `BeginTooltipEx` with override, internal API for a case the
+    library can avoid.
+  - Wrapping: the library wraps text itself (spaces, after hyphens, one long word cut with "...",
+    separators dropped at a break) for every component that wraps in the draw list. Tooltips and
+    callouts keep ImGui's wrapping for now: prose in a wide frame, where the fault does not show.
+  - Row hover inside a card: a step lighter than the card (lerp towards the text colour), so it
+    works in light and dark themes without a new token. Rejected: a new token, which would need a
+    derived default in every theme (UI-07) for a colour derivable from two existing ones.
+  - Flow blocks keep their width by their place in the flow (window, line, index), with an
+    optional id; a combo or picker in a block without a width measures its widest entry, cached by
+    list and text size. Rejected: keying by label (the fault) and by an id scope the plugin opens.
+  - Table: `Fit` and `Width` per column, fitted widths measured from last frame's cells; drag
+    handles only between weighted columns.
+  - Several lines beside an icon: an explicit `Beside()` block. Rejected: guessing the end of a
+    group the plugin opens, which ImGui does not expose.
+  - Companion: the window name carries the plugin's internal name; the whole window clamped at
+    last frame's size; `outerWidth`.
+- (2026-12-20) Complete Fishbook's A-11: `ItemLocation` in the player's inventory layout, a
+  collectable mark, dimming in percent. The plugin passes the layout; rejected: reading the
+  game's inventory size setting in the library, which would give `ArsenalUI` a game service it has
+  nowhere else (game access lives in `ArsenalUI.GameUi`), for a value the plugin reads in one line
+  next to the bags it reads anyway. Marks limited to high quality and collectable: the others the
+  game draws do not help to tell one stack from another. Dimming scales the look between lit and
+  today's dimmed values, so the default of 75 percent changes nothing.
+- (2026-12-20) Eorzea Arsenal's item 44 and Complete Fishbook's A-12, for preview 3. Legend
+  entries come from the states themselves: the state line's, the gear tile's and the stage track's
+  marks were moved into shared methods (`StateMark`, `StateDisc`, `StageMark`) that the components
+  and the legend both call. Rejected: more fixed `LegendSymbol` values, which only move the problem
+  to the next state. The fixed symbols stay for compatibility; those a state or stage also has draw
+  through its code. `InventoryLayout.All` is row by row, as the owner compared in the game; the
+  columns-first order came from the earlier documentation, not from the game.
+- (2026-12-20) Ctrl+K no longer opens the command palette (owner decision): in the game the key
+  opens the game's own command window, so the binding never worked there. The search button in the
+  title bar and `OpenPalette()` stay; the commands' own shortcuts and the ? list stay. Rejected:
+  another key combination, which would compete with the game's key bindings the same way.
+- (2026-12-20) Eorzea Arsenal's walk-through of preview 3 (items 45 to 56), packed as preview 5
+  (preview 4 was already used for the Ctrl+K removal; numbers are never reused). Choices: equal
+  button widths as a `SameWidth` block measured last frame (rejected: a width parameter, which
+  brings back guessed numbers per language); `StageTrack` steps in the operator's order, collapsing
+  only with `Collapse`, the expanded state kept per track for the session; table rows grow from
+  last frame's content height, cells clipped, buttons wrap only inside a content cell (rejected:
+  wrapping every button after `SameLine` everywhere, which would move toolbars); settings search
+  headings tracked like cards, by their order in the frame; menus sized to their longest entry.
+  Found on the way: `Table` never popped its id scope.
+- (2026-12-20) Table rows take their click after their cells: the row's invisible button is
+  submitted at the start of the next row (or the table's end) instead of before the cells, so a
+  control in a cell wins the press, and `Row()` reports a row click one frame later. Rejected:
+  ImGui's overlap flag, which in the ImGui of Dalamud's bindings exists only as the internal
+  `AllowItemOverlap` button flag and the old `SetItemAllowOverlap`, which did not stop the row from
+  taking the press.
+- (2026-12-20) `Beside` keeps its height by its order in the window (under the id stack) or an id
+  the plugin gives, and moves its content inside a group that starts at the line's top. Rejected:
+  keying by position, which made a page of blocks never settle (Eorzea Arsenal's item 58).
+- (2026-12-20) For preview 8: the content area's sideways scrollbar follows last frame's overflow
+  (more than a scrollbar's width), rather than chasing every component that might draw a few pixels
+  past the view; a button wider than its table cell turns to its icon or a cut label rather than
+  being clipped; the launcher menu's header is `LauncherIcon.Title` (manifest name by default),
+  leaving `Tooltip` free for several lines. Item 59's tiny item width was guarded, not traced: it
+  could not be reproduced outside the plugin.
+- (2026-12-20) Pages that throw (Eorzea Arsenal's 63): the library catches the exception around
+  `DrawContent`, closes its own scopes and then ImGui's open windows and stacks down to the content
+  area with ImGui's own `ErrorCheckEndWindowRecover`, and shows an error page for that page until it
+  is tried again. Rejected: letting Dalamud's error panel replace the window (the rail and the other
+  pages are lost), and catching around the whole window (the library could not tell what to close).
+  Companion windows and overlays are not wrapped: their content is the plugin's code between begin
+  and end. `ShowTitleText` added for the gallery at the owner's wish, saved in `WindowState`.
+- (2026-12-20) Game crash with preview 9 (owner): switching the gallery's title text off ended the
+  game. Cause: `Styled` drew the empty title from an empty `stackalloc` buffer, a span without a
+  pointer, which Dalamud's (Hexa-generated) bindings pass to ImGui as NULL; ImGui's `AddText` and
+  `CalcTextSize` then call `strlen(NULL)`. Empty cells from `string.Empty` never crashed because
+  their span has a pointer. Decided: every text call goes through `SafeText`, which passes an empty
+  text as `string.Empty` or draws nothing (566 calls changed), with a test that fails the build on
+  a direct call (UI-08). Rejected: try/catch around drawing as the protection: an access violation
+  in native code ends the process before any .NET handler runs; the error page (item 63) covers
+  managed exceptions only.
+- (2026-12-20) The owner saw lines shake by a few pixels and the narrow demos look misplaced
+  (preview 10). Causes: the sideways scrollbar of item 61 switched on and off each frame (its height
+  changes the view, the page jumped), and a table under an indent took the full item width and ran
+  past its card, which made the overflow in the first place. Fixed with a margin each way for the
+  scrollbar, tables bounded by the room they have, and `Beside` on whole pixels. The gallery's
+  narrow-column demos now stand in a real narrow table column with the explanation beside them,
+  instead of an indented strip at the right edge that read as a layout fault.
+- (2026-12-24) Limits belong to the window they were opened in (Eorzea Arsenal's 78): card, cell and
+  setting row are ignored in any other window, and a tooltip or flow block opens a room of its own
+  (`Room.cs`). Rejected: clearing the limits when a tooltip begins, which has to be repeated for
+  every kind of window and restored on every way out.
+- (2026-12-24) A short item first on a line takes the height of what followed it last frame (70).
+  Rejected: always a control-high line, which makes lists of labels looser.
+- (2026-12-24) A flow block is measured in the flow's whole width (71). Rejected: forgetting the kept
+  width when the window changes, which still depends on what was shown before.
+- (2026-12-24) Disabled look through a second, faded `ThemeStyle` chosen by ImGui's own disabled flag
+  (80), so no component needs a parameter. Rejected: ImGui's style alpha, which the library's draw
+  lists do not go through.
+- (2026-12-24) Changes to drawing are checked outside the game first, with the real cimgui and Dalamud
+  replaced, before and after. The program lives outside the repository; it shows layout, not the
+  game's own behaviour, so the owner's look in game stays the last check.
+- (2026-12-24) ImGui's current window is only read, through `CurrentWindow` (Eorzea Arsenal's 82):
+  `GetCurrentWindow` marks a window as written to, and outside of every window that shows ImGui's
+  "Debug" window. A test guards it. Rejected: only closing the line in `EndCompanion`, which leaves
+  every other call a frame scope outside of a window can reach.
+- (2026-12-24) What the settings search leaves out undoes a `SameLine` before it by putting ImGui's
+  line back as it was after the item before (85). Rejected: `ImGui.NewLine`, which counts the gap
+  into the content's width and adds a line's distance; keeping every component after a heading,
+  which would leave captions and badges of settings that are not shown.
+- (2026-12-24) After a page error the stacks go back to levels noted right before the page (86), not
+  to ImGui's own note at the start of the child window, which includes the style variable and the
+  colour pushed only for beginning it. Rejected: popping these before the child begins, which
+  repairs this one case and still leaves fonts, widths and wrapping.
+- (2026-12-24) Every scope notes its window when it opens and ends what is still open inside it
+  before it pops (`ScopeMark`), because a `using` closes scopes during an exception, before the
+  error page can recover, and popping in the wrong window reads past an empty stack in native code.
+  Rejected: recovery in the error page alone, which comes too late.

@@ -22,7 +22,7 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(label);
         ArgumentNullException.ThrowIfNull(format);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return false;
         }
@@ -37,7 +37,7 @@ public sealed partial class ArFrame
 
         // The value on the right of the label row, formatted into a stack buffer (UI-05).
         Span<char> text = stackalloc char[32];
-        if (!value.TryFormat(text, out var written, format, System.Globalization.CultureInfo.CurrentCulture))
+        if (!value.TryFormat(text, out var written, format, InterfaceCulture()))
         {
             written = 0;
         }
@@ -47,8 +47,8 @@ public sealed partial class ArFrame
         {
             using var font = Font(FontRole.Numeric);
             var valueText = text[..written];
-            var valueSize = ImGui.CalcTextSize(valueText);
-            ImGui.GetWindowDrawList().AddText(new Vector2(rowStart.X + width - valueSize.X, rowStart.Y), Style.AccentText, valueText);
+            var valueSize = SafeText.Size(valueText);
+            SafeText.Draw(ImGui.GetWindowDrawList(), new Vector2(rowStart.X + width - valueSize.X, fieldLabelTop), Style.AccentText, valueText);
         }
 
         var height = Px(Style.FieldHeight) * 0.7f;
@@ -60,10 +60,10 @@ public sealed partial class ArFrame
         {
             using var font = Font(FontRole.Numeric);
             Span<char> largest = stackalloc char[32];
-            var largestWidth = max.TryFormat(largest, out var largestWritten, format, System.Globalization.CultureInfo.CurrentCulture)
-                ? ImGui.CalcTextSize(largest[..largestWritten]).X
+            var largestWidth = max.TryFormat(largest, out var largestWritten, format, InterfaceCulture())
+                ? SafeText.Size(largest[..largestWritten]).X
                 : 0f;
-            valueColumn = MathF.Max(largestWidth, ImGui.CalcTextSize(text[..written]).X) + Px(Style.SpaceUnit * 3f);
+            valueColumn = MathF.Max(largestWidth, SafeText.Size(text[..written]).X) + Px(Style.SpaceUnit * 3f);
             height = ControlHeight;
             width = MathF.Max(Px(40f), width - valueColumn);
             ImGui.AlignTextToFramePadding();
@@ -74,8 +74,8 @@ public sealed partial class ArFrame
         {
             using var font = Font(FontRole.Numeric);
             var valueText = text[..written];
-            var valueSize = ImGui.CalcTextSize(valueText);
-            ImGui.GetWindowDrawList().AddText(new Vector2(start.X + width + valueColumn - valueSize.X, start.Y + ((height - valueSize.Y) * 0.5f)), Style.AccentText, valueText);
+            var valueSize = SafeText.Size(valueText);
+            SafeText.Draw(ImGui.GetWindowDrawList(), new Vector2(start.X + width + valueColumn - valueSize.X, start.Y + ((height - valueSize.Y) * 0.5f)), Style.AccentText, valueText);
         }
         ImGui.InvisibleButton(label, new Vector2(width, height));
         var hovered = ImGui.IsItemHovered();

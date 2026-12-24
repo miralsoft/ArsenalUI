@@ -124,7 +124,7 @@ public sealed partial class ArFrame
             var textRight = max.X - Px(Style.SpaceUnit * 3f);
             if (toast.ActionLabel is { } label && toast.Action is { } action)
             {
-                var labelSize = ImGui.CalcTextSize(label);
+                var labelSize = SafeText.Size(label);
                 var actionMin = new Vector2(max.X - labelSize.X - Px(Style.SpaceUnit * 6f), min.Y);
                 ImGui.SetCursorScreenPos(actionMin);
                 ImGui.PushID(i);
@@ -139,7 +139,7 @@ public sealed partial class ArFrame
 
                 var actionHovered = ImGui.IsItemHovered();
                 ImGui.PopID();
-                drawList.AddText(new Vector2(actionMin.X + Px(Style.SpaceUnit * 3f), textY), Style.AccentText, label);
+                SafeText.Draw(drawList, new Vector2(actionMin.X + Px(Style.SpaceUnit * 3f), textY), Style.AccentText, label);
                 if (actionHovered)
                 {
                     drawList.AddLine(new Vector2(actionMin.X + Px(Style.SpaceUnit * 3f), textY + lineHeight), new Vector2(actionMin.X + Px(Style.SpaceUnit * 3f) + labelSize.X, textY + lineHeight), Style.AccentText, Px(Style.LineWidth));
@@ -149,7 +149,7 @@ public sealed partial class ArFrame
             }
 
             drawList.PushClipRect(min, new Vector2(textRight, max.Y), true);
-            drawList.AddText(new Vector2(iconMin.X + icon + Px(Style.SpaceUnit * 2.5f), textY), Style.Text, toast.Text);
+            SafeText.Draw(drawList, new Vector2(iconMin.X + icon + Px(Style.SpaceUnit * 2.5f), textY), Style.Text, toast.Text);
             drawList.PopClipRect();
 
             // The remaining time as a bar along the bottom edge, so it can be read without the text;
@@ -219,7 +219,7 @@ public sealed partial class ArFrame
         var panelMin = new Vector2(left, contentMin.Y);
         ImGui.SetCursorScreenPos(panelMin);
         ImGui.PushStyleColor(ImGuiCol.ChildBg, Style.Popup);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.Gap * 1.25f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.Gap * 1.25f));
         ImGui.BeginChild("##drawer", new Vector2(width, size.Y), false, ImGuiWindowFlags.AlwaysUseWindowPadding);
         ImGui.PopStyleVar();
         ImGui.PopStyleColor();
@@ -298,13 +298,13 @@ public sealed partial class ArFrame
         var cardY = below + cardHeight < windowMax.Y ? below : MathF.Max(windowMin.Y + Px(8f), a.Y - cardHeight - Px(12f));
         ImGui.SetCursorScreenPos(new Vector2(cardX, cardY));
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 4f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 4f));
         ImGui.BeginChild("##tour-card", new Vector2(cardWidth, cardHeight), false, ImGuiWindowFlags.AlwaysUseWindowPadding | OverlayFlags);
         ImGui.PopStyleVar();
         ImGui.PopStyleColor();
         var cardMin = ImGui.GetWindowPos();
         FloatingFrame(ImGui.GetWindowDrawList(), cardMin, cardMin + ImGui.GetWindowSize(), (a + b) * 0.5f);
-        Caption(string.Format(CultureInfo.CurrentCulture, host.Texts.TourStep, window.TourIndex + 1, steps.Count));
+        Caption(string.Format(InterfaceCulture(), host.Texts.TourStep, window.TourIndex + 1, steps.Count));
         Heading(step.Title);
         ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));
         Paragraph(step.Text);
@@ -358,7 +358,7 @@ public sealed partial class ArFrame
 
         ImGui.SetNextWindowPos(new Vector2(min.X + size, min.Y + size + Px(10f)), ImGuiCond.Always, new Vector2(1f, 0f));
         ImGui.SetNextWindowSizeConstraints(new Vector2(Px(320f), 0f), new Vector2(Px(320f), Px(420f)));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 3f));
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0f);
         ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
         var bellOpen = ImGui.BeginPopup("##notifications");
@@ -366,6 +366,7 @@ public sealed partial class ArFrame
         ImGui.PopStyleVar();
         if (bellOpen)
         {
+            ScaleText();
             FloatingFrame(ImGui.GetWindowDrawList(), ImGui.GetWindowPos(), ImGui.GetWindowPos() + ImGui.GetWindowSize(), min + new Vector2(size * 0.5f, size));
             Heading(host.Texts.NotificationsOpen);
             ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit)));

@@ -54,7 +54,7 @@ public sealed partial class ArFrame
         var full = Px(Style.ContextWidth);
         ImGui.SetCursorScreenPos(min);
         ImGui.PushStyleColor(ImGuiCol.ChildBg, 0u);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.Gap * 1.25f), Px(Style.Gap * 1.25f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.Gap * 1.25f, Style.Gap * 1.25f));
         var open = ImGui.BeginChild("##context", Vector2.Max(max - min, Vector2.One), false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoScrollbar);
         ImGui.PopStyleVar();
         ImGui.PopStyleColor();

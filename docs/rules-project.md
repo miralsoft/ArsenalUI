@@ -27,3 +27,11 @@ rule prefixes this project introduces.
 - **UI-06** Motion is computed from elapsed time, and every effect stops under reduced motion.
 - **UI-07** A new component token always has a default derived from semantic tokens, so every
   existing theme keeps rendering the new component.
+- **UI-08** Nothing the library does may end the game process. Text reaches ImGui only through
+  `SafeText` (`Drawing/SafeText.cs`): Dalamud's bindings pass a span without a pointer (an empty
+  `stackalloc`, `default`) to ImGui as NULL, ImGui reads it with `strlen`, and the game crashes with
+  an access violation that no exception handler can catch. `SafeTextGuardTests` fails the build on
+  any direct `AddText`, `CalcTextSize`, `TextUnformatted` or `TextColored` in the library. Other
+  calls into native ImGui take strings, or spans that are known to have a pointer. A scope the
+  caller closes (`IDisposable`) returns to its own window through `ScopeMark` before it pops anything:
+  popping in another window reads past an empty stack, with the same end.

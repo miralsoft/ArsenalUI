@@ -74,6 +74,18 @@ public class PresetTests
     }
 
     [Fact]
+    public void A_style_has_a_faded_form_for_controls_that_cannot_be_used()
+    {
+        var style = ThemeStyle.From(ThemeResolver.Resolve(TokenSchema.Default, []));
+
+        Assert.NotNull(style.Disabled);
+        Assert.Equal(style.Text & 0x00FFFFFFu, style.Disabled.Text & 0x00FFFFFFu);
+        Assert.InRange(style.Disabled.Text >> 24, 0x7Fu, 0x80u);
+        Assert.Equal(style.ButtonHeight, style.Disabled.ButtonHeight);
+        Assert.Null(style.Disabled.Disabled);
+    }
+
+    [Fact]
     public void A_style_carries_what_the_preset_sets()
     {
         var (registry, _) = Load();

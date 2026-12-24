@@ -55,7 +55,7 @@ public sealed partial class ArFrame
         var legendWidth = 0f;
         for (var i = 0; i < Math.Min(count, labels.Count); i++)
         {
-            legendWidth = MathF.Max(legendWidth, ImGui.CalcTextSize(labels[i]).X);
+            legendWidth = MathF.Max(legendWidth, SafeText.Size(labels[i]).X);
         }
 
         legendWidth += lineHeight + Px(70f);
@@ -120,7 +120,7 @@ public sealed partial class ArFrame
         {
             Span<char> text = stackalloc char[16];
             scoped ReadOnlySpan<char> shown = center;
-            if (hovered >= 0 && (values[hovered] / total).TryFormat(text, out var written, "P0", CultureInfo.CurrentCulture))
+            if (hovered >= 0 && (values[hovered] / total).TryFormat(text, out var written, "P0", InterfaceCulture()))
             {
                 shown = text[..written];
             }
@@ -128,8 +128,8 @@ public sealed partial class ArFrame
             if (!shown.IsEmpty)
             {
                 using var font = Font(FontRole.Heading);
-                var textSize = ImGui.CalcTextSize(shown);
-                drawList.AddText(middle - (textSize * 0.5f), Style.Title, shown);
+                var textSize = SafeText.Size(shown);
+                SafeText.Draw(drawList, middle - (textSize * 0.5f), Style.Title, shown);
             }
         }
 
@@ -142,13 +142,13 @@ public sealed partial class ArFrame
             var y = legendY + (i * (lineHeight + Px(Style.SpaceUnit * 1.5f)));
             var mark = lineHeight * 0.7f;
             painter.Fill(drawList, new Vector2(legendX, y + ((lineHeight - mark) * 0.5f)), new Vector2(legendX + mark, y + ((lineHeight + mark) * 0.5f)), Style.Shape, CornersFor(Style.BadgeCorner * 0.4f), 0f, SliceColor(i));
-            drawList.AddText(new Vector2(legendX + lineHeight, y), i == hovered ? Style.Title : Style.TextSecondary, labels[i]);
+            SafeText.Draw(drawList, new Vector2(legendX + lineHeight, y), i == hovered ? Style.Title : Style.TextSecondary, labels[i]);
             var share = total > 0f ? MathF.Max(0f, values[i]) / total : 0f;
-            if (share.TryFormat(percent, out var written, "P0", CultureInfo.CurrentCulture))
+            if (share.TryFormat(percent, out var written, "P0", InterfaceCulture()))
             {
                 using var font = Font(FontRole.Numeric);
-                var w = ImGui.CalcTextSize(percent[..written]).X;
-                drawList.AddText(new Vector2(min.X + size + Px(Style.Gap) + legendWidth - w, y), Style.TextMuted, percent[..written]);
+                var w = SafeText.Size(percent[..written]).X;
+                SafeText.Draw(drawList, new Vector2(min.X + size + Px(Style.Gap) + legendWidth - w, y), Style.TextMuted, percent[..written]);
             }
         }
 
@@ -179,6 +179,43 @@ public sealed partial class ArFrame
         return CalendarCore(id, ref selected, null, coloredMarks);
     }
 
+    /// <summary>
+    /// <see cref="Calendar(string, ref DateOnly?, Func{DateOnly, int})"/> with options, for example
+    /// the days before today dimmed.
+    /// </summary>
+    /// <returns>True on the frame a day was clicked.</returns>
+    public bool Calendar(string id, ref DateOnly? selected, Func<DateOnly, int>? marks, CalendarOptions options)
+    {
+        calendarDimPast = options.DimPast;
+        try
+        {
+            return CalendarCore(id, ref selected, marks, null);
+        }
+        finally
+        {
+            calendarDimPast = false;
+        }
+    }
+
+    /// <summary>The calendar with coloured marks and options, for example the days before today dimmed.</summary>
+    /// <returns>True on the frame a day was clicked.</returns>
+    public bool Calendar(string id, ref DateOnly? selected, Func<DateOnly, IReadOnlyList<uint>> coloredMarks, CalendarOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(coloredMarks);
+        calendarDimPast = options.DimPast;
+        try
+        {
+            return CalendarCore(id, ref selected, null, coloredMarks);
+        }
+        finally
+        {
+            calendarDimPast = false;
+        }
+    }
+
+    // Whether the calendar drawn now dims the days before today.
+    private bool calendarDimPast;
+
     /// <summary>The legend of a calendar's colours: a dot and a name each, on one line, wrapping.</summary>
     public void CalendarLegend(IReadOnlyList<(string Name, uint Color)> entries)
     {
@@ -189,7 +226,7 @@ public sealed partial class ArFrame
         for (var i = 0; i < entries.Count; i++)
         {
             var (name, color) = entries[i];
-            var size = new Vector2(lineHeight + ImGui.CalcTextSize(name).X, lineHeight);
+            var size = new Vector2(lineHeight + SafeText.Size(name).X, lineHeight);
             if (i > 0)
             {
                 ImGui.SameLine(0f, Px(Style.Gap));
@@ -200,7 +237,7 @@ public sealed partial class ArFrame
             ImGui.Dummy(size);
             var drawList = ImGui.GetWindowDrawList();
             drawList.AddCircleFilled(at + new Vector2(lineHeight * 0.35f, lineHeight * 0.5f), lineHeight * 0.22f, color);
-            drawList.AddText(at + new Vector2(lineHeight * 0.8f, 0f), Style.TextSecondary, name);
+            SafeText.Draw(drawList, at + new Vector2(lineHeight * 0.8f, 0f), Style.TextSecondary, name);
         }
     }
 
@@ -223,12 +260,22 @@ public sealed partial class ArFrame
 
         var grid = CalendarMath.Month(shown);
 
-        // As wide as the page allows, up to a size where a month still reads as one.
-        var width = MathF.Min(AvailableWidth(), Px(840f));
+        // As wide as the page allows, up to a size where a month still reads as one; on a panel of its
+        // own, sized by last frame, so the days and marks do not sink into a dark page. Not in the
+        // date field's popover, which is a panel already.
+        var panel = !calendarPlain;
+        var pad = panel ? Px(Style.SpaceUnit * 3f) : 0f;
+        var outer = MathF.Min(AvailableWidth(), Px(840f));
+        var width = outer - (pad * 2f);
         var cell = width / 7f;
         var lineHeight = ImGui.GetTextLineHeight();
-        var min = ImGui.GetCursorScreenPos();
+        var panelMin = ImGui.GetCursorScreenPos();
+        var min = panelMin + new Vector2(pad);
         var drawList = ImGui.GetWindowDrawList();
+        if (panel && calendarHeights.TryGetValue(key, out var lastHeight))
+        {
+            painter.Surface(drawList, panelMin, panelMin + new Vector2(outer, lastHeight), Style.Shape, CornersFor(Style.CardCorner), Style.Card, Style.CardLine, Px(Style.LineWidth));
+        }
         var changed = false;
         ImGui.PushID(id);
 
@@ -242,8 +289,8 @@ public sealed partial class ArFrame
         headingLength += yearLength;
         using (Font(FontRole.Heading))
         {
-            var headingSize = ImGui.CalcTextSize(heading[..headingLength]);
-            drawList.AddText(new Vector2(min.X + ((width - headingSize.X) * 0.5f), min.Y + Px(2f)), Style.Title, heading[..headingLength]);
+            var headingSize = SafeText.Size(heading[..headingLength]);
+            SafeText.Draw(drawList, new Vector2(min.X + ((width - headingSize.X) * 0.5f), min.Y + Px(2f)), Style.Title, heading[..headingLength]);
         }
 
         var arrow = lineHeight + Px(Style.SpaceUnit * 2f);
@@ -277,8 +324,8 @@ public sealed partial class ArFrame
             for (var d = 0; d < 7; d++)
             {
                 var name = host.Texts.Weekdays[d];
-                var size = ImGui.CalcTextSize(name);
-                drawList.AddText(new Vector2(min.X + (d * cell) + ((cell - size.X) * 0.5f), y), d >= 5 ? Style.HouseText : Style.TextMuted, name);
+                var size = SafeText.Size(name);
+                SafeText.Draw(drawList, new Vector2(min.X + (d * cell) + ((cell - size.X) * 0.5f), y), d >= 5 ? Style.HouseText : Style.TextMuted, name);
             }
 
             y += ImGui.GetTextLineHeight() + Px(Style.SpaceUnit);
@@ -309,6 +356,9 @@ public sealed partial class ArFrame
             ImGui.PopID();
             var isSelected = selected == date;
             var isToday = date == today;
+
+            // With DimPast, the days before today in the muted colour, marks faded; still clickable.
+            var past = calendarDimPast && date < today && !isSelected;
             if (isSelected || hovered)
             {
                 painter.Fill(drawList, cellMin, cellMin + cellSize, Style.Shape, CornersFor(Style.BadgeCorner), 0f, isSelected ? Style.Accent.Fill : Style.Card);
@@ -320,10 +370,12 @@ public sealed partial class ArFrame
             }
 
             date.Day.TryFormat(digits, out var written);
+            var numberBottom = 0f;
             using (Font(FontRole.Numeric))
             {
-                var size = ImGui.CalcTextSize(digits[..written]);
-                drawList.AddText(cellMin + new Vector2((cellSize.X - size.X) * 0.5f, (cellSize.Y - size.Y) * 0.4f), isSelected ? Style.Accent.Text : Style.Text, digits[..written]);
+                var size = SafeText.Size(digits[..written]);
+                numberBottom = ((cellSize.Y - size.Y) * 0.4f) + size.Y;
+                SafeText.Draw(drawList, cellMin + new Vector2((cellSize.X - size.X) * 0.5f, (cellSize.Y - size.Y) * 0.4f), isSelected ? Style.Accent.Text : past ? Style.TextFaint : Style.Text, digits[..written]);
             }
 
             var colors = coloredMarks?.Invoke(date);
@@ -331,11 +383,14 @@ public sealed partial class ArFrame
             // A wide day holds more marks; what does not fit is counted as "+N".
             var fit = Math.Clamp((int)((cellSize.X - Px(8f)) / dotStep), 3, 8);
             var count = Math.Min(fit, total);
+
+            // Between the number and the bottom edge, clear of the outline round today.
+            var dotY = MathF.Min(numberBottom + ((cellSize.Y - numberBottom) * 0.45f), cellSize.Y - dotRadius - Px(Style.SpaceUnit * 2f));
             for (var m = 0; m < count; m++)
             {
-                var dot = new Vector2(cellMin.X + (cellSize.X * 0.5f) + ((m - ((count - 1) * 0.5f)) * dotStep), cellMin.Y + cellSize.Y - dotRadius - Px(3f));
+                var dot = new Vector2(cellMin.X + (cellSize.X * 0.5f) + ((m - ((count - 1) * 0.5f)) * dotStep), cellMin.Y + dotY);
                 var dotColor = colors is not null ? colors[m] : isSelected ? Style.Accent.Text : Style.House.Fill;
-                drawList.AddCircleFilled(dot, dotRadius, dotColor);
+                drawList.AddCircleFilled(dot, dotRadius, past ? PackedColor.Fade(dotColor, 0.45f) : dotColor);
             }
 
             if (total > fit)
@@ -345,16 +400,22 @@ public sealed partial class ArFrame
                 more[0] = '+';
                 (total - fit).TryFormat(more[1..], out var w, provider: CultureInfo.InvariantCulture);
                 using var small = Font(FontRole.Small);
-                var moreSize = ImGui.CalcTextSize(more[..(w + 1)]);
-                drawList.AddText(new Vector2(cellMin.X + cellSize.X - moreSize.X - Px(2f), cellMin.Y + Px(1f)), isSelected ? Style.Accent.Text : Style.TextMuted, more[..(w + 1)]);
+                var moreSize = SafeText.Size(more[..(w + 1)]);
+                SafeText.Draw(drawList, new Vector2(cellMin.X + cellSize.X - moreSize.X - Px(2f), cellMin.Y + Px(1f)), isSelected ? Style.Accent.Text : Style.TextMuted, more[..(w + 1)]);
             }
         }
 
         ImGui.PopID();
-        ImGui.SetCursorScreenPos(min);
-        ImGui.Dummy(new Vector2(width, (y - min.Y) + (grid.Weeks * cellHeight)));
+        var height = (y - min.Y) + (grid.Weeks * cellHeight) + (pad * 2f);
+        calendarHeights[key] = height;
+        ImGui.SetCursorScreenPos(panelMin);
+        ImGui.Dummy(new Vector2(outer, height));
         return changed;
     }
+
+    // Each calendar's height last frame, for its panel; whether the calendar is drawn without one.
+    private readonly Dictionary<uint, float> calendarHeights = [];
+    private bool calendarPlain;
 
     /// <summary>
     /// A comparison: a label, the value before, an arrow, the value after, and the change with a
@@ -373,7 +434,7 @@ public sealed partial class ArFrame
         ImGui.Dummy(new Vector2(width, height));
         var drawList = ImGui.GetWindowDrawList();
         var y = min.Y + ((height - lineHeight) * 0.5f);
-        drawList.AddText(new Vector2(min.X, y), Style.TextMuted, label);
+        SafeText.Draw(drawList, new Vector2(min.X, y), Style.TextMuted, label);
 
         var better = change == 0f ? (bool?)null : (change > 0f) == higherIsBetter;
         var ink = better is null ? Style.TextMuted : better.Value ? Style.AccentText : Style.Danger.Text;
@@ -384,16 +445,16 @@ public sealed partial class ArFrame
             delta[written++] = '+';
         }
 
-        change.TryFormat(delta[written..], out var w, "0.##", CultureInfo.CurrentCulture);
+        change.TryFormat(delta[written..], out var w, "0.##", InterfaceCulture());
         written += w;
 
         using var font = Font(FontRole.Numeric);
-        var deltaSize = ImGui.CalcTextSize(delta[..written]);
-        var afterSize = ImGui.CalcTextSize(after);
-        var beforeSize = ImGui.CalcTextSize(before);
+        var deltaSize = SafeText.Size(delta[..written]);
+        var afterSize = SafeText.Size(after);
+        var beforeSize = SafeText.Size(before);
         var right = min.X + width;
         var tri = lineHeight * 0.32f;
-        drawList.AddText(new Vector2(right - deltaSize.X, y), ink, delta[..written]);
+        SafeText.Draw(drawList, new Vector2(right - deltaSize.X, y), ink, delta[..written]);
         var triCenter = new Vector2(right - deltaSize.X - Px(Style.SpaceUnit * 2f) - tri, y + (lineHeight * 0.5f));
         if (change > 0f)
         {
@@ -405,12 +466,12 @@ public sealed partial class ArFrame
         }
 
         var afterX = triCenter.X - tri - Px(Style.SpaceUnit * 4f) - afterSize.X;
-        drawList.AddText(new Vector2(afterX, y), Style.Title, after);
+        SafeText.Draw(drawList, new Vector2(afterX, y), Style.Title, after);
         var arrowX = afterX - Px(Style.SpaceUnit * 2f);
         drawList.AddLine(new Vector2(arrowX - Px(12f), y + (lineHeight * 0.5f)), new Vector2(arrowX, y + (lineHeight * 0.5f)), Style.TextFaint, Px(1.4f));
         drawList.AddLine(new Vector2(arrowX - Px(4f), y + (lineHeight * 0.5f) - Px(4f)), new Vector2(arrowX, y + (lineHeight * 0.5f)), Style.TextFaint, Px(1.4f));
         drawList.AddLine(new Vector2(arrowX - Px(4f), y + (lineHeight * 0.5f) + Px(4f)), new Vector2(arrowX, y + (lineHeight * 0.5f)), Style.TextFaint, Px(1.4f));
-        drawList.AddText(new Vector2(arrowX - Px(12f) - Px(Style.SpaceUnit * 2f) - beforeSize.X, y), Style.TextMuted, before);
+        SafeText.Draw(drawList, new Vector2(arrowX - Px(12f) - Px(Style.SpaceUnit * 2f) - beforeSize.X, y), Style.TextMuted, before);
         drawList.AddLine(new Vector2(min.X, min.Y + height), new Vector2(right, min.Y + height), Style.Rule, Px(Style.LineWidth));
     }
 
@@ -462,9 +523,9 @@ public sealed partial class ArFrame
         }
 
         var textX = badgeMax.X + Px(Style.SpaceUnit * 3f);
-        drawList.AddText(new Vector2(textX, min.Y + Px(Style.SpaceUnit * 2f)), unlocked ? Style.Title : Style.TextMuted, title);
+        SafeText.Draw(drawList, new Vector2(textX, min.Y + Px(Style.SpaceUnit * 2f)), unlocked ? Style.Title : Style.TextMuted, title);
         using var font = Font(FontRole.Small);
-        drawList.AddText(new Vector2(textX, min.Y + Px(Style.SpaceUnit * 2f) + lineHeight), Style.TextMuted, unlocked ? text : host.Texts.AchievementLocked);
+        SafeText.Draw(drawList, new Vector2(textX, min.Y + Px(Style.SpaceUnit * 2f) + lineHeight), Style.TextMuted, unlocked ? text : host.Texts.AchievementLocked);
     }
 
     /// <summary>
@@ -476,9 +537,8 @@ public sealed partial class ArFrame
         ThrowIfClosed();
         var lineHeight = ImGui.GetTextLineHeight();
         var dot = lineHeight * 0.55f;
-        var labelWidth = label is null ? 0f : ImGui.CalcTextSize(label).X + Px(Style.SpaceUnit * 2f);
-        var min = ImGui.GetCursorScreenPos();
-        ImGui.Dummy(new Vector2(dot + Px(4f) + labelWidth, lineHeight));
+        var labelWidth = label is null ? 0f : SafeText.Size(label).X + Px(Style.SpaceUnit * 2f);
+        var min = LineBox(new Vector2(dot + Px(4f) + labelWidth, lineHeight));
         var drawList = ImGui.GetWindowDrawList();
         var center = min + new Vector2((dot * 0.5f) + Px(2f), lineHeight * 0.5f);
         var r = dot * 0.5f;
@@ -509,7 +569,7 @@ public sealed partial class ArFrame
 
         if (label is not null)
         {
-            drawList.AddText(new Vector2(min.X + dot + Px(4f) + Px(Style.SpaceUnit * 2f), min.Y), Style.TextSecondary, label);
+            SafeText.Draw(drawList, new Vector2(min.X + dot + Px(4f) + Px(Style.SpaceUnit * 2f), min.Y), Style.TextSecondary, label);
         }
     }
 
@@ -623,4 +683,11 @@ public sealed partial class ArFrame
         drawList.PathArcTo(center, radius, a0, a1, segments);
         drawList.PathFillConvex(color);
     }
+}
+
+/// <summary>How a <see cref="ArFrame.Calendar(string, ref DateOnly?, Func{DateOnly, int}, CalendarOptions)"/> is drawn.</summary>
+public readonly struct CalendarOptions
+{
+    /// <summary>Whether the days before today are dimmed: their numbers and marks muted, still clickable.</summary>
+    public bool DimPast { get; init; }
 }

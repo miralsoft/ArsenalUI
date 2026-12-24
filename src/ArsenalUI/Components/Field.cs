@@ -26,7 +26,7 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(label);
         ArgumentNullException.ThrowIfNull(value);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return false;
         }
@@ -109,30 +109,119 @@ public sealed partial class ArFrame
         ImGui.SetCursorScreenPos(min + new Vector2(lineHeight + Px(Style.SpaceUnit), 0f));
         ImGui.PushStyleColor(ImGuiCol.Text, Style.Danger.Text);
         ImGui.PushTextWrapPos(0f);
-        ImGui.TextUnformatted(error);
+        SafeText.Unformatted(error);
         ImGui.PopTextWrapPos();
         ImGui.PopStyleColor();
     }
 
     // The width a plugin set for the field with ImGui.SetNextItemWidth, read before the label above
     // the field takes it as its own; -1 when no label came first.
+    // It holds only for a field right under its label: a labelled component that draws no field
+    // leaves it behind, and the next field elsewhere must not take it (found with the settings search).
     private float pendingFieldWidth = -1f;
+    private Vector2 pendingFieldAt;
+
+    // Where the label drawn last starts, for a value on the same row.
+    private float fieldLabelTop;
+
+    /// <summary>The space between a label and its own field: the theme's tight step, less than between two fields.</summary>
+    private float LabelGap => MathF.Min(Px(Style.SpaceTight), ImGui.GetStyle().ItemSpacing.Y);
+
+    private static void LabelAbove(float space)
+    {
+        if (space > 0f && !Drawing.CurrentWindow.OnSameLine())
+        {
+            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + space);
+        }
+    }
+
+    private void LabelBelow() => ImGui.SetCursorPosY(ImGui.GetCursorPosY() - ImGui.GetStyle().ItemSpacing.Y + LabelGap);
 
     private void FieldLabel(string label)
     {
         pendingFieldWidth = ImGui.CalcItemWidth();
         if (!Label.Visible(label).IsEmpty)
         {
+            // The room a label takes stands above it, so it reads as its own field's and not as a line
+            // under the field before; none where the field is the first thing in its card or window.
+            var spacing = ImGui.GetStyle().ItemSpacing.Y;
+            LabelAbove(AtTop() ? 0f : (spacing * 2f) + Px(Style.SpaceUnit * 0.5f) - LabelGap);
+            fieldLabelTop = ImGui.GetCursorScreenPos().Y;
             Caption(label);
-            ImGui.Dummy(new Vector2(0f, Px(Style.SpaceUnit * 0.5f)));
+            LabelBelow();
         }
+
+        pendingFieldAt = ImGui.GetCursorScreenPos();
     }
 
-    private (Vector2 Min, Vector2 Max) FieldRect()
+    // The widest entry of a combo's or picker's list, by the control's id, measured again only when
+    // the list or the font size changes (UI-05).
+    private readonly Dictionary<uint, (object Items, float Font, float Width)> entryWidths = [];
+
+    /// <summary>The width a combo needs for its widest entry and the arrow; 0 outside an auto-sized flow block.</summary>
+    private float ComboContent(string id, IReadOnlyList<string> items) => flowAutoWidth ? WidestEntry(id, items) + FieldChrome() : 0f;
+
+    /// <summary>The widest of a combo's entries, kept by the combo's id and measured again only when the list or the font size changes.</summary>
+    private float WidestEntry(string id, IReadOnlyList<string> items)
+    {
+        var key = ImGui.GetID(id);
+        var font = ImGui.GetFontSize();
+        if (!entryWidths.TryGetValue(key, out var known) || !ReferenceEquals(known.Items, items) || known.Font != font)
+        {
+            var widest = 0f;
+            for (var i = 0; i < items.Count; i++)
+            {
+                widest = MathF.Max(widest, SafeText.Size(items[i]).X);
+            }
+
+            known = (items, font, widest);
+            entryWidths[key] = known;
+        }
+
+        return known.Width;
+    }
+
+    /// <summary>The width a picker needs for its widest entry with its icon and the arrow; 0 outside an auto-sized flow block.</summary>
+    private float PickerContent(string id, IReadOnlyList<PickerItem> items)
+    {
+        if (!flowAutoWidth)
+        {
+            return 0f;
+        }
+
+        var key = ImGui.GetID(id);
+        var font = ImGui.GetFontSize();
+        if (!entryWidths.TryGetValue(key, out var known) || !ReferenceEquals(known.Items, items) || known.Font != font)
+        {
+            var widest = 0f;
+            for (var i = 0; i < items.Count; i++)
+            {
+                widest = MathF.Max(widest, SafeText.Size(items[i].Label).X);
+            }
+
+            known = (items, font, widest + ImGui.GetTextLineHeight() + Px(Style.SpaceUnit * 2.5f));
+            entryWidths[key] = known;
+        }
+
+        return known.Width + FieldChrome();
+    }
+
+    // The padding on both sides of a field's text, the arrow and the gap before it.
+    private float FieldChrome() => (Px(Style.SpaceUnit * 3f) * 2f) + (ControlHeight * 0.36f) + Px(Style.SpaceUnit * 2f);
+
+    private (Vector2 Min, Vector2 Max) FieldRect(float content = 0f)
     {
         ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
-        var width = MathF.Max(Px(60f), pendingFieldWidth >= 0f ? pendingFieldWidth : ImGui.CalcItemWidth());
+        var underLabel = pendingFieldWidth >= 0f && Vector2.DistanceSquared(min, pendingFieldAt) < 1f;
+        var width = MathF.Max(Px(60f), underLabel ? pendingFieldWidth : ImGui.CalcItemWidth());
+
+        // In a flow block without a width, a combo or picker is as wide as its widest entry.
+        if (flowAutoWidth && content > 0f)
+        {
+            width = MathF.Max(Px(60f), MathF.Min(content, AvailableWidth()));
+        }
+
         pendingFieldWidth = -1f;
         return (min, min + new Vector2(width, ControlHeight));
     }

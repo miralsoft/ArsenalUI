@@ -43,6 +43,15 @@ internal sealed class PartsPage
                 }
             }
 
+            var serverInfo = plugin.ServerEntry.Shown;
+            using (ar.SettingRow("Server info bar", "The entry beside the zone name and the clock at the top of the screen. Hidden, the gallery still opens with /arsenalgallery or the launcher icon."))
+            {
+                if (ar.Switch("##server-info", ref serverInfo))
+                {
+                    plugin.SetServerInfoShown(serverInfo);
+                }
+            }
+
             var anchored = plugin.Launcher.Anchored;
             using (ar.SettingRow("Launcher on the minimap", "Attached, it follows the minimap; off, it stays where you drag it."))
             {

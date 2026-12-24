@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -15,7 +16,7 @@ public sealed partial class ArFrame
     public void ProgressMeter(float fraction, string? label = null, int segments = 0)
     {
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return;
         }
@@ -28,16 +29,16 @@ public sealed partial class ArFrame
         using (Font(FontRole.Numeric))
         {
             Span<char> text = stackalloc char[16];
-            if (fraction.TryFormat(text, out var written, "P0", System.Globalization.CultureInfo.CurrentCulture))
+            if (fraction.TryFormat(text, out var written, "P0", InterfaceCulture()))
             {
                 var share = text[..written];
-                var size = ImGui.CalcTextSize(share);
-                drawList.AddText(new Vector2(min.X + width - size.X, min.Y), Style.AccentText, share);
+                var size = SafeText.Size(share);
+                SafeText.Draw(drawList, new Vector2(min.X + width - size.X, min.Y), Style.AccentText, share);
             }
 
             if (label is not null)
             {
-                drawList.AddText(min, Style.TextMuted, label);
+                SafeText.Draw(drawList, min, Style.TextMuted, label);
             }
 
             ImGui.Dummy(new Vector2(width, ImGui.GetTextLineHeight() + Px(Style.SpaceUnit)));
@@ -86,7 +87,7 @@ public sealed partial class ArFrame
     public void ProgressBar(float fraction, string? value = null, string? widest = null)
     {
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return;
         }
@@ -94,17 +95,16 @@ public sealed partial class ArFrame
         fraction = Math.Clamp(float.IsNaN(fraction) ? 0f : fraction, 0f, 1f);
         var drawList = ImGui.GetWindowDrawList();
         var width = MathF.Max(Px(60f), ImGui.CalcItemWidth());
-        using var figures = Font(FontRole.Numeric);
         Span<char> share = stackalloc char[16];
         Span<char> full = stackalloc char[16];
         scoped ReadOnlySpan<char> shown = value;
-        if (value is null && fraction.TryFormat(share, out var written, "P0", System.Globalization.CultureInfo.CurrentCulture))
+        if (value is null && fraction.TryFormat(share, out var written, "P0", InterfaceCulture()))
         {
             shown = share[..written];
         }
 
         scoped ReadOnlySpan<char> reserve = widest;
-        if (widest is null && 1f.TryFormat(full, out var fullWritten, "P0", System.Globalization.CultureInfo.CurrentCulture))
+        if (widest is null && 1f.TryFormat(full, out var fullWritten, "P0", InterfaceCulture()))
         {
             reserve = full[..fullWritten];
         }
@@ -113,8 +113,8 @@ public sealed partial class ArFrame
         // next to a switch sits on the same line as they do.
         ImGui.AlignTextToFramePadding();
         var lineHeight = MathF.Max(ControlHeight, ImGui.GetTextLineHeight());
-        var textHeight = ImGui.GetTextLineHeight();
-        var column = MathF.Max(ImGui.CalcTextSize(reserve).X, ImGui.CalcTextSize(shown).X);
+        var textHeight = FiguresSize(shown).Y;
+        var column = MathF.Max(FiguresSize(reserve).X, FiguresSize(shown).X);
         var gap = Px(Style.SpaceUnit * 3f);
         var min = ImGui.GetCursorScreenPos();
         var barWidth = MathF.Max(Px(20f), width - column - gap);
@@ -123,8 +123,8 @@ public sealed partial class ArFrame
         var barMax = barMin + new Vector2(barWidth, barHeight);
         drawList.AddRectFilled(barMin, barMax, Style.Field);
         drawList.AddRectFilled(barMin, new Vector2(barMin.X + (barWidth * fraction), barMax.Y), Style.Accent.Fill);
-        var textWidth = ImGui.CalcTextSize(shown).X;
-        drawList.AddText(new Vector2(min.X + width - textWidth, min.Y + ((lineHeight - textHeight) * 0.5f)), Style.AccentText, shown);
+        var textWidth = FiguresSize(shown).X;
+        DrawFigures(drawList, new Vector2(min.X + width - textWidth, min.Y + ((lineHeight - textHeight) * 0.5f)), Style.AccentText, shown);
         ImGui.Dummy(new Vector2(width, lineHeight));
     }
 
@@ -139,13 +139,12 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return;
         }
 
-        using var figures = Font(FontRole.Numeric);
-        InlineText(text, color ?? Style.Text);
+        InlineFigures(text, color ?? Style.Text);
     }
 
     /// <summary>A ring that fills clockwise) from the top, with the share or a short text in its middle.</summary>
@@ -175,15 +174,15 @@ public sealed partial class ArFrame
 
         Span<char> text = stackalloc char[16];
         scoped ReadOnlySpan<char> shown = center;
-        if (center is null && fraction.TryFormat(text, out var written, "P0", System.Globalization.CultureInfo.CurrentCulture))
+        if (center is null && fraction.TryFormat(text, out var written, "P0", InterfaceCulture()))
         {
             shown = text[..written];
         }
 
         using (Font(center is null && size >= Px(56f) ? FontRole.Numeric : size >= Px(56f) ? FontRole.Heading : FontRole.Small))
         {
-            var textSize = ImGui.CalcTextSize(shown);
-            drawList.AddText(mid - (textSize * 0.5f), Style.Title, shown);
+            var textSize = SafeText.Size(shown);
+            SafeText.Draw(drawList, mid - (textSize * 0.5f), Style.Title, shown);
         }
     }
 }

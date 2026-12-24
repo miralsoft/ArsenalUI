@@ -4,6 +4,7 @@ using System.Reflection;
 using ArsenalUI.Core.Search;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -52,16 +53,17 @@ public sealed partial class ArFrame
         using (Font(FontRole.Small))
         {
             drawList.PushClipRect(min, min + new Vector2(side * 4f, side), true);
-            drawList.AddText(min + new Vector2(side, (side - ImGui.GetTextLineHeight()) * 0.5f), Style.TextMuted, AllIconNames[Math.Max(0, Array.IndexOf(AllIcons, icon))]);
+            SafeText.Draw(drawList, min + new Vector2(side, (side - ImGui.GetTextLineHeight()) * 0.5f), Style.TextMuted, AllIconNames[Math.Max(0, Array.IndexOf(AllIcons, icon))]);
             drawList.PopClipRect();
         }
 
         var changed = false;
         ImGui.SetNextWindowPos(min + new Vector2(0f, side + Px(4f)));
         ImGui.PushStyleColor(ImGuiCol.PopupBg, Style.Popup);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 3f));
         if (ImGui.BeginPopup("##icons"))
         {
+            ScaleText();
             var search = iconSearch.TryGetValue(key, out var s) ? s : string.Empty;
             ImGui.PushItemWidth(Px(340f));
             if (SearchField("##search", ref search))
@@ -160,7 +162,7 @@ public sealed partial class ArFrame
         using (Font(FontRole.Numeric))
         {
             ImGui.AlignTextToFramePadding();
-            ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), text[..written]);
+            SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), text[..written]);
         }
 
         var cell = Px(40f);
@@ -461,8 +463,8 @@ public sealed partial class ArFrame
         for (var i = 0; i < parsed.Tokens.Count; i++)
         {
             var token = parsed.Tokens[i];
-            var keyWidth = ImGui.CalcTextSize(token.Key).X;
-            var valueWidth = ImGui.CalcTextSize(token.Value).X;
+            var keyWidth = SafeText.Size(token.Key).X;
+            var valueWidth = SafeText.Size(token.Value).X;
             var size = new Vector2(Px(8f) + keyWidth + Px(4f) + valueWidth + Px(6f) + lineHeight * 0.8f, lineHeight + Px(6f));
             if (i > 0)
             {
@@ -482,8 +484,8 @@ public sealed partial class ArFrame
             var drawList = ImGui.GetWindowDrawList();
             painter.Surface(drawList, min, min + size, Style.Shape, CornersFor(Style.ChipCorner), Style.AccentSoft, hovered ? Style.Accent.Fill : Style.AccentLine, Px(1f));
             var y = min.Y + Px(3f);
-            drawList.AddText(new Vector2(min.X + Px(8f), y), Style.TextMuted, token.Key);
-            drawList.AddText(new Vector2(min.X + Px(8f) + keyWidth + Px(4f), y), Style.AccentText, token.Value);
+            SafeText.Draw(drawList, new Vector2(min.X + Px(8f), y), Style.TextMuted, token.Key);
+            SafeText.Draw(drawList, new Vector2(min.X + Px(8f) + keyWidth + Px(4f), y), Style.AccentText, token.Value);
             var c = new Vector2(min.X + size.X - Px(6f) - (lineHeight * 0.4f), min.Y + (size.Y * 0.5f));
             var s = lineHeight * 0.18f;
             var cross = hovered ? Style.Text : Style.TextMuted;
@@ -519,7 +521,7 @@ public sealed partial class ArFrame
                 text[written++] = ':';
             }
 
-            ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextFaint), text[..written]);
+            SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextFaint), text[..written]);
         }
 
         ImGui.PopID();
@@ -558,7 +560,7 @@ public sealed partial class ArFrame
         painter.Surface(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.CardCorner), (Style.Danger.Fill & 0x00FFFFFFu) | 0x30000000u, Style.Danger.Text, Px(1f));
         Span<char> text = stackalloc char[48];
         var written = Compose(text, host.Texts.FormErrorsTitle, errors.Count);
-        drawList.AddText(min + new Vector2(pad), Style.Danger.Text, text[..written]);
+        SafeText.Draw(drawList, min + new Vector2(pad), Style.Danger.Text, text[..written]);
         ImGui.PushID("##form-errors");
         for (var i = 0; i < errors.Count; i++)
         {
@@ -580,10 +582,10 @@ public sealed partial class ArFrame
             }
 
             drawList.AddCircleFilled(at + new Vector2(Px(4f), rowHeight * 0.45f), Px(2.5f), Style.Danger.Text);
-            drawList.AddText(at + new Vector2(Px(14f), 0f), hovered && known ? Style.Title : Style.Text, errors[i].Message);
+            SafeText.Draw(drawList, at + new Vector2(Px(14f), 0f), hovered && known ? Style.Title : Style.Text, errors[i].Message);
             if (hovered && known)
             {
-                var messageWidth = ImGui.CalcTextSize(errors[i].Message).X;
+                var messageWidth = SafeText.Size(errors[i].Message).X;
                 drawList.AddLine(at + new Vector2(Px(14f), lineHeight), at + new Vector2(Px(14f) + messageWidth, lineHeight), Style.Title, Px(1f));
             }
         }
@@ -621,7 +623,7 @@ public sealed partial class ArFrame
         ImGui.PushID(id);
         for (var i = 0; i < tabs.Count; i++)
         {
-            var textWidth = ImGui.CalcTextSize(tabs[i]).X;
+            var textWidth = SafeText.Size(tabs[i]).X;
             var tabSize = new Vector2(pad + textWidth + Px(Style.SpaceUnit * 2f) + close + pad, height);
             var tabMin = new Vector2(x, min.Y);
             ImGui.SetCursorScreenPos(tabMin);
@@ -670,7 +672,7 @@ public sealed partial class ArFrame
                 drawList.AddRectFilled(new Vector2(tabMin.X, min.Y + height - Px(2.5f)), new Vector2(tabMin.X + tabSize.X, min.Y + height), Style.Accent.Fill);
             }
 
-            drawList.AddText(new Vector2(tabMin.X + pad, min.Y + ((height - lineHeight) * 0.5f)), chosen ? Style.AccentText : hovered ? Style.Text : Style.TextMuted, tabs[i]);
+            SafeText.Draw(drawList, new Vector2(tabMin.X + pad, min.Y + ((height - lineHeight) * 0.5f)), chosen ? Style.AccentText : hovered ? Style.Text : Style.TextMuted, tabs[i]);
             if (dragging >= 0 && mouse.X >= tabMin.X && mouse.X < tabMin.X + tabSize.X)
             {
                 dropAt = i;
@@ -687,7 +689,7 @@ public sealed partial class ArFrame
                 var edge = min.X;
                 for (var i = 0; i < dropAt + (dropAt > dragging ? 1 : 0); i++)
                 {
-                    edge += pad + ImGui.CalcTextSize(tabs[i]).X + Px(Style.SpaceUnit * 2f) + close + pad;
+                    edge += pad + SafeText.Size(tabs[i]).X + Px(Style.SpaceUnit * 2f) + close + pad;
                 }
 
                 drawList.AddLine(new Vector2(edge, min.Y + Px(3f)), new Vector2(edge, min.Y + height - Px(3f)), Style.Accent.Fill, Px(3f));
@@ -776,10 +778,10 @@ public sealed partial class ArFrame
                 drawList.AddCircle(itemCenter, small * 0.5f, Core.Colors.PackedColor.Fade(Style.Edge, alpha), 24, Px(1f));
                 DrawIcon(drawList, actions[i].Icon, itemCenter, Core.Colors.PackedColor.Fade(hovered ? Style.Title : Style.TextSecondary, alpha));
                 var label = actions[i].Tooltip;
-                var labelSize = ImGui.CalcTextSize(label);
+                var labelSize = SafeText.Size(label);
                 var labelMin = itemCenter - new Vector2((small * 0.5f) + Px(8f) + labelSize.X + Px(12f), labelSize.Y * 0.5f + Px(3f));
                 drawList.AddRectFilled(labelMin, labelMin + labelSize + new Vector2(Px(12f), Px(6f)), Core.Colors.PackedColor.Fade(Style.Popup, alpha * 0.95f), Px(4f));
-                drawList.AddText(labelMin + new Vector2(Px(6f), Px(3f)), Core.Colors.PackedColor.Fade(Style.Text, alpha), label);
+                SafeText.Draw(drawList, labelMin + new Vector2(Px(6f), Px(3f)), Core.Colors.PackedColor.Fade(Style.Text, alpha), label);
             }
         }
 

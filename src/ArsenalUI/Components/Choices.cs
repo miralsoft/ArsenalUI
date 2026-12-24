@@ -15,7 +15,7 @@ public sealed partial class ArFrame
         ThrowIfClosed();
 
         var text = Label.Visible(label);
-        var textSize = ImGui.CalcTextSize(text);
+        var textSize = SafeText.Size(text);
         var box = MathF.Max(Px(18f), textSize.Y);
         var gap = text.IsEmpty ? 0f : Px(Style.SpaceUnit * 2f);
         var min = ImGui.GetCursorScreenPos();
@@ -37,7 +37,7 @@ public sealed partial class ArFrame
             Glyphs.Check(drawList, min + new Vector2((box - mark) * 0.5f), mark, PackedColor.Fade(Style.Accent.Text, on), MathF.Max(1f, Px(Style.LineWidth) * 1.8f));
         }
 
-        drawList.AddText(new Vector2(min.X + box + gap, min.Y + ((box - textSize.Y) * 0.5f)), Style.Text, text);
+        SafeText.Draw(drawList, new Vector2(min.X + box + gap, min.Y + ((box - textSize.Y) * 0.5f)), Style.Text, text);
         return changed;
     }
 
@@ -64,7 +64,7 @@ public sealed partial class ArFrame
                 ImGui.SameLine(0f, Px(Style.Gap));
             }
 
-            var textSize = ImGui.CalcTextSize(items[i]);
+            var textSize = SafeText.Size(items[i]);
             var mark = MathF.Max(Px(18f), textSize.Y);
             var min = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
@@ -87,7 +87,7 @@ public sealed partial class ArFrame
                 Glyphs.Diamond(drawList, min + new Vector2((mark - inner) * 0.5f), inner, Style.Accent.Fill, filled: true, thickness);
             }
 
-            drawList.AddText(new Vector2(min.X + mark + Px(Style.SpaceUnit * 2f), min.Y + ((mark - textSize.Y) * 0.5f)), i == index ? Style.Text : Style.TextSecondary, items[i]);
+            SafeText.Draw(drawList, new Vector2(min.X + mark + Px(Style.SpaceUnit * 2f), min.Y + ((mark - textSize.Y) * 0.5f)), i == index ? Style.Text : Style.TextSecondary, items[i]);
         }
 
         ImGui.PopID();
@@ -114,12 +114,15 @@ public sealed partial class ArFrame
         FieldLabel(label);
         Span<char> text = stackalloc char[48];
         var written = 0;
-        if (low.TryFormat(text, out var a, format, System.Globalization.CultureInfo.CurrentCulture))
+        if (low.TryFormat(text, out var a, format, InterfaceCulture()))
         {
             written = a;
-            " to ".AsSpan().CopyTo(text[written..]);
-            written += 4;
-            if (high.TryFormat(text[written..], out var b, format, System.Globalization.CultureInfo.CurrentCulture))
+            var to = host.Texts.RangeTo.AsSpan(0, Math.Min(host.Texts.RangeTo.Length, 8));
+            text[written++] = ' ';
+            to.CopyTo(text[written..]);
+            written += to.Length;
+            text[written++] = ' ';
+            if (high.TryFormat(text[written..], out var b, format, InterfaceCulture()))
             {
                 written += b;
             }
@@ -127,8 +130,8 @@ public sealed partial class ArFrame
 
         using (Font(FontRole.Numeric))
         {
-            var valueSize = ImGui.CalcTextSize(text[..written]);
-            ImGui.GetWindowDrawList().AddText(new Vector2(rowStart.X + width - valueSize.X, rowStart.Y), Style.AccentText, text[..written]);
+            var valueSize = SafeText.Size(text[..written]);
+            SafeText.Draw(ImGui.GetWindowDrawList(), new Vector2(rowStart.X + width - valueSize.X, fieldLabelTop), Style.AccentText, text[..written]);
         }
 
         var height = Px(Style.FieldHeight) * 0.7f;

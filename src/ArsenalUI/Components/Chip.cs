@@ -20,16 +20,22 @@ public sealed partial class ArFrame
         ThrowIfClosed();
 
         var text = Label.Visible(label);
-        var textSize = ImGui.CalcTextSize(text);
+        var textSize = SafeText.Size(text);
         var height = MathF.Max(ControlHeight, textSize.Y + Px(Style.SpaceUnit));
         var padX = Px(Style.SpaceUnit * 3f);
         var mark = textSize.Y * 0.8f;
         var markSpace = selected ? mark + Px(Style.SpaceUnit) : 0f;
         var size = new Vector2((padX * 2f) + markSpace + textSize.X, height);
+
+        CellItemNeeds(size.X);
+
+        // A row of chips wraps onto the next line where the next one would pass the edge.
+        WrapIfNeeded(size.X);
         ImGui.AlignTextToFramePadding();
         var min = ImGui.GetCursorScreenPos();
 
         var changed = Clickable(label, size);
+        CellItemDrawn();
         if (changed)
         {
             selected = !selected;
@@ -52,7 +58,7 @@ public sealed partial class ArFrame
             x += markSpace;
         }
 
-        drawList.AddText(new Vector2(x, textY), selected ? Style.AccentText : Style.TextSecondary, text);
+        SafeText.Draw(drawList, new Vector2(x, textY), selected ? Style.AccentText : Style.TextSecondary, text);
         return changed;
     }
 }

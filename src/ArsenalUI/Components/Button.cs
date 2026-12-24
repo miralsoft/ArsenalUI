@@ -38,7 +38,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return false;
         }
@@ -59,7 +59,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return false;
         }
@@ -79,15 +79,53 @@ public sealed partial class ArFrame
     /// </summary>
     private bool ButtonCore(string label, ButtonKind kind, bool enabled, float extraRight, out Vector2 min, out Vector2 max, float minWidth = 0f, FontAwesomeIcon? icon = null)
     {
-        var text = Label.Visible(label);
-        var textSize = ImGui.CalcTextSize(text);
+        enabled &= !InDisabled;
+        scoped ReadOnlySpan<char> text = Label.Visible(label);
+        var textSize = SafeText.Size(text);
         var height = MathF.Max(ControlHeight, textSize.Y + Px(Style.SpaceUnit));
+        Span<char> cutBuffer = stackalloc char[MaxStackText];
         var iconWidth = icon is null ? 0f : ImGui.GetTextLineHeight() + (text.IsEmpty ? 0f : Px(Style.SpaceUnit * 2f));
         var size = text.IsEmpty && icon is null
             ? new Vector2(height, height)
             : text.IsEmpty
                 ? new Vector2(height, height)
                 : new Vector2(MathF.Max(minWidth, iconWidth + textSize.X + (Px(Style.ButtonPaddingX) * 2f) + extraRight), height);
+        if (sameWidthOpen && !text.IsEmpty)
+        {
+            // In a SameWidth group: noted for the group, drawn at the widest of last frame.
+            sameWidthNow = MathF.Max(sameWidthNow, size.X);
+            size.X = MathF.Max(size.X, sameWidthTarget);
+        }
+
+        // In a table cell: a button wider than the whole cell shows its icon only, or its label cut
+        // with "...", the full label on hover; one that would pass the cell's edge beside the one
+        // before it goes to the cell's next line.
+        CellItemNeeds(size.X);
+        var cut = false;
+        if (InTableCell && !text.IsEmpty)
+        {
+            var cell = tableContentRight - tableContentLeft;
+            if (size.X > cell + 0.5f)
+            {
+                cut = true;
+                if (icon is not null)
+                {
+                    text = default;
+                    textSize = Vector2.Zero;
+                    iconWidth = ImGui.GetTextLineHeight();
+                    size = new Vector2(height, height);
+                }
+                else
+                {
+                    Ellipsize(text, MathF.Max(Px(8f), cell - (Px(Style.ButtonPaddingX) * 2f) - extraRight), cutBuffer, out text);
+                    textSize = SafeText.Size(text);
+                    size.X = MathF.Max(height, cell);
+                }
+            }
+
+            WrapIfNeeded(size.X);
+        }
+
         ImGui.AlignTextToFramePadding();
         min = ImGui.GetCursorScreenPos();
 
@@ -98,6 +136,7 @@ public sealed partial class ArFrame
 
         var clicked = Clickable(label, size) && enabled;
         var hovered = enabled && ImGui.IsItemHovered();
+        CellItemDrawn();
         var held = enabled && ImGui.IsItemActive();
         var hover = Animate(ImGui.GetID(label), hovered);
 
@@ -107,6 +146,11 @@ public sealed partial class ArFrame
         }
 
         max = min + size;
+        if (cut && ImGui.IsItemHovered())
+        {
+            ShowTooltip(Label.Visible(label));
+        }
+
         var press = held ? new Vector2(0f, Px(1f)) : Vector2.Zero;
         var (fill, edge, ink) = ButtonColors(kind, enabled, false);
         var (hoverFill, hoverEdge, hoverInk) = ButtonColors(kind, enabled, true);
@@ -129,7 +173,7 @@ public sealed partial class ArFrame
             DrawIcon(drawList, glyph, iconCentre, ink);
         }
 
-        drawList.AddText(textPos, ink, text);
+        SafeText.Draw(drawList, textPos, ink, text);
 
         if (kind == ButtonKind.Text && hover > 0f)
         {
@@ -147,7 +191,8 @@ public sealed partial class ArFrame
     {
         if (!enabled)
         {
-            return (0u, Style.Rule, Style.TextMuted);
+            // One disabled look, whether through the parameter or inside ImGui's BeginDisabled.
+            return (0u, style.Rule, style.TextMuted);
         }
 
         return kind switch

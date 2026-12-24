@@ -1,6 +1,7 @@
 using System.Numerics;
 using ArsenalUI.Core.Editing;
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -69,7 +70,7 @@ public sealed partial class ArFrame
         for (var i = 0; i < views.Count; i++)
         {
             var view = views[i];
-            var size = new Vector2(ImGui.CalcTextSize(view.Name).X + Px(Style.SpaceUnit * 6f), lineHeight + Px(Style.SpaceUnit * 2.5f));
+            var size = new Vector2(SafeText.Size(view.Name).X + Px(Style.SpaceUnit * 6f), lineHeight + Px(Style.SpaceUnit * 2.5f));
             if (i > 0)
             {
                 ImGui.SameLine(0f, Px(Style.SpaceUnit * 1.5f));
@@ -86,6 +87,7 @@ public sealed partial class ArFrame
             var hovered = ImGui.IsItemHovered();
             if (ImGui.BeginPopupContextItem("##view-menu"))
             {
+                ScaleText();
                 if (ImGui.MenuItem(host.Texts.ViewDelete))
                 {
                     remove = i;
@@ -97,7 +99,7 @@ public sealed partial class ArFrame
             ImGui.PopID();
             var active = string.Equals(view.State, currentState, StringComparison.Ordinal);
             painter.Surface(drawList, min, min + size, Style.Shape, CornersFor(Style.ChipCorner), active ? Style.AccentSoft : hovered ? Style.Card : Style.Field, active ? Style.Accent.Fill : Style.Edge, Px(1f));
-            drawList.AddText(min + new Vector2(Px(Style.SpaceUnit * 3f), (size.Y - lineHeight) * 0.5f), active ? Style.AccentText : Style.Text, view.Name);
+            SafeText.Draw(drawList, min + new Vector2(Px(Style.SpaceUnit * 3f), (size.Y - lineHeight) * 0.5f), active ? Style.AccentText : Style.Text, view.Name);
             if (hovered)
             {
                 ShowTooltip(host.Texts.ViewHint);
@@ -106,7 +108,7 @@ public sealed partial class ArFrame
 
         // Saving the current filters.
         var label = host.Texts.ViewSave;
-        var saveSize = new Vector2(ImGui.CalcTextSize(label).X + lineHeight + Px(Style.SpaceUnit * 6f), lineHeight + Px(Style.SpaceUnit * 2.5f));
+        var saveSize = new Vector2(SafeText.Size(label).X + lineHeight + Px(Style.SpaceUnit * 6f), lineHeight + Px(Style.SpaceUnit * 2.5f));
         if (views.Count > 0)
         {
             ImGui.SameLine(0f, Px(Style.SpaceUnit * 1.5f));
@@ -126,12 +128,13 @@ public sealed partial class ArFrame
         var arm = lineHeight * 0.25f;
         drawList.AddLine(plus - new Vector2(arm, 0f), plus + new Vector2(arm, 0f), Style.TextSecondary, Px(1.5f));
         drawList.AddLine(plus - new Vector2(0f, arm), plus + new Vector2(0f, arm), Style.TextSecondary, Px(1.5f));
-        drawList.AddText(saveMin + new Vector2(Px(Style.SpaceUnit * 4f) + lineHeight * 0.8f, (saveSize.Y - lineHeight) * 0.5f), Style.TextSecondary, label);
+        SafeText.Draw(drawList, saveMin + new Vector2(Px(Style.SpaceUnit * 4f) + lineHeight * 0.8f, (saveSize.Y - lineHeight) * 0.5f), Style.TextSecondary, label);
 
         ImGui.PushStyleColor(ImGuiCol.PopupBg, Style.Popup);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 3f));
         if (ImGui.BeginPopup("##save-view"))
         {
+            ScaleText();
             var name = viewNames.TryGetValue(key, out var n) ? n : string.Empty;
             ImGui.PushItemWidth(Px(220f));
             if (ImGui.IsWindowAppearing())

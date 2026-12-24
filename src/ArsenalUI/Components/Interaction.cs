@@ -89,7 +89,7 @@ public sealed partial class ArFrame
                 ShowTooltip(host.Texts.ReorderHint);
             }
 
-            drawList.AddText(new Vector2(min.X + rowHeight, min.Y + ((rowHeight - lineHeight) * 0.5f)), lifted ? Style.AccentText : Style.Text, text(items[i]));
+            SafeText.Draw(drawList, new Vector2(min.X + rowHeight, min.Y + ((rowHeight - lineHeight) * 0.5f)), lifted ? Style.AccentText : Style.Text, text(items[i]));
         }
 
         ImGui.PopID();
@@ -151,15 +151,14 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (hovered)
         {
-            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, Style.Card);
+            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, RowHover);
         }
 
+        // The same chevron as a section, in the size of its line.
         var turn = Animate(id, open);
-        var size = lineHeight * 0.5f;
+        var size = height * 0.3f;
         var c = min + new Vector2(Px(Style.SpaceUnit * 2f) + (size * 0.5f), height * 0.5f);
-        var angle = turn * MathF.PI * 0.5f;
-        Vector2 Rotate(Vector2 v) => new((v.X * MathF.Cos(angle)) - (v.Y * MathF.Sin(angle)), (v.X * MathF.Sin(angle)) + (v.Y * MathF.Cos(angle)));
-        drawList.AddTriangleFilled(c + Rotate(new Vector2(-size * 0.3f, -size * 0.45f)), c + Rotate(new Vector2(size * 0.4f, 0f)), c + Rotate(new Vector2(-size * 0.3f, size * 0.45f)), hovered ? Style.Text : Style.TextMuted);
+        FoldChevron(drawList, c, size, turn, hovered ? Style.Text : Style.TextSecondary);
         var x = c.X + size + Px(Style.SpaceUnit * 2f);
         if (icon is { } i)
         {
@@ -167,14 +166,13 @@ public sealed partial class ArFrame
             x += lineHeight + Px(Style.SpaceUnit * 2f);
         }
 
-        drawList.AddText(new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), open ? Style.Title : Style.Text, label);
+        SafeText.Draw(drawList, new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), open ? Style.Title : Style.Text, label);
         if (count is { } n)
         {
+            // The count as a badge right after the label, not lost at the far right.
             Span<char> digits = stackalloc char[12];
-            n.TryFormat(digits, out var written);
-            using var font = Font(FontRole.Small);
-            var textSize = ImGui.CalcTextSize(digits[..written]);
-            drawList.AddText(new Vector2(min.X + width - textSize.X - Px(Style.SpaceUnit * 2f), min.Y + ((height - textSize.Y) * 0.5f)), Style.TextMuted, digits[..written]);
+            n.TryFormat(digits, out var written, provider: System.Globalization.CultureInfo.InvariantCulture);
+            FoldBadge(drawList, new Vector2(x + SafeText.Size(label).X + Px(Style.SpaceUnit * 3f), min.Y + (height * 0.5f)), digits[..written]);
         }
 
         if (open)
@@ -207,7 +205,7 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (hovered || selected)
         {
-            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, selected ? Style.AccentSoft : Style.Card);
+            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, selected ? Style.AccentSoft : RowHover);
         }
 
         if (selected)
@@ -224,7 +222,7 @@ public sealed partial class ArFrame
             x += lineHeight + Px(Style.SpaceUnit * 2f);
         }
 
-        drawList.AddText(new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), selected ? Style.AccentText : Style.TextSecondary, label);
+        SafeText.Draw(drawList, new Vector2(x, min.Y + ((height - lineHeight) * 0.5f)), selected ? Style.AccentText : Style.TextSecondary, label);
         return clicked;
     }
 
@@ -329,10 +327,10 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (editingId != key)
         {
-            var size = ImGui.CalcTextSize(value.Length > 0 ? value : " ");
+            var size = SafeText.Size(value.Length > 0 ? value : " ");
             ImGui.InvisibleButton(id, new Vector2(size.X + lineHeight + Px(Style.SpaceUnit * 2f), lineHeight + Px(Style.SpaceUnit)));
             var hovered = ImGui.IsItemHovered();
-            drawList.AddText(min + new Vector2(0f, Px(Style.SpaceUnit * 0.5f)), Style.Text, value);
+            SafeText.Draw(drawList, min + new Vector2(0f, Px(Style.SpaceUnit * 0.5f)), Style.Text, value);
             if (hovered)
             {
                 drawList.AddLine(new Vector2(min.X, min.Y + lineHeight + Px(Style.SpaceUnit * 0.5f)), new Vector2(min.X + size.X, min.Y + lineHeight + Px(Style.SpaceUnit * 0.5f)), Style.AccentLine, Px(1f));
@@ -350,7 +348,7 @@ public sealed partial class ArFrame
             return false;
         }
 
-        var width = MathF.Max(Px(160f), ImGui.CalcTextSize(editDraft).X + Px(40f));
+        var width = MathF.Max(Px(160f), SafeText.Size(editDraft).X + Px(40f));
         var max = min + new Vector2(width, lineHeight + Px(Style.SpaceUnit * 2f));
         painter.Surface(drawList, min, max, Style.Shape, CornersFor(Style.FieldCorner * 0.6f), Style.Field, Style.Accent.Fill, Px(Style.LineWidth) * 2f);
         ImGui.SetCursorScreenPos(min + new Vector2(Px(Style.SpaceUnit * 2f), Px(Style.SpaceUnit)));
@@ -523,7 +521,7 @@ public sealed partial class ArFrame
             {
                 var upper = upperBuffer[..Math.Min(columns[c].Length, MaxStackText)];
                 columns[c].AsSpan(0, upper.Length).ToUpperInvariant(upper);
-                drawList.AddText(colMin + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit * 2f)), Style.TextMuted, upper);
+                SafeText.Draw(drawList, colMin + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit * 2f)), Style.TextMuted, upper);
             }
 
             var y = colMin.Y + headerHeight;
@@ -585,11 +583,11 @@ public sealed partial class ArFrame
         drawList.AddRectFilled(min + new Vector2(0f, Px(4f)), new Vector2(min.X + Px(3f), min.Y + size.Y - Px(4f)), PackedColor.Fade(Style.House.Fill, alpha));
         var lineHeight = ImGui.GetTextLineHeight();
         drawList.PushClipRect(min, min + size, true);
-        drawList.AddText(min + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit * 1.5f)), PackedColor.Fade(Style.Text, alpha), title);
+        SafeText.Draw(drawList, min + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit * 1.5f)), PackedColor.Fade(Style.Text, alpha), title);
         if (subtitle is not null)
         {
             using var font = Font(FontRole.Small);
-            drawList.AddText(min + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit * 1.5f) + lineHeight), PackedColor.Fade(Style.TextMuted, alpha), subtitle);
+            SafeText.Draw(drawList, min + new Vector2(Px(Style.SpaceUnit * 3f), Px(Style.SpaceUnit * 1.5f) + lineHeight), PackedColor.Fade(Style.TextMuted, alpha), subtitle);
         }
 
         drawList.PopClipRect();

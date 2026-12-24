@@ -28,6 +28,7 @@ internal sealed class GalleryWindow : ArsenalWindow
     private readonly PluginKitPage pluginKitPage;
     private readonly EverydayPage everydayPage;
     private readonly Release12Page release12Page;
+    private readonly Release13Page release13Page;
     private readonly OverlaysPage overlaysPage;
     private readonly int tablePageIndex;
     private readonly int themePageIndex;
@@ -73,6 +74,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         pluginKitPage = new PluginKitPage(this, ui, plugin);
         everydayPage = new EverydayPage(this, ui, plugin);
         release12Page = new Release12Page(this, plugin);
+        release13Page = new Release13Page(this, plugin);
         layoutPage = new LayoutPage(text => ShowToast(text, ToastKind.Info));
         overlaysPage = new OverlaysPage(this);
         eorzeaPage = new EorzeaPage(text => ShowToast(text, ToastKind.Info));
@@ -89,6 +91,7 @@ internal sealed class GalleryWindow : ArsenalWindow
 
         AddPage(new NavItem("Overview", FontAwesomeIcon.Home), DrawOverview);
         AddPage(new NavItem("New in 1.2", FontAwesomeIcon.Star), release12Page.Draw);
+        AddPage(new NavItem("New in 1.3", FontAwesomeIcon.Star), release13Page.Draw);
         AddPage(new NavItem("Buttons", FontAwesomeIcon.HandPointer) { Group = "Controls" }, DrawButtons);
         AddPage(new NavItem("Inputs", FontAwesomeIcon.SlidersH) { Group = "Controls" }, DrawInputs);
         AddPage(new NavItem("More inputs", FontAwesomeIcon.Keyboard) { Group = "Controls" }, moreInputs.Draw);
@@ -116,9 +119,17 @@ internal sealed class GalleryWindow : ArsenalWindow
         themePageIndex = AddPage(new NavItem("Theme", FontAwesomeIcon.Palette) { Group = "Look" }, DrawTheme);
         AddPage(new NavItem("Diagnostics", FontAwesomeIcon.InfoCircle) { Group = "Look" }, DrawDiagnostics);
 
-        // The command palette: Ctrl+K or the search button in the title bar.
+        // An entry that acts rather than showing a page: the chosen page stays.
+        AddPage(new NavItem("Report a problem", FontAwesomeIcon.Bug) { Group = "Look", Action = () => ShowToast("A plugin would open its report window here.", ToastKind.Info) }, static _ => { });
+
+        // The command palette: the search button in the title bar.
         for (var i = 0; i < Navigation.Count; i++)
         {
+            if (Navigation[i].Action is not null)
+            {
+                continue;
+            }
+
             var target = i;
             Commands.Add(new PaletteCommand($"Go to {Navigation[i].Label}", () => Page = target, Navigation[i].Icon, "Page of the gallery"));
         }
@@ -130,6 +141,7 @@ internal sealed class GalleryWindow : ArsenalWindow
         notes = new TitleButton(FontAwesomeIcon.Star, "Notes (click to mark as read)", () => notes!.Attention = !notes.Attention) { Attention = true };
         Buttons.Add(new TitleButton(FontAwesomeIcon.Cog, "Settings: opens the Theme page", () => Page = themePageIndex));
         Buttons.Add(notes);
+        Buttons.Add(new TitleButton(FontAwesomeIcon.Book, "A page without a rail entry", () => Page = -1));
         Buttons.Add(new TitleButton(FontAwesomeIcon.Columns, "Show or hide the side column (Table page)", () => ContextOpen = !ContextOpen));
 
         // A plugin's main switch: also in the folded bar, and in the window menu with its state.
@@ -192,6 +204,12 @@ internal sealed class GalleryWindow : ArsenalWindow
         if (Page >= 0 && Page < pages.Count)
         {
             pages[Page](ar);
+        }
+        else if (Page == -1)
+        {
+            // A page without a rail entry, reached from the title bar: no entry is lit.
+            ar.Display("A page without an entry", "Reached from the book button in the title bar; no entry of the rail is lit.");
+            ar.Paragraph("Choose any entry of the rail to leave it.");
         }
     }
 
@@ -535,6 +553,18 @@ internal sealed class GalleryWindow : ArsenalWindow
             }
 
             ar.Caption("A caption in the body face at the small size.");
+        }
+
+        ar.Gap();
+        using (ar.Card("Title bar"))
+        {
+            var titleText = ShowTitleText;
+            if (ar.Switch("Show the title text", ref titleText))
+            {
+                ShowTitleText = titleText;
+            }
+
+            ar.Caption("Off, the title bar shows only the mark, in the open, folded and compact bar alike. Saved with the window.");
         }
 
         ar.Gap();

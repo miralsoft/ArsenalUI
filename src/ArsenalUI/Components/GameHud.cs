@@ -117,7 +117,7 @@ public sealed partial class ArFrame
                 if (whole.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture))
                 {
                     using var font = Font(FontRole.Heading);
-                    var textSize = ImGui.CalcTextSize(text[..written]);
+                    var textSize = SafeText.Size(text[..written]);
                     OutlinedText(drawList, center - (textSize * 0.5f), Style.Title, text[..written]);
                 }
             }
@@ -137,7 +137,7 @@ public sealed partial class ArFrame
             {
                 Span<char> text = stackalloc char[4];
                 charges.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
-                var textSize = ImGui.CalcTextSize(text[..written]);
+                var textSize = SafeText.Size(text[..written]);
                 OutlinedText(drawList, max - textSize - new Vector2(Px(3f), Px(1f)), charges == 0 ? Style.Danger.Text : Style.Title, text[..written]);
             }
         }
@@ -187,16 +187,16 @@ public sealed partial class ArFrame
             if (effect.Stacks > 1)
             {
                 effect.Stacks.TryFormat(text, out var written, provider: CultureInfo.InvariantCulture);
-                var textSize = ImGui.CalcTextSize(text[..written]);
+                var textSize = SafeText.Size(text[..written]);
                 OutlinedText(drawList, new Vector2(max.X - textSize.X, at.Y), Style.Title, text[..written]);
             }
 
             if (effect.Remaining is { } left)
             {
                 var written = ShortDuration(left, text);
-                var textSize = ImGui.CalcTextSize(text[..written]);
+                var textSize = SafeText.Size(text[..written]);
                 var urgent = left.TotalSeconds < 10;
-                drawList.AddText(new Vector2(at.X + ((width - textSize.X) * 0.5f), max.Y), urgent ? Style.Danger.Text : Style.Text, text[..written]);
+                SafeText.Draw(drawList, new Vector2(at.X + ((width - textSize.X) * 0.5f), max.Y), urgent ? Style.Danger.Text : Style.Text, text[..written]);
             }
 
             if (hoveredArea && mouse.X >= at.X && mouse.X < at.X + width)
@@ -225,7 +225,7 @@ public sealed partial class ArFrame
         var descriptionHeight = 0f;
         if (item.Description is not null)
         {
-            descriptionHeight = ImGui.CalcTextSize(item.Description, false, w - (pad * 2f)).Y + Px(Style.SpaceUnit * 2f);
+            descriptionHeight = WrappedSize(item.Description, w - (pad * 2f)).Y + Px(Style.SpaceUnit * 2f);
         }
 
         var statsHeight = item.Stats.Count * lineHeight;
@@ -237,10 +237,10 @@ public sealed partial class ArFrame
         DrawGameIcon(drawList, item.IconId, iconMin, icon, null);
         var textX = iconMin.X + icon + Px(Style.SpaceUnit * 3f);
         var nameColor = RarityColors[Math.Clamp((int)item.Rarity, 0, RarityColors.Length - 1)];
-        drawList.AddText(new Vector2(textX, iconMin.Y), nameColor, item.Name);
+        SafeText.Draw(drawList, new Vector2(textX, iconMin.Y), nameColor, item.Name);
         if (item.HighQuality)
         {
-            var nameWidth = ImGui.CalcTextSize(item.Name).X;
+            var nameWidth = SafeText.Size(item.Name).X;
             var hq = lineHeight * 0.7f;
             var at = new Vector2(textX + nameWidth + Px(5f), iconMin.Y + (lineHeight * 0.15f));
             Glyphs.Diamond(drawList, at, hq, nameColor, filled: false, Px(1.2f));
@@ -249,7 +249,7 @@ public sealed partial class ArFrame
 
         using (Font(FontRole.Small))
         {
-            drawList.AddText(new Vector2(textX, iconMin.Y + lineHeight + Px(2f)), Style.TextMuted, item.Category);
+            SafeText.Draw(drawList, new Vector2(textX, iconMin.Y + lineHeight + Px(2f)), Style.TextMuted, item.Category);
         }
 
         var y = iconMin.Y + icon + Px(Style.SpaceUnit * 2f);
@@ -260,14 +260,14 @@ public sealed partial class ArFrame
             if (item.ItemLevel > 0)
             {
                 var written = Compose(number, host.Texts.ItemLevelShort, item.ItemLevel);
-                drawList.AddText(new Vector2(min.X + pad, y), Style.HouseText, number[..written]);
+                SafeText.Draw(drawList, new Vector2(min.X + pad, y), Style.HouseText, number[..written]);
             }
 
             if (item.EquipLevel > 0)
             {
                 var written = Compose(number, host.Texts.LevelShort, item.EquipLevel);
-                var textWidth = ImGui.CalcTextSize(number[..written]).X;
-                drawList.AddText(new Vector2(min.X + w - pad - textWidth, y), Style.TextSecondary, number[..written]);
+                var textWidth = SafeText.Size(number[..written]).X;
+                SafeText.Draw(drawList, new Vector2(min.X + w - pad - textWidth, y), Style.TextSecondary, number[..written]);
             }
 
             y += levelHeight;
@@ -275,17 +275,17 @@ public sealed partial class ArFrame
 
         foreach (var (label, value) in item.Stats)
         {
-            drawList.AddText(new Vector2(min.X + pad, y), Style.TextMuted, label);
+            SafeText.Draw(drawList, new Vector2(min.X + pad, y), Style.TextMuted, label);
             using var font = Font(FontRole.Numeric);
-            var valueWidth = ImGui.CalcTextSize(value).X;
-            drawList.AddText(new Vector2(min.X + w - pad - valueWidth, y), Style.Text, value);
+            var valueWidth = SafeText.Size(value).X;
+            SafeText.Draw(drawList, new Vector2(min.X + w - pad - valueWidth, y), Style.Text, value);
             y += lineHeight;
         }
 
         if (item.Description is not null)
         {
             y += Px(Style.SpaceUnit * 2f);
-            drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(min.X + pad, y), Style.TextSecondary, item.Description, w - (pad * 2f));
+            DrawWrapped(drawList, new Vector2(min.X + pad, y), Style.TextSecondary, item.Description, w - (pad * 2f));
         }
 
         ImGui.Dummy(new Vector2(w, height));
@@ -305,6 +305,7 @@ public sealed partial class ArFrame
         ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
         ImGui.PushStyleColor(ImGuiCol.Border, 0u);
         ImGui.BeginTooltip();
+        ScaleText();
         ItemCard(item);
         ImGui.EndTooltip();
 
@@ -375,21 +376,33 @@ public sealed partial class ArFrame
         time[3] = (char)('0' + (now.Minute / 10));
         time[4] = (char)('0' + (now.Minute % 10));
         using var font = Font(FontRole.Numeric);
-        var timeSize = ImGui.CalcTextSize(time);
+        var timeSize = SafeText.Size(time);
         var timeAt = center + new Vector2(-timeSize.X * 0.5f, radius * 0.18f);
         painter.Fill(drawList, timeAt - new Vector2(Px(4f), Px(1f)), timeAt + timeSize + new Vector2(Px(4f), Px(1f)), Style.Shape, CornersFor(Style.BadgeCorner * 0.5f), 0f, Style.Window);
-        drawList.AddText(timeAt, Style.Title, time);
+        SafeText.Draw(drawList, timeAt, Style.Title, time);
     }
 
     /// <summary>Text with a dark edge, readable over any icon.</summary>
+    /// <summary>Light text with a dark edge at a size of its own, for counts on small icons.</summary>
+    private static void OutlinedText(ImDrawListPtr drawList, float size, Vector2 at, uint color, ReadOnlySpan<char> text)
+    {
+        const uint Edge = 0xE0000000u;
+        var font = ImGui.GetFont();
+        SafeText.Draw(drawList, font, size, at + new Vector2(-1f, 0f), Edge, text);
+        SafeText.Draw(drawList, font, size, at + new Vector2(1f, 0f), Edge, text);
+        SafeText.Draw(drawList, font, size, at + new Vector2(0f, -1f), Edge, text);
+        SafeText.Draw(drawList, font, size, at + new Vector2(0f, 1f), Edge, text);
+        SafeText.Draw(drawList, font, size, at, color, text);
+    }
+
     private static void OutlinedText(ImDrawListPtr drawList, Vector2 at, uint color, ReadOnlySpan<char> text)
     {
         const uint Edge = 0xE0000000u;
-        drawList.AddText(at + new Vector2(-1f, 0f), Edge, text);
-        drawList.AddText(at + new Vector2(1f, 0f), Edge, text);
-        drawList.AddText(at + new Vector2(0f, -1f), Edge, text);
-        drawList.AddText(at + new Vector2(0f, 1f), Edge, text);
-        drawList.AddText(at, color, text);
+        SafeText.Draw(drawList, at + new Vector2(-1f, 0f), Edge, text);
+        SafeText.Draw(drawList, at + new Vector2(1f, 0f), Edge, text);
+        SafeText.Draw(drawList, at + new Vector2(0f, -1f), Edge, text);
+        SafeText.Draw(drawList, at + new Vector2(0f, 1f), Edge, text);
+        SafeText.Draw(drawList, at, color, text);
     }
 
     /// <summary>"12" seconds, "3m" minutes, "2h" hours, as the game shows a status timer.</summary>

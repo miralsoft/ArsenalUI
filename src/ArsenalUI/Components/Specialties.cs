@@ -43,7 +43,7 @@ public enum TileLayout
     Grid,
 }
 
-/// <summary>A stage of <see cref="ArFrame.StageTrack"/>.</summary>
+/// <summary>A stage of <see cref="ArFrame.StageTrack(string, IReadOnlyList{StageState}, StageTrackOptions)"/>.</summary>
 public enum StageState
 {
     /// <summary>Not reached.</summary>
@@ -62,6 +62,9 @@ public enum StageState
 /// <param name="Heavy">A raid-wide or tank buster that needs mitigation, drawn stronger.</param>
 public sealed record MitMechanic(float Time, string Name, bool Heavy = false)
 {
+    /// <summary>The phase it belongs to, an index into the timeline's phases; used when its times count from the phase's start.</summary>
+    public int Phase { get; init; }
+
     /// <summary>What kind of mechanic it is, which gives its colour; a heavy one without a kind is a raid-wide.</summary>
     public MechanicKind Kind { get; init; }
 }
@@ -88,7 +91,15 @@ public enum MechanicKind
 /// <summary>A phase of a fight, from its start until the next phase, for a mitigation timeline.</summary>
 /// <param name="Start">Seconds from the pull.</param>
 /// <param name="Name">The phase, for example "P2 Adds".</param>
-public sealed record MitPhase(float Start, string Name);
+public sealed record MitPhase(float Start, string Name)
+{
+    /// <summary>
+    /// How long the phase lasts in seconds, or 0 when unknown. With times counted from each phase's
+    /// start, a phase without a start of its own follows the one before after this length, or
+    /// after that phase's last entry and ten seconds.
+    /// </summary>
+    public float Length { get; init; }
+}
 
 /// <summary>A use of an action on a <see cref="ArFrame.MitigationTimeline(string, IReadOnlyList{MitMechanic}, IReadOnlyList{MitLane}, float, MitTimelineOptions)"/>.</summary>
 /// <param name="Time">Seconds from the pull.</param>
@@ -96,7 +107,11 @@ public sealed record MitPhase(float Start, string Name);
 /// <param name="Name">The action.</param>
 /// <param name="Duration">How long its effect lasts, in seconds.</param>
 /// <param name="Cooldown">How long until it can be used again, in seconds.</param>
-public sealed record MitAction(float Time, uint IconId, string Name, float Duration, float Cooldown);
+public sealed record MitAction(float Time, uint IconId, string Name, float Duration, float Cooldown)
+{
+    /// <summary>The phase it belongs to, an index into the timeline's phases; used when its times count from the phase's start.</summary>
+    public int Phase { get; init; }
+}
 
 /// <summary>A row of a <see cref="ArFrame.MitigationTimeline(string, IReadOnlyList{MitMechanic}, IReadOnlyList{MitLane}, float, MitTimelineOptions)"/>, usually one player or job.</summary>
 /// <param name="Label">The row's name.</param>
@@ -109,7 +124,7 @@ public sealed record MitLane(string Label, uint? IconId, IReadOnlyList<MitAction
 /// <param name="IconId">An icon, for example a currency or the item needed, or null.</param>
 public sealed record SourceStep(string Text, uint? IconId = null)
 {
-    /// <summary>How many the player has; with <see cref="Need"/> shows "have/need".</summary>
+    /// <summary>How many the player has; with <see cref="Need"/> shows "have of need".</summary>
     public int Have { get; init; }
 
     /// <summary>How many are needed; 0 shows no count.</summary>
@@ -128,7 +143,7 @@ public sealed record SourceStep(string Text, uint? IconId = null)
     public IReadOnlyList<SourceCount>? Counts { get; init; }
 }
 
-/// <summary>A further "have/need" count of a <see cref="SourceStep"/>.</summary>
+/// <summary>A further "have of need" count of a <see cref="SourceStep"/>.</summary>
 /// <param name="Have">How many the player has.</param>
 /// <param name="Need">How many are needed.</param>
 /// <param name="IconId">The thing counted, for example a currency, or null.</param>
@@ -271,7 +286,7 @@ public sealed partial class ArFrame
         var fontSize = ImGui.GetFontSize() * 0.85f * fontScale;
         if (marks.Corner is { } corner)
         {
-            var textSize = ImGui.CalcTextSize(corner) * (fontSize / ImGui.GetFontSize());
+            var textSize = SafeText.Size(corner) * (fontSize / ImGui.GetFontSize());
             var at = max - textSize - new Vector2(Px(2f), Px(1f));
             for (var dx = -1; dx <= 1; dx++)
             {
@@ -279,12 +294,12 @@ public sealed partial class ArFrame
                 {
                     if (dx != 0 || dy != 0)
                     {
-                        drawList.AddText(font, fontSize, at + new Vector2(dx, dy), 0xE0000000u, corner);
+                        SafeText.Draw(drawList, font, fontSize, at + new Vector2(dx, dy), 0xE0000000u, corner);
                     }
                 }
             }
 
-            drawList.AddText(font, fontSize, at, marks.Unavailable ? Style.TextMuted : Style.Title, corner);
+            SafeText.Draw(drawList, font, fontSize, at, marks.Unavailable ? Style.TextMuted : Style.Title, corner);
         }
 
         if (marks.Favourite)
@@ -410,85 +425,6 @@ public sealed partial class ArFrame
     }
 
     /// <summary>
-    /// Numbered stages joined by a line, for example the steps of a relic: held is filled in the
-    /// house colour, ticked is a ring with a tick, missing is a grey ring; the name on hover.
-    /// </summary>
-    /// <returns>The stage clicked this frame, or -1.</returns>
-    public int StageTrack(string id, IReadOnlyList<StageState> stages, IReadOnlyList<string>? names = null, float size = 26f)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-        ArgumentNullException.ThrowIfNull(stages);
-        ThrowIfClosed();
-        var side = Px(size);
-        var gap = Px(Style.SpaceUnit * 3f);
-        var min = ImGui.GetCursorScreenPos();
-        var drawList = ImGui.GetWindowDrawList();
-        var clicked = -1;
-        Span<char> number = stackalloc char[4];
-        ImGui.PushID(id);
-        for (var i = 0; i < stages.Count; i++)
-        {
-            var center = min + new Vector2((i * (side + gap)) + (side * 0.5f), side * 0.5f);
-            if (i > 0)
-            {
-                var done = stages[i - 1] != StageState.Missing && stages[i] != StageState.Missing;
-                drawList.AddLine(center - new Vector2(side + gap - (side * 0.5f), 0f), center - new Vector2(side * 0.5f, 0f), done ? Style.House.Fill : Style.Edge, Px(2f));
-            }
-
-            ImGui.SetCursorScreenPos(center - new Vector2(side * 0.5f));
-            ImGui.PushID(i);
-            if (Clickable("##stage", new Vector2(side)))
-            {
-                clicked = i;
-            }
-
-            var hovered = ImGui.IsItemHovered();
-            ImGui.PopID();
-            var r = (side * 0.5f) - Px(1f);
-            switch (stages[i])
-            {
-                case StageState.Held:
-                    drawList.AddCircleFilled(center, r, Style.House.Fill, 24);
-                    break;
-                case StageState.Ticked:
-                    drawList.AddCircleFilled(center, r, Style.Window, 24);
-                    drawList.AddCircle(center, r, Style.House.Fill, 24, Px(2f));
-                    break;
-                default:
-                    drawList.AddCircleFilled(center, r, Style.Field, 24);
-                    drawList.AddCircle(center, r, Style.Edge, 24, Px(1.5f));
-                    break;
-            }
-
-            if (hovered)
-            {
-                drawList.AddCircle(center, r + Px(2f), Style.HouseText, 24, Px(1.5f));
-                if (names is not null && i < names.Count)
-                {
-                    ShowTooltip(names[i]);
-                }
-            }
-
-            if (stages[i] == StageState.Ticked)
-            {
-                Glyphs.Check(drawList, center - new Vector2(r * 0.5f), r, Style.HouseText, Px(1.6f));
-            }
-            else
-            {
-                (i + 1).TryFormat(number, out var written, provider: CultureInfo.InvariantCulture);
-                using var font = Font(FontRole.Small);
-                var textSize = ImGui.CalcTextSize(number[..written]);
-                drawList.AddText(center - (textSize * 0.5f), stages[i] == StageState.Held ? Style.House.Text : Style.TextMuted, number[..written]);
-            }
-        }
-
-        ImGui.PopID();
-        ImGui.SetCursorScreenPos(min);
-        ImGui.Dummy(new Vector2(MathF.Max(0f, (stages.Count * (side + gap)) - gap), side));
-        return clicked;
-    }
-
-    /// <summary>
     /// An availability grid as in a meeting poll: days across, half hours down from
     /// <paramref name="firstHalfHour"/>; drag over cells to mark or unmark them. With
     /// <paramref name="others"/> the counts of everyone else show as a heat behind the cells.
@@ -523,7 +459,7 @@ public sealed partial class ArFrame
         float labelWidth;
         using (Font(FontRole.Small))
         {
-            labelWidth = ImGui.CalcTextSize("00:00").X + Px(Style.SpaceUnit * 2f);
+            labelWidth = SafeText.Size("00:00").X + Px(Style.SpaceUnit * 2f);
         }
 
         var width = AvailableWidth();
@@ -540,8 +476,8 @@ public sealed partial class ArFrame
         {
             for (var d = 0; d < dayCount; d++)
             {
-                var size = ImGui.CalcTextSize(days[d]);
-                drawList.AddText(new Vector2(gridMin.X + (d * cellWidth) + ((cellWidth - size.X) * 0.5f), min.Y), Style.TextSecondary, days[d]);
+                var size = SafeText.Size(days[d]);
+                SafeText.Draw(drawList, new Vector2(gridMin.X + (d * cellWidth) + ((cellWidth - size.X) * 0.5f), min.Y), Style.TextSecondary, days[d]);
             }
 
             Span<char> time = stackalloc char[5];
@@ -551,7 +487,7 @@ public sealed partial class ArFrame
                 Two(time, 0, halfHour / 2);
                 time[2] = ':';
                 Two(time, 3, halfHour % 2 * 30);
-                drawList.AddText(new Vector2(min.X, gridMin.Y + (r * cellHeight) - (ImGui.GetTextLineHeight() * 0.5f)), Style.TextMuted, time);
+                SafeText.Draw(drawList, new Vector2(min.X, gridMin.Y + (r * cellHeight) - (ImGui.GetTextLineHeight() * 0.5f)), Style.TextMuted, time);
             }
         }
 
@@ -613,7 +549,7 @@ public sealed partial class ArFrame
 
     /// <summary>
     /// How to get an item, step by step: a number that becomes a tick when the step is done, an
-    /// icon, what to do, "have/need" and a link such as "Show on map".
+    /// icon, what to do, "have of need" and a link such as "Show on map".
     /// </summary>
     /// <returns>The index of the step whose link was clicked this frame, or -1.</returns>
     public int SourcingSteps(IReadOnlyList<SourceStep> steps) => SourcingSteps(steps, 0f);
@@ -621,7 +557,7 @@ public sealed partial class ArFrame
     /// <summary>
     /// How to get an item, step by step: a number that becomes a tick when the step is done, with or
     /// without a count; a cross and struck-through text for a step that is no longer possible; an
-    /// icon, what to do, one or more "have/need" counts and a link such as "Show on map". At least
+    /// icon, what to do, one or more "have of need" counts and a link such as "Show on map". At least
     /// <paramref name="minWidth"/> wide, so it keeps its shape inside a tooltip that sizes itself.
     /// </summary>
     /// <param name="steps">The steps.</param>
@@ -635,12 +571,12 @@ public sealed partial class ArFrame
         var lineHeight = ImGui.GetTextLineHeight();
         var drawList = ImGui.GetWindowDrawList();
         var floor = minWidth > 0f ? Px(minWidth) : tooltipDepth > 0 ? Px(300f) : 0f;
-        Span<char> text = stackalloc char[32];
+        Span<char> text = stackalloc char[48];
         ImGui.PushID("##sourcing");
         for (var i = 0; i < steps.Count; i++)
         {
             var step = steps[i];
-            var done = step.Done || (step.Need > 0 && step.Have >= step.Need);
+            var done = step.Done || StepCovered(step);
             var gone = step.Unavailable && !done;
             var min = ImGui.GetCursorScreenPos();
             var width = MathF.Max(AvailableWidth(), floor);
@@ -659,8 +595,8 @@ public sealed partial class ArFrame
             {
                 (i + 1).TryFormat(text, out var n, provider: CultureInfo.InvariantCulture);
                 using var font = Font(FontRole.Small);
-                var size = ImGui.CalcTextSize(text[..n]);
-                drawList.AddText(center - (size * 0.5f), Style.TextSecondary, text[..n]);
+                var size = SafeText.Size(text[..n]);
+                SafeText.Draw(drawList, center - (size * 0.5f), Style.TextSecondary, text[..n]);
             }
 
             var x = min.X + circle + Px(Style.SpaceUnit * 3f);
@@ -673,20 +609,20 @@ public sealed partial class ArFrame
             // The right side, the counts and the link, measured first: where it would leave the
             // text too narrow, it goes to a line of its own under the text, flush right.
             var linkWidth = step.ActionLabel is { } actionLabel && !gone
-                ? (lineHeight * 0.8f) + Px(Style.SpaceUnit * 1.5f) + ImGui.CalcTextSize(actionLabel).X
+                ? (lineHeight * 0.8f) + Px(Style.SpaceUnit * 1.5f) + SafeText.Size(actionLabel).X
                 : 0f;
             var countsWidth = SourceCountsWidth(step, text);
             var rightWidth = (linkWidth > 0f ? linkWidth + Px(Style.Gap) : 0f) + countsWidth;
             var right = min.X + width;
             var stacked = rightWidth > 0f && right - rightWidth - x < Px(180f);
             var textWidth = MathF.Max(Px(60f), stacked ? right - x : right - rightWidth - x);
-            var textSize = ImGui.CalcTextSize(step.Text, false, textWidth);
+            var textSize = WrappedSize(step.Text, textWidth);
             var textAt = new Vector2(x, min.Y + Px(2f));
-            drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), textAt, done || gone ? Style.TextMuted : Style.Text, step.Text, textWidth);
+            DrawWrapped(drawList, textAt, done || gone ? Style.TextMuted : Style.Text, step.Text, textWidth);
             if (gone)
             {
                 // Struck through as well as greyed and crossed: no longer possible, by shape too.
-                var firstLine = MathF.Min(textWidth, ImGui.CalcTextSize(step.Text).X);
+                var firstLine = MathF.Min(textWidth, SafeText.Size(step.Text).X);
                 drawList.AddLine(textAt + new Vector2(0f, lineHeight * 0.55f), textAt + new Vector2(firstLine, lineHeight * 0.55f), Style.TextMuted, Px(1f));
             }
 
@@ -708,19 +644,17 @@ public sealed partial class ArFrame
                 right -= linkWidth + Px(Style.Gap);
             }
 
-            using (Font(FontRole.Numeric))
+            // The shared count form, "2 of 4": numbers in the figure face, the word in the body face.
+            if (step.Need > 0)
             {
-                if (step.Need > 0)
-                {
-                    right = SourceCount(drawList, step.Have, step.Need, null, right, sideTop, text);
-                }
+                right = SourceCount(drawList, step.Have, step.Need, null, right, sideTop, text);
+            }
 
-                if (step.Counts is { } counts)
+            if (step.Counts is { } counts)
+            {
+                for (var c = counts.Count - 1; c >= 0; c--)
                 {
-                    for (var c = counts.Count - 1; c >= 0; c--)
-                    {
-                        right = SourceCount(drawList, counts[c].Have, counts[c].Need, counts[c].IconId, right, sideTop, text);
-                    }
+                    right = SourceCount(drawList, counts[c].Have, counts[c].Need, counts[c].IconId, right, sideTop, text);
                 }
             }
 
@@ -745,7 +679,6 @@ public sealed partial class ArFrame
     /// <summary>The width the counts of a step take on their line, gaps included.</summary>
     private float SourceCountsWidth(SourceStep step, Span<char> text)
     {
-        using var figures = Font(FontRole.Numeric);
         var width = 0f;
         if (step.Need > 0)
         {
@@ -765,23 +698,18 @@ public sealed partial class ArFrame
 
     private float CountWidth(int have, int need, bool icon, Span<char> text)
     {
-        have.TryFormat(text, out var w, "N0", CultureInfo.CurrentCulture);
-        text[w++] = '/';
-        need.TryFormat(text[w..], out var w2, "N0", CultureInfo.CurrentCulture);
-        var size = ImGui.CalcTextSize(text[..(w + w2)]);
+        var w = FormatCount(have, need, text);
+        var size = FiguresSize(text[..w]);
         return size.X + (icon ? size.Y + Px(Style.SpaceUnit) : 0f) + Px(Style.Gap);
     }
 
-    /// <summary>One "have/need" count right-aligned at <paramref name="right"/>, with an optional icon; returns the new right edge.</summary>
+    /// <summary>One "have of need" count right-aligned at <paramref name="right"/>, with an optional icon; returns the new right edge.</summary>
     private float SourceCount(ImDrawListPtr drawList, int have, int need, uint? iconId, float right, float top, Span<char> text)
     {
-        have.TryFormat(text, out var w, "N0", CultureInfo.CurrentCulture);
-        text[w++] = '/';
-        need.TryFormat(text[w..], out var w2, "N0", CultureInfo.CurrentCulture);
-        w += w2;
-        var size = ImGui.CalcTextSize(text[..w]);
+        var w = FormatCount(have, need, text);
+        var size = FiguresSize(text[..w]);
         var enough = have >= need;
-        drawList.AddText(new Vector2(right - size.X, top), enough ? Style.Ok.Text : Style.Wait.Text, text[..w]);
+        DrawFigures(drawList, new Vector2(right - size.X, top), enough ? Style.Ok.Text : Style.Wait.Text, text[..w]);
         right -= size.X;
         if (iconId is { } icon)
         {
@@ -814,7 +742,7 @@ public sealed partial class ArFrame
                 {
                     using (Font(FontRole.Display))
                     {
-                        ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.HouseText), code);
+                        SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.HouseText), code);
                     }
 
                     if (Button(host.Texts.Copy, ButtonKind.Tonal))
@@ -836,13 +764,13 @@ public sealed partial class ArFrame
                 Spinner(16f);
                 ImGui.SameLine();
                 ImGui.AlignTextToFramePadding();
-                ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), host.Texts.AccountWaiting);
+                SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextMuted), host.Texts.AccountWaiting);
                 if (state.CodeExpires is { } expires)
                 {
                     ImGui.SameLine();
                     Span<char> text = stackalloc char[16];
                     var written = Core.Time.Durations.Format(expires - DateTimeOffset.Now, text);
-                    ImGui.TextColored(ImGui.ColorConvertU32ToFloat4(Style.TextFaint), text[..written]);
+                    SafeText.Colored(ImGui.ColorConvertU32ToFloat4(Style.TextFaint), text[..written]);
                 }
 
                 if (Button(host.Texts.Cancel, ButtonKind.Text))
@@ -854,7 +782,8 @@ public sealed partial class ArFrame
 
             case AccountStatus.Connected:
                 StatusDot(StatusKind.Online, state.AccountName ?? host.Texts.AccountConnected);
-                if (ArmButton(host.Texts.AccountDisconnect, 4f, ButtonKind.Text))
+                // A far-reaching action: a real button in the danger colour that asks a second click.
+                if (ArmButton(host.Texts.AccountDisconnect, 4f, ButtonKind.Danger))
                 {
                     action = AccountAction.Disconnect;
                 }
@@ -936,7 +865,7 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(label);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return false;
         }
@@ -944,7 +873,7 @@ public sealed partial class ArFrame
         var armed = armedUntil.TryGetValue(key, out var until) && Now < until;
         if (!armedLabels.TryGetValue(key, out var armedLabel))
         {
-            armedLabel = $"{host.Texts.ArmConfirm}###{label}";
+            armedLabel = $"{host.Texts.ArmShort}###{label}";
             armedLabels[key] = armedLabel;
         }
 
@@ -954,13 +883,18 @@ public sealed partial class ArFrame
             armed = false;
         }
 
-        // One width for both texts, so arming changes what the button says, not its size.
-        var width = MathF.Max(ImGui.CalcTextSize(Label.Visible(label)).X, ImGui.CalcTextSize(host.Texts.ArmConfirm).X) + (Px(Style.ButtonPaddingX) * 2f);
+        // One width for both texts, so arming changes what the button says, not its size; the short
+        // question keeps a rare action at its own width, the full hint stands in its tooltip.
+        var width = MathF.Max(SafeText.Size(Label.Visible(label)).X, SafeText.Size(host.Texts.ArmShort).X) + (Px(Style.ButtonPaddingX) * 2f);
         var clicked = ButtonCore(armed ? armedLabel : label, kind, enabled, 0f, out var min, out var max, width);
         if (armed)
         {
             var share = (float)Math.Clamp((until - Now) / seconds, 0.0, 1.0);
             ImGui.GetWindowDrawList().AddRectFilled(new Vector2(min.X, max.Y - Px(2.5f)), new Vector2(min.X + ((max.X - min.X) * share), max.Y), Style.Danger.Text);
+            if (ImGui.IsItemHovered())
+            {
+                ShowTooltip(host.Texts.ArmConfirm);
+            }
         }
 
         if (!clicked)
@@ -1005,5 +939,35 @@ public sealed partial class ArFrame
 
         ImGui.EndChild();
         ImGui.PopID();
+    }
+}
+
+public sealed partial class ArFrame
+{
+    /// <summary>Whether every count of a sourcing step is covered: its own and each further one.</summary>
+    private static bool StepCovered(SourceStep step)
+    {
+        if (step.Need <= 0 && (step.Counts is null || step.Counts.Count == 0))
+        {
+            return false;
+        }
+
+        if (step.Need > 0 && step.Have < step.Need)
+        {
+            return false;
+        }
+
+        if (step.Counts is { } counts)
+        {
+            for (var i = 0; i < counts.Count; i++)
+            {
+                if (counts[i].Need > 0 && counts[i].Have < counts[i].Need)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 }

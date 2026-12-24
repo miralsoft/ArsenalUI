@@ -1,4 +1,5 @@
 using Dalamud.Bindings.ImGui;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -57,7 +58,7 @@ public sealed partial class ArFrame
 
         if (any)
         {
-            var clearWidth = ImGui.CalcTextSize(host.Texts.ClearFilters).X + (Px(Style.ButtonPaddingX) * 2f);
+            var clearWidth = SafeText.Size(host.Texts.ClearFilters).X + (Px(Style.ButtonPaddingX) * 2f);
             if (x + gap + clearWidth <= right)
             {
                 ImGui.SameLine(0f, gap);
@@ -77,7 +78,7 @@ public sealed partial class ArFrame
     /// <summary>The width <see cref="Chip"/> takes for this label and state.</summary>
     private float ChipWidth(string label, bool selected)
     {
-        var textSize = ImGui.CalcTextSize(Drawing.Label.Visible(label));
+        var textSize = SafeText.Size(Drawing.Label.Visible(label));
         var markSpace = selected ? (textSize.Y * 0.8f) + Px(Style.SpaceUnit) : 0f;
         return (Px(Style.SpaceUnit * 3f) * 2f) + markSpace + textSize.X;
     }

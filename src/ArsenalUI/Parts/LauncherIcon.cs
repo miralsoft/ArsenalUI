@@ -2,6 +2,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Textures;
 using Dalamud.Interface.Utility;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -79,8 +80,11 @@ public sealed class LauncherIcon
     /// <summary>The saved state.</summary>
     public LauncherState State { get; }
 
-    /// <summary>Shown on hover, usually the plugin's name.</summary>
+    /// <summary>Shown on hover: the plugin's name, or what a player wants to see there, several lines allowed.</summary>
     public string Tooltip { get; set; }
+
+    /// <summary>The header of the icon's menu, one line; the plugin's name from its manifest unless set.</summary>
+    public string Title { get; set; } = string.Empty;
 
     /// <summary>The letter of the default icon.</summary>
     public string Initial { get; set; }
@@ -319,7 +323,7 @@ public sealed class LauncherIcon
         }
 
         var texts = ar.LibraryTexts;
-        ar.MenuHeader(Tooltip);
+        ar.MenuHeader(Title.Length > 0 ? Title : Tooltip);
         for (var i = 0; i < MenuItems.Count; i++)
         {
             var item = MenuItems[i];
@@ -383,8 +387,10 @@ public sealed class LauncherIcon
             | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoInputs;
         if (ImGui.Begin(noticeName, flags))
         {
+            // In front each time it appears, also over a window the player clicked since the last time.
+            ImGuiP.BringWindowToDisplayFront(CurrentWindow.Read());
             ImGui.PushTextWrapPos(ar.Px(300f));
-            ImGui.TextUnformatted(HiddenNotice ?? ar.LibraryTexts.LauncherHiddenNotice);
+            SafeText.Unformatted(HiddenNotice ?? ar.LibraryTexts.LauncherHiddenNotice);
             ImGui.PopTextWrapPos();
         }
 

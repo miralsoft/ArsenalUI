@@ -41,7 +41,7 @@ public sealed partial class ArFrame
         using (new FontScope(host.Fonts.Preview(current)))
         {
             var textHeight = ImGui.GetTextLineHeight();
-            drawList.AddText(new Vector2(min.X + padX, min.Y + ((size.Y - textHeight) * 0.5f)), Style.Text, current.Name);
+            SafeText.Draw(drawList, new Vector2(min.X + padX, min.Y + ((size.Y - textHeight) * 0.5f)), Style.Text, current.Name);
         }
 
         var chevron = size.Y * 0.36f;
@@ -50,9 +50,10 @@ public sealed partial class ArFrame
         var changed = false;
         ImGui.SetNextWindowPos(new Vector2(min.X, max.Y + Px(Style.SpaceUnit)));
         ImGui.SetNextWindowSizeConstraints(new Vector2(size.X, 0f), new Vector2(MathF.Max(size.X, Px(360f)), Px(420f)));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 1.5f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 1.5f));
         if (ImGui.BeginPopup("##faces"))
         {
+            ScaleText();
             var smallHeight = 0f;
             using (Font(FontRole.Small))
             {
@@ -98,12 +99,12 @@ public sealed partial class ArFrame
 
                 using (new FontScope(preview))
                 {
-                    list.AddText(new Vector2(x, rowMin.Y + Px(Style.SpaceUnit * 1.5f)), chosen ? Style.AccentText : Style.Text, face.Name);
+                    SafeText.Draw(list, new Vector2(x, rowMin.Y + Px(Style.SpaceUnit * 1.5f)), chosen ? Style.AccentText : Style.Text, face.Name);
                 }
 
                 using (Font(FontRole.Small))
                 {
-                    list.AddText(new Vector2(x, rowMin.Y + Px(Style.SpaceUnit * 1.5f) + nameHeight), Style.TextMuted, face.Character);
+                    SafeText.Draw(list, new Vector2(x, rowMin.Y + Px(Style.SpaceUnit * 1.5f) + nameHeight), Style.TextMuted, face.Character);
                 }
 
                 ImGui.PopID();

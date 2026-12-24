@@ -16,7 +16,7 @@ internal sealed class LayoutPage
 
     public void Draw(ArFrame ar)
     {
-        ar.Display("Layout", "Sections, a grid, a split pane, dividers, breadcrumbs, pages and menus. Press Ctrl+K for the command palette.");
+        ar.Display("Layout", "Sections, a grid, a split pane, dividers, breadcrumbs, pages and menus. The search button in the title bar opens the command palette.");
 
         var crumb = ar.Breadcrumbs("path", Path);
         if (crumb >= 0)

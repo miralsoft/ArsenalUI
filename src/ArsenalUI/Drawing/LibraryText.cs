@@ -12,6 +12,7 @@ internal sealed class LibraryText
     public LibraryText(TextCatalog catalog, string hostLanguage)
     {
         Catalog = catalog;
+        Culture = CultureOf(catalog.Language);
         Close = catalog["window.close"];
         Options = catalog["window.options"];
         Pin = catalog["window.pin"];
@@ -37,7 +38,6 @@ internal sealed class LibraryText
         ChecklistDone = catalog["checklist.done"];
         ShortcutsTitle = catalog["shortcuts.title"];
         ShortcutsHint = catalog["shortcuts.hint"];
-        ShortcutsPalette = catalog["shortcuts.palette"];
         Undo = catalog["undo.undo"];
         Redo = catalog["undo.redo"];
         History = catalog["undo.history"];
@@ -58,6 +58,16 @@ internal sealed class LibraryText
         LogCopySelection = catalog["log.copySelection"];
         LogClear = catalog["log.clear"];
         PickerSearch = catalog["picker.search"];
+        ItemPlace = catalog["item.place"];
+        RangeTo = catalog["range.to"];
+        StagesCollapsed = catalog["stages.collapsed"];
+        ErrorPageTitle = catalog["error.title"];
+        ErrorPageSafe = catalog["error.safe"];
+        ErrorPageRetry = catalog["error.retry"];
+        ErrorPageReport = catalog["error.report"];
+        ErrorPageCopy = catalog["error.copy"];
+        ErrorPageDetails = catalog["error.details"];
+        InventoryLayouts = catalog["inventory.layouts"].Split('|');
         LogInfo = catalog["log.info"];
         LogWarning = catalog["log.warning"];
         LogError = catalog["log.error"];
@@ -121,6 +131,7 @@ internal sealed class LibraryText
         SecretHide = catalog["secret.hide"];
         SecretPaste = catalog["secret.paste"];
         ArmConfirm = catalog["arm.confirm"];
+        ArmShort = catalog["arm.short"];
         BlockNotLoggedIn = catalog["block.notLoggedIn"];
         BlockCombat = catalog["block.combat"];
         BlockCutscene = catalog["block.cutscene"];
@@ -208,7 +219,7 @@ internal sealed class LibraryText
         var hostName = catalog.Keys.Contains($"language.{hostLanguage}") ? catalog[$"language.{hostLanguage}"] : hostLanguage;
         LanguageChoices =
         [
-            string.Format(CultureInfo.CurrentCulture, catalog["language.automatic"], hostName),
+            string.Format(Culture, catalog["language.automatic"], hostName),
             .. TextCatalog.Languages.Select(code => catalog[$"language.{code}"]),
         ];
     }
@@ -267,7 +278,6 @@ internal sealed class LibraryText
 
     public string ShortcutsHint { get; }
 
-    public string ShortcutsPalette { get; }
 
     public string Undo { get; }
 
@@ -308,6 +318,28 @@ internal sealed class LibraryText
     public string LogClear { get; }
 
     public string PickerSearch { get; }
+
+    /// <summary>A format with the bag, the slot, its row and its column.</summary>
+    public string ItemPlace { get; }
+
+    public string RangeTo { get; }
+
+    public string StagesCollapsed { get; }
+
+    public string ErrorPageTitle { get; }
+
+    public string ErrorPageSafe { get; }
+
+    public string ErrorPageRetry { get; }
+
+    public string ErrorPageReport { get; }
+
+    public string ErrorPageCopy { get; }
+
+    public string ErrorPageDetails { get; }
+
+    /// <summary>The names of the inventory layouts: one bag, two bags, all bags.</summary>
+    public string[] InventoryLayouts { get; }
 
     public string LogInfo { get; }
 
@@ -435,6 +467,8 @@ internal sealed class LibraryText
 
     public string ArmConfirm { get; }
 
+    public string ArmShort { get; }
+
     public string BlockNotLoggedIn { get; }
 
     public string BlockCombat { get; }
@@ -531,6 +565,21 @@ internal sealed class LibraryText
 
     /// <summary>The language of these words, "en" or "de".</summary>
     public string Language { get; }
+
+    /// <summary>The culture of the language, for every number written in it.</summary>
+    public CultureInfo Culture { get; }
+
+    private static CultureInfo CultureOf(string language)
+    {
+        try
+        {
+            return CultureInfo.GetCultureInfo(language);
+        }
+        catch (CultureNotFoundException)
+        {
+            return CultureInfo.InvariantCulture;
+        }
+    }
 
     /// <summary>The role names in the order of <c>JobRole</c>.</summary>
     public string[] RoleNames { get; }

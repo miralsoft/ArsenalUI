@@ -7,6 +7,9 @@ namespace ArsenalUI;
 public sealed partial class ArFrame
 {
     /// <summary>The size of the mark before a title: the diamond, or larger where the window has its own icon.</summary>
+    /// <summary>The title as the bar shows it: empty when the window shows its mark only.</summary>
+    private static string ShownTitle(ArsenalWindow window) => window.ShowTitleText ? window.Title : string.Empty;
+
     private float TitleMarkSize(ArsenalWindow window, float diamond) => TitleIcon(window) is null ? diamond : diamond * 1.9f;
 
     /// <summary>The mark before a title: the window's or the host's icon, else the filled diamond in the house colour.</summary>

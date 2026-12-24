@@ -6,6 +6,247 @@ separately for each release.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
+The addendum of Eorzea Arsenal (`arsenalui-1-2-0-addendum.md`) and its second review
+(`arsenalui-1-3-0.md`, items 4 to 34), items 35 to 86 from its
+previews, Complete Fishbook's A-10 to A-13 and the inventory, built on the branch `release/1.3.0`,
+tried in the game and corrected there. A minor: new API, and defaults that change where the change
+is the fix (listed under Changed).
+
+### Added
+
+- `WhatsNew(notes, lastSeen, openNewest)`: the newest versions and every unseen one stand open,
+  each older one is a row with version and date that opens to its notes without repeating them.
+- `NavItem.Action`: an entry of the rail that acts, for example opening a report window, and leaves
+  the chosen page as it is.
+- `ArsenalWindow.Page = -1` is a supported state: a page without a rail entry, nothing lit, the
+  rail not scrolled.
+- `ItemLocation(id, bagName, bag, slot, columns)`: where an item lies, the bag and the slot as the
+  game counts it with row and column, and the bag at the game's slot size with the slot marked;
+  for a tooltip or a small dialog. `InventoryGrid(id, slots, columns, markedSlot, cell)` marks one
+  slot.
+- `Inventory(id, bags, view, options)`: the inventory as the game shows it, one bag with tabs, two
+  side by side or all at once, switched by the player and kept in an `InventoryView`; in three
+  sizes (`InventorySize.Large`, `Medium`, `Compact`) for a window, a popover or dialog, and a
+  tooltip; search, marked slots, the clicked slot as an `InventoryHit`, and the plugin's menu on a
+  right-click of an item. Any bags work: the inventory's four, a saddlebag's two, a retainer's.
+  Laid out as the game: one bag with a tab per bag, two side by side with a tab per pair, or all
+  row by row, two side by side (bags 1 and 2 at the top), as the expanded inventory; slots as the game draws them (rounded, empty ones
+  sunk in, large outlined counts). Key items (`InventoryOptions.KeyItems`) and the crystal table
+  (`InventoryOptions.Crystals`, shard, crystal and cluster of each element) get tabs of their own.
+- `Symbol(icon, color)`: a symbol inline on the centre line of the items beside it, for example the
+  arrow between an item and what it becomes.
+- `SettingRow(label, description, help, wideControl)`: the control starts right after the name and
+  takes the row; `SettingTextField` uses it.
+- `ConsentPanel(id, items, descriptionsAsHelp)`.
+- `Value(have, need, color)`: a count, "3 of 7", numbers in the figure face and grouped for the
+  interface language, the word in the body face.
+- `DateField(label, ref value, width)`.
+- `ArsenalWindow.FitToContent` with `ContentFit` (minimum height, largest share of the screen,
+  width): a small dialog fits what it draws, re-fitted every frame, scrolling beyond the limit.
+- `BadgeState.Owned` (a box) and `BadgeState.Best` (a dash), in badges, state lines, gear marks;
+  `LegendSymbol.Owned`, `Best`, `StageHeld`, `StageTicked`, `StageMissing`.
+- `GearCompare(id, current, target, GearCompareOptions)`: `Match`, `OnClick`, `ShowEmptyOffHand`.
+- `MitTimelineOptions.PhaseTimes` with `MitMechanic.Phase`, `MitAction.Phase` and `MitPhase.Length`:
+  times counted from each phase's start, all phases on one timeline.
+- `BeginCompanion(id, position, pivot, width, title, interactive)` and `EndCompanion()`: a window
+  the plugin places itself beside the game's interface, in the frame of tooltips and popovers.
+- `SegmentedControl(id, ref int? index, items)`: an answer that can be taken back, null while none
+  is chosen; a click on the chosen segment clears it.
+- `Beside()`: a block of several lines beside a taller item, such as state lines next to a game
+  icon, centred on it as one block, or level with its top when the block is taller.
+- `TableColumn.Fit` (as wide as the widest cell or the header) and `TableColumn.Width` (fixed);
+  the room left goes to the columns sized by weight, or stays free at the end.
+- `FlowBlock(label, width, id)`: the id a block's width is kept under.
+- `BeginCompanion(..., outerWidth)`: the width given is the whole window's, to match another frame.
+- `MitTimelineOptions.Height = 0`: a vertical timeline fills the room left, at least 200 pixels.
+- `ItemLocation(id, bags, where, ItemLocationOptions)`: where an item lies in the layout the
+  player uses in the game, one bag, two or all four, the item's slot marked and the rest dimmed.
+- `LegendEntry.FromState(state, label, style)` and `FromStage(stage, label)`: a legend entry drawn
+  by the same code as the state line, the gear tile mark or the stage track, so every state has
+  its legend symbol; `FromIcon`, `FromGameIcon` and `FromDrawing` for symbols that are not states.
+- `SameWidth(id)`: buttons drawn inside share the widest one's width, measured as drawn.
+- `StageTrack(id, stages, StageTrackOptions)`: names, size, and `Collapse`/`CollapseFrom` for the
+  leading done stages as one element where the room is short.
+- `LauncherIcon.Title`: the header of the icon's menu.
+- `Calendar(id, ref selected, marks, CalendarOptions)` with `DimPast`: the days before today muted,
+  still clickable.
+- An error page for a page that throws: the window stays, its content area shows what happened, that
+  the game is not affected, "Try again", "Report a problem" (`ArsenalWindow.ReportProblem`) and
+  "Copy details", the details folded; `ArsenalWindow.PageFailed` is raised once with the exception.
+- `ArsenalWindow.ShowTitleText`: off, the title bar shows only the window's mark; saved in
+  `WindowState.TitleTextHidden`.
+- `InventorySlot.Collectable`, drawn in the slot's corner as the game marks a collectable.
+- Dimming in percent on `InventoryGridOptions` (with a new `InventoryGrid` overload),
+  `ItemLocationOptions` and `InventoryOptions`; `InventoryDimming.Default` (75) keeps today's look.
+- `GearCompareOptions.SlotName`: the plugin's own names for the slots; the slot column grows with
+  the longest one.
+- `SettingAction(label, kind, enabled)`.
+- `ThemeStyle.Disabled`: the theme with every colour faded, for controls that cannot be used.
+
+### Changed
+
+- `Heading`, `Spinner`, `ItemLabel`, `IconLabel`, `JobIcons`, `GameIcon`, `Caption`, `Symbol` and `StateLine`
+  share one centre line with the controls, badges and text beside them, in either order; a list of
+  nothing but labels stays as tight as before. First in a cell of a plain ImGui table they take the
+  centre line of the item in the cell before.
+- `FlowBlock` lays a block out the same way wherever it stands, so the same window width and
+  content always give the same lines; a block is no longer cut to fit beside another.
+- A field's label stands 4 pixels from its own field, the room saved above it. Same for the label
+  of a `FlowBlock`.
+- Components inside ImGui's `BeginDisabled` look disabled, and so do the rows of `DependsOn(false)`.
+- Every number the library formats follows the host's language instead of the system's, and the
+  word in a range is translated.
+- `GearCompare` and the gear lists tell the two rings apart, "Ring (left)" and "Ring (right)".
+- A popover is as high as its content and scrolls only where the screen is too short.
+- Text in a rich tooltip wraps at its `maxWidth` from the first frame on, wherever it was opened.
+- A fitted table column learns the full width of buttons, chips, links and state lines that were
+  cut or wrapped in it, so it grows as soon as there is room.
+- Mitigation timeline: actions at the very start and end are whole; in the vertical one the bars
+  stand right beside their icon. The icon of a wrapped link stands at the middle of its lines.
+
+- `Link` wraps within the room left on its line like other text, its lines under its first letter,
+  the icon once, one hover and click area over all lines.
+- `StageTrack` keeps to its room: shorter lines first, then (with `Collapse`) the leading done
+  stages as one element that opens the full track on a click, then stages down to 22 pixels, and
+  only then the track alone scrolls sideways, never the page.
+- Tables: fitted and fixed columns shrink to leave the weighted ones a minimum, cells are clipped
+  to their column and cut text shows in full on hover; buttons in a content cell wrap onto another
+  line of the cell and the row grows to hold them.
+- While the settings are searched, a heading stays as long as a row under it matched, so results
+  keep their section; gaps, spaces and help markers outside setting rows are left out.
+- `ListItem`: the chevron of an opening row stands at the row's right end again.
+- Chips after `SameLine` wrap where the next would pass the edge, so a picker's source chips stay
+  inside its popup.
+- Menus are as wide as their longest entry, with icon, shortcut, check box or submenu arrow.
+- An opened older version in `WhatsNew` starts with its first section, no empty strip above it.
+- Wrapping never breaks at a no-break space (U+00A0).
+- The command palette no longer opens with Ctrl+K: in the game Ctrl+K opens the game's own
+  command window, so the key never reached the palette. The search button in the title bar opens
+  it, and `OpenPalette()` does for a plugin; the list of shortcuts no longer names a palette key.
+- Wrapped text breaks at spaces and after hyphens, never inside a word while one of those allows
+  a break; a single word wider than its line is cut with "..." and shown in full on hover; a
+  separator " · " at a break is dropped. In paragraphs, captions, state lines, sourcing steps,
+  list rows, item and listing descriptions, table cells that wrap.
+- Mitigation timeline with `PhaseTimes`: the ticks and their labels restart at each phase's start.
+- A row under the pointer inside a card is filled a step lighter than the card, so the hover
+  shows there as it does on the page (list rows, tables, tree and selectable rows, pickers).
+- `FlowBlock` without a width: a combo or picker in it is as wide as its widest entry; a block
+  keeps its width by its place in its flow, so blocks with the same label or none no longer share
+  one; a label that is only "##id" draws no caption line.
+- `BeginCompanion`: the whole window is kept on the screen, not only its anchor; its ImGui window
+  carries the plugin's name, so two plugins with the same id do not share a window.
+- `SourcingSteps`: each count reads "2 of 4" in the interface language, numbers in the figure face
+  and the word in the body face, for `Have`/`Need` and every `SourceCount`; it wrote "2/4".
+- `AccountConnect`: disconnecting is a real button in the danger colour that asks a second click,
+  not a text link.
+- `InventoryGrid` keeps the game's slot size in a tooltip instead of shrinking to it, never goes
+  below 32 pixels, clips each count to its slot, and marks the matching slot with a thick accent
+  frame and a glow while the others are dimmed further.
+- Popovers open above their element where the screen ends below, stay inside the screen to the
+  right, and grow up to the screen's size; one taller than that scrolls instead of being cut off.
+  Its scrollbar is drawn over the popover's frame, outside the content's clip, so it shows.
+- Captions, labels and headings wrap at the right edge of the window, card or setting row they
+  stand in instead of running past it.
+- Counts on inventory slots are scaled to the slot, smaller on compact ones. The crystal table
+  keeps the slots' rows with smaller icons and count tiles, and the key items are filled with
+  empty rows to the height of a bag, so both stand on one raster.
+- Centre line: `JobBadge`, `StageTrack`, `StatusDot` and `TimeAgo` take a line as high as a control
+  and stand on its centre; `HelpMarker`, `StateLine`, `Paragraph`, captions, labels and `GameIcon`
+  centre on a taller item before them on the line; gear tiles centre name and item level on the
+  icon; table cells from `CellContent` are centred in their row.
+- A child row of `DependsOn` indents only its name: its control and rule stay in the parent's
+  column. `SettingAction` stands the toolbar's group gap from its control. `ConsentPanel` puts
+  each description behind a "?" after the name. German: "Starter-Symbol" for the launcher icon.
+- List values, progress values and `KeyValue` values draw numbers in the figure face and words in
+  the body face. `Ingredient` counts read "0 of 20,000", grouped for the language, inside the card.
+- `FlowBlock(label, width)`: the width is that of the controls inside, 0 by default for as wide as
+  the label; the block takes its content's width, so labels never wrap.
+- The calendar stands on a panel of its own (not inside the date field's popover).
+- `TreeNode` folds with the chevron of `Section`; counts and badges of both stand right after the
+  title as a small badge instead of at the far right.
+- `ListItem`: the chevron is larger, stronger on hover, and the right side stays within a readable
+  line of the text instead of at the far edge of a wide page.
+- `ArmButton` (the log's "Clear" among others) keeps the width of its label and asks "Sure?"; the
+  full hint is in its tooltip.
+- Popups, tooltips, menus, pickers and dialogs take the plugin's text scale, as its windows do.
+- `GearCompare` draws the off-hand row only when either set has an off hand, and shows a shortened
+  name in full on hover; with `GearCompareOptions` rows are quiet unless `OnClick` is given.
+- Phases on the mitigation timeline begin with a strong line in the house colour and a name plate.
+
+### Fixed
+
+- `Badge` takes a line as high as a control and stands on its centre, so a badge first on a line
+  shares the centre line with the text and the "?" after it.
+- A `FlowBlock` or `AlignEnd` group that wraps to the next line no longer widens the content (it
+  joined the line first and then broke it, which ImGui counted as width): the page no longer
+  scrolls sideways with nothing to the right.
+- The settings search's "nothing found" (and every `EmptyState`) starts on a line of its own,
+  centred in the content area, its title wrapping instead of being cut.
+- A setting row's name wraps short of its "?", so the control never covers the help marker.
+- Flow blocks on one line keep their controls level: a block without a label holds the label's
+  line free when a block beside it has a label, and takes none when no block on its line has one.
+- The page jumped by a few pixels every frame when its content was just about as wide as the view:
+  the sideways scrollbar of preview 8 switched on and off from frame to frame. It now switches with
+  a margin each way.
+- `Table` is never wider than the room it has (an indent or a narrow column); it took the item
+  width and ran past a card's edge.
+- `Beside` keeps its block on whole pixels and changes its remembered height only by a real
+  change, so a block never shimmers by a fraction of a pixel.
+- The game crashed when a window's title text was switched off (preview 9): an empty text from an
+  empty `stackalloc` reached ImGui as NULL through Dalamud's bindings. Every text the library
+  measures or draws now goes through one safe layer that never hands ImGui an empty span, and a
+  test fails the build on any text call that bypasses it.
+- Window title buttons of a plugin showed their tooltip twice; once now.
+- The launcher icon's menu header is its own `Title`, the plugin's name from its manifest, not the
+  hover text; `MenuHeader` keeps to one line, cut with "..." where too long.
+- `SettingRow(..., wideControl: true)` no longer throws when the item width is tiny (seen while
+  searching); the row then takes the room it has.
+- A button wider than its table cell shows its icon only or its label cut with "...", the full label
+  on hover; `CellButton` cuts its label the same way.
+- A window's content shows a sideways scrollbar only when it is clearly wider than the view; a few
+  pixels over, as when the vertical scrollbar takes its width, are clipped.
+- `Beside`: a centred block no longer makes its line taller (the group starts at the line's top
+  and its content moves down inside it), and its height is kept by its order in the window or an
+  id, not by its position, so a page of such blocks settles instead of changing height every frame.
+  `Beside(id)` added.
+- Tables: a button or check box in a cell did nothing, because the row's own click area was
+  submitted before the cells and took the press. It is now submitted after them; a click on the
+  row itself reaches the plugin one frame later.
+- `Combo`: the open list is at least as wide as its widest entry with its mark, padding and the
+  scrollbar, so a scrolling list no longer cuts "00:00" to "00:0".
+- Tables: the table's own ImGui id was pushed and never popped; cells with controls or content
+  took a new id every frame, so content was never centred, the stored heights grew without end and
+  a click could be lost. Cell ids are now by row and column.
+- A field's width set under a label no longer carries over to the next field elsewhere (the
+  settings search field took the control column's width); `SettingsSearch` always takes the full
+  width.
+- Mitigation timeline: one tooltip per frame, the action under the pointer before a mechanic's
+  name; two in one frame went into one ImGui window, the second frame drawn over the first text.
+  A second ArsenalUI tooltip in the same frame no longer draws its frame over the first.
+- `SourcingSteps`: a step with several counts ticks only when every count is covered.
+- `Ingredient`: beside a taller item on the same line, on its centre line.
+- `FlowBlock`: every block starts at the top of the line; a label no longer moves down to the centre of the block before it.
+- `DateField`: at least as wide as the longest date the interface language writes, with room for the cross, so it neither runs out of the field nor changes width when a date is set or cleared.
+- `Calendar`: the marks sit between the number and the bottom edge, clear of the outline round today.
+- `FitToContent` and `FitHeightToContent`: the fitted size is no longer replaced by the window's own `Size`, which Dalamud applies after `PreDraw`; a window with a `Size` set first use only now fits as well.
+- `BeginCompanion` and the launcher icon's notice: in front of every window each time they show; before, a window the player had clicked stayed in front and hid them.
+- `BeginCompanion`: as wide as the width given, the height of its content; before, the window followed its own wrapped text and stayed a few letters wide.
+- `InventoryLayout.All` places the bags row by row, 1 and 2 at the top, 3 and 4 below, as the
+  game's expanded inventory; it put them two above each other per column (Complete Fishbook A-12).
+- Settings search: a component that is left out takes a `SameLine` before it back, so the next row
+  starts under the heading instead of beside it, without extra room, and nothing jumps; the "?"
+  right after a heading that stays is kept. Hidden rows, blocks and cards leave the line as it was.
+  A setting row is never the neighbour a heading takes its height from (Eorzea Arsenal 85).
+- A page that throws: afterwards every ImGui stack (style variables, colours, fonts, item flags,
+  groups, disabled, ids, item widths, wrapping, clipping) stands exactly where it stood before the
+  page, whatever the page left open or popped too often; before, one style variable stayed and Dalamud
+  reported "PushStyleVar/PopStyleVar Mismatch!" (Eorzea Arsenal 86).
+- An exception inside a child window or table begun within a card, a table cell or a flow block no
+  longer ends the process: the scopes popped their item width in the window still open inside them.
+  Every scope of the library now returns to its own window first.
+
 ## [1.2.0] - 2026-12-20 (published to nuget.org)
 
 What Eorzea Arsenal 2.0 found after moving its whole interface onto 1.1.0 (its prompts

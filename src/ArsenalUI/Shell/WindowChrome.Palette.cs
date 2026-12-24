@@ -2,6 +2,7 @@ using System.Numerics;
 using ArsenalUI.Core.Search;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -15,7 +16,11 @@ public sealed partial class ArFrame
     private int[] paletteScore = new int[32];
     private int paletteScrollTo = -1;
 
-    /// <summary>Ctrl+K and the commands' own shortcuts, while the window or one of its children has focus.</summary>
+    /// <summary>
+    /// The commands' own shortcuts and the ? key, while the window or one of its children has focus.
+    /// No key opens the palette: in the game Ctrl+K and the like belong to the game (Ctrl+K opens its
+    /// command window); the search button in the title bar does.
+    /// </summary>
     private static void PaletteKeys(ArsenalWindow window)
     {
         if (window.Commands.Count == 0 || !ImGui.IsWindowFocused(ImGuiFocusedFlags.RootAndChildWindows))
@@ -39,11 +44,6 @@ public sealed partial class ArFrame
         if (window.ShortcutsOpen && (ImGui.IsKeyPressed(ImGuiKey.Escape, false) || ImGui.IsMouseClicked(ImGuiMouseButton.Left)))
         {
             window.ShortcutsOpen = false;
-        }
-
-        if (io.KeyCtrl && ImGui.IsKeyPressed(ImGuiKey.K, false))
-        {
-            window.PaletteRequested = true;
         }
 
         foreach (var command in window.Commands)
@@ -85,11 +85,12 @@ public sealed partial class ArFrame
         var inner = width - Px(Style.SpaceUnit * 6f);
         ImGui.SetNextWindowPos(new Vector2(pos.X + (size.X * 0.5f), pos.Y + Px(Style.TitleBarHeight) + Px(24f)), ImGuiCond.Always, new Vector2(0.5f, 0f));
         ImGui.SetNextWindowSize(new Vector2(width, 0f));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 3f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 3f));
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0f);
         ImGui.PushStyleColor(ImGuiCol.PopupBg, 0u);
         if (ImGui.BeginPopup("##palette", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize))
         {
+            ScaleText();
             PaletteVeil(pos, size);
             FloatingFrame(ImGui.GetWindowDrawList(), ImGui.GetWindowPos(), ImGui.GetWindowPos() + ImGui.GetWindowSize());
             if (window.PaletteFocus)
@@ -258,7 +259,7 @@ public sealed partial class ArFrame
         var drawList = ImGui.GetWindowDrawList();
         if (selected || hovered)
         {
-            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, selected ? Style.AccentSoft : Style.Card);
+            painter.Fill(drawList, min, min + new Vector2(width, height), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), 0f, selected ? Style.AccentSoft : RowHover);
         }
 
         if (selected)
@@ -270,11 +271,11 @@ public sealed partial class ArFrame
         var top = min.Y + Px(Style.SpaceUnit * 1.5f);
         DrawIcon(drawList, command.Icon ?? FontAwesomeIcon.ChevronRight, new Vector2(x + (lineHeight * 0.5f), top + (lineHeight * 0.5f)), selected ? Style.AccentText : Style.TextMuted);
         x += lineHeight + Px(Style.SpaceUnit * 3f);
-        drawList.AddText(new Vector2(x, top), selected ? Style.AccentText : Style.Text, command.Title);
+        SafeText.Draw(drawList, new Vector2(x, top), selected ? Style.AccentText : Style.Text, command.Title);
         if (command.Hint is not null)
         {
             using var font = Font(FontRole.Small);
-            drawList.AddText(new Vector2(x, top + lineHeight), Style.TextMuted, command.Hint);
+            SafeText.Draw(drawList, new Vector2(x, top + lineHeight), Style.TextMuted, command.Hint);
         }
 
         if (command.Shortcut is { } shortcut)

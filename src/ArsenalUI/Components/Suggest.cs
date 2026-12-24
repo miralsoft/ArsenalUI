@@ -86,7 +86,7 @@ public sealed partial class ArFrame
         var y = min.Y + pad;
         for (var i = 0; i < tags.Count; i++)
         {
-            var w = ImGui.CalcTextSize(tags[i]).X + (pad * 2f) + cross;
+            var w = SafeText.Size(tags[i]).X + (pad * 2f) + cross;
             if (x + w > min.X + width - pad && x > min.X + pad)
             {
                 x = min.X + pad;
@@ -113,7 +113,7 @@ public sealed partial class ArFrame
         ImGui.PushID(label);
         for (var i = 0; i < tags.Count; i++)
         {
-            var textWidth = ImGui.CalcTextSize(tags[i]).X;
+            var textWidth = SafeText.Size(tags[i]).X;
             var w = textWidth + (pad * 2f) + cross;
             if (x + w > min.X + width - pad && x > min.X + pad)
             {
@@ -123,7 +123,7 @@ public sealed partial class ArFrame
 
             var chipMin = new Vector2(x, y);
             painter.Surface(drawList, chipMin, chipMin + new Vector2(w, chipHeight), Style.Shape, CornersFor(Style.ChipCorner * 0.6f), Style.AccentSoft, Style.AccentLine, Px(Style.LineWidth));
-            drawList.AddText(chipMin + new Vector2(pad, (chipHeight - lineHeight) * 0.5f), Style.AccentText, tags[i]);
+            SafeText.Draw(drawList, chipMin + new Vector2(pad, (chipHeight - lineHeight) * 0.5f), Style.AccentText, tags[i]);
             var crossMin = chipMin + new Vector2(pad + textWidth + (pad * 0.5f), (chipHeight - cross) * 0.5f);
             ImGui.SetCursorScreenPos(crossMin);
             ImGui.PushID(i);
@@ -249,7 +249,7 @@ public sealed partial class ArFrame
         string? picked = null;
         ImGui.SetNextWindowPos(at);
         ImGui.SetNextWindowSize(new Vector2(width, 0f));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Px(Style.SpaceUnit * 1.5f)));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, WindowPad(Style.SpaceUnit * 1.5f));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, Px(Style.LineWidth));
         ImGui.PushStyleColor(ImGuiCol.WindowBg, Style.Popup);
         ImGui.PushStyleColor(ImGuiCol.Border, Style.AccentLine);
@@ -258,6 +258,7 @@ public sealed partial class ArFrame
             | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoDocking;
         if (ImGui.Begin(suggestWindowName, flags))
         {
+            ScaleText();
             var rowHeight = ImGui.GetTextLineHeight() + Px(Style.SpaceUnit * 2.5f);
             for (var r = 0; r < count; r++)
             {
@@ -278,7 +279,7 @@ public sealed partial class ArFrame
                     list.AddRectFilled(rowMin, rowMin + rowSize, r == 0 ? Style.AccentSoft : Style.Card);
                 }
 
-                list.AddText(rowMin + new Vector2(Px(Style.SpaceUnit * 2f), (rowHeight - ImGui.GetTextLineHeight()) * 0.5f), r == 0 ? Style.AccentText : Style.Text, text);
+                SafeText.Draw(list, rowMin + new Vector2(Px(Style.SpaceUnit * 2f), (rowHeight - ImGui.GetTextLineHeight()) * 0.5f), r == 0 ? Style.AccentText : Style.Text, text);
             }
         }
 

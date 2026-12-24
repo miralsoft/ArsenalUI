@@ -254,7 +254,7 @@ public sealed class ArsenalUi : IDisposable
         ArgumentNullException.ThrowIfNull(tooltip);
         ArgumentNullException.ThrowIfNull(onClick);
         ThrowIfDisposed();
-        var launcher = new LauncherIcon(PluginId, tooltip, onClick, state ?? new LauncherState());
+        var launcher = new LauncherIcon(PluginId, tooltip, onClick, state ?? new LauncherState()) { Title = pluginInterface.Manifest.Name };
         if (launchers.Count == 0)
         {
             pluginInterface.UiBuilder.Draw += DrawLaunchers;

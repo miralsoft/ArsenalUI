@@ -1,6 +1,7 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using ArsenalUI.Drawing;
 
 namespace ArsenalUI;
 
@@ -116,9 +117,10 @@ public sealed partial class ArFrame
 
         var drawList = ImGui.GetWindowDrawList();
         var y = min.Y + ((height - lineHeight) * 0.5f);
-        drawList.AddText(new Vector2(min.X, y), Style.TextMuted, key);
-        var valueSize = ImGui.CalcTextSize(value);
-        drawList.AddText(new Vector2(min.X + width - valueSize.X, y), Style.Text, value);
+        SafeText.Draw(drawList, new Vector2(min.X, y), Style.TextMuted, key);
+        // The value in the figure face, as list values and table numbers; words in it in the body face.
+        var valueSize = FiguresSize(value);
+        DrawFigures(drawList, new Vector2(min.X + width - valueSize.X, min.Y + ((height - valueSize.Y) * 0.5f)), Style.Text, value);
         drawList.AddLine(new Vector2(min.X, min.Y + height), new Vector2(min.X + width, min.Y + height), Style.Rule, Px(Style.LineWidth));
     }
 
@@ -132,6 +134,13 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
 
+        // Always from the start of a line, centred in the whole content area, whatever stood on the
+        // line before (after hidden setting rows the cursor can be left at the right).
+        if (ImGui.GetCursorScreenPos().X > LineStart() + 1f)
+        {
+            ImGui.NewLine();
+        }
+
         var min = ImGui.GetCursorScreenPos();
         var width = AvailableWidth();
         var ring = Px(64f);
@@ -142,19 +151,20 @@ public sealed partial class ArFrame
         DrawIcon(drawList, icon, center, Style.HouseText);
 
         var y = center.Y + (ring * 0.5f) + Px(Style.SpaceUnit * 4f);
+        var wrap = MathF.Min(width, Px(420f));
         using (Font(FontRole.Heading))
         {
-            var size = ImGui.CalcTextSize(title);
-            drawList.AddText(new Vector2(center.X - (size.X * 0.5f), y), Style.Title, title);
+            // The title in full, wrapped where the room is short, never cut by the window.
+            var size = WrappedSize(title, wrap);
+            DrawWrapped(drawList, new Vector2(center.X - (size.X * 0.5f), y), Style.Title, title, wrap);
             y += size.Y + Px(Style.SpaceUnit * 2f);
         }
 
-        var wrap = MathF.Min(width, Px(420f));
-        var textSize = ImGui.CalcTextSize(text, false, wrap);
+        var textSize = SafeText.Size(text, false, wrap);
         ImGui.SetCursorScreenPos(new Vector2(center.X - (MathF.Min(textSize.X, wrap) * 0.5f), y));
         ImGui.PushStyleColor(ImGuiCol.Text, Style.TextMuted);
         ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + wrap);
-        ImGui.TextUnformatted(text);
+        SafeText.Unformatted(text);
         ImGui.PopTextWrapPos();
         ImGui.PopStyleColor();
         ImGui.Dummy(new Vector2(width, Px(Style.SpaceUnit * 3f)));

@@ -361,3 +361,40 @@ abbreviation.
 
 Inside a frame scope, ImGui's own widgets are coloured by the theme as well. They are the fallback
 for anything ArsenalUI has no component for, and they will not match the components exactly.
+
+## New in 1.3
+
+| Call | Notes |
+|---|---|
+| `ar.WhatsNew(notes, lastSeen, openNewest: 1)` | Older versions folded into rows with version and date. |
+| `ar.ItemLocation(id, "Inventory 2", bag, slot)` | Where an item lies: bag, slot, row and column, and the bag with the slot marked; works in a tooltip. |
+| `ar.InventoryGrid(id, slots, columns, markedSlot)` | One slot marked, the others dimmed. |
+| `ar.AccountConnect(id, state)` | Disconnecting is a danger button that asks a second click. |
+| `ar.Inventory(id, bags, view, new InventoryOptions { Size = InventorySize.Compact, ContextMenu = ... })` | The inventory as the game lays it out: one bag with a tab each, two side by side, or all in two columns, switched by the player and kept in `view`; key items (`KeyItems`) and the crystal table (`Crystals`, 18 slots: fire, ice, wind, earth, lightning, water, each shard, crystal, cluster) on tabs of their own; large in a window, medium in a popover, compact in a tooltip; a menu per item for an inventory of your own. |
+| `ar.Symbol(FontAwesomeIcon.ArrowRight)` | A symbol inline on the centre line, for example between an item and what it becomes. |
+| `ar.SettingRow(label, null, help, wideControl: true)` | The control starts right after the name and takes the row; `SettingTextField` does this. |
+| `ar.ConsentPanel(id, items, descriptionsAsHelp: false)` | Descriptions as a line under the name instead of behind "?". |
+| `ar.Value(have, need)` | "3 of 7": numbers in the figure face, grouped for the language, the word in the body face. |
+| `ar.DateField(label, ref date, 160f)` | A date field at a width of its own, for example in a `Flow`. |
+| `ar.FlowBlock(label)` | As wide as its content; a width given is that of the controls inside. |
+| `window.FitToContent = new ContentFit { MinHeight = 120f, MaxScreenShare = 0.6f }` | A small dialog fits its content within limits and scrolls beyond them. |
+| `BadgeState.Owned`, `BadgeState.Best` | A box for "owned, not in use", a dash for "already the best"; also as `LegendSymbol`. |
+| `LegendSymbol.StageHeld`, `StageTicked`, `StageMissing` | A legend for a stage track with the track's own marks. |
+| `ar.GearCompare(id, worn, aimed, new GearCompareOptions { OnClick = ... })` | Rows react only with a click handler; the off-hand row only when needed (`ShowEmptyOffHand`). |
+| `new MitTimelineOptions { Phases = phases, PhaseTimes = true }` | Times counted from each phase's start (`MitMechanic.Phase`, `MitAction.Phase`, `MitPhase.Length`): all phases on one timeline. |
+| `if (ar.BeginCompanion(id, pos, new Vector2(0, 1), 280f, "Best in slot")) { ...; ar.EndCompanion(); }` | A window the plugin places beside the game's interface every frame, in the frame of tooltips and popovers. |
+| `ar.SegmentedControl("##answer", ref answer, items)` with `int? answer` | An answer that can be taken back: none chosen while null, a click on the chosen segment clears it. |
+| `using (ar.Beside()) { ... }` after `ImGui.SameLine()` | Several lines beside a taller item, centred on it as one block. |
+| `new TableColumn("Boss") { Fit = true }`, `{ Width = 70f }` | A column as wide as its widest cell, or fixed; the rest goes to the weighted columns. |
+| `ar.FlowBlock("##month", 0f, "from-month")` | A block without a caption line, its width kept under its own id. |
+| `ar.BeginCompanion(id, pos, pivot, 300f, title, outerWidth: true)` | The width given is the whole window's, to match the game's tooltip. |
+| `new MitTimelineOptions { Vertical = true, Height = 0f }` | A vertical timeline down to the bottom of the room left. |
+| `ar.ItemLocation(id, bags, where, new ItemLocationOptions { Layout = InventoryLayout.All })` | Where an item lies, in the player's inventory layout; the plugin passes the layout. |
+| `new InventorySlot(icon, name, count) { Collectable = true }` | The collectable mark in the slot's corner. |
+| `Dimming = 60` on `InventoryGridOptions`, `ItemLocationOptions`, `InventoryOptions` | How strongly the other slots are dimmed, in percent; 75 by default. |
+| `LegendEntry.FromState(BadgeState.Partly, "Partly", StateMarkStyle.Disc)` | A legend entry drawn by the state's own code; `FromStage`, `FromIcon`, `FromGameIcon`, `FromDrawing` for the rest. |
+| `using (ar.SameWidth("actions")) { ar.Button(...); ... }` | Buttons under each other at the widest one's width. |
+| `ar.StageTrack(id, stages, new StageTrackOptions { Collapse = true, CollapseFrom = 3 })` | A track that keeps to its room: shorter lines, done stages collapsed, smaller stages, then its own scrollbar. |
+| `ar.Calendar(id, ref day, marks, new CalendarOptions { DimPast = true })` | The days before today muted, still clickable. |
+| `new GearCompareOptions { SlotName = slot => MyNames[slot] }` | The plugin's own slot names; null for the library's. |
+| `ar.SettingAction("Sync again", enabled: false)` | An action that cannot be used now; components inside `ImGui.BeginDisabled` look disabled as well. |
