@@ -6,7 +6,7 @@ separately for each release.
 
 ## [Unreleased]
 
-## [1.3.0] - 2026-12-24
+## [1.3.0] - 2026-12-24 (published to nuget.org)
 
 The addendum of Eorzea Arsenal (`arsenalui-1-2-0-addendum.md`) and its second review
 (`arsenalui-1-3-0.md`, items 4 to 34), items 35 to 86 from its

@@ -3,7 +3,14 @@
 Purpose: the current state of the project. The shared handover channel between sessions and
 between different AIs. Update this at the end of every working session (M-08, R-02).
 
-## Release 1.3.0 (prepared, not released)
+## Release 1.3.0
+
+Published on 2026-12-24: tag `v1.3.0`, release workflow green in about three minutes, both
+packages served by nuget.org six minutes after it ended, nine minutes from the tag; downloaded from
+there and inspected with `Test-Package.ps1`, GameUi depending only on ArsenalUI 1.3.0, every source
+path in the debug data beginning with `/_/`. The GitHub release carries both. Consuming plugins can
+raise to 1.3.0 and drop their workarounds in the same change (R-24). The PowerShell check failed once
+in CI on a crash of PSScriptAnalyzer itself and passed when run again.
 
 Everything Eorzea Arsenal asked for 1.3.0 is built: the addendum (items 1 to 19) and its second
 review (items 20 to 32), in six groups merged one by one, and the two items added after it (33,

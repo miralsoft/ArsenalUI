@@ -52,7 +52,7 @@ dotnet pack src/ArsenalUI/ArsenalUI.csproj -c Release -p:Version=1.3.0-preview.1
    workflow took about 3 minutes, and both packages were served by the flat container about 7
    minutes after it ended, 10 minutes from the tag push; for 1.0.1 the same day, 3 and 6 minutes,
    9 from the tag; for 1.1.0 (2026-12-19), 3 and 4 minutes, 7 from the tag; for 1.2.0 (2026-12-20), 3 and 6 minutes,
-   9 from the tag.
+   9 from the tag; for 1.3.0 (2026-12-24), 3 and 6 minutes, 9 from the tag.
 6. Confirm by inspecting what was published, not by the green run (D-07):
 
    ```powershell
@@ -63,7 +63,10 @@ dotnet pack src/ArsenalUI/ArsenalUI.csproj -c Release -p:Version=1.3.0-preview.1
    .\tools\Test-Package.ps1 -Path "arsenalui.gameui.$v.nupkg" -Assembly ArsenalUI.GameUi.dll -AllowedDependency ArsenalUI
    ```
 
-   Also check the version inside each package's `.nuspec` and that the release notes are there.
+   Also check the version inside each package's `.nuspec` and that the release notes are there. The
+   source paths in the assemblies' embedded debug data must begin with `/_/`, as the workflow builds
+   them: the error page shows them under "Technical details", and a package built locally carries the
+   full folder paths of that machine.
 
 ## Withdrawing a version
 
