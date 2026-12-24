@@ -243,8 +243,10 @@ gallery page that was there before draws as in preview 17.
 ## After preview 18 (items 85 and 86)
 
 Packed as `1.3.0-preview.19`. Both were reproduced with preview 18 in the test program outside the
-game and are gone there. Not seen in the game yet. Every gallery page that was there before draws as
-in preview 18, apart from running clocks. Gallery: "New in 1.3", card "Settings under headings" (the
+game and are gone there. Both are confirmed in the game (2026-12-24, preview 19): the settings search
+stands and moves as it should, and the error page leaves no ImGui warning in the log. Eorzea Arsenal has
+no open items left. Every gallery page that was there before draws as in preview 18, apart from running
+clocks. Gallery: "New in 1.3", card "Settings under headings" (the
 search starts with "su") and the button "Throw an error on this page", which now also leaves a style
 variable, a colour, an id and a group open.
 

@@ -56,7 +56,7 @@ dotnet pack src/ArsenalUI/ArsenalUI.csproj -c Release -p:Version=1.3.0-preview.1
 6. Confirm by inspecting what was published, not by the green run (D-07):
 
    ```powershell
-   $v = '1.2.0'
+   $v = '1.3.0'
    Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/arsenalui/$v/arsenalui.$v.nupkg" -OutFile "arsenalui.$v.nupkg"
    .\tools\Test-Package.ps1 -Path "arsenalui.$v.nupkg" -Assembly ArsenalUI.dll, ArsenalUI.Core.dll
    Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/arsenalui.gameui/$v/arsenalui.gameui.$v.nupkg" -OutFile "arsenalui.gameui.$v.nupkg"

@@ -6,10 +6,13 @@ separately for each release.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
 The addendum of Eorzea Arsenal (`arsenalui-1-2-0-addendum.md`) and its second review
-(`arsenalui-1-3-0.md`, items 4 to 34), Complete Fishbook's A-10 and the inventory, on the branch
-`release/1.3.0`. A minor: new API, and defaults that change where the change is the fix (listed
-under Changed).
+(`arsenalui-1-3-0.md`, items 4 to 34), items 35 to 86 from its
+previews, Complete Fishbook's A-10 to A-13 and the inventory, built on the branch `release/1.3.0`,
+tried in the game and corrected there. A minor: new API, and defaults that change where the change
+is the fix (listed under Changed).
 
 ### Added
 

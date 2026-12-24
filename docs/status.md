@@ -3,7 +3,7 @@
 Purpose: the current state of the project. The shared handover channel between sessions and
 between different AIs. Update this at the end of every working session (M-08, R-02).
 
-## Release 1.3.0 (in progress on release/1.3.0)
+## Release 1.3.0 (prepared, not released)
 
 Everything Eorzea Arsenal asked for 1.3.0 is built: the addendum (items 1 to 19) and its second
 review (items 20 to 32), in six groups merged one by one, and the two items added after it (33,
@@ -12,8 +12,8 @@ inventory in the game's look, corrected twice after the owner saw it in game. Ga
 in 1.3" shows every change; reports in `docs/reports/`, the changelog lists the changed defaults.
 The owner went through the gallery in game once more: ingredient and flow block lines, the date
 field width, calendar marks, the fitted window, and the companion window's order and width were
-corrected. Items 33 and 34 are not seen in game yet. No version set, no release notes file
-yet (written when the version is cut, from the changelog), not merged to `main`.
+corrected. Version 1.3.0 is set with the content of
+preview.19, release notes written, the release branch merged into `main`.
 
 Local preview packages in `..\local-feed`: `1.3.0-preview.1` (ArsenalUI, the state after items 33
 and 34). Eorzea Arsenal tested it and sent items 35 to 43, Complete Fishbook sent A-11; both answered
@@ -38,12 +38,8 @@ Then 82 to 84 from the look in game at preview 17
 (ImGui's "Debug" window beside a companion, labels in plain table cells, a badge after a heading),
 packed as `1.3.0-preview.18`; checked outside the game, not seen in game yet.
 Then 85 and 86 from preview 18 in the plugin (rows beside their heading in the settings search,
-ImGui's stacks after a page error, and a crash found with it), packed as `1.3.0-preview.19`; checked
-outside the game, not seen in game yet.
-The next pack is `preview.20`.
-
-Next: the owner checks "New in 1.3" in game; corrections on new feature branches; then version
-1.3.0, release notes, merge into `main`, tag and publish on the owner's go.
+ImGui's stacks after a page error, and a crash found with it), packed as `1.3.0-preview.19`; confirmed
+in game (2026-12-24), Eorzea Arsenal has no open items left. No further preview of 1.3.0.
 
 ## Release 1.2.0
 
