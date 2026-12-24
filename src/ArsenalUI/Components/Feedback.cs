@@ -83,7 +83,8 @@ public sealed partial class ArFrame
     {
         ArgumentNullException.ThrowIfNull(text);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        // A "?" right after a heading that stays, stays with it.
+        if (!AfterHeading() && LeftOutBySearch())
         {
             return;
         }

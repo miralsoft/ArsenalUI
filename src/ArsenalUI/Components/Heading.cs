@@ -27,6 +27,7 @@ public sealed partial class ArFrame
             openHeadingDepth = cardDepth;
             if (!headingMatches.TryGetValue(key, out var matched) || matched == 0)
             {
+                TakeBackSameLine();
                 return;
             }
 
@@ -34,6 +35,8 @@ public sealed partial class ArFrame
         }
 
         HeadingCore(text);
+        headingItemMin = ImGui.GetItemRectMin();
+        headingItemMax = ImGui.GetItemRectMax();
         if (tracked)
         {
             settingsBlockDepth--;

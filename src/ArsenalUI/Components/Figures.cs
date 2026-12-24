@@ -18,7 +18,7 @@ public sealed partial class ArFrame
     public void Value(int have, int need, uint? color = null)
     {
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return;
         }

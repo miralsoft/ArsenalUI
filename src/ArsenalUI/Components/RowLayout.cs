@@ -8,15 +8,17 @@ public readonly struct AlignEndScope : IDisposable
 {
     private readonly ArFrame? frame;
     private readonly uint key;
+    private readonly Drawing.ScopeMark mark;
 
-    internal AlignEndScope(ArFrame frame, uint key)
+    internal AlignEndScope(ArFrame frame, uint key, Drawing.ScopeMark mark)
     {
+        this.mark = mark;
         this.frame = frame;
         this.key = key;
     }
 
     /// <inheritdoc />
-    public void Dispose() => frame?.EndAlignEnd(key);
+    public void Dispose() => frame?.EndAlignEnd(key, mark);
 }
 
 public sealed partial class ArFrame
@@ -60,13 +62,17 @@ public sealed partial class ArFrame
 
     private AlignEndScope BeginAlignEnd(uint key)
     {
-
         ImGui.BeginGroup();
-        return new AlignEndScope(this, key);
+        return new AlignEndScope(this, key, Drawing.ScopeMark.Here());
     }
 
-    internal void EndAlignEnd(uint key)
+    internal void EndAlignEnd(uint key, Drawing.ScopeMark mark)
     {
+        if (!mark.Return())
+        {
+            return;
+        }
+
         ImGui.EndGroup();
         alignEndWidths[key] = ImGui.GetItemRectSize().X;
     }

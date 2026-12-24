@@ -37,7 +37,10 @@ labels, tooltips, fitted columns, disabled look, numbers in the host's language)
 Then 82 to 84 from the look in game at preview 17
 (ImGui's "Debug" window beside a companion, labels in plain table cells, a badge after a heading),
 packed as `1.3.0-preview.18`; checked outside the game, not seen in game yet.
-The next pack is `preview.19`.
+Then 85 and 86 from preview 18 in the plugin (rows beside their heading in the settings search,
+ImGui's stacks after a page error, and a crash found with it), packed as `1.3.0-preview.19`; checked
+outside the game, not seen in game yet.
+The next pack is `preview.20`.
 
 Next: the owner checks "New in 1.3" in game; corrections on new feature branches; then version
 1.3.0, release notes, merge into `main`, tag and publish on the owner's go.

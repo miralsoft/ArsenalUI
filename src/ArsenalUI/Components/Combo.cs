@@ -19,7 +19,7 @@ public sealed partial class ArFrame
         ArgumentNullException.ThrowIfNull(label);
         ArgumentNullException.ThrowIfNull(items);
         ThrowIfClosed();
-        if (SuppressedBySearch)
+        if (LeftOutBySearch())
         {
             return false;
         }

@@ -24,6 +24,8 @@ public sealed partial class ArFrame
     private float settingTextBottom;
     private bool settingOpen;
     private bool settingHidden;
+    private LineState settingLine;
+    private Drawing.ScopeMark settingMark;
 
     /// <summary>
     /// A row of a settings page: what the setting is and what it does on the left, its control on
@@ -62,6 +64,10 @@ public sealed partial class ArFrame
             throw new InvalidOperationException("Setting rows do not nest.");
         }
 
+        settingLine = LineState.Here();
+
+        // A row is never the neighbour a heading or a label before it takes its height from.
+        EndShortLine();
         settingOpen = true;
         settingWindow = WindowId();
 
@@ -137,6 +143,7 @@ public sealed partial class ArFrame
         settingTextBottom = ImGui.GetCursorScreenPos().Y;
 
         ImGui.SetCursorScreenPos(new Vector2(controlLeft, settingMin.Y + pad));
+        settingMark = Drawing.ScopeMark.Here();
         ImGui.BeginGroup();
         // A row with an action keeps room for it at the right, measured when it was drawn last frame,
         // so the control before it ends short of it instead of pushing it past the edge.
@@ -204,13 +211,20 @@ public sealed partial class ArFrame
         }
 
         settingOpen = false;
+        if (!settingMark.Return())
+        {
+            settingHidden = false;
+            return;
+        }
+
         ImGui.PopItemWidth();
         ImGui.EndGroup();
         if (settingHidden)
         {
             ImGui.PopClipRect();
-            ImGui.SetCursorScreenPos(settingMin);
+            settingLine.Restore();
             settingHidden = false;
+            TakeBackSameLine();
             return;
         }
 

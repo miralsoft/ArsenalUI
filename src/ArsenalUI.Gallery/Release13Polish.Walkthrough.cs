@@ -50,6 +50,10 @@ internal sealed partial class Release13Polish
         if (throwNow)
         {
             throwNow = false;
+            ImGui.PushStyleVar(ImGuiStyleVar.Alpha, 0.5f);
+            ImGui.PushStyleColor(ImGuiCol.Text, 0xFF0000FFu);
+            ImGui.PushID("left open");
+            ImGui.BeginGroup();
             throw new InvalidOperationException("A test error from the gallery, to show the error page.");
         }
 
@@ -116,7 +120,7 @@ internal sealed partial class Release13Polish
                 throwNow = true;
             }
 
-            ar.Caption("A page that throws shows the error page in the window, the rail still works; \"Try again\" draws it anew.");
+            ar.Caption("A page that throws shows the error page in the window, the rail still works, and what it left open is closed; \"Try again\" draws it anew.");
         }
     }
 }

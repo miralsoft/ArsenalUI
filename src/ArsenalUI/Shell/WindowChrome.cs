@@ -545,13 +545,10 @@ public sealed partial class ArFrame
                 : Core.Motion.Easing.Progress(Now, window.PageSwitchStart, MathF.Max(0.12f, Style.TransitionSeconds * 1.2f), Core.Motion.EasingKind.OutCubic);
             ImGui.PushStyleVar(ImGuiStyleVar.Alpha, MathF.Max(0.05f, fade));
             ImGui.PushItemWidth(-1f);
-            // A page that throws gets the error page; ImGui's recovery has then popped what was
-            // pushed in the content area, these two included.
-            if (!DrawPageGuarded(window))
-            {
-                ImGui.PopItemWidth();
-                ImGui.PopStyleVar();
-            }
+            // A page that throws gets the error page; every stack then stands as it does here.
+            DrawPageGuarded(window);
+            ImGui.PopItemWidth();
+            ImGui.PopStyleVar();
 
             window.ContentOverflowX = ImGui.GetScrollMaxX();
 

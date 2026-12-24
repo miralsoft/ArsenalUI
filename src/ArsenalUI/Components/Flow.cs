@@ -21,16 +21,18 @@ public readonly struct FlowBlockScope : IDisposable
     private readonly ArFrame? frame;
     private readonly uint key;
     private readonly bool room;
+    private readonly Drawing.ScopeMark mark;
 
-    internal FlowBlockScope(ArFrame frame, uint key, bool room)
+    internal FlowBlockScope(ArFrame frame, uint key, bool room, Drawing.ScopeMark mark)
     {
+        this.mark = mark;
         this.frame = frame;
         this.key = key;
         this.room = room;
     }
 
     /// <inheritdoc />
-    public void Dispose() => frame?.EndFlowBlock(key, room);
+    public void Dispose() => frame?.EndFlowBlock(key, room, mark);
 }
 
 public sealed partial class ArFrame
@@ -166,7 +168,7 @@ public sealed partial class ArFrame
 
         flowBlockTop = ImGui.GetCursorScreenPos().Y;
         ImGui.PushItemWidth(controls);
-        return new FlowBlockScope(this, key, flowOpen);
+        return new FlowBlockScope(this, key, flowOpen, Drawing.ScopeMark.Here());
     }
 
     // The width each block needed last frame, by its id or its place in its flow, to break lines
@@ -186,13 +188,18 @@ public sealed partial class ArFrame
     private readonly Dictionary<int, int> flowLabelledLines = [];
     private bool flowAutoWidth;
 
-    internal void EndFlowBlock(uint key, bool room)
+    internal void EndFlowBlock(uint key, bool room, Drawing.ScopeMark mark)
     {
         flowAutoWidth = false;
         flowBlockTop = float.MinValue;
         if (room)
         {
             CloseRoom();
+        }
+
+        if (!mark.Return())
+        {
+            return;
         }
 
         ImGui.PopItemWidth();
