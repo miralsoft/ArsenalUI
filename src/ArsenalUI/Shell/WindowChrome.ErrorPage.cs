@@ -40,7 +40,7 @@ public sealed partial class ArFrame
             return false;
         }
 
-        var content = ImGuiP.GetCurrentWindow().ID;
+        var content = Drawing.CurrentWindow.Id();
         var cardsBefore = cardDepth;
         var floorBefore = cardFloor;
         var blocksBefore = settingsBlockDepth;
@@ -69,7 +69,7 @@ public sealed partial class ArFrame
         sameWidthOpen = false;
         flowBlockTop = float.MinValue;
         roomDepth = 0;
-        shortOpen = false;
+        DropShortLines();
         settingsBlockDepth = blocksBefore;
         EndTable();
         EndSettingRow();
@@ -81,7 +81,7 @@ public sealed partial class ArFrame
         // ImGui's: every window the page began and did not end, then the content area's own stacks.
         for (var guard = 0; guard < 32; guard++)
         {
-            var current = ImGuiP.GetCurrentWindow();
+            var current = Drawing.CurrentWindow.Read();
             if (current.ID == content)
             {
                 break;

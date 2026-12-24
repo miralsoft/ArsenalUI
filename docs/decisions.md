@@ -849,3 +849,7 @@ Each entry: date, decision, short rationale.
 - (2026-12-24) Changes to drawing are checked outside the game first, with the real cimgui and Dalamud
   replaced, before and after. The program lives outside the repository; it shows layout, not the
   game's own behaviour, so the owner's look in game stays the last check.
+- (2026-12-24) ImGui's current window is only read, through `CurrentWindow` (Eorzea Arsenal's 82):
+  `GetCurrentWindow` marks a window as written to, and outside of every window that shows ImGui's
+  "Debug" window. A test guards it. Rejected: only closing the line in `EndCompanion`, which leaves
+  every other call a frame scope outside of a window can reach.

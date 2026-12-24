@@ -69,7 +69,7 @@ public sealed partial class ArFrame
 
         // In front of every window each frame: it does not take focus when it appears, so once the
         // player clicks a window under it, that window would otherwise stay in front and hide it.
-        ImGuiP.BringWindowToDisplayFront(ImGuiP.GetCurrentWindow());
+        ImGuiP.BringWindowToDisplayFront(CurrentWindow.Read());
         ScaleText();
         var pos = ImGui.GetWindowPos();
         companionHeights[name] = ImGui.GetWindowSize().Y;

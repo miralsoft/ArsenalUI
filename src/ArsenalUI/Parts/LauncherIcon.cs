@@ -388,7 +388,7 @@ public sealed class LauncherIcon
         if (ImGui.Begin(noticeName, flags))
         {
             // In front each time it appears, also over a window the player clicked since the last time.
-            ImGuiP.BringWindowToDisplayFront(ImGuiP.GetCurrentWindow());
+            ImGuiP.BringWindowToDisplayFront(CurrentWindow.Read());
             ImGui.PushTextWrapPos(ar.Px(300f));
             SafeText.Unformatted(HiddenNotice ?? ar.LibraryTexts.LauncherHiddenNotice);
             ImGui.PopTextWrapPos();

@@ -122,7 +122,7 @@ public sealed partial class ArFrame : IDisposable
         }
 
         CloseSearchHeading();
-        CloseShortLine();
+        CloseShortLines();
 
         if (metricPushes > 0)
         {
@@ -164,7 +164,7 @@ public sealed partial class ArFrame : IDisposable
         flowOrdinal = 0;
         flowBlockTop = float.MinValue;
         tableContentRight = -1f;
-        shortOpen = false;
+        DropShortLines();
         openHeading = -1;
         settingsBlockDepth = 0;
         dependentIndent = 0f;

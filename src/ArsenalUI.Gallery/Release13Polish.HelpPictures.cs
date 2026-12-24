@@ -89,6 +89,30 @@ internal sealed partial class Release13Polish
         ar.ItemLabel(27004, "Second of a list");
         ar.ItemLabel(27005, "Third of a list");
         ar.Caption("A list of nothing but labels stays as tight as it was.");
+
+        ar.Heading("My layout");
+        ImGui.SameLine();
+        ar.Badge("unsaved changes", BadgeState.Wait, compact: true);
+        ar.Caption("A badge after a heading stands on the heading's centre line.");
+
+        if (ImGui.BeginTable("##advisor69", 4, ImGuiTableFlags.SizingFixedFit))
+        {
+            ImGui.TableSetupColumn("##worn");
+            ImGui.TableSetupColumn("##arrow");
+            ImGui.TableSetupColumn("##aimed");
+            ImGui.TableSetupColumn("##state", ImGuiTableColumnFlags.WidthStretch);
+            ImGui.TableNextColumn();
+            ar.GameIcon(27023, 46f);
+            ImGui.TableNextColumn();
+            ar.Symbol(FontAwesomeIcon.ArrowRight);
+            ImGui.TableNextColumn();
+            ar.GameIcon(27004, 46f);
+            ImGui.TableNextColumn();
+            ar.StateLine(BadgeState.Ok, "Body, i790");
+            ImGui.EndTable();
+        }
+
+        ar.Caption("In a plain ImGui table, an arrow and a state line stand on the centre of the icon in the cell before.");
         ar.Space(Spacing.Section);
     }
 
